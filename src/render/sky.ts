@@ -138,6 +138,18 @@ class BakeGate {
 /** What WebGLRenderer keeps for a render target and its texture (three r187). */
 interface GpuSide { __webglTexture?: WebGLTexture; __webglFramebuffer?: unknown }
 
+// A jump in the hour or the weather (a restart, a replay entered or seeked, the end of a rewind,
+// the leader landing a long glide) is told from a race's sweep by how far the sky moves for the
+// time its clock moved: the fastest sweep, Golden Hour Corniche's sunset, turns the sun about 1°
+// a second, and the fastest storm, Greywater's, changes the cloud cover by about 0.02 a second.
+const SUN_RATE = THREE.MathUtils.degToRad(3);
+const CLOUD_RATE = 0.1;
+/** the smallest jumps worth a bake at once rather than the next spread bake */
+const SUN_JUMP = THREE.MathUtils.degToRad(1);
+const CLOUD_JUMP = 0.05;
+/** jumps one after another (a replay scrubbed as it plays) bake in full at most once in this many frames */
+const JUMP_FRAMES = 15;
+
 export class Sky {
   mesh: THREE.Mesh;
   material: THREE.ShaderMaterial;
@@ -159,6 +171,14 @@ export class Sky {
   /** draws in one bake: 8 cube renders of 6 faces (the sky, then the PMREM's copy of it and its 6 mip levels) */
   private bakeDraws = 48;
   private lastBake = -1e9;
+  /** frames since the last bake in one go */
+  private sinceFull = Infinity;
+  /** the sky and clock the last update saw */
+  private seenSun = new THREE.Vector3(0, 1, 0);
+  private seenCloud = 0;
+  private seenTime = 0;
+  /** how far the sky has jumped since the last bake began, in units of the smallest jump worth a bake */
+  private jumped = 0;
   bakeInterval = 1.0;
   shadowExtent = 70;
   private shadowTexel = 0;
@@ -270,7 +290,19 @@ export class Sky {
     d.add(f);
     this.sun.target.updateMatrixWorld();
     (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = a.envIntensity;
-    if (forceBake || !this.envRT) {
+    const dt = time - this.seenTime, clock = Math.max(0, dt);
+    this.sinceFull++;
+    this.jumped += Math.max(0, a.sunDir.angleTo(this.seenSun) - SUN_RATE * clock) / SUN_JUMP
+      + Math.max(0, Math.abs(a.cloudCover - this.seenCloud) - CLOUD_RATE * clock) / CLOUD_JUMP;
+    this.seenSun.copy(a.sunDir);
+    this.seenCloud = a.cloudCover;
+    this.seenTime = time;
+    // A jump re-bakes at once, in full: a spread bake would show the old sky's light for a second
+    // or more. One that comes within JUMP_FRAMES of the last bake in one go waits for them (or for
+    // a spread bake that starts first, with the sky of its moment). While the clock stands still
+    // (photo mode, a paused replay) only a forced bake re-bakes: the game forces one at most five
+    // times a second while the hour or the replay is dragged.
+    if (forceBake || !this.envRT || (this.jumped >= 1 && dt > 0 && this.sinceFull >= JUMP_FRAMES)) {
       this.bake(a, time);
       this.lastBake = time;
     } else if (this.spreadAt >= 0) {
@@ -279,6 +311,7 @@ export class Sky {
       // the periodic bake is spread over the next frames, all of it with the sky of this moment
       this.apply(this.envMaterial.uniforms, a, time, true);
       this.spreadAt = 0;
+      this.jumped = 0;
       this.lastBake = time;
       this.bakeStep(time);
     }
@@ -288,6 +321,8 @@ export class Sky {
    *  mode, a jump in the hour). It replaces a spread bake under way, which has an older sky. */
   bake(a: Atmosphere, time: number) {
     this.spreadAt = -1;
+    this.jumped = 0;
+    this.sinceFull = 0;
     this.apply(this.envMaterial.uniforms, a, time, true);
     this.envRT = this.runBake(this.envRT, 0, Infinity);
     this.scene.environment = this.envRT.texture;

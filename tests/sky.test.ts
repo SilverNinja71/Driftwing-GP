@@ -12,8 +12,10 @@ vi.mock('../src/render/textures', async () => {
 interface Draw {
   target: THREE.RenderTarget | null; face: number; mip: number;
   scene: THREE.Object3D; camera: THREE.Camera;
-  /** the sky's clock in this draw, for draws of the sky */
+  /** the sky's clock, sun and cloud cover in this draw, for draws of the sky */
   time?: number;
+  sun?: THREE.Vector3;
+  cloud?: number;
 }
 
 /** Just enough of a WebGLRenderer for CubeCamera and PMREMGenerator: it records every draw and,
@@ -47,12 +49,19 @@ function fakeRenderer(gpuSetup: boolean) {
     },
     clearDepth() {},
     render(scene: THREE.Object3D, camera: THREE.Camera) {
-      const sky = scene.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined;
-      draws.push({ target, face, mip, scene, camera, time: sky?.material.uniforms.uTime.value as number | undefined });
+      const u = (scene.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined)?.material.uniforms;
+      draws.push({
+        target, face, mip, scene, camera,
+        time: u?.uTime.value as number | undefined,
+        sun: u ? (u.uSunDir.value as THREE.Vector3).clone() : undefined,
+        cloud: u?.uCloudCover.value as number | undefined,
+      });
     },
   };
   return { renderer: r as unknown as THREE.WebGLRenderer, draws, gpu: (t: THREE.Texture) => get(t).__webglTexture };
 }
+
+const clear = (cloud = 0.3) => ({ t: 0, wet: 0, rain: 0, cloud, fog: 0 });
 
 function setup(gpuSetup = true) {
   const { renderer, draws, gpu } = fakeRenderer(gpuSetup);
@@ -60,7 +69,7 @@ function setup(gpuSetup = true) {
   const sky = new Sky(renderer, scene, 128);
   sky.bakeInterval = 1.5;
   const atm = createAtmosphere();
-  evaluate(atm, 13, { t: 0, wet: 0, rain: 0, cloud: 0.3, fog: 0 });
+  evaluate(atm, 13, clear());
   const cam = new THREE.PerspectiveCamera(), focus = new THREE.Vector3();
   /** one frame: the draws it made */
   const frame = (time: number, force = false) => {
@@ -68,7 +77,7 @@ function setup(gpuSetup = true) {
     sky.update(atm, time, cam, focus, force);
     return draws.slice(n);
   };
-  return { sky, scene, renderer, draws, gpu, frame };
+  return { sky, scene, renderer, draws, gpu, frame, atm };
 }
 
 /** what a draw draws, whatever it draws into */
@@ -178,5 +187,119 @@ describe('sky reflection bake', () => {
     sky.dispose();
     expect(disposed.size).toBe(4);
     expect(geometry).toBe(true);
+  });
+
+  it('bakes a jump in the hour in full the next frame without forceBake, replacing a spread bake', () => {
+    const { scene, frame, atm, gpu } = setup();
+    const full = frame(0);
+    const env = scene.environment!, shown = gpu(env);
+    for (let k = 1; k <= 20; k++) expect(frame(k / 60)).toEqual([]);
+    // a restart: the race's sweep goes back from the start's hour to another
+    evaluate(atm, 18, clear());
+    let t = 21 / 60;
+    const jump = frame(t);
+    expect(jump.map(what)).toEqual(full.map(what));
+    expect(jump.map((d) => d.target)).toEqual(full.map((d) => d.target)); // straight into the cube on show
+    expect(jump.slice(0, 6).every((d) => d.sun!.equals(atm.sunDir))).toBe(true);
+    expect(scene.environment).toBe(env);
+    // the same in the middle of a spread bake: nothing of the old sky lands afterwards
+    let spread = 0;
+    while (spread < 10) spread += frame((t += 1 / 60)).length;
+    evaluate(atm, 13, clear());
+    const again = frame((t += 1 / 60));
+    expect(again.map((d) => d.target)).toEqual(full.map((d) => d.target));
+    expect(again[0].sun!.equals(atm.sunDir)).toBe(true);
+    for (let k = 1; k <= 89; k++) expect(frame(t + k / 60)).toEqual([]);
+    expect(gpu(env)).toBe(shown);
+  });
+
+  it('bakes a jump in the weather at once too', () => {
+    const { frame, atm } = setup();
+    frame(0);
+    for (let k = 1; k <= 20; k++) frame(k / 60);
+    evaluate(atm, 13, clear(0.9)); // the next event on the same road, in a storm: the same sun
+    const d = frame(21 / 60);
+    expect(d.length).toBe(48);
+    expect(d[0].cloud).toBe(atm.cloudCover);
+  });
+
+  it('follows the fastest race sweep with spread bakes only, at any frame rate', () => {
+    for (const fps of [60, 2]) {
+      const { frame, atm } = setup();
+      // Golden Hour Corniche's sweep past sunset at 1.5 times a race's fastest pace, as a storm rolls in
+      const sky = (t: number) => evaluate(atm, 17.6 + 0.08 * t, clear(Math.min(1, 0.08 * t)), -2.39, 0.3);
+      sky(0);
+      frame(0);
+      const perFrame: number[] = [];
+      for (let k = 1; k <= 40 * fps; k++) {
+        sky(k / fps);
+        perFrame.push(frame(k / fps).length);
+      }
+      expect(Math.max(...perFrame)).toBe(fps === 60 ? 1 : 18);
+      expect(perFrame.reduce((a, b) => a + b, 0)).toBeGreaterThan(48 * 15); // and kept baking
+    }
+  });
+
+  it('waits for a forced bake while the clock stands still, and bakes a jump once it runs', () => {
+    const { frame, atm } = setup();
+    frame(0);
+    let t = 1 / 60;
+    frame(t);
+    // photo mode: the hour slider moves while the clock stands still, and photo mode bakes itself
+    for (const h of [14, 15, 16]) {
+      evaluate(atm, h, clear());
+      expect(frame(t)).toEqual([]);
+    }
+    expect(frame(t, true).length).toBe(48);
+    for (let k = 1; k <= 20; k++) expect(frame((t += 1 / 60))).toEqual([]);
+    // a paused replay: one small step back isn't worth a bake, ten of them are once it plays on
+    evaluate(atm, 15.98, clear());
+    expect(frame(t)).toEqual([]);
+    expect(frame((t += 1 / 60))).toEqual([]);
+    for (let k = 1; k <= 10; k++) {
+      evaluate(atm, 15.98 - 0.02 * k, clear());
+      expect(frame(t)).toEqual([]);
+    }
+    const play = frame((t += 1 / 60));
+    expect(play.length).toBe(48);
+    expect(play[0].sun!.equals(atm.sunDir)).toBe(true);
+  });
+
+  it('bakes jumps one after another (a replay scrubbed as it plays) at most once in 15 frames, the last one too', () => {
+    const { frame, atm } = setup();
+    frame(0);
+    let t = 0;
+    for (let k = 1; k <= 20; k++) frame((t += 1 / 60));
+    // the hour goes back and forth every frame for a second, then holds
+    const whole: number[] = [];
+    let last: Draw[] = [];
+    for (let k = 1; k <= 120; k++) {
+      if (k <= 60) evaluate(atm, k % 2 ? 15 : 13, clear());
+      const d = frame((t += 1 / 60));
+      expect([0, 48]).toContain(d.length); // no spread bake in between
+      if (d.length) {
+        whole.push(k);
+        last = d;
+      }
+    }
+    expect(whole).toEqual([1, 16, 31, 46, 61]);
+    expect(last[0].sun!.equals(atm.sunDir)).toBe(true); // the sky it held at
+  });
+
+  it('at a low frame rate, a jump soon after a whole bake goes into a spread bake that comes first', () => {
+    const { frame, atm } = setup();
+    frame(0);
+    evaluate(atm, 18, clear());
+    // 2 fps: the spread bake falls due on the 4th frame and finishes by the 7th, long before 15
+    const perFrame: number[] = [], spread: Draw[] = [];
+    for (let k = 1; k <= 7; k++) {
+      const d = frame(k / 2);
+      perFrame.push(d.length);
+      spread.push(...d);
+    }
+    expect(perFrame.slice(0, 3)).toEqual([0, 0, 0]);
+    expect(Math.max(...perFrame)).toBeLessThan(48);
+    expect(spread.length).toBe(48);
+    expect(spread[0].sun!.equals(atm.sunDir)).toBe(true);
   });
 });

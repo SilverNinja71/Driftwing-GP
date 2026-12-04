@@ -127,8 +127,10 @@ class Game {
   private photoView!: CarView;
   private photoBox: CarBox | null = null;
   private photoSaving = false;
-  private photoBakeDue = false;
-  private photoBakeAt = 0;
+  /** a forced bake waits until the last one is 0.2 s old: a dragged hour (photo mode) or a
+   *  scrubbed replay re-lights the reflections at most five times a second */
+  private bakeDue = false;
+  private bakeAt = 0;
   private hourBeforePhoto: number | null = null;
   photosSaved = 0;
   /** the time the world animates by: it stands still in photo mode */
@@ -877,6 +879,8 @@ class Game {
     s.hour = (((this.hourOverride ?? (replay ? this.replayHour : this.race.hour)) % 24) + 24) % 24;
     s.roll = 0;
     this.hourOverride = s.hour;
+    // the reflections of this very moment: with the clock stopped, none would come by themselves
+    this.forceBake = true;
     if (!replay) this.playerView.sync(1, this.world.atm.lights);
     this.rig.camera.up.set(0, 1, 0);
     this.photoBox = localBox(this.photoView.root);
@@ -930,7 +934,7 @@ class Game {
     switch (k) {
       case 'fov': this.photo.cam.fov = s.fov; break;
       case 'roll': this.photo.cam.roll = THREE.MathUtils.degToRad(s.roll); break;
-      case 'hour': this.hourOverride = s.hour; this.photoBakeDue = true; break;
+      case 'hour': this.hourOverride = s.hour; this.bakeDue = true; break;
       case 'dof': this.post.setDepthOfField(s.dof); break;
       default: break; // the rest is read every frame
     }
@@ -1155,6 +1159,8 @@ class Game {
     if (Math.abs(to - this.replayT) > 0.25) {
       this.director?.seek();
       this.tyreFx.clearAir();
+      // the light of the new moment, also when the replay is paused or the seek stops it at the end
+      this.bakeDue = true;
     }
     this.replayT = to;
     this.replayBar.wake();
@@ -1431,12 +1437,12 @@ class Game {
       const pad = this.photo.update(dt);
       if (pad.back) this.exitPhoto();
       else if (pad.save) void this.savePhoto();
-      // a new time of day re-lights the reflections, at most five times a second while dragging
-      if (this.photoBakeDue && this.clock - this.photoBakeAt > 0.2) {
-        this.forceBake = true;
-        this.photoBakeDue = false;
-        this.photoBakeAt = this.clock;
-      }
+    }
+    // a new time of day re-lights the reflections, at most five times a second while dragging
+    if (this.bakeDue && this.clock - this.bakeAt > 0.2) {
+      this.forceBake = true;
+      this.bakeDue = false;
+      this.bakeAt = this.clock;
     }
     const race = this.race;
     if (this.mode === 'race' || this.mode === 'results') this.stepRace(dt);

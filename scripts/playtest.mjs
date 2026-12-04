@@ -6,6 +6,10 @@
 // must start and race with no internet. It fails (exit code 1) on a page error, a console error,
 // a pop-up, a request to another origin, audio before the first click, or a broken rule:
 //   - the title shows a rendered frame;
+//   - the sky's reflection bake, spread over frames, puts on show bit for bit what one bake in one
+//     go makes, later bakes land on show too, and scene.environment stays the same texture (the
+//     spare cube trades WebGLRenderer's own fields with it, as three r187 keeps them: a three
+//     update must keep this passing);
 //   - one click on Drive reaches racing, and the car drives;
 //   - R puts the car back on the road and Enter restarts, each in one frame and well under 0.5 s
 //     of work, and ten restarts don't grow GPU memory;
@@ -136,6 +140,71 @@ try {
   check('title shows over a rendered scene', first.mode === 'title', { bootMs, mode: first.mode });
   await page.screenshot({ path: path.join(out, '1-title.png') });
   check('no audio before the first click', !first.pt.audioBeforeInput && first.pt.audioContexts === 0, first.pt);
+
+  // the title's clock runs, so the sky soon spreads a periodic bake over a few frames. It gets a
+  // darker sky than the cube on show, so a cube left in place can't pass: once it is complete, the
+  // cube on show must hold it bit for bit as one bake in one go of the same sky makes it, and one
+  // bake in one go of the true sky must land on show as well (and leave the game as it was)
+  const bake = await page.evaluate(() => new Promise((resolve) => {
+    const g = window.__dw, sky = g.world.sky, scene = g.world.scene, r = g.renderer, gl = r.getContext();
+    const u = sky.envMaterial.uniforms;
+    // colours and vectors by value; textures as they are (a copy would upload them again)
+    const save = () => Object.fromEntries(Object.entries(u).map(([k, v]) => [k, v.value?.clone && !v.value.isTexture ? v.value.clone() : v.value]));
+    const load = (s) => { for (const [k, v] of Object.entries(s)) { if (u[k].value?.copy && !v?.isTexture) u[k].value.copy(v); else u[k].value = v; } };
+    /** every face and mip level of the cube on show */
+    const read = () => {
+      const env = sky.envRT, tex = r.properties.get(env.texture).__webglTexture, fb = gl.createFramebuffer(), out = [];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      for (let lod = 0; lod < env.texture.mipmaps.length; lod++) for (let face = 0; face < 6; face++) {
+        const n = env.width >> lod, px = new Float32Array(n * n * 4);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + face, tex, lod);
+        gl.readPixels(0, 0, n, n, gl.RGBA, gl.FLOAT, px);
+        out.push(px);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.deleteFramebuffer(fb);
+      r.resetState();
+      return out;
+    };
+    const compare = (a, b) => {
+      let max = 0, values = 0, changed = 0, lit = 0;
+      for (let i = 0; i < a.length; i++) {
+        for (let j = 0; j < a[i].length; j++, values++) {
+          const d = Math.abs(a[i][j] - b[i][j]);
+          if (!(d <= max)) max = d; // NaN too
+          if (d !== 0) changed++;
+          if (a[i][j] > 0) lit++;
+        }
+      }
+      return { max, values, changed, lit };
+    };
+    const env0 = scene.environment, step = sky.bakeStep;
+    let truth = null, dark = null, frames = 0, sameEnv = true, timer = 0;
+    const finish = (res) => { clearTimeout(timer); delete sky.bakeStep; resolve(res); };
+    sky.bakeStep = (time) => {
+      if (sky.spreadAt === 0) {
+        truth = save();
+        u.uEnv.value *= 0.5;
+        dark = save();
+        frames = 0;
+      }
+      step.call(sky, time);
+      frames++;
+      sameEnv &&= scene.environment === env0;
+      if (sky.spreadAt >= 0 || !dark) return;
+      const spread = read();
+      load(dark);
+      sky.runBake(sky.envRT, 0, Infinity);
+      const whole = read();
+      load(truth);
+      sky.runBake(sky.envRT, 0, Infinity);
+      const same = compare(whole, spread), landed = compare(read(), whole);
+      finish({ frames, sameEnv, maxDiff: same.max, values: same.values, lit: same.lit, landed: landed.changed, glError: gl.getError() });
+    };
+    timer = setTimeout(() => finish({ timeout: true }), 60000);
+  }));
+  check('the spread reflection bake puts on show what one bake in one go makes', !bake.timeout && bake.frames > 1 && bake.sameEnv
+    && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
   const tClick = Date.now();
   await page.click('.btn-drive');
