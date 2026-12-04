@@ -72,6 +72,72 @@ void main() {
   gl_FragColor = vec4(col * uEnv, 1.0);
 }`;
 
+/** The renderer as CubeCamera and PMREMGenerator see it while they bake (they draw only through
+ *  CubeCamera.update). Only the draws numbered inside a window reach the real renderer, so one
+ *  bake can be spread over frames: each frame runs the whole bake again, the same draws in the
+ *  same order, and lets its own share through. */
+class BakeGate {
+  readonly isWebGLRenderer = true;
+  /** draws asked for in the current run */
+  count = 0;
+  private from = 0;
+  private to = Infinity;
+  private target: THREE.WebGLRenderTarget | null = null;
+  private face = 0;
+  private mip = 0;
+  private clearNext = false;
+  private moved = false;
+  private saved: [THREE.WebGLRenderTarget | null, number, number] = [null, 0, 0];
+
+  constructor(private r: THREE.WebGLRenderer) {}
+  /** this gate, typed as what CubeCamera and PMREMGenerator take */
+  get asRenderer() { return this as unknown as THREE.WebGLRenderer; }
+  get coordinateSystem() { return this.r.coordinateSystem; }
+  get xr() { return this.r.xr; }
+  get state() { return this.r.state; }
+  get autoClear() { return this.r.autoClear; }
+
+  /** Start a run that lets draws from..to-1 through. */
+  open(from: number, to: number) {
+    this.from = from;
+    this.to = to;
+    this.count = 0;
+    this.moved = false;
+    this.saved = [this.r.getRenderTarget(), this.r.getActiveCubeFace(), this.r.getActiveMipmapLevel()];
+    [this.target, this.face, this.mip] = this.saved;
+  }
+
+  /** End the run with the real renderer back on the target it had. */
+  close() {
+    if (this.moved) this.r.setRenderTarget(...this.saved);
+    this.saved = [null, 0, 0];
+    this.target = null;
+  }
+
+  getRenderTarget() { return this.target; }
+  getActiveCubeFace() { return this.face; }
+  getActiveMipmapLevel() { return this.mip; }
+  setRenderTarget(target: THREE.WebGLRenderTarget | null, face = 0, mip = 0) {
+    this.target = target;
+    this.face = face;
+    this.mip = mip;
+  }
+  clearDepth() { this.clearNext = true; }
+  render(scene: THREE.Object3D, camera: THREE.Camera) {
+    const n = this.count++;
+    if (n >= this.from && n < this.to) {
+      this.r.setRenderTarget(this.target, this.face, this.mip);
+      if (this.clearNext) this.r.clearDepth();
+      this.r.render(scene, camera);
+      this.moved = true;
+    }
+    this.clearNext = false;
+  }
+}
+
+/** What WebGLRenderer keeps for a render target and its texture (three r187). */
+interface GpuSide { __webglTexture?: WebGLTexture; __webglFramebuffer?: unknown }
+
 export class Sky {
   mesh: THREE.Mesh;
   material: THREE.ShaderMaterial;
@@ -81,8 +147,17 @@ export class Sky {
   private envMaterial: THREE.ShaderMaterial;
   private cubeRT: THREE.WebGLCubeRenderTarget;
   private cubeCam: THREE.CubeCamera;
+  /** the renderer as the bake sees it */
+  private gate: BakeGate;
   private pmrem: THREE.PMREMGenerator;
+  /** the reflections on show (scene.environment) */
   private envRT: THREE.WebGLCubeRenderTarget | null = null;
+  /** a spread bake draws into this one, which is shown once the bake is complete */
+  private spareRT: THREE.WebGLCubeRenderTarget | null = null;
+  /** draws of the spread bake done so far, or -1 when none is under way */
+  private spreadAt = -1;
+  /** draws in one bake: 8 cube renders of 6 faces (the sky, then the PMREM's copy of it and its 6 mip levels) */
+  private bakeDraws = 48;
   private lastBake = -1e9;
   bakeInterval = 1.0;
   shadowExtent = 70;
@@ -117,7 +192,8 @@ export class Sky {
     this.envScene.add(this.envMesh);
     this.cubeRT = new THREE.WebGLCubeRenderTarget(cubeSize, { type: THREE.HalfFloatType, generateMipmaps: false });
     this.cubeCam = new THREE.CubeCamera(1, 1000, this.cubeRT);
-    this.pmrem = new THREE.PMREMGenerator(renderer);
+    this.gate = new BakeGate(renderer);
+    this.pmrem = new THREE.PMREMGenerator(this.gate.asRenderer);
 
     this.sun = new THREE.DirectionalLight(0xffffff, 3);
     this.sun.castShadow = true;
@@ -194,24 +270,77 @@ export class Sky {
     d.add(f);
     this.sun.target.updateMatrixWorld();
     (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = a.envIntensity;
-    if (forceBake || time - this.lastBake > this.bakeInterval) {
+    if (forceBake || !this.envRT) {
       this.bake(a, time);
       this.lastBake = time;
+    } else if (this.spreadAt >= 0) {
+      this.bakeStep(time);
+    } else if (time - this.lastBake > this.bakeInterval) {
+      // the periodic bake is spread over the next frames, all of it with the sky of this moment
+      this.apply(this.envMaterial.uniforms, a, time, true);
+      this.spreadAt = 0;
+      this.lastBake = time;
+      this.bakeStep(time);
     }
   }
 
+  /** The whole bake in this frame, straight into the reflections on show (the title, photo
+   *  mode, a jump in the hour). It replaces a spread bake under way, which has an older sky. */
   bake(a: Atmosphere, time: number) {
+    this.spreadAt = -1;
     this.apply(this.envMaterial.uniforms, a, time, true);
-    this.cubeCam.update(this.renderer, this.envScene);
-    this.envRT = this.pmrem.fromCubemap(this.cubeRT.texture, this.envRT);
+    this.envRT = this.runBake(this.envRT, 0, Infinity);
     this.scene.environment = this.envRT.texture;
+  }
+
+  /** The next share of a spread bake into the spare cube: at least one draw a frame, and enough
+   *  to finish within 90% of the interval (one draw a frame at 60 fps on every preset but Ultra). */
+  private bakeStep(time: number) {
+    const due = this.bakeInterval > 0 ? (time - this.lastBake) / (0.9 * this.bakeInterval) : 1;
+    const to = Math.max(this.spreadAt + 1, Math.ceil(this.bakeDraws * due));
+    this.spareRT = this.runBake(this.spareRT, this.spreadAt, to);
+    this.spreadAt = to;
+    if (to < this.bakeDraws) return;
+    this.spreadAt = -1;
+    this.showSpare();
+  }
+
+  /** Run the whole bake (sky to cube, cube to PMREM) with only draws from..to-1 drawn. */
+  private runBake(target: THREE.WebGLCubeRenderTarget | null, from: number, to: number) {
+    this.gate.open(from, to);
+    this.cubeCam.update(this.gate.asRenderer, this.envScene);
+    const rt = this.pmrem.fromCubemap(this.cubeRT.texture, target);
+    this.gate.close();
+    this.bakeDraws = this.gate.count;
+    return rt;
+  }
+
+  /** Show the finished spare cube. The two cubes trade their GPU textures (and framebuffers),
+   *  so scene.environment stays the same texture object: a new one would make every standard
+   *  material on screen look up its shader again in the next frame, about 1 ms for 40 of them. */
+  private showSpare() {
+    const env = this.envRT!, spare = this.spareRT!;
+    const p = this.renderer.properties;
+    const te = p.get(env.texture) as GpuSide, ts = p.get(spare.texture) as GpuSide;
+    const fe = p.get(env) as GpuSide, fs = p.get(spare) as GpuSide;
+    if (te.__webglTexture && ts.__webglTexture && fe.__webglFramebuffer && fs.__webglFramebuffer) {
+      [te.__webglTexture, ts.__webglTexture] = [ts.__webglTexture, te.__webglTexture];
+      [fe.__webglFramebuffer, fs.__webglFramebuffer] = [fs.__webglFramebuffer, fe.__webglFramebuffer];
+    } else {
+      // not set up the way three r187 does it: trade the cubes themselves
+      [this.envRT, this.spareRT] = [spare, env];
+    }
+    this.scene.environment = this.envRT!.texture;
   }
 
   dispose() {
     this.cubeRT.dispose();
     this.envRT?.dispose();
+    this.spareRT?.dispose();
     this.pmrem.dispose();
     this.material.dispose();
     this.envMaterial.dispose();
+    this.mesh.geometry.dispose();
+    this.envMesh.geometry.dispose();
   }
 }
