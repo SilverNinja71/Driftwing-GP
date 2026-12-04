@@ -159,6 +159,108 @@ function getContactTexture() {
   return contactTex;
 }
 
+/** Looks that differ only in colour, roughness and metalness. The parts dressed in them share one
+ *  material per car (plainMaterial), so they cost one draw between them. */
+const PLAIN = {
+  interior: { color: 0x0a0a0c, roughness: 0.9, metalness: 0 },
+  trim: { color: 0x0d0e11, roughness: 0.5, metalness: 0.25 },
+  chrome: { color: 0xe8eaee, roughness: 0.12, metalness: 1 },
+  rubber: { color: 0x141416, roughness: 0.82, metalness: 0 },
+  rim: { color: 0x2a2c30, roughness: 0.28, metalness: 0.9 },
+  disc: { color: 0x55585e, roughness: 0.42, metalness: 0.9 },
+};
+type Plain = keyof typeof PLAIN;
+const PLAIN_LOOKS = Object.keys(PLAIN) as Plain[];
+
+/** The plain looks' material. Each look is a texel of two tiny float textures, its colour in one
+ *  and its roughness (G) and metalness (B) in the other, which the material's own colour,
+ *  roughness and metalness (all 1) leave as they are. Float texels hold the values exactly and
+ *  nearest-texel sampling hands them over untouched, so a part draws just as it did with a
+ *  material of its own. */
+function plainMaterial() {
+  const texture = (texel: (look: Plain) => number[]) => {
+    const t = new THREE.DataTexture(new Float32Array(PLAIN_LOOKS.flatMap(texel)), PLAIN_LOOKS.length, 1, THREE.RGBAFormat, THREE.FloatType);
+    t.magFilter = t.minFilter = THREE.NearestFilter;
+    t.needsUpdate = true;
+    return t;
+  };
+  const map = texture((k) => {
+    const c = new THREE.Color(PLAIN[k].color);
+    return [c.r, c.g, c.b, 1];
+  });
+  const rm = texture((k) => [0, PLAIN[k].roughness, PLAIN[k].metalness, 1]);
+  const material = new THREE.MeshStandardMaterial({ map, roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1 });
+  return { material, textures: [map, rm] };
+}
+
+/** Puts every uv of a part on its plain look's texel. */
+function plainPart(g: THREE.BufferGeometry, look: Plain) {
+  const n = g.getAttribute('position').count;
+  const u = (PLAIN_LOOKS.indexOf(look) + 0.5) / PLAIN_LOOKS.length;
+  const uv = new Float32Array(n * 2);
+  for (let k = 0; k < n; k++) {
+    uv[k * 2] = u;
+    uv[k * 2 + 1] = 0.5;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+
+/** Merges geometries, in order (one without an index is given one), and frees them. */
+function merge(geos: THREE.BufferGeometry[]) {
+  for (const g of geos) if (!g.index) g.setIndex([...Array(g.getAttribute('position').count).keys()]);
+  const merged = mergeGeometries(geos);
+  if (!merged) throw new Error('car parts would not merge');
+  geos.forEach((g) => g.dispose());
+  return merged;
+}
+
+/** For a mesh whose first `count` indices cast shadows and the rest don't: the shadow pass draws
+ *  just that range, everything else the lot. */
+function castFirst(mesh: THREE.Mesh, count: number) {
+  const geo = mesh.geometry;
+  mesh.castShadow = true;
+  mesh.onBeforeShadow = () => geo.setDrawRange(0, count);
+  mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity);
+}
+
+interface CarPart {
+  g: THREE.BufferGeometry;
+  look: THREE.Material | Plain;
+  shadow: boolean;
+}
+
+/** One mesh per material out of a car's fixed parts (parts in a plain look take the plain
+ *  material). Each part keeps its triangles and the attributes its material reads, and the ones
+ *  that cast shadows go first so the shadow pass can leave the others out (castFirst). */
+function mergeParts(parts: CarPart[], plain: THREE.Material, into: THREE.Object3D) {
+  const byMaterial = new Map<THREE.Material, CarPart[]>();
+  for (const p of parts) {
+    const m = typeof p.look === 'string' ? plain : p.look;
+    byMaterial.set(m, [...(byMaterial.get(m) ?? []), p]);
+  }
+  for (const [material, list] of byMaterial) {
+    const casters = list.filter((p) => p.shadow);
+    const geos = [...casters, ...list.filter((p) => !p.shadow)].map(({ g, look }) => {
+      if (typeof look === 'string') plainPart(g, look);
+      const n = g.getAttribute('position').count;
+      // a material without a map doesn't read uv, but every part needs the same attributes
+      if (!g.getAttribute('uv')) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+      for (const name of Object.keys(g.attributes)) {
+        if (name !== 'position' && name !== 'normal' && name !== 'uv' && !(name === 'color' && material.vertexColors)) g.deleteAttribute(name);
+      }
+      if (!g.index) g.setIndex([...Array(n).keys()]);
+      return g;
+    });
+    const cast = geos.slice(0, casters.length).reduce((sum, g) => sum + g.index!.count, 0);
+    const mesh = new THREE.Mesh(merge(geos), material);
+    mesh.name = 'parts';
+    if (cast === mesh.geometry.index!.count) mesh.castShadow = true;
+    else if (cast > 0) castFirst(mesh, cast);
+    into.add(mesh);
+  }
+}
+
 function paintLivery(g: CanvasRenderingContext2D, W: number, H: number, setup: CarSetup, num: number, intakeU: number | null) {
   g.fillStyle = setup.paint;
   g.fillRect(0, 0, W, H);
@@ -410,14 +512,16 @@ function wheelGeometries(def: CarDef, style: number) {
       }
     }
   }
-  const rim = mergeGeometries(parts.map((p) => p.toNonIndexed()))!;
-  parts.forEach((p) => p.dispose());
+  const rim = merge(parts);
   const disc = new THREE.CylinderGeometry(r * 0.8, r * 0.8, 0.028, 24);
   disc.rotateZ(Math.PI / 2);
   disc.translate(w * 0.05, 0, 0);
   const caliper = new THREE.BoxGeometry(0.07, r * 0.42, r * 0.28);
   caliper.translate(w * 0.12, r * 0.55, -r * 0.18);
-  return { tyre, rim, disc, caliper };
+  // the tyre and rim cast shadows and the disc doesn't, so it goes last (castFirst)
+  const wheelCasts = tyre.index!.count + rim.index!.count;
+  const wheel = merge([plainPart(tyre, 'rubber'), plainPart(rim, 'rim'), plainPart(disc, 'disc')]);
+  return { wheel, wheelCasts, caliper };
 }
 
 export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
@@ -464,15 +568,10 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     color: 0x0a0e13, metalness: 0.1, roughness: 0.03, transparent: true, opacity: 0.86,
     envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0.02,
   });
-  const trim = new THREE.MeshStandardMaterial({ color: 0x0d0e11, roughness: 0.5, metalness: 0.25 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xe8eaee, roughness: 0.12, metalness: 1 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.82, metalness: 0 });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.28, metalness: 0.9 });
-  const discMat = new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.42, metalness: 0.9 });
+  const trim = new THREE.MeshStandardMaterial(PLAIN.trim);
   const caliperMat = new THREE.MeshStandardMaterial({ color: 0xd9342b, roughness: 0.4, metalness: 0.2 });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 0.6, roughness: 0.2 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x400404, emissive: 0xff1a12, emissiveIntensity: 0.8, roughness: 0.3 });
-  const interior = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, roughness: 0.9 });
   const carbon = new THREE.MeshPhysicalMaterial({ color: 0x101216, roughness: 0.42, metalness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.6 });
   const wingGlow = new THREE.MeshStandardMaterial({ color: 0x0a2a33, emissive: 0x33e1ff, emissiveIntensity: 2.4, roughness: 0.3 });
   // Lamp housings, grilles and light strips lie a few millimetres off the paint. Where the body
@@ -484,19 +583,20 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   decal(headMat);
   decal(tailMat);
   const mirrorGlass = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, roughness: 0.05, metalness: 1, envMapIntensity: 1.2 });
-  const materials: THREE.Material[] = [paint, glass, trim, chrome, rubber, rimMat, discMat, caliperMat, headMat, tailMat, interior, carbon, wingGlow, trimDecal, grilleMat, mirrorGlass];
+  const plain = plainMaterial();
+  const materials: THREE.Material[] = [paint, glass, trim, plain.material, caliperMat, headMat, tailMat, carbon, wingGlow, trimDecal, grilleMat, mirrorGlass];
 
   const bodyMesh = new THREE.Mesh(bodyGeo, [paint, glass, trim]);
+  bodyMesh.name = 'body';
   bodyMesh.castShadow = true;
   bodyMesh.receiveShadow = true;
   body.add(bodyMesh);
 
   const sampleAt = (u: number) => sampleStations(def.stations, u);
-  const add = (g: THREE.BufferGeometry, m: THREE.Material, shadow = true) => {
-    const mesh = new THREE.Mesh(g, m);
-    mesh.castShadow = shadow;
-    body.add(mesh);
-    return mesh;
+  /** The fixed parts, made into one mesh per material once they're all here (mergeParts). */
+  const parts: CarPart[] = [];
+  const add = (g: THREE.BufferGeometry, look: THREE.Material | Plain, shadow = true) => {
+    parts.push({ g, look, shadow });
   };
   /** A painted add-on (mirror, scoop) takes the paint's colour: every uv on a spot of the livery
    *  that no decal reaches, and full vertex colour (the paint reads it as arch occlusion; a part
@@ -516,7 +616,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     const len = (win.rearFull - win.frontFull) * def.length + 0.3;
     const ib = new THREE.BoxGeometry(HW * 2 * Math.max(0.5, s[7]) * 0.92, (s[5] - s[3]) * 0.9, len);
     ib.translate(0, s[3] + (s[5] - s[3]) * 0.4, zOf((win.frontFull + win.rearFull) / 2));
-    add(ib, interior, false);
+    add(ib, 'interior', false);
   }
 
   // Lamps, grille and tail lights are laid on the real body surface: rays find it, so they sit
@@ -649,7 +749,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
         const bezel = new THREE.TorusGeometry(r + 0.006, 0.009, 6, 24);
         bezel.applyQuaternion(q);
         bezel.translate(h.p.x + h.n.x * 0.012, h.p.y + h.n.y * 0.012, h.p.z + h.n.z * 0.012);
-        add(bezel, chrome, false);
+        add(bezel, 'chrome', false);
       }
     }
   }
@@ -684,7 +784,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     if (!fromFront) g.rotateY(Math.PI);
     g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, fromFront ? 1 : -1), h.n));
     g.translate(h.p.x + h.n.x * 0.002, h.p.y + h.n.y * 0.002, h.p.z + h.n.z * 0.002);
-    add(g, chrome, false);
+    add(g, 'chrome', false);
   };
   badge(def.lights === 'bar' ? hlY + 0.08 : hlY, true);
   // splitter
@@ -707,7 +807,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   // diffuser
   const dif = new THREE.BoxGeometry(tail[6] * HW * 1.6, 0.16, 0.35);
   dif.translate(0, tail[1] + 0.02, zOf(0.96));
-  add(dif, trim);
+  add(dif, 'trim');
   const exhaustPos: THREE.Vector3[] = [];
   const exN = def.exhausts;
   for (let k = 0; k < exN; k++) {
@@ -715,11 +815,11 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     const ex = new THREE.CylinderGeometry(0.045, 0.05, 0.18, 14, 1, true);
     ex.rotateX(Math.PI / 2);
     ex.translate(x, tail[1] + 0.09, tailZ + 0.03);
-    add(ex, chrome, false);
+    add(ex, 'chrome', false);
     const soot = new THREE.CircleGeometry(0.044, 14);
     soot.rotateY(Math.PI);
     soot.translate(x, tail[1] + 0.09, tailZ + 0.06);
-    add(soot, interior, false);
+    add(soot, 'interior', false);
     exhaustPos.push(new THREE.Vector3(x, tail[1] + 0.09, tailZ - 0.06));
   }
 
@@ -743,7 +843,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       add(pane, mirrorGlass, false);
       const arm = new THREE.BoxGeometry(0.1, 0.02, 0.035);
       arm.translate(s * (ms[6] * HW + 0.015), my - 0.025, mz + 0.025);
-      add(arm, trim, false);
+      add(arm, 'trim', false);
     }
   }
   if (def.roofScoop && win) {
@@ -755,7 +855,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     // its mouth, dark
     const mouth = new THREE.PlaneGeometry(0.36, 0.05);
     mouth.translate(0, rs[5] + 0.035, zOf(ru) - 0.1 + 0.181);
-    add(mouth, interior, false);
+    add(mouth, 'interior', false);
   }
   // rear wing
   if (def.wing === 'big' || def.wing === 'swan') {
@@ -804,9 +904,10 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       t.rotateY(Math.PI / 2);
       t.scale(1.6, 1, 1);
       t.translate(s * HW * 0.985, def.wheelR + 0.02, zOf(az));
-      add(t, trim);
+      add(t, 'trim');
     }
   }
+  mergeParts(parts, plain.material, body);
 
   // wheels
   const wg = wheelGeometries(def, setup.wheels);
@@ -818,15 +919,13 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       const spin = new THREE.Group();
       const mirror = new THREE.Group();
       mirror.scale.x = left ? 1 : -1;
-      const tyreMesh = new THREE.Mesh(wg.tyre, rubber);
-      const rimMesh = new THREE.Mesh(wg.rim, rimMat);
-      tyreMesh.castShadow = true;
-      rimMesh.castShadow = true;
-      spin.add(tyreMesh, rimMesh);
+      const wheel = new THREE.Mesh(wg.wheel, plain.material);
+      wheel.name = 'wheel';
+      castFirst(wheel, wg.wheelCasts);
+      spin.add(wheel);
       mirror.add(spin);
-      const discMesh = new THREE.Mesh(wg.disc, discMat);
-      spin.add(discMesh);
       const cal = new THREE.Mesh(wg.caliper, caliperMat);
+      cal.name = 'caliper';
       mirror.add(cal);
       pivot.add(mirror);
       root.add(pivot);
@@ -850,6 +949,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     const g = new THREE.ExtrudeGeometry(shape, { depth: 0.035, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.01, bevelSegments: 1 });
     g.rotateX(Math.PI / 2); // lie flat in xz: x outward, -z backward
     const panel = new THREE.Mesh(g, carbon);
+    panel.name = 'wing';
     panel.castShadow = true;
     const holder = new THREE.Group();
     holder.scale.x = side;
@@ -858,10 +958,11 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     const le = new THREE.BoxGeometry(Math.hypot(span, sweep), 0.03, 0.04);
     le.translate(Math.hypot(span, sweep) / 2, 0.01, 0);
     le.rotateY(Math.atan2(sweep, span));
-    holder.add(new THREE.Mesh(le, wingGlow));
     const te = new THREE.BoxGeometry(0.03, 0.03, tipC);
     te.translate(span, 0.01, -sweep - tipC / 2);
-    holder.add(new THREE.Mesh(te, wingGlow));
+    const glow = new THREE.Mesh(merge([le, te]), wingGlow);
+    glow.name = 'wing-glow';
+    holder.add(glow);
     const tip = new THREE.Object3D();
     tip.position.set(span, 0, -sweep - tipC * 0.5);
     holder.add(tip);
@@ -880,6 +981,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   const cg = new THREE.PlaneGeometry(def.width * 1.22, def.length * 1.12);
   cg.rotateX(-Math.PI / 2);
   const contact = new THREE.Mesh(cg, contactMat);
+  contact.name = 'contact';
   contact.position.y = 0.02;
   contact.renderOrder = 1;
   root.add(contact);
@@ -920,6 +1022,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     dispose() {
       root.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
       materials.forEach((m) => m.dispose());
+      plain.textures.forEach((t) => t.dispose());
       livery.dispose();
       flake.dispose();
     },
