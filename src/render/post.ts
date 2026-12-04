@@ -178,6 +178,9 @@ export class PostFX {
       this.composer.addPass(this.speedPass);
       this.passes.push(this.speedPass);
     } else this.speedPass = null;
+    // SMAA asks for the depth texture but, finding edges by colour, never reads it: only depth of
+    // field and SSAO do, so only they need the scene's depth copied into it every frame
+    this.renderPass.needsDepthBlit = this.dof !== null || preset.ssao;
   }
 
   /** Photo mode depth of field. */
