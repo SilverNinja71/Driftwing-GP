@@ -156,7 +156,8 @@ ${worldNormalGLSL}`)
   return mat;
 }
 
-function buildChunk(spec: ChunkSpec, track: Track, nearCovered: (x: number, z: number) => boolean) {
+/** Heights on the chunk's grid with a one-cell border for normals; null when it is all deep sea. */
+function chunkHeights(spec: ChunkSpec, track: Track, nearCovered: (x: number, z: number) => boolean) {
   const { x0, z0, size, segs } = spec;
   const step = size / segs;
   const N = segs + 3; // with a one-cell border for normals
@@ -173,7 +174,14 @@ function buildChunk(spec: ChunkSpec, track: Track, nearCovered: (x: number, z: n
     H[j * N + i] = h;
     if (h > -9) allDeep = false;
   }
-  if (allDeep) return null;
+  return allDeep ? null : H;
+}
+
+/** `skirt`: which sides (-z, +x, +z, -x) hang a skirt to hide the cracks along them. */
+function buildChunk(spec: ChunkSpec, H: Float32Array, track: Track, skirt: boolean[]) {
+  const { x0, z0, size, segs } = spec;
+  const step = size / segs;
+  const N = segs + 3;
   const V = segs + 1;
   const vCount = V * V + V * 4;
   const pos = new Float32Array(vCount * 3), nor = new Float32Array(vCount * 3), col = new Float32Array(vCount * 3);
@@ -203,12 +211,15 @@ function buildChunk(spec: ChunkSpec, track: Track, nearCovered: (x: number, z: n
     colorFor(x, z, h, ny, rd, c);
     put(x, h, z, nx, ny, nz, c, kind.veg, kind.rock, kind.tone);
   }
-  // skirts: copy the border ring 10 m down
+  // skirts: copy the border ring 10 m down (only if some side needs one)
   const ring: number[] = [];
-  for (let i = 0; i < V; i++) ring.push(i); // top edge j=0
-  for (let j = 1; j < V; j++) ring.push(j * V + (V - 1));
-  for (let i = V - 2; i >= 0; i--) ring.push((V - 1) * V + i);
-  for (let j = V - 2; j >= 1; j--) ring.push(j * V);
+  const skirts = skirt.some(Boolean);
+  if (skirts) {
+    for (let i = 0; i < V; i++) ring.push(i); // top edge j=0
+    for (let j = 1; j < V; j++) ring.push(j * V + (V - 1));
+    for (let i = V - 2; i >= 0; i--) ring.push((V - 1) * V + i);
+    for (let j = V - 2; j >= 1; j--) ring.push(j * V);
+  }
   const skirtStart = p;
   for (const r of ring) {
     c.setRGB(col[r * 3], col[r * 3 + 1], col[r * 3 + 2]);
@@ -224,6 +235,7 @@ function buildChunk(spec: ChunkSpec, track: Track, nearCovered: (x: number, z: n
     else idx.push(a, d, b, b, d, e);
   }
   for (let k = 0; k < ring.length; k++) {
+    if (!skirt[Math.floor(k / (V - 1))]) continue; // the ring runs round the sides in turn, V - 1 cells each
     const a = ring[k], b = ring[(k + 1) % ring.length];
     const sa = skirtStart + k, sb = skirtStart + ((k + 1) % ring.length);
     idx.push(a, b, sa, b, sb, sa, a, sa, b, b, sa, sb); // both windings: skirts seen from either side
@@ -279,12 +291,24 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     if (allCovered) continue;
     specs.push({ x0: gx * FAR, z0: gz * FAR, size: FAR, segs: 16, carve: false, hint: 0, far: true });
   }
-  // build and merge into ~512 m groups
+  // Heights first, so each chunk knows its neighbours. A side shared with a built chunk on the same
+  // grid and height function meets it vertex for vertex, so it needs no skirt: one there could only
+  // ever be seen from under the ground.
+  const heights = specs.map((s) => chunkHeights(s, track, nearCovered));
+  const at = new Map<string, number>();
+  specs.forEach((s, k) => at.set(`${s.far ? 'f' : 'n'}${s.x0},${s.z0}`, k));
+  const twin = (s: ChunkSpec, ox: number, oz: number) => {
+    const k = at.get(`${s.far ? 'f' : 'n'}${s.x0 + ox * s.size},${s.z0 + oz * s.size}`);
+    return k !== undefined && heights[k] !== null && specs[k].segs === s.segs && specs[k].carve === s.carve;
+  };
+  // build and merge: near chunks into 512 m groups, far ones into 2048 m groups (a far chunk is
+  // cheap, so drawing fewer, larger groups costs a few triangles off screen and saves calls)
   const groups = new Map<string, { pos: number[]; nor: number[]; col: number[]; knd: number[]; idx: number[]; count: number }>();
-  for (const s of specs) {
-    const ch = buildChunk(s, track, nearCovered);
-    if (!ch) continue;
-    const key = s.far ? `f${Math.floor(s.x0 / 1024)},${Math.floor(s.z0 / 1024)}` : `n${Math.floor(s.x0 / 512)},${Math.floor(s.z0 / 512)}`;
+  for (let k = 0; k < specs.length; k++) {
+    const s = specs[k], H = heights[k];
+    if (!H) continue;
+    const ch = buildChunk(s, H, track, [!twin(s, 0, -1), !twin(s, 1, 0), !twin(s, 0, 1), !twin(s, -1, 0)]);
+    const key = s.far ? `f${Math.floor(s.x0 / 2048)},${Math.floor(s.z0 / 2048)}` : `n${Math.floor(s.x0 / 512)},${Math.floor(s.z0 / 512)}`;
     let g = groups.get(key);
     if (!g) groups.set(key, (g = { pos: [], nor: [], col: [], knd: [], idx: [], count: 0 }));
     const base = g.count;
