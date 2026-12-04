@@ -7,7 +7,7 @@ import { Water } from '../render/water';
 import { createAtmosphere, evaluate, type Atmosphere, type SkySweep, type WeatherKey } from '../render/tod';
 import { buildTerrain, createTerrainMaterial, worldUniforms, type TerrainBuild } from '../world/terrainMesh';
 import { buildRoad, type RoadBuild } from '../world/roadMesh';
-import { buildScenery, createSceneryMaterial, type SceneryBuild } from '../world/scenery';
+import { buildScenery, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
 import { placeScenery, type SceneryItem } from '../world/sceneryLayout';
 import { placeProps, type PropItem } from '../world/propsLayout';
 import { buildProps, type PropsBuild } from '../world/props';
@@ -48,6 +48,8 @@ export class World {
     this.fog = new THREE.FogExp2(0x9fb0c0, 0.0008);
     scene.fog = this.fog;
     this.sky = new Sky(renderer, scene, preset.envSize);
+    // the trees cast their shadows through copies only the sun's shadow camera sees (scenery.ts)
+    this.sky.sun.shadow.camera.layers.enable(SCENERY_SHADOW_LAYER);
     this.applyPreset(preset);
     this.water = new Water();
     scene.add(this.water.mesh);
@@ -98,7 +100,7 @@ export class World {
     const a = this.atm;
     this.sky.update(a, time, camera, focus, forceBake);
     this.water.update(camera);
-    this.scenery.update(camera, this.sceneryDistance);
+    this.scenery.update(camera, this.sceneryDistance, this.sky.sun);
     this.propsBuild.update(time, a.lights);
     this.quays?.update(a.lights);
     this.fog.color.copy(a.fogColor);

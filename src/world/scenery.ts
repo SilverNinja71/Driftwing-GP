@@ -1,5 +1,5 @@
 // Scenery meshes: low-poly stone pines, cypresses, olive trees, forest pines, scrub and
-// boulders, drawn as instanced meshes in cells so the camera and shadow frusta cull them.
+// boulders, drawn as instanced meshes in cells so the camera culls them, with simpler trees far off.
 // Canopies use soft "cluster" normals and a little light shining through them from behind,
 // so they read as foliage rather than piles of balls. Placement lives in sceneryLayout.ts.
 
@@ -240,19 +240,43 @@ export function createSceneryMaterial() {
 
 export interface SceneryBuild {
   group: THREE.Group;
-  /** show cells within `maxDist` of the camera (fog hides the rest) */
-  update(camera: THREE.Camera, maxDist: number): void;
+  /** show cells within `maxDist` of the camera (fog hides the rest), draw far-off near cells with the
+   *  simple trees, and give the sun's shadow map only the trees inside its box */
+  update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight): void;
   dispose(): void;
 }
 
-interface Cell { meshes: THREE.InstancedMesh[]; cx: number; cz: number; r: number; far: boolean }
+/** The layer of the shadow-casting copies: only the sun's shadow camera draws it (world.ts). */
+export const SCENERY_SHADOW_LAYER = 7;
+/** A near cell draws the simple trees once its nearest tree is this share of the scenery distance
+ *  away: 390 m on Medium, where the swap moves a tree's outline by 2-3 px at 1080p. */
+const SIMPLE_FROM = 0.6;
+/** Metres past that before a cell turns simple, so one hovering at the line never flickers. */
+const SIMPLE_HYSTERESIS = 8;
+/** Metres the shadow casters reach past the shadow box, so their set is rebuilt every few frames. */
+const SHADOW_REACH = 12;
+
+/** One kind in one near cell: the detailed trees up close, the simple ones far away. Both draw the
+ *  same instances from the same matrix and colour buffers. */
+interface Pair {
+  detailed: THREE.InstancedMesh;
+  simple: THREE.InstancedMesh;
+  isSimple: boolean;
+  /** shadow casters: the shadow set they go in (-1: none) and each tree's bounding sphere (x, y, z, r) */
+  caster: number;
+  spheres: Float32Array | null;
+}
+/** Far cells hold simple meshes only; near cells hold pairs. */
+interface Cell { meshes: THREE.InstancedMesh[]; pairs: Pair[]; cx: number; cz: number; r: number; far: boolean; vis: boolean }
 
 export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardMaterial, shadows: boolean): SceneryBuild {
   const group = new THREE.Group();
   group.name = 'scenery';
   const geos = new Map<string, THREE.BufferGeometry>();
   for (const k of SCENERY_KINDS) for (const lod of [0, 1]) geos.set(`${k}${lod}`, kindGeometry(k, lod));
-  // bucket into cells: small near the road (good culling, shadows), large further out
+  const casters: SceneryKind[] = shadows ? SCENERY_KINDS.filter((k) => k !== 'bush') : [];
+  const casterCount = casters.map(() => 0);
+  // bucket into cells: small near the road (good culling), large further out
   const buckets = new Map<string, SceneryItem[]>();
   for (const it of items) {
     const size = it.far ? 400 : 160;
@@ -263,10 +287,10 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   }
   const cells: Cell[] = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3();
-  const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  const up = new THREE.Vector3(0, 1, 0), col = new THREE.Color(), c3 = new THREE.Vector3();
   for (const [key, list] of buckets) {
     const far = key[0] === 'f';
-    const cell: Cell = { meshes: [], cx: 0, cz: 0, r: 0, far };
+    const cell: Cell = { meshes: [], pairs: [], cx: 0, cz: 0, r: 0, far, vis: false };
     for (const it of list) { cell.cx += it.x; cell.cz += it.z; }
     cell.cx /= list.length; cell.cz /= list.length;
     for (const it of list) cell.r = Math.max(cell.r, Math.hypot(it.x - cell.cx, it.z - cell.cz) + it.radius);
@@ -274,12 +298,19 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
       const mine = list.filter((it) => it.kind === kind);
       if (!mine.length) continue;
       const mesh = new THREE.InstancedMesh(geos.get(`${kind}${far ? 1 : 0}`)!, material, mine.length);
+      const caster = far ? -1 : casters.indexOf(kind);
+      const spheres = caster >= 0 ? new Float32Array(mine.length * 4) : null;
+      const ts = geos.get(`${kind}0`)!.boundingSphere!;
       mine.forEach((it, i) => {
         q.setFromAxisAngle(up, it.rot);
         pos.set(it.x, it.y, it.z);
         scl.set(it.scale, it.scale * it.stretch, it.scale);
         m.compose(pos, q, scl);
         mesh.setMatrixAt(i, m);
+        if (spheres) {
+          c3.copy(ts.center).applyMatrix4(m);
+          spheres.set([c3.x, c3.y, c3.z, ts.radius * m.getMaxScaleOnAxis()], i * 4);
+        }
         // per-tree colour: a little lighter, darker, greener or drier
         const t = it.tint;
         col.setRGB(0.86 + t * 0.26, 0.88 + ((t * 7.3) % 1) * 0.2, 0.84 + ((t * 3.1) % 1) * 0.2);
@@ -288,26 +319,143 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
-      mesh.castShadow = shadows && !far && kind !== 'bush';
       mesh.receiveShadow = !far;
       mesh.name = `${kind}-${key}`;
-      cell.meshes.push(mesh);
       group.add(mesh);
+      if (far) { cell.meshes.push(mesh); continue; }
+      const simple = new THREE.InstancedMesh(geos.get(`${kind}1`)!, material, 0);
+      simple.instanceMatrix = mesh.instanceMatrix;
+      simple.instanceColor = mesh.instanceColor;
+      simple.count = mesh.count;
+      simple.computeBoundingSphere();
+      simple.receiveShadow = true;
+      simple.visible = false;
+      simple.name = `${kind}-${key}~1`;
+      group.add(simple);
+      if (caster >= 0) casterCount[caster] += mine.length;
+      cell.pairs.push({ detailed: mesh, simple, isSimple: false, caster, spheres });
     }
     cells.push(cell);
   }
+
+  // The cells themselves cast no shadow: a near cell is 160 m across and the shadow box is a 120 m
+  // beam a few hundred metres long, so most of the trees it touches would land outside the map.
+  // Instead the shadow map draws copies of just the trees in reach of the box, one set per kind,
+  // always the detailed trees as before, rebuilt when the box moves out of reach or a cell in reach
+  // comes into or goes out of sight.
+  const sets = casters.map((kind, k) => {
+    const set = new THREE.InstancedMesh(geos.get(`${kind}0`)!, material, casterCount[k]);
+    set.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    set.count = 0;
+    set.visible = false;
+    set.frustumCulled = false; // it only ever holds trees in reach of the box
+    set.castShadow = true;
+    set.layers.set(SCENERY_SHADOW_LAYER);
+    set.name = `shadow-${kind}`;
+    group.add(set);
+    return set;
+  });
+  // where the set was gathered: the light's position and axes, and the box it reaches (light space)
+  let built = false;
+  const eye0 = new THREE.Vector3(), ax0 = new THREE.Vector3(), ay0 = new THREE.Vector3(), az0 = new THREE.Vector3();
+  const lo = new THREE.Vector3(), hi = new THREE.Vector3();
+  const basis = new THREE.Matrix4(), eye = new THREE.Vector3(), look = new THREE.Vector3();
+  const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), w = new THREE.Vector3();
+  const inReach = (x: number, y: number, z: number, r: number) => {
+    const wx = x - eye0.x, wy = y - eye0.y, wz = z - eye0.z;
+    const X = wx * ax0.x + wy * ax0.y + wz * ax0.z;
+    if (X + r < lo.x || X - r > hi.x) return false;
+    const Y = wx * ay0.x + wy * ay0.y + wz * ay0.z;
+    if (Y + r < lo.y || Y - r > hi.y) return false;
+    const D = -(wx * az0.x + wy * az0.y + wz * az0.z);
+    return D + r >= lo.z && D - r <= hi.z;
+  };
+  const touches = (s: THREE.Sphere) => built && inReach(s.center.x, s.center.y, s.center.z, s.radius);
+
+  function updateShadows(sun: THREE.DirectionalLight | undefined, dirty: boolean) {
+    if (!sun?.castShadow) {
+      built = false;
+      for (const set of sets) set.visible = false;
+      return;
+    }
+    // the box the shadow camera covers this frame: it sits at the light, looking at the target
+    const cam = sun.shadow.camera;
+    sun.updateWorldMatrix(true, false);
+    sun.target.updateWorldMatrix(true, false);
+    eye.setFromMatrixPosition(sun.matrixWorld);
+    look.setFromMatrixPosition(sun.target.matrixWorld);
+    basis.lookAt(eye, look, cam.up).extractBasis(ax, ay, az);
+    const dx = (cam.right - cam.left) / (2 * cam.zoom), dy = (cam.top - cam.bottom) / (2 * cam.zoom);
+    const mx = (cam.right + cam.left) / 2, my = (cam.top + cam.bottom) / 2;
+    let keep = built && !dirty;
+    for (let k = 0; keep && k < 8; k++) {
+      // every corner of this frame's box must lie in the reach of the set
+      w.copy(eye).addScaledVector(ax, k & 1 ? mx + dx : mx - dx).addScaledVector(ay, k & 2 ? my + dy : my - dy).addScaledVector(az, k & 4 ? -cam.far : -cam.near);
+      keep = inReach(w.x, w.y, w.z, 0);
+    }
+    if (keep) return;
+    built = true;
+    eye0.copy(eye); ax0.copy(ax); ay0.copy(ay); az0.copy(az);
+    lo.set(mx - dx - SHADOW_REACH, my - dy - SHADOW_REACH, cam.near - SHADOW_REACH);
+    hi.set(mx + dx + SHADOW_REACH, my + dy + SHADOW_REACH, cam.far + SHADOW_REACH);
+    const counts = sets.map(() => 0);
+    for (const c of cells) {
+      if (!c.vis) continue; // a cell out of sight cast no shadow before either
+      for (const p of c.pairs) {
+        if (!p.spheres || !touches(p.detailed.boundingSphere!)) continue;
+        const src = p.detailed.instanceMatrix.array as Float32Array;
+        const dst = sets[p.caster].instanceMatrix.array as Float32Array;
+        const s = p.spheres;
+        let n = counts[p.caster];
+        for (let i = 0; i < p.detailed.count; i++) {
+          if (!inReach(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3])) continue;
+          dst.set(src.subarray(i * 16, i * 16 + 16), n * 16);
+          n++;
+        }
+        counts[p.caster] = n;
+      }
+    }
+    sets.forEach((set, k) => {
+      const n = counts[k];
+      set.count = n;
+      set.visible = n > 0;
+      if (!n) return;
+      set.instanceMatrix.clearUpdateRanges();
+      set.instanceMatrix.addUpdateRange(0, n * 16);
+      set.instanceMatrix.needsUpdate = true;
+    });
+  }
+
   return {
     group,
-    update(camera: THREE.Camera, maxDist: number) {
-      const cx = camera.position.x, cz = camera.position.z;
+    update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight) {
+      const cp = camera.position;
+      const simpleAt = maxDist * SIMPLE_FROM;
+      let dirty = false;
       for (const c of cells) {
         const lim = (c.far ? maxDist : Math.min(maxDist, 900)) + c.r;
-        const vis = (c.cx - cx) ** 2 + (c.cz - cz) ** 2 < lim * lim;
+        const vis = (c.cx - cp.x) ** 2 + (c.cz - cp.z) ** 2 < lim * lim;
         for (const mesh of c.meshes) mesh.visible = vis;
+        for (const p of c.pairs) {
+          const s = p.detailed.boundingSphere!;
+          // no tree of the pair is nearer the camera than this
+          const gap = cp.distanceTo(s.center) - s.radius;
+          const isSimple = gap > simpleAt + (p.isSimple ? 0 : SIMPLE_HYSTERESIS);
+          if (p.spheres && vis !== c.vis && touches(s)) dirty = true;
+          p.isSimple = isSimple;
+          p.detailed.visible = vis && !isSimple;
+          p.simple.visible = vis && isSimple;
+        }
+        c.vis = vis;
       }
+      if (sets.length) updateShadows(sun, dirty);
     },
     dispose() {
-      for (const c of cells) for (const mesh of c.meshes) mesh.dispose();
+      for (const c of cells) {
+        for (const mesh of c.meshes) mesh.dispose();
+        for (const p of c.pairs) { p.detailed.dispose(); p.simple.dispose(); }
+      }
+      for (const set of sets) set.dispose();
       geos.forEach((g) => g.dispose());
       group.clear();
     },
