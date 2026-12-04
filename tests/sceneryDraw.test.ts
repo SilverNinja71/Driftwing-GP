@@ -9,6 +9,8 @@ const track = new Track(ROUTES.greywater());
 const items = placeScenery(track, 0.75);
 const MAX = 650; // Medium's scenery distance
 
+/** the race camera's lens, the view the switch distance is set for */
+const raceCam = () => new THREE.PerspectiveCamera(60);
 const meshes = (group: THREE.Group) => group.children as THREE.InstancedMesh[];
 /** the near cells' detailed meshes, each with its simple twin */
 function pairs(group: THREE.Group) {
@@ -79,7 +81,7 @@ function checkShadowSets(group: THREE.Group, sun: THREE.DirectionalLight) {
 describe('scenery drawing', () => {
   it('draws far-off near cells with the simple trees, from the same buffers', () => {
     const sc = buildScenery(items, createSceneryMaterial(), true);
-    const cam = new THREE.PerspectiveCamera();
+    const cam = raceCam();
     const i = Math.floor(track.n * 0.3);
     cam.position.set(track.x[i], track.y[i] + 1.5, track.z[i]);
     sc.update(cam, MAX);
@@ -110,7 +112,7 @@ describe('scenery drawing', () => {
     const sc = buildScenery(items, createSceneryMaterial(), false);
     const p = pairs(sc.group)[0];
     const s = p.detailed.boundingSphere!;
-    const cam = new THREE.PerspectiveCamera();
+    const cam = raceCam();
     const at = (gap: number) => {
       cam.position.copy(s.center).add(new THREE.Vector3(s.radius + gap, 0, 0));
       sc.update(cam, 1000); // near cells show to 900 m; the switch is at 600 m
@@ -128,9 +130,38 @@ describe('scenery drawing', () => {
     sc.dispose();
   });
 
+  it('moves the switch out as far as a long lens or a tall frame magnifies the trees', () => {
+    const sc = buildScenery(items, createSceneryMaterial(), false);
+    const p = pairs(sc.group)[0];
+    const s = p.detailed.boundingSphere!;
+    /** what the pair draws seen from `gap` metres off through a `fov`° lens on a `frame`-px frame */
+    const look = (gap: number, fov: number, frame?: number) => {
+      const cam = new THREE.PerspectiveCamera(fov);
+      cam.position.copy(s.center).add(new THREE.Vector3(s.radius + gap, 0, 0));
+      sc.update(cam, MAX, undefined, frame);
+      expect(p.detailed.visible !== p.simple.visible).toBe(true);
+      return p.simple.visible ? 'simple' : 'detailed';
+    };
+    // the race camera swaps at 390 m on Medium, and no nearer on a smaller frame or a wider lens
+    expect(look(500, 60)).toBe('simple');
+    expect(look(500, 92, 720)).toBe('simple');
+    expect(look(500, 40, 540)).toBe('simple');
+    // photo mode's 15° lens shows trees 4.4 times as tall: 500 m off they keep their detail
+    expect(look(500, 15)).toBe('detailed');
+    expect(look(500, 60)).toBe('simple');
+    // so does a photo drawn 2160 px tall
+    expect(look(500, 60, 2160)).toBe('detailed');
+    // a 50° lens shows them 1.24 times as tall: the switch moves to 483 m, and its lag to 10 m
+    expect(look(475, 50)).toBe('detailed');
+    expect(look(495, 50)).toBe('simple');
+    expect(look(486, 50)).toBe('simple');
+    expect(look(479, 50)).toBe('detailed');
+    sc.dispose();
+  });
+
   it('gives the shadow map exactly the trees that can land in it', () => {
     const sc = buildScenery(items, createSceneryMaterial(), true);
-    const cam = new THREE.PerspectiveCamera();
+    const cam = raceCam();
     let nearTrees = 0;
     for (const p of pairs(sc.group)) if (!p.detailed.name.startsWith('bush')) nearTrees += p.detailed.count;
     for (const [frac, elevation, azimuth] of [[0.2, 0.18, 0.4], [0.55, 1.1, 2.5], [0.8, 0.35, -2]]) {
@@ -168,7 +199,7 @@ describe('scenery drawing', () => {
     const i = Math.floor(track.n * 0.4);
     const focus = new THREE.Vector3(track.x[i], track.y[i], track.z[i]);
     const { sun } = makeSun(focus, 0.5, 1);
-    const cam = new THREE.PerspectiveCamera();
+    const cam = raceCam();
     cam.position.copy(focus).add(new THREE.Vector3(5000, 0, 0)); // far from the focus: its cells are out of sight
     sc.update(cam, MAX, sun);
     checkShadowSets(sc.group, sun);

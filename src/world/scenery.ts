@@ -241,16 +241,19 @@ export function createSceneryMaterial() {
 export interface SceneryBuild {
   group: THREE.Group;
   /** show cells within `maxDist` of the camera (fog hides the rest), draw far-off near cells with the
-   *  simple trees, and give the sun's shadow map only the trees inside its box */
-  update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight): void;
+   *  simple trees, and give the sun's shadow map only the trees inside its box. `frameHeight` is the
+   *  height in pixels the frame is drawn at. */
+  update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight, frameHeight?: number): void;
   dispose(): void;
 }
 
 /** The layer of the shadow-casting copies: only the sun's shadow camera draws it (world.ts). */
 export const SCENERY_SHADOW_LAYER = 7;
 /** A near cell draws the simple trees once its nearest tree is this share of the scenery distance
- *  away: 390 m on Medium, where the swap moves a tree's outline by 2-3 px at 1080p. */
+ *  away (390 m on Medium) in the race camera's view, where the swap moves a tree's outline by 2-3 px. */
 const SIMPLE_FROM = 0.6;
+/** The race camera's view: 60° tall, on a frame up to 1080 px. */
+const RACE_TAN = Math.tan(Math.PI / 6), RACE_FRAME = 1080;
 /** Metres past that before a cell turns simple, so one hovering at the line never flickers. */
 const SIMPLE_HYSTERESIS = 8;
 /** Metres the shadow casters reach past the shadow box, so their set is rebuilt every few frames. */
@@ -428,9 +431,15 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
 
   return {
     group,
-    update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight) {
+    update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight, frameHeight = RACE_FRAME) {
       const cp = camera.position;
-      const simpleAt = maxDist * SIMPLE_FROM;
+      // A longer lens or a taller frame than the race camera's (photo mode, replay cameras, big
+      // photos) shows far trees bigger: the switch moves out to match, so no tree swaps while it
+      // stands taller on screen than at the switch in the race.
+      const lens = camera as THREE.PerspectiveCamera;
+      const zoom = lens.isPerspectiveCamera ? (RACE_TAN * lens.zoom) / Math.tan(THREE.MathUtils.degToRad(lens.fov) / 2) : 1;
+      const mag = Math.max(1, (zoom * frameHeight) / RACE_FRAME);
+      const simpleAt = maxDist * SIMPLE_FROM * mag, lag = SIMPLE_HYSTERESIS * mag;
       let dirty = false;
       for (const c of cells) {
         const lim = (c.far ? maxDist : Math.min(maxDist, 900)) + c.r;
@@ -440,7 +449,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
           const s = p.detailed.boundingSphere!;
           // no tree of the pair is nearer the camera than this
           const gap = cp.distanceTo(s.center) - s.radius;
-          const isSimple = gap > simpleAt + (p.isSimple ? 0 : SIMPLE_HYSTERESIS);
+          const isSimple = gap > simpleAt + (p.isSimple ? 0 : lag);
           if (p.spheres && vis !== c.vis && touches(s)) dirty = true;
           p.isSimple = isSimple;
           p.detailed.visible = vis && !isSimple;

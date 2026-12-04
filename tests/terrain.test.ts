@@ -3,15 +3,18 @@ import * as THREE from 'three';
 import { ROUTES } from '../src/world/routes';
 import { Track } from '../src/world/track';
 import { buildTerrain } from '../src/world/terrainMesh';
+import { PRESET_ORDER, PRESETS } from '../src/render/quality';
 
 /**
  * Chunks share a side without a skirt only where they meet vertex for vertex. Check it on the
  * built meshes: every ground edge along a chunk border (x or z on a 128 m line) either has a skirt
  * under it or is used by two ground triangles whose copies of its ends agree in every attribute.
+ * Every preset's terrain detail, since it sets the grids and so which sides are twins.
  */
-describe.each(Object.keys(ROUTES))('terrain of %s', (id) => {
+const cases = Object.keys(ROUTES).flatMap((id) => PRESET_ORDER.map((q) => [id, q] as const));
+describe.each(cases)('terrain of %s on %s', (id, quality) => {
   it('meets exactly wherever chunks share a side with no skirt', () => {
-    const terrain = buildTerrain(new Track(ROUTES[id]()), new THREE.MeshStandardMaterial(), 0.75);
+    const terrain = buildTerrain(new Track(ROUTES[id]()), new THREE.MeshStandardMaterial(), PRESETS[quality].terrainDetail);
     type End = { attrs: THREE.BufferAttribute[]; v: number };
     const ground = new Map<string, End[][]>();
     const skirted = new Set<string>();

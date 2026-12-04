@@ -42,6 +42,7 @@ export class World {
   private sceneryMaterial = createSceneryMaterial();
   private sceneryDensity = -1;
   private sceneryDistance = 650;
+  private frame = new THREE.Vector2();
 
   constructor(private renderer: THREE.WebGLRenderer, public track: Track, preset: QualityPreset) {
     const scene = this.scene;
@@ -81,6 +82,7 @@ export class World {
   applyPreset(p: QualityPreset) {
     this.sceneryDistance = p.sceneryDistance;
     if (this.scenery && Math.min(1, p.scenery) !== Math.min(1, this.sceneryDensity)) {
+      this.scene.remove(this.scenery.group);
       this.scenery.dispose();
       this.scenery = this.makeScenery(p);
     }
@@ -100,7 +102,8 @@ export class World {
     const a = this.atm;
     this.sky.update(a, time, camera, focus, forceBake);
     this.water.update(camera);
-    this.scenery.update(camera, this.sceneryDistance, this.sky.sun);
+    // the frame's height in pixels: a photo is drawn bigger than the screen, and shows trees bigger
+    this.scenery.update(camera, this.sceneryDistance, this.sky.sun, this.renderer.getDrawingBufferSize(this.frame).y);
     this.propsBuild.update(time, a.lights);
     this.quays?.update(a.lights);
     this.fog.color.copy(a.fogColor);

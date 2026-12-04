@@ -292,8 +292,8 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     specs.push({ x0: gx * FAR, z0: gz * FAR, size: FAR, segs: 16, carve: false, hint: 0, far: true });
   }
   // Heights first, so each chunk knows its neighbours. A side shared with a built chunk on the same
-  // grid and height function meets it vertex for vertex, so it needs no skirt: one there could only
-  // ever be seen from under the ground.
+  // grid and height function meets it vertex for vertex, so it needs no skirt: one there only showed
+  // far off, as specks where it z-fought with the ground along the seam.
   const heights = specs.map((s) => chunkHeights(s, track, nearCovered));
   const at = new Map<string, number>();
   specs.forEach((s, k) => at.set(`${s.far ? 'f' : 'n'}${s.x0},${s.z0}`, k));
