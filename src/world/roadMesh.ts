@@ -1,18 +1,19 @@
 // Road surface, shoulders, barriers, wing gates, checkpoint flags and start/finish markers.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Track, BarrierKind } from './track';
 import { worldUniforms } from './terrainMesh';
 import { worldNormalGLSL } from '../render/shaderChunks';
 import { canvasTexture } from '../render/textures';
 import { naturalHeight } from './region';
-import { buildGantry, setStartLights, type GantryKind } from './gantry';
+import { buildGantry, setStartLights, type GantryBand, type GantryKind } from './gantry';
 
 export interface RoadBuild {
   group: THREE.Group;
   gateBarriers: THREE.Mesh[]; // one per wing gate (holographic barrier)
   gateUniforms: { uOpen: { value: number }; uRaise: { value: number }; uTime: { value: number } }[];
-  /** checkpoint flags and gantries; a holder whose userData.bands is set blocks replay cameras by those */
+  /** checkpoint flags and gantries: each holder's userData.bands are what block replay cameras */
   checkpointMarkers: THREE.Object3D[];
   materials: THREE.Material[];
   /** Set the start lights from the race clock (negative during the countdown). */
@@ -23,6 +24,32 @@ export interface RoadBuild {
 export const roadUniforms = {
   uLampSpacing: { value: 0 },
 };
+
+const tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), ONE = new THREE.Vector3(1, 1, 1);
+const tmpBox = new THREE.Box3();
+
+/** The matrix three.js gives a mesh standing at (x, y, z) turned by rotY about the vertical, so a
+ *  part baked into a merged mesh (and its replay band) matches the mesh it replaces. */
+export function placeAt(x: number, y: number, z: number, rotY = 0) {
+  return new THREE.Matrix4().compose(tmpP.set(x, y, z), tmpQ.setFromEuler(tmpE.set(0, rotY, 0)), ONE);
+}
+
+/** The band a part placed by m blocks replay cameras by: its box turned into the world, 0.2 m bigger
+ *  all round, as makePlanner measures a mesh of its own. */
+export function partBand(geo: THREE.BufferGeometry, m: THREE.Matrix4): GantryBand {
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const b = tmpBox.copy(geo.boundingBox!).applyMatrix4(m);
+  const r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 + 0.2;
+  return { x: (b.min.x + b.max.x) / 2, z: (b.min.z + b.max.z) / 2, r, y0: b.min.y - 0.2, y1: b.max.y + 0.2 };
+}
+
+/** One mesh for many static parts that share a material and shadow flags (a draw call for all). */
+function mergedMesh(parts: THREE.BufferGeometry[], material: THREE.Material, name: string) {
+  const mesh = new THREE.Mesh(mergeGeometries(parts)!, material);
+  parts.forEach((g) => g.dispose());
+  mesh.name = name;
+  return mesh;
+}
 
 function roadMaterial() {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
@@ -373,18 +400,25 @@ export function buildRoad(track: Track): RoadBuild {
     const outer = track.pointAt(gi, (track.wallOffset(gi) + 1.4) * gate.side);
     const ground = Math.max(track.terrainHeight(outer.x, outer.z, gi), outer.y - 1.5);
     const top = outer.y + 6.4;
-    const pylon = new THREE.Mesh(new THREE.BoxGeometry(0.8, top - ground, 0.8), pylonMat);
-    pylon.position.set(outer.x, (top + ground) / 2, outer.z);
-    pylon.castShadow = true;
-    group.add(pylon);
     const reach = track.wallOffset(gi) + 1.4 - gate.latIn + 0.5;
     const inner = track.pointAt(gi, (track.wallOffset(gi) + 1.4 - reach / 2) * gate.side);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(reach, 0.35, 0.5), pylonMat);
-    arm.position.set(inner.x, top, inner.z);
-    arm.rotation.y = heading + Math.PI / 2;
-    arm.castShadow = true;
-    group.add(arm);
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(reach - 0.6, 9), 1.15, 0.3), [pylonMat, pylonMat, pylonMat, pylonMat, signMat, signMat]);
+    // the pylon and its arm cast shadows: one mesh where the pylon stood, the arm baked in a few metres
+    // off (vertices that near their mesh's origin keep the precision they had on their own)
+    const mid = (top + ground) / 2;
+    const steel = mergedMesh([
+      new THREE.BoxGeometry(0.8, top - ground, 0.8),
+      new THREE.BoxGeometry(reach, 0.35, 0.5).applyMatrix4(placeAt(inner.x - outer.x, top - mid, inner.z - outer.z, heading + Math.PI / 2)),
+    ], pylonMat, 'gate-steel');
+    steel.position.set(outer.x, mid, outer.z);
+    steel.castShadow = true;
+    group.add(steel);
+    // the sign: its four edges are steel and its front and back carry the lettering, one draw for each
+    const signGeo = new THREE.BoxGeometry(Math.min(reach - 0.6, 9), 1.15, 0.3);
+    signGeo.clearGroups();
+    signGeo.addGroup(0, 24, 0);
+    signGeo.addGroup(24, 12, 1);
+    const sign = new THREE.Mesh(signGeo, [pylonMat, signMat]);
+    sign.name = 'gate-sign';
     sign.position.set(inner.x, top - 0.85, inner.z);
     sign.rotation.y = heading;
     group.add(sign);
@@ -439,6 +473,16 @@ export function buildRoad(track: Track): RoadBuild {
   materials.push(flagMat);
   const cpList = [...track.checkpoints];
   if (!track.closed) cpList.unshift(track.startIndex);
+  // the flags and their poles cast no shadows, so the route's poles draw as one mesh and its flags as
+  // another, baked into the world like the road itself
+  const poles: THREE.BufferGeometry[] = [], flags: THREE.BufferGeometry[] = [];
+  const POLE_H = 4.2;
+  const poleGeo = new THREE.CylinderGeometry(0.08, 0.1, POLE_H, 6), flagGeo = new THREE.PlaneGeometry(1.4, 1.8);
+  /** Bake a part into the world for its merged mesh, and note the band it blocks replay cameras by. */
+  const part = (geo: THREE.BufferGeometry, m: THREE.Matrix4, into: THREE.BufferGeometry[], bands: GantryBand[]) => {
+    into.push(geo.clone().applyMatrix4(m));
+    bands.push(partBand(geo, m));
+  };
   const gantryTextures: THREE.Texture[] = [];
   const redraws: (() => void)[] = [];
   let lamps: THREE.MeshBasicMaterial[] | null = null;
@@ -455,23 +499,25 @@ export function buildRoad(track: Track): RoadBuild {
       checkpointMarkers.push(g.holder);
       return;
     }
-    const holder = new THREE.Group();
+    // a pole and a flag either side of the road
+    const bands: GantryBand[] = [];
     for (const s of [-1, 1]) {
       const off = (track.wallOffset(ci) + 4.6) * s;
       const p = track.pointAt(ci, off);
       const ground = Math.max(track.terrainHeight(p.x, p.z, ci), p.y - 1);
-      const h = 4.2;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, h, 6), pylonMat);
-      pole.position.set(p.x, ground + h / 2, p.z);
-      holder.add(pole);
-      const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.8), flagMat);
-      flag.position.set(p.x - track.rx[ci] * s * 0.8, ground + h - 1.0, p.z - track.rz[ci] * s * 0.8);
-      flag.rotation.y = p.heading;
-      holder.add(flag);
+      part(poleGeo, placeAt(p.x, ground + POLE_H / 2, p.z), poles, bands);
+      part(flagGeo, placeAt(p.x - track.rx[ci] * s * 0.8, ground + POLE_H - 1.0, p.z - track.rz[ci] * s * 0.8, p.heading), flags, bands);
     }
-    group.add(holder);
+    const holder = new THREE.Object3D();
+    holder.name = 'checkpoint';
+    holder.userData.bands = bands;
     checkpointMarkers.push(holder);
   });
+  poleGeo.dispose();
+  flagGeo.dispose();
+  if (poles.length) group.add(mergedMesh(poles, pylonMat, 'checkpoint-poles'));
+  if (flags.length) group.add(mergedMesh(flags, flagMat, 'checkpoint-flags'));
+
   // the signs are set in the game's own type: draw them again once it has loaded
   let disposed = false;
   void document.fonts?.load(`italic 800 40px 'Barlow Condensed'`).then(() => { if (!disposed) redraws.forEach((r) => r()); }, () => undefined);
