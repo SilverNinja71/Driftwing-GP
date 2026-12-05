@@ -1,0 +1,263 @@
+// Local save. Rules from the last prototype: always load before the first write,
+// and merge with what is stored (faster times and better medals win, newer settings win),
+// so opening the game fresh can never overwrite real progress.
+
+import { DEFAULT_KEYS, type Action } from './input';
+
+export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
+
+export interface Settings {
+  quality: 'auto' | QualityName;
+  autoPreset: QualityName | null;
+  dynamicResolution: boolean;
+  master: number;
+  music: number;
+  sfx: number;
+  voice: number;
+  steerSensitivity: number;
+  tcs: boolean;
+  stability: boolean;
+  difficulty: 'easy' | 'normal' | 'hard';
+  camera: number;
+  units: 'kmh' | 'mph';
+  keys: Record<Action, string[]>;
+  subtitles: boolean;
+  motionBlur: boolean;
+  cameraShake: number;
+  /** a frame rate readout at the top of the window */
+  showFps: boolean;
+  /** every championship open from the start (for a quick look at the whole season) */
+  unlockAll: boolean;
+  updatedAt: number;
+}
+
+export interface CarSetup {
+  upgrades: { engine: number; tyres: number; suspension: number; weight: number };
+  tune: { pressure: number; bias: number; diff: number };
+  paint: string;
+  accent: string;
+  finish: 'gloss' | 'metallic' | 'matte' | 'pearl';
+  wheels: number;
+  decal: number;
+}
+
+export interface EventRecord {
+  medal: number; // 0 none, 1 bronze, 2 silver, 3 gold, 4 zenith
+  bestMs: number; // Infinity if none
+  bestScore: number;
+  position: number; // best finishing position (0 = none)
+  plays: number;
+}
+
+/** Bumped whenever a route changes shape: best times and ghosts set on an older layout no longer
+ *  count (medals, money and cars are kept). 2: the wing gates at Gull Point and Porto Lume. */
+export const LAYOUT = 2;
+
+export interface Progress {
+  playerName: string;
+  credits: number;
+  ownedCars: string[];
+  currentCar: string;
+  cars: Record<string, CarSetup>;
+  events: Record<string, EventRecord>;
+  /** race events: driver ids in finishing order, from the player's best finish there */
+  classification: Record<string, string[]>;
+  /** championships won (their bonus is paid once) */
+  champions: string[];
+  firstRaceDone: boolean;
+  tips: Record<string, boolean>;
+  rev: number;
+  /** the route layout its best times belong to (see LAYOUT) */
+  layout: number;
+}
+
+export interface SaveData {
+  version: 1;
+  settings: Settings;
+  progress: Progress;
+}
+
+const KEY = 'driftwing-gp:save:v1';
+const GHOST_PREFIX = 'driftwing-gp:ghost:';
+
+export function defaultSettings(): Settings {
+  return {
+    quality: 'auto', autoPreset: null, dynamicResolution: true,
+    master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9,
+    steerSensitivity: 1, tcs: true, stability: true,
+    difficulty: 'normal', camera: 0, units: 'kmh', keys: structuredClone(DEFAULT_KEYS),
+    subtitles: true, motionBlur: true, cameraShake: 1, showFps: false, unlockAll: false, updatedAt: 0,
+  };
+}
+
+export function defaultCarSetup(paint = '#d9342b'): CarSetup {
+  return {
+    upgrades: { engine: 0, tyres: 0, suspension: 0, weight: 0 },
+    tune: { pressure: 0, bias: 0.6, diff: 0.5 },
+    paint, accent: '#f4f1ea', finish: 'metallic', wheels: 0, decal: 0,
+  };
+}
+
+export function defaultProgress(): Progress {
+  return {
+    playerName: 'You', credits: 0, ownedCars: ['puffin', 'albatross'], currentCar: 'albatross',
+    cars: {}, events: {}, classification: {}, champions: [], firstRaceDone: false, tips: {}, rev: 0,
+    layout: LAYOUT,
+  };
+}
+
+export function defaultSave(): SaveData {
+  return { version: 1, settings: defaultSettings(), progress: defaultProgress() };
+}
+
+function betterRecord(a: EventRecord | undefined, b: EventRecord | undefined): EventRecord | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  const pos = (p: number) => (p > 0 ? p : 99);
+  return {
+    medal: Math.max(a.medal, b.medal),
+    bestMs: Math.min(a.bestMs ?? Infinity, b.bestMs ?? Infinity),
+    bestScore: Math.max(a.bestScore ?? 0, b.bestScore ?? 0),
+    position: Math.min(pos(a.position), pos(b.position)) === 99 ? 0 : Math.min(pos(a.position), pos(b.position)),
+    plays: Math.max(a.plays ?? 0, b.plays ?? 0),
+  };
+}
+
+/** Merge two saves. Pure, so it is unit-tested. */
+export function mergeSaves(stored: SaveData, current: SaveData): SaveData {
+  const settings = (current.settings.updatedAt ?? 0) >= (stored.settings.updatedAt ?? 0) ? current.settings : stored.settings;
+  const newer = (current.progress.rev ?? 0) >= (stored.progress.rev ?? 0) ? current.progress : stored.progress;
+  const older = newer === current.progress ? stored.progress : current.progress;
+  const events: Record<string, EventRecord> = {};
+  for (const id of new Set([...Object.keys(stored.progress.events), ...Object.keys(current.progress.events)])) {
+    events[id] = betterRecord(stored.progress.events[id], current.progress.events[id])!;
+  }
+  const progress: Progress = {
+    ...older,
+    ...newer,
+    ownedCars: [...new Set([...older.ownedCars, ...newer.ownedCars])],
+    cars: { ...older.cars, ...newer.cars },
+    tips: { ...older.tips, ...newer.tips },
+    classification: { ...older.classification, ...newer.classification },
+    champions: [...new Set([...(older.champions ?? []), ...(newer.champions ?? [])])],
+    firstRaceDone: older.firstRaceDone || newer.firstRaceDone,
+    events,
+    rev: Math.max(older.rev ?? 0, newer.rev ?? 0),
+  };
+  return { version: 1, settings: { ...defaultSettings(), ...settings, keys: { ...DEFAULT_KEYS, ...settings.keys } }, progress };
+}
+
+function normalize(raw: unknown): SaveData | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Partial<SaveData>;
+  if (r.version !== 1) return null;
+  const base = defaultSave();
+  const events: Record<string, EventRecord> = {};
+  // best times from an older track layout were set on a different road
+  const sameLayout = (r.progress?.layout ?? 1) >= LAYOUT;
+  for (const [k, v] of Object.entries(r.progress?.events ?? {})) {
+    const e = v as Partial<EventRecord>;
+    events[k] = { medal: 0, bestScore: 0, position: 0, plays: 0, ...e, bestMs: sameLayout && typeof e.bestMs === 'number' ? e.bestMs : Infinity };
+  }
+  return {
+    version: 1,
+    settings: { ...base.settings, ...r.settings, keys: { ...base.settings.keys, ...(r.settings?.keys ?? {}) } },
+    progress: { ...base.progress, ...r.progress, events, layout: LAYOUT },
+  };
+}
+
+export interface Storage {
+  getItem(k: string): string | null;
+  setItem(k: string, v: string): void;
+  removeItem(k: string): void;
+}
+
+function storage(): Storage | null {
+  try {
+    const s = globalThis.localStorage;
+    const probe = '__dw_probe__';
+    s.setItem(probe, '1');
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+const replacer = (_k: string, v: unknown) => (v === Infinity ? 'Infinity' : v);
+const reviver = (_k: string, v: unknown) => (v === 'Infinity' ? Infinity : v);
+
+export class SaveStore {
+  data: SaveData = defaultSave();
+  private loaded = false;
+  private store: Storage | null;
+  private pending = 0;
+
+  constructor(store: Storage | null = storage()) {
+    this.store = store;
+  }
+
+  load(): SaveData {
+    this.loaded = true;
+    if (!this.store) return this.data;
+    try {
+      const raw = this.store.getItem(KEY);
+      if (raw) {
+        const parsed = normalize(JSON.parse(raw, reviver));
+        if (parsed) this.data = parsed;
+        else this.store.setItem(KEY + ':backup', raw);
+      }
+    } catch {
+      try {
+        const raw = this.store.getItem(KEY);
+        if (raw) this.store.setItem(KEY + ':backup', raw);
+      } catch { /* storage unavailable */ }
+    }
+    return this.data;
+  }
+
+  /** Writes now (merging with whatever another tab may have stored). */
+  saveNow() {
+    if (!this.loaded || !this.store) return;
+    try {
+      let merged = this.data;
+      const raw = this.store.getItem(KEY);
+      if (raw) {
+        const stored = normalize(JSON.parse(raw, reviver));
+        if (stored) merged = mergeSaves(stored, this.data);
+      }
+      this.data = merged;
+      this.store.setItem(KEY, JSON.stringify(merged, replacer));
+    } catch { /* quota or privacy mode: the game keeps running */ }
+  }
+
+  /** Debounced save. */
+  save(touchProgress = true) {
+    if (touchProgress) this.data.progress.rev++;
+    clearTimeout(this.pending);
+    this.pending = window.setTimeout(() => this.saveNow(), 250);
+  }
+
+  touchSettings() {
+    this.data.settings.updatedAt = Date.now();
+    this.save(false);
+  }
+
+  /** Ghosts are filed under the layout they were driven on, so an older one is never raced. */
+  loadGhost(eventId: string): string | null {
+    try { return this.store?.getItem(`${GHOST_PREFIX}${eventId}@${LAYOUT}`) ?? null; } catch { return null; }
+  }
+  saveGhost(eventId: string, data: string) {
+    try { this.store?.setItem(`${GHOST_PREFIX}${eventId}@${LAYOUT}`, data); } catch { /* ignore */ }
+  }
+  resetAll() {
+    try {
+      this.store?.removeItem(KEY);
+      for (let i = 0; i < (globalThis.localStorage?.length ?? 0); i++) {
+        const k = globalThis.localStorage.key(i);
+        if (k?.startsWith(GHOST_PREFIX)) { globalThis.localStorage.removeItem(k); i--; }
+      }
+    } catch { /* ignore */ }
+    this.data = defaultSave();
+  }
+}

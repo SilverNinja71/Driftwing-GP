@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+# raw sponsor downloads before cleanup; processed files live in public/
+gen-raw/
+test-results/
+playtest-output/

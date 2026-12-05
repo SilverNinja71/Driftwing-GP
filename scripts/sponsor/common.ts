@@ -1,0 +1,268 @@
+// Shared helpers for the sponsor generation scripts (gen-voice, gen-sfx, gen-images, gen-models).
+// They run on your own computer, ahead of time. Keys come from environment variables only, are
+// never written anywhere and never printed in full; what each run made is recorded in
+// sponsor-log/<tool>.json for SPONSOR_USAGE.md.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+
+export const ROOT = path.resolve(import.meta.dirname, '..', '..');
+export const PUBLIC = path.join(ROOT, 'public');
+export const LOG_DIR = path.join(ROOT, 'sponsor-log');
+
+export interface Args { dryRun: boolean; force: boolean; only: Set<string> | null; flags: Set<string>; values: Map<string, string> }
+
+/** --dry-run, --force, --only a,b and any other --flag or --name value. */
+export function parseArgs(argv = process.argv.slice(2)): Args {
+  const flags = new Set<string>(), values = new Map<string, string>();
+  let only: Set<string> | null = null;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (!a.startsWith('--')) continue;
+    const name = a.slice(2);
+    const next = argv[i + 1];
+    if (name === 'only' && next) { only = new Set(next.split(',').map((s) => s.trim()).filter(Boolean)); i++; continue; }
+    if (next !== undefined && !next.startsWith('--') && ['model', 'concurrency', 'out'].includes(name)) { values.set(name, next); i++; continue; }
+    flags.add(name);
+  }
+  return { dryRun: flags.has('dry-run'), force: flags.has('force'), only, flags, values };
+}
+
+/** The key from the environment, or a clear message and exit. */
+export function requireKey(names: string[], what: string): string {
+  for (const n of names) {
+    const v = process.env[n]?.trim();
+    if (v) {
+      secrets.push(v);
+      console.log(`Using ${n} (${mask(v)}).`);
+      return v;
+    }
+  }
+  const ev = process.env.npm_lifecycle_event;
+  const script = ev?.startsWith('gen:') ? ev : `gen:${path.basename(process.argv[1] ?? '').replace(/^gen-|\.ts$/g, '')}`;
+  console.error(`\nNo ${what} key found. Set it in your terminal for this one command, for example:\n\n  ${names[0]}=your-key npm run ${script}\n\nThe key is only read from the environment; it is never saved or put in the build.\nTo see what would be made without a key: npm run ${script} -- --dry-run\n`);
+  process.exit(1);
+}
+
+export const mask = (k: string) => (k.length <= 8 ? '****' : `${k.slice(0, 3)}…${k.slice(-2)}`);
+
+// Keys this run has read, so nothing printed can ever contain one.
+const secrets: string[] = [];
+export function scrub(s: string): string {
+  for (const k of secrets) s = s.split(k).join('[key]');
+  return s;
+}
+
+export const sha1 = (s: string) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 16);
+
+export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export class ApiError extends Error {
+  constructor(public status: number, public body: string, message: string) { super(message); }
+}
+
+/** Plain-language advice for an HTTP status from an AI service. */
+export function explain(status: number, service: string): string {
+  if (status === 401) return `${service} refused the key (401). Check that it is copied in full and still active.`;
+  if (status === 402) return `${service} says the account is out of credits or this needs a paid plan (402).`;
+  if (status === 403) return `${service} says this key or plan can't use this feature (403).`;
+  if (status === 404) return `${service} couldn't find that (404): a model, voice or task id may be wrong or retired.`;
+  if (status === 422 || status === 400) return `${service} rejected the request (${status}); the details below say which field.`;
+  if (status === 429) return `${service} is rate limiting or the quota is used up (429).`;
+  return `${service} answered ${status}.`;
+}
+
+/**
+ * fetch with retries on network errors, 429 and 5xx (with backoff); other errors throw an
+ * ApiError carrying the body, so callers can show what the service said.
+ */
+export async function request(url: string, init: RequestInit & { service: string; tries?: number; timeoutMs?: number }): Promise<Response> {
+  const tries = init.tries ?? 4;
+  let lastErr: unknown = null;
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), init.timeoutMs ?? 180_000);
+    try {
+      const res = await fetch(url, { ...init, signal: ctl.signal });
+      clearTimeout(timer);
+      if (res.ok) return res;
+      const body = await res.text().catch(() => '');
+      const retryable = res.status === 429 || res.status >= 500;
+      if (retryable && attempt < tries) {
+        const wait = Number(res.headers.get('retry-after')) * 1000 || 2000 * 2 ** attempt;
+        console.log(`  ${init.service} answered ${res.status}; trying again in ${Math.round(wait / 1000)} s…`);
+        await sleep(wait);
+        continue;
+      }
+      throw new ApiError(res.status, scrub(body), explain(res.status, init.service));
+    } catch (e) {
+      clearTimeout(timer);
+      if (e instanceof ApiError) throw e;
+      lastErr = e;
+      if (attempt < tries) {
+        console.log(`  Network problem (${scrub((e as Error).message)}); trying again…`);
+        await sleep(2000 * 2 ** attempt);
+      }
+    }
+  }
+  throw new Error(scrub(`Couldn't reach ${init.service}: ${(lastErr as Error)?.message ?? lastErr}`));
+}
+
+/** Show an ApiError's own words (trimmed), without anything that could echo a key. */
+export function report(e: unknown) {
+  if (e instanceof ApiError) {
+    console.error(`  ${e.message}`);
+    if (e.body) console.error(`  The service said: ${scrub(e.body).replace(/\s+/g, ' ').slice(0, 400)}`);
+  } else console.error(`  ${scrub(String((e as Error)?.message ?? e))}`);
+}
+
+// ---------- the log of what was made ----------
+
+export interface LogEntry { [k: string]: unknown; hash: string; file: string; bytes: number; date: string }
+export interface ToolLog { tool: string; service: string; updated: string; items: Record<string, LogEntry> }
+
+export function readLog(tool: string, service: string): ToolLog {
+  const p = path.join(LOG_DIR, `${tool}.json`);
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8')) as ToolLog;
+  } catch {
+    return { tool, service, updated: '', items: {} };
+  }
+}
+
+export function writeLog(log: ToolLog) {
+  fs.mkdirSync(LOG_DIR, { recursive: true });
+  log.updated = new Date().toISOString();
+  const sorted = Object.fromEntries(Object.entries(log.items).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(path.join(LOG_DIR, `${log.tool}.json`), JSON.stringify({ ...log, items: sorted }, null, 2) + '\n');
+}
+
+/** Write a file into public/, creating folders; returns its size. */
+export function writePublic(rel: string, data: Uint8Array | string): number {
+  const p = path.join(PUBLIC, rel);
+  fs.mkdirSync(path.dirname(p), { recursive: true });
+  fs.writeFileSync(p, data);
+  return fs.statSync(p).size;
+}
+
+export const existsPublic = (rel: string) => fs.existsSync(path.join(PUBLIC, rel));
+
+/** Run tasks with a little concurrency; stops starting new ones after a fatal error. */
+export async function pool<T>(items: T[], n: number, fn: (item: T, i: number) => Promise<void>) {
+  let next = 0, fatal: unknown = null;
+  const worker = async () => {
+    while (next < items.length && !fatal) {
+      const i = next++;
+      try { await fn(items[i], i); } catch (e) { fatal = e; }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, n) }, worker));
+  if (fatal) throw fatal;
+}
+
+export const kb = (n: number) => (n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+// ---------- file types ----------
+
+export function audioType(b: Uint8Array): 'mp3' | 'wav' | 'ogg' | 'flac' | null {
+  const s = String.fromCharCode(...b.subarray(0, 4));
+  if (s.startsWith('ID3') || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0)) return 'mp3';
+  if (s === 'RIFF') return 'wav';
+  if (s === 'OggS') return 'ogg';
+  if (s === 'fLaC') return 'flac';
+  return null;
+}
+
+export function imageType(b: Uint8Array): 'jpg' | 'png' | 'webp' | null {
+  if (b[0] === 0xff && b[1] === 0xd8) return 'jpg';
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'png';
+  if (String.fromCharCode(...b.subarray(0, 4)) === 'RIFF' && String.fromCharCode(...b.subarray(8, 12)) === 'WEBP') return 'webp';
+  return null;
+}
+
+/** A small JSON map in public/ (id → file) that the game reads before fetching any of the files. */
+export function updateIndex(rel: string, id: string, file: string | null) {
+  let map: Record<string, string> = {};
+  try { map = JSON.parse(fs.readFileSync(path.join(PUBLIC, rel), 'utf8')); } catch { /* new */ }
+  if (file) map[id] = file; else delete map[id];
+  const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
+  writePublic(rel, JSON.stringify(sorted, null, 2) + '\n');
+}
+
+// ---------- the shared job runner (sfx, music, images, models) ----------
+
+export interface Job {
+  id: string;
+  /** where it goes in public/, without the extension */
+  base: string;
+  /** everything that decides the result: a change remakes it */
+  spec: Record<string, unknown>;
+  /** one line for the dry run */
+  label: string;
+  /** rough cost in the service's own unit, for the dry run's total */
+  cost?: number;
+}
+
+export interface Made { data: Uint8Array; ext: string; meta?: Record<string, unknown> }
+
+const EXTS = ['mp3', 'wav', 'ogg', 'flac', 'jpg', 'png', 'webp', 'glb'];
+
+export async function runJobs<J extends Job>(o: {
+  tool: string; service: string; jobs: J[]; args: Args; concurrency: number; costUnit: string;
+  make: (job: J) => Promise<Made>;
+  saved?: (job: J, file: string) => void;
+}) {
+  const log = readLog(o.tool, o.service);
+  const jobs = o.jobs.filter((j) => !o.args.only || o.args.only.has(j.id));
+  const existing = (j: J) => EXTS.map((e) => `${j.base}.${e}`).find((f) => existsPublic(f));
+  const state = (j: J): 'make' | 'same' | 'outside' => {
+    if (o.args.force) return 'make';
+    const e = log.items[j.id];
+    if (e && existsPublic(e.file)) return e.hash === sha1(JSON.stringify(j.spec)) ? 'same' : 'make';
+    return existing(j) && !e ? 'outside' : 'make';
+  };
+
+  if (o.args.dryRun) {
+    let cost = 0, n = 0;
+    console.log(`\n${o.service}: ${jobs.length} ${o.tool} items\n`);
+    for (const j of jobs) {
+      const s = state(j);
+      if (s === 'make') { cost += j.cost ?? 0; n++; }
+      console.log(`  ${s === 'make' ? '+' : '='} ${j.id.padEnd(22)} ${j.label}${s === 'outside' ? '  (a file is already there; kept)' : ''}`);
+    }
+    console.log(`\nWould make ${n} of ${jobs.length}${cost ? `, about ${Math.round(cost)} ${o.costUnit}` : ''}.`);
+    console.log('Nothing was sent: this was a dry run. + means it would be made, = that it is already up to date.\n');
+    return;
+  }
+
+  let made = 0, kept = 0, bytes = 0;
+  await pool(jobs, o.concurrency, async (j) => {
+    const s = state(j);
+    if (s !== 'make') {
+      if (s === 'outside') console.log(`  ${j.id}: keeping the file already in public/ (not made by this script; --force replaces it)`);
+      kept++;
+      return;
+    }
+    console.log(`  ${j.id}: asking ${o.service}…`);
+    const r = await o.make(j);
+    const file = `${j.base}.${r.ext}`;
+    const old = existing(j);
+    if (old && old !== file) fs.rmSync(path.join(PUBLIC, old));
+    const size = writePublic(file, r.data);
+    log.items[j.id] = { hash: sha1(JSON.stringify(j.spec)), file, bytes: size, date: new Date().toISOString(), ...j.spec, ...r.meta };
+    writeLog(log);
+    o.saved?.(j, file);
+    made++;
+    bytes += size;
+    console.log(`  ${j.id}: saved public/${file} (${kb(size)})`);
+  });
+  console.log(`\nMade ${made} (${kb(bytes)}), kept ${kept}. The log is sponsor-log/${o.tool}.json.`);
+}
+
+/** Download a result file the service hosts (short-lived links: fetch it at once). */
+export async function download(url: string, service: string): Promise<Uint8Array> {
+  if (!/^https:\/\//.test(url)) throw new Error(`${service} returned a link that isn't https: ${url.slice(0, 80)}`);
+  const res = await request(url, { service, timeoutMs: 300_000 });
+  return new Uint8Array(await res.arrayBuffer());
+}

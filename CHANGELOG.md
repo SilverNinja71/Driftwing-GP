@@ -1,0 +1,196 @@
+# Changelog
+
+What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
+
+## 5 December 2026
+
+### The finish, polished
+- **Brake lights come on as soon as you cross the line**, and stay on while the car slows to its spot, yours and the rivals'.
+- **Fast finishers change lanes calmly after the line.** The lane change now stretches out with speed (about 300 m to cross the road at 75 m/s), so cars no longer slide or leave skid marks moving over to their lane, and a fast car isn't sent across the road to the far lane at all.
+- **A fast finisher that catches a slower car brakes early and smoothly for it**, instead of stamping on the brakes at the last moment. When a car really does have to stop hard, it never locks its wheels.
+- A car that spins and crosses the line backwards now brakes to a stop and is set on its spot, instead of creeping into the barrier with full lock. A car shoved off the run-off is put back on its spot.
+- A car held back by a car beside it waits on the asphalt, never out on the verge.
+- **On the circuits, the cool-down lap gives way**: a finished car that comes up beside another eases off and moves over, instead of rubbing along it.
+- **The results screen shows your car.** On a wide screen the results sheet sits on the left and the camera frames your car on the right, so you can watch it pull up and the rivals stop behind it. The camera circling your car stays on your side of the walls and parapets.
+- **The finish replay doesn't linger on a parked car**: once the cars have stopped, the director cuts to a wide shot from above or circling the cars.
+- Tess's "P1 at sunset" line now plays only after a race that ends at sunset.
+- In Race the Sunset, the Route figure shows 100% once you've won, instead of stopping in the 80s.
+- Fixed: the bump fix above also changed how cars push each other while racing, so the same driving could end in a different time, place or medal than before (on Harbour Squall, a second place became fifth). Racing before the line is back to exactly how it was; the fix applies past the line, where the launches happened.
+
+## 4 December 2026
+
+### A clean finish on the open roads
+- **The road carries on past the finish line.** On Corniche Alta the coast road no longer ends 30 m after the line: it runs on 630 m, down to the shore and round a gentle bend along the water. On Greywater Pines the forest road runs on 650 m, curving left down through the trees. On Halvard Pass the road no longer stops at the edge of the col: it carries on 260 m between stone walls, across the gully and round to the left along the mountainside, so finished cars no longer drop off the col. The race itself is exactly the same length, with the finish line in the same place, so your best times and ghosts still count.
+- **Every car slows to a stop after the line, in a lane, one behind the other.** Yours and the rivals' cars ease off, brake smoothly with their brake lights on, and pull up on the road past the finish: the winner furthest down, each later finisher behind, in two lanes. No more rolling off the end of the road, and no more rivals reappearing on the road end again and again behind the results.
+- Cars that cross side by side split into the two lanes; a fast finisher that catches a slower one ahead eases off and follows it in. In Race the Sunset, when the sun sets before you reach the line, your car slows for the bends ahead and stops on the road.
+- **On the circuits your car does an easy-paced cool-down lap after the flag**, like the rivals, instead of braking to a stop by the wall on the racing line, where cars still racing used to run into it.
+- Fixed: after a bump, a car could be thrown hundreds of metres into the sky (seen after the finish on Halvard Pass, when a rival nudged your stopped car into the hillside). A bump after the line can no longer launch a car: the suspension there ignores being shoved, and limits how hard the ground can kick a car upward.
+
+### Halvard Pass
+- **A fifth route, up a mountain:** a 2.5 km hillclimb sprint from a forest bench at 242 m to a bare granite col at 411 m, under a snow-capped peak. It climbs 6.7% on average (12.3% at the steepest) through conifer woods, across the Flats above a small lake, Tarnside, and up the Wall, where the trees thin out among granite. Then it climbs a rock cleft, the Gap, goes round a hairpin loop (or over it, on the wing) and up two more hairpins, the last one round a granite chapel.
+- **The Gap:** its wing gate is flown uphill, 149 m across the mouth of the hairpin loop while the road goes 252 m round it, and saves 6–7 s. It comes up an 11% cleft out of a slow corner, so this gate opens from 72 km/h; every other gate still asks for 86 km/h. You start with the wing 40% charged, and the drifts on the Flats fill the rest.
+- **A drift zone:** on the Flats and the Rim (272–870 m), drift points count double. The chain multiplier and the wing meter fill just as they do anywhere else. A "Drift zone" banner and Tess announce it, and the mini-map marks it in magenta. No other route has one.
+- **Three events take the places of three others, so the season stays at 18.** Each swap is like for like, with the same rewards, and the sprint keeps its rivals:
+  - **Halvard Hillclimb** (Coast Cup, time attack) for Lighthouse Time Trial: one run against the clock and your ghost, in low cloud that lifts as you climb ("Low cloud" on its card). Medals at 2:05.0, 1:52.5 and 1:44.0, Zenith at 1:37.0.
+  - **Tarnside Drift** (Solmara Series) for Cape Wind Drift: medals at 4,000, 8,000 and 13,000 points, Zenith at 21,000, timed with the zone. They come from 49 runs of the test driver. The first run by a player on a keyboard, in a C car, which should land between silver and gold, hasn't been done yet, so they may still move.
+  - **First Light over Halvard** (Grand Prix sprint) for First Light: from the dark under the pines to sunrise at the col. Zenith is a win under 1:30.5.
+- **The season keeps time:** each championship now runs through the day in order, from dawn or morning to an evening or midnight finale. The Drive button and **Next event** follow the new order:
+  - **Coast Cup:** Dawn Patrol, Lemon Grove Drift, Halvard Hillclimb, Harbour Wall, Greywater Storm, Coast Cup Final.
+  - **Solmara Series:** Quayside Hot Lap, Harbour Squall, Tarnside Drift, Race the Sunset, Moonlit Corniche.
+  - **Grand Prix:** First Light over Halvard, Storm over the Cape, Golden Pines, Last Light at Gull Point, Lanterns of Porto Lume, The Driftwing Grand Prix.
+- **Radio:** Tess and the rivals have 28 new lines for Halvard, so nobody up there talks about coves or the sunset. An event's own lines come first, then the route's, then the usual ones. They show as subtitles until the voices are made.
+- **The mountain:** conifer woods up to a treeline at 380–470 m, thinning out where the ground turns to granite; granite walls with red-and-white snow poles every 16 m from the Flats to the finish (279 of them); a granite chapel with a slate roof and a bell gable on the col; and Tarnside's water below the Rim. It sounds like Greywater's forest (wind in the trees), and has its own career card: the peak's snow, a tarn, the hairpins and the chapel.
+- The three coast routes look and play exactly as before, apart from the fixes below. On Greywater, only far-off scenery and ground colour change, 570 m or more from the road, where its forest meets the mountains.
+- Fixed: a car's wings stayed out from its first glide to the finish, on every route (and in replays and ghosts). They fold away once it lands.
+- Fixed: the steel arm over every wing gate ran along the road, crossing its sign, instead of reaching from the pylon across the kicker lane. It holds the sign up now.
+- Fixed: when the wing filled after a sprint's last gate (or a circuit's, on the last lap), Tess still sent you to the next gate and the gate tip showed. Both now wait for a gate that's still ahead.
+- Fixed: with a low sun behind it, every car's tail (and, more faintly, its nose) showed fine vertical streaks, on every route: the paint's metallic flakes were stretched into lines across those panels. The flakes fade out there now and stay as they were on the rest of the body.
+
+**If you played before:**
+- Medals on the three retired events still count towards opening the Solmara Series (4 medals) and the Grand Prix (9), until you win a medal on the event that took their place. So no championship locks again, and no medal counts twice. A locked championship says how many of yours come from retired events: "Earn 9 medals to enter (you have 8, 1 from retired events)".
+- The **Medals** tally counts this season's 18 events only, so the three new ones show as still to win. The Drive button takes you to the first open event without a medal, which may now be on Halvard.
+- Best times and ghosts on the retired events stay saved in your browser, out of sight. The new events start with no time and no ghost. Nothing in your save is rewritten.
+- Standings count this season's races, so an old First Light result drops out of the Grand Prix table. A Grand Prix champion keeps the title and its banner, and the title bonus is never paid twice.
+
+### Faster on Medium, same picture
+The busiest frames on Medium drew about 740 things one by one (each is a "draw call", and each costs time on a laptop's processor). Now the busiest draws about 390: the start of every route, with the whole grid in view, is 40–50% lighter. The picture looks the same: pixel-for-pixel screenshot checks found differences only on distant tree tops and a few far-off specks.
+
+What changed:
+- **Cars:** each car is drawn in 20 calls instead of about 50, by joining the small fixed parts that share a look into one piece and drawing each wheel in one go. The shapes and colours are exactly the same.
+- **Trees:** trees more than about 390 m away (on Medium) use the simpler tree shape, when they're only a few pixels tall. Photo mode and the replay's long lenses keep the detailed trees, since they show them bigger.
+- **Tree shadows:** only the trees whose shadows can actually land near the car are drawn into the shadow map, instead of whole 160 m patches of forest. Tree shadow calls fall from about 30 to 3–4 per frame.
+- **Ground:** hidden "skirts" under the joins between ground tiles are gone where the tiles meet exactly. They only showed far off, as faint sparkling dots along the joins, and those are gone too.
+- **Checkpoint flags and wing gates:** all of a route's flags are drawn in two calls instead of four per checkpoint.
+- **Sky reflections:** every second or so the game re-photographs the sky for the reflections on the cars and road. That used to happen in a single frame (a small hitch); now it's spread over the next frames and swapped in when complete. A sudden change of time of day (a restart, a replay skip) still updates at once.
+- The scene's depth is no longer copied every frame on Medium, where nothing reads it.
+- Fixed: the start lights turned red again about three seconds after GO and stayed red for the rest of the race. They go dark now, as intended.
+- Fixed: on High and Ultra, the back of each checkpoint flag showed a faint imprint of the trees behind it (the shading that darkens corners was reading the scene behind the flag). Both sides of a flag now look as they do on Medium.
+
+### Frame-rate readout
+- **Settings → Graphics → Show frame rate** puts a small readout at the top of the screen: frames per second, the average and slowest frame time, the quality preset and the size the game is rendering at (dynamic resolution lowers it when the frame rate drops). Adding `?fps` to the address turns it on too. Off by default.
+
+### Controller in the menus
+- Every menu now works with a controller: the d-pad or left stick moves to the nearest button that way, A chooses, B goes back (or resumes from the pause menu), the bumpers change tab and the right stick scrolls. A focused slider takes left and right. Pushing straight back returns to where you came from.
+- Once you use a controller, the title's help line, the race tips and the pause menu name its buttons ("Hold **A** to drift") instead of keys. The tips also follow your own key bindings now, not the defaults.
+- The A that presses Drive or Resume doesn't pull the handbrake as the race starts; it counts again once let go. The d-pad no longer opens photo mode from the pause menu while you're moving round it.
+- Rewind's main key is Q (Backspace still works).
+
+### Greywater Pines
+- **A new route inland:** a 3.7 km sprint up through the pine forest above the coast, over a crest and back down through two hairpins stacked in a Z.
+- **The gorge:** a river cuts a deep slot through the forest, 45 m down to dark water. The road swings round its head; the wing gate glides straight across.
+- **Two new events,** so the season has 18: **Greywater Storm** in the Coast Cup (a rainstorm rolls over the hills mid-race and clears before the finish) and **Golden Pines** in the Grand Prix (low evening sun through the trunks).
+- The gorge comes early and only once, so everyone starts Greywater with a half-charged wing: a couple of good drifts on the climb fill it.
+- The forest sounds like a forest: wind moving through the pines instead of surf. It has its own painted event card too.
+- Fixed: where a glide lands, the barrier has a gap to let it in, and a car sliding wide on the ground could drop off the road through it (on every route). At Greywater a rival could fall into the gorge, respawn before it and do the same again, forever. The gap now holds cars on the ground; only a glide comes in through it.
+- Inland rock is grey granite instead of the coast's pale limestone. The ground's triangles now follow ridges and cut edges, so cliff tops and road cuttings no longer zig-zag.
+
+### The first minute
+- **Title shot:** the title camera used to circle your car on the grid, so the rival parked beside you kept filling the screen, and the gantry's sign ended up behind the logo. Now it holds a slow sweep across your car's front quarter, from its open side, with the grid in the background.
+- **Drive:** the camera swings round your car into the chase view, rising a little as it goes, instead of sliding in a straight line that could pass through the car.
+- **HUD:** long tips and radio lines wrap to fit between the side panels, so they no longer cover the position panel, the Driftwing meter or the mini-map on any screen shape. The mini-map's backing is a little darker, so the route stays readable over trees.
+
+### Start lights and harbour quays
+- **Start/finish gantry:** a steel gantry now spans the start line of every route, signed "Driftwing GP" and the route's name, with amber light strips on its legs. Sprints get a second one at the finish line.
+- **Start lights:** three pods hang under the start gantry. One more turns red on each beat of 3-2-1, all go green on GO, and they go dark two seconds into the race. Replays play them back with the race. The countdown number moved down the screen so it doesn't cover them.
+- **Porto Lume's quays:** the harbour now has a stone wall where it meets the land, with coping stones, paving, iron bollards and a pier head at each end. Lamp posts along it light warm pools on the paving after dark.
+
+### Trophy
+- A gold medal or better puts the winner's trophy on the results: a gold cup with wings for handles on a green marble base. When the build has the Meshy trophy model, that's the one shown.
+
+### Car details
+- Wing mirrors are rounded housings in the car's colour with a mirror glass, instead of black boxes. The Puffin's and Skua's roof scoops are painted too (they were black for the same reason).
+- Grilles are a diamond mesh instead of flat black, and every car wears a small chrome wing badge on its nose and tail.
+- Lamp housings and light strips no longer look torn where the nose turns into the bonnet.
+- Racing stripes now run on down the nose and tail instead of smearing across them.
+- After sunset the road reflects a little more light up onto the cars, so their lower halves aren't quite so black.
+
+### Wing gates on every circuit
+Until now only the Corniche Alta had wing gates, so 11 of the 16 events gave the wing nothing to do. Now every route has one:
+- **Porto Lume:** the harbour now opens onto the bay. The waterfront road swings round its quays, and the gate jumps the harbour mouth over the moored boats. The start line moved to the town road, away from the first corner.
+- **Gull Point:** a cove cuts into the headland. The coast road swings inland round it, and the gate glides across its mouth with the lighthouse dead ahead.
+- A glide saves about 4 s at Porto Lume and about 7 s at Gull Point; the roads round are slow, technical sections.
+- Laps are longer, so medal targets for these events were timed again, and the Driftwing Grand Prix is now four laps (a little over four minutes).
+- Best times and ghosts from the old layouts are set aside (medals, money and cars are kept).
+- Fixed: the "Driftwing" banner and the wing-deploy sound never played when you glided. The race reported the glide one step too late, and the report was cleared before anything read it.
+
+### Three new cars and smarter rivals
+- **Kittiwake** (Street): a featherweight rear-drive roadster. **Skua** (Sport): a cab-forward track car with a V10 and a big wing. **Petrel** (Hyper): an electric hypercar with one gear and full pull from a standstill. The garage now has eight cars, two in each class.
+- The Petrel sounds like a motor, not an engine: a whine that climbs with speed, a low hum and inverter hiss, and no backfires. Its gauge shows **D**.
+- Rivals race in your class: bring a hatchback and they bring hatchbacks. Each rival keeps their own car when it fits, else their favourite that does, so a grid still mixes both cars of the class.
+- Rivals drift: some flick the car sideways into tight corners (Dario and Pia most, Mags hardly ever), with smoke and skid marks.
+- Rivals glide: drifting charges their own wing, and a charged rival can use a wing gate. A ramp never rises in front of you when you can't glide, and one gate serves one rival at a time.
+  - **Easy:** rivals never glide.
+  - **Normal:** only a rival well behind you glides, which brings it back into the race.
+  - **Hard:** any rival may, leaders too.
+- The autopilot used for automated playtests now drifts and glides too, so those tests cover the wing as well.
+
+### Tyre effects
+- Sliding and spinning tyres leave skid marks and smoke; grass and gravel throw up dust; scraping a wall throws sparks. Every car does it, and the smoke takes the colour of the light.
+- They follow the 120 Hz physics, so they look the same at any frame rate.
+- Replays show each mark appear when the car made it, and puff the smoke again. A rewind takes back the marks from the future that never happened.
+- Lower quality presets make fewer puffs.
+
+### Fixes
+- The chain multiplier showed long decimals (×3.1100000000000003); it now shows one (×3.1).
+- Three shaders no longer rely on `smoothstep` with reversed edges, which some graphics drivers handle differently.
+
+### Replay
+- The whole race is recorded, every car, 20 times a second. **Replay** on the results plays it from the grid; **Watch replay** in the pause menu shows the last 20 seconds while the race waits.
+- **TV director:** it cuts between trackside cameras (planned so a tree, a flag or a hill never hides the car), chase, lead, helicopter, fly-around and onboard shots, and never misses a glide. You can also pick one kind of camera.
+- Trackside shots zoom like a real camera operator's, with a long lens's shallow focus.
+- Controls: play and pause, skip 5 s, scrub the timeline (glides, laps and the finish are marked), speeds from ¼× to 4×, and follow any car. A controller works too.
+- The engines play back at normal speed; other speeds are silent. Photo mode works from a replay.
+
+### Photo mode
+- **F**, or Photo mode in the pause menu or on the results, freezes the race and hands you the camera.
+- Controls: drag to swing around, right-drag to look around, the wheel to go closer, WASD and Q/E to move. A controller works too. The camera stays above the ground, outside the car and within 40 m of it.
+- Settings:
+  - **Camera:** field of view, tilt, time of day (the sky, light and reflections follow) and exposure.
+  - **Lens:** depth of field, focused on the car or by hand.
+  - **Look:** six filters, vignette, frames (16:9, cinema, square and 4:5), a thirds grid and an optional signature.
+- **Save photo** draws the frame again at least 1920 px wide and downloads it as a PNG.
+
+### Menus
+- **Career:** four championships, with route postcards, medal targets and standings scored 25-18-15-12-10-8-6-4-2-1. Winning a title pays a bonus. Championships open as you earn medals.
+- **Garage:** buy cars and fit upgrades (engine, tyres, suspension, weight). Tune tyre pressure, brake balance and the differential, and paint liveries. The car turns on a turntable beside the panel.
+- **Settings:** graphics, audio, driving aids and key remapping. Every change applies at once and is saved.
+- **Credits:** the same as CREDITS.md.
+
+### World and season
+- Trackside landmarks: a lighthouse with a night beam, a chapel, windmills, boats, market stalls, café tables, beach umbrellas and billboards for five invented brands.
+- 18 events in 4 championships: sprint, circuit, time attack, drift and race the sunset.
+
+### Sponsor tools
+- Scripts make the ElevenLabs voices, sounds and music, the fal.ai pictures and the Meshy props ahead of time. Each one has a dry run, logs what it makes, and reads its key from an environment variable only.
+- SPONSOR_USAGE.md lists what each tool makes and where the game uses it.
+
+### Look
+- An art-directed day cycle with the sun setting ahead over the sea.
+- Scenery placed by biome: stone pines, cypresses, olives, scrub and boulders.
+- ACES tone mapping and contact shadows under the cars.
+
+### Playable slice
+- Title → Drive → racing.
+- The race:
+  - car physics at 120 Hz;
+  - AI rivals;
+  - Driftwing gates and glides;
+  - rewind, ghosts, splits and medals.
+- HUD and the results sheet, synthesised engine and tyre audio, and team radio subtitles.
+- Quality presets chosen by a short benchmark, with dynamic resolution.
+
+### Checks
+- `npm run build` fails if:
+  - scenery stands too close to the road;
+  - the build holds anything shaped like an API key;
+  - the game loads from another website;
+  - the build is over its size budgets.
+- `scripts/playtest.mjs` plays the build offline in a muted headless browser. It checks:
+  - first frame, Drive, respawn, restart and pause;
+  - photo mode, the replay and window resizing;
+  - that no pop-ups open and no requests leave the machine.
+- 102 unit tests.
+
+## 3 December 2026
+
+- The repository was created. The plan (PLAN.md) and the first foundations followed.
