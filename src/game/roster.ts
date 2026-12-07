@@ -99,3 +99,14 @@ export function playerCar(owned: string[], current: string, classes: string[]): 
 
 /** Championship points by finishing position. */
 export const POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+
+/** The field a race fills to five: the event's own rivals, then the rest of the grid in this order. */
+const FIELD = ['mags', 'nyx', 'dario', 'celeste', 'rook', 'pia'];
+
+/** The five rivals of a race (solo events have none). */
+export function rivalsFor(def: { type: string; rivals: string[] }): string[] {
+  if (def.type !== 'sprint' && def.type !== 'circuit') return [];
+  const out = def.rivals.filter((id, i) => RIVAL_BY_ID[id] && def.rivals.indexOf(id) === i);
+  for (const id of FIELD) if (out.length < 5 && !out.includes(id)) out.push(id);
+  return out.slice(0, 5);
+}
