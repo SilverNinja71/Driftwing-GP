@@ -15,6 +15,9 @@ import { streetExtras } from './art/streets';
 import { atmosphereExtras } from './art/atmosphere';
 import { nightExtras } from './art/night';
 import { crowdExtras } from './art/crowd';
+import { bendsExtras } from './art/bends';
+import { parkedExtras } from './art/parked';
+import { boatExtras } from './art/boats';
 import { postcard } from './postcard';
 import { ART_OFF } from './trees';
 
@@ -35,6 +38,9 @@ export const art: CityArt = {
       ...atmosphereExtras(track, ctx),
       ...nightExtras(track, ctx),
       ...crowdExtras(track, ctx),
+      ...bendsExtras(track, ctx),
+      ...parkedExtras(track, ctx),
+      ...boatExtras(track, ctx),
     ];
   },
 };
