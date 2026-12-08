@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Track, BarrierKind, Theme } from './track';
+import type { CityKit } from '../cities/types';
 import { worldUniforms } from './terrainMesh';
 import { worldNormalGLSL } from '../render/shaderChunks';
 import { canvasTexture } from '../render/textures';
@@ -73,16 +74,29 @@ function mergedMesh(parts: THREE.BufferGeometry[], material: THREE.Material, nam
   return mesh;
 }
 
-function roadMaterial() {
+/** A city's road surface (CityKit.road) as the road shader's uniforms; absent, today's asphalt, lines and kerbs. */
+export function roadLook(r?: CityKit['road']) {
+  return {
+    uRoadColour: { value: r ? new THREE.Color(r.colour) : new THREE.Color().setRGB(0.078, 0.078, 0.082) },
+    uRoadLines: { value: r?.lines === false ? 0 : 1 },
+    uRoadKerbs: { value: r?.kerbs === false ? 0 : 1 },
+    uRoadRuts: { value: new THREE.Color(r?.ruts ?? 0) },
+    uRoadRutK: { value: r?.ruts ? 1 : 0 },
+    uRoadVerge: { value: r?.verge ? new THREE.Color(r.verge) : new THREE.Color().setRGB(0.3, 0.27, 0.23) },
+  };
+}
+
+function roadMaterial(look = roadLook()) {
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, worldUniforms, roadUniforms);
+    Object.assign(sh.uniforms, worldUniforms, roadUniforms, look);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec4 aRoad;\nvarying vec4 vRoad;\nvarying vec3 vWPos;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRoad = aRoad;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D uNoise; uniform sampler2D uDetail; uniform float uWet; uniform float uLights; uniform float uLampSpacing;
+uniform vec3 uRoadColour; uniform float uRoadLines; uniform float uRoadKerbs; uniform vec3 uRoadRuts; uniform float uRoadRutK; uniform vec3 uRoadVerge;
 varying vec4 vRoad; varying vec3 vWPos;
 float dwPuddle; float dwPaint;
 ${worldNormalGLSL}`)
@@ -91,21 +105,23 @@ ${worldNormalGLSL}`)
   float alat = abs(lat);
   vec4 rn1 = texture2D(uNoise, vWPos.xz * 0.045);
   vec4 rn2 = texture2D(uNoise, vWPos.xz * 0.55);
-  vec3 asphalt = vec3(0.078, 0.078, 0.082) * (0.84 + rn1.r * 0.26 + rn2.a * 0.1);
+  vec3 asphalt = uRoadColour * (0.84 + rn1.r * 0.26 + rn2.a * 0.1);
   float patchK = smoothstep(0.63, 0.67, texture2D(uNoise, vWPos.xz * 0.011).g);
   asphalt = mix(asphalt, asphalt * 0.72, patchK);
   // polished racing groove
   float groove = exp(-pow((lat - sign(lat) * hw * 0.45) / (hw * 0.25), 2.0)) * 0.12;
   asphalt *= 1.0 - groove;
   vec3 rc = asphalt;
+  // wheel ruts: two darker tracks per lane (only when the city asks for them)
+  if (uRoadRutK > 0.0) rc = mix(rc, uRoadRuts * (0.84 + rn1.r * 0.26 + rn2.a * 0.1), exp(-pow((abs(alat - hw * 0.5) - 0.85) / 0.3, 2.0)) * 0.85);
   float sh = smoothstep(hw + 0.05, hw + 0.4, alat);
-  vec3 gravel = vec3(0.30, 0.27, 0.23) * (0.7 + rn2.r * 0.6);
+  vec3 gravel = uRoadVerge * (0.7 + rn2.r * 0.6);
   rc = mix(rc, gravel, sh);
   float edgeLine = smoothstep(hw - 0.78, hw - 0.66, alat) * (1.0 - smoothstep(hw - 0.42, hw - 0.3, alat));
   float dash = step(0.45, fract(dist / 10.0));
   float centre = (1.0 - smoothstep(0.1, 0.18, alat)) * dash;
-  float curbZone = smoothstep(hw - 1.25, hw - 1.1, alat) * (1.0 - smoothstep(hw + 0.25, hw + 0.4, alat)) * curb;
-  dwPaint = max(edgeLine, centre) * (1.0 - curbZone);
+  float curbZone = smoothstep(hw - 1.25, hw - 1.1, alat) * (1.0 - smoothstep(hw + 0.25, hw + 0.4, alat)) * curb * uRoadKerbs;
+  dwPaint = max(edgeLine, centre) * (1.0 - curbZone) * uRoadLines;
   float wear = 0.75 + 0.25 * rn2.g;
   rc = mix(rc, vec3(0.86, 0.85, 0.8) * wear, dwPaint * 0.92);
   float stripe = step(0.5, fract(dist / 3.2));
@@ -246,7 +262,7 @@ export function buildRoad(track: Track): RoadBuild {
   geo.setIndex(idx);
   geo.computeVertexNormals();
   geo.computeBoundingSphere();
-  const rmat = roadMaterial();
+  const rmat = roadMaterial(roadLook(cityOf(track.def.city).kit.road));
   materials.push(rmat);
   const roadMesh = new THREE.Mesh(geo, rmat);
   roadMesh.receiveShadow = true;

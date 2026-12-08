@@ -20,3 +20,20 @@ and `tests/cities/wildwest-engine.test.ts` check the defaults and the plumbing.
 - **Fallback if removed:** delete the city's `terrain` field and set `ROCK_MIX` back to 0.45 in
   `land.ts`: `ground()` pre-compensates the rock colours (§5.3), and the cliff skirts (§11.3) keep
   their true colours.
+
+## E2: the road surface
+
+- **Files:** `src/cities/types.ts` (`CityKit.road?: { colour: string; lines?: boolean; kerbs?: boolean; ruts?: string; verge?: string }`),
+  `src/world/roadMesh.ts` (`roadLook()`, six road-shader uniforms; `buildRoad` reads the city's `kit.road`).
+- **What:** `uRoadColour` replaces the asphalt base `vec3(0.078, 0.078, 0.082)`; `uRoadLines`
+  multiplies the edge and centre paint; `uRoadKerbs` multiplies the red-and-white kerb zone on
+  tight corners; `uRoadVerge` replaces the shoulder gravel `vec3(0.30, 0.27, 0.23)`; `uRoadRuts`
+  with `uRoadRutK` paints two darker wheel tracks per lane (0.85 m either side of the lane's
+  middle), behind an `if` on the uniform so the default path skips it.
+- **Why:** a dirt road for the Wild West (LAYOUT 6.8, ATMOSPHERE W10). The road-dress ribbon
+  above the road was withdrawn (CITY.md D12, §11.12): it would fight the skid marks, the wet
+  sheen and the kerbs, and still leave the white lines showing.
+- **Default:** asphalt and gravel at the old constants, lines 1, kerbs 1, ruts off (`uRoadRutK` 0).
+- **Here:** `{ colour: '#a8835a', lines: false, kerbs: false, ruts: '#8a6a46', verge: '#b89668' }`.
+- **Fallback if removed:** none needed: delete the city's `kit.road`, and the road stays asphalt
+  with white lines and kerbs (CITY.md §18, open risk 2).
