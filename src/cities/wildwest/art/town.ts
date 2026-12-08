@@ -70,10 +70,24 @@ export function building(s: StreetBuilding, lod: number, seed: number, extra = f
   const H = s.floors.reduce((a, b) => a + b, 0);
   const hw = s.w / 2;
   const wall = cell(s.wall), trim = cell(s.trim), roof = cell(s.roof);
-  let k = 0;
-  const litWin = () => townHash(seed, k++) < s.lit;
-  const win = (geo: THREE.BufferGeometry, shop: boolean) => {
-    const on = litWin();
+  // Each window is lit by its own hash of (seed, floor, bay, wall: 0 the front, 1 and 2 the side walls),
+  // so the same windows glow at every LOD. A front with no lit street window lights the one by the door.
+  const doorBay = s.bays % 2 ? (s.bays - 1) / 2 : s.bays / 2 - 1;
+  const isDoorBay = (b: number) => (s.bays % 2 ? b === doorBay : b === doorBay || b === doorBay + 1);
+  const hashLit = (f: number, b: number, wall: number) => townHash(seed * 7.31 + f * 1.93 + wall * 0.57, b * 3.17 + wall * 11.3 + f * 0.71) < s.lit;
+  let byDoor = -1;
+  {
+    let best = Infinity, any = false;
+    for (let b = 0; b < s.bays; b++) {
+      if (isDoorBay(b)) continue;
+      if (hashLit(0, b, 0)) any = true;
+      const d = Math.min(Math.abs(b - doorBay), Math.abs(b - doorBay - (s.bays % 2 ? 0 : 1)));
+      if (d < best) { best = d; byDoor = b; }
+    }
+    if (any) byDoor = -1;
+  }
+  const win = (geo: THREE.BufferGeometry, shop: boolean, f: number, b: number, wall: number) => {
+    const on = hashLit(f, b, wall) || (f === 0 && wall === 0 && b === byDoor);
     m.add(geo, shop ? 'F14' : 'F15', on ? { glow: shop ? WINDOW_GLOW : LACE_GLOW } : {});
   };
   if (s.shape === 'gable') {
@@ -149,7 +163,7 @@ export function building(s: StreetBuilding, lod: number, seed: number, extra = f
     if (f > 0) m.add(box(0.16, 0.25, s.w, 0.06, y, 0), trim, T2);
     for (let b = 0; b < bays; b++) {
       const z = -hw + (s.w / bays) * (b + 0.5);
-      const isDoor = f === 0 && (bays % 2 ? b === (bays - 1) / 2 : b === bays / 2 - 1 || b === bays / 2);
+      const isDoor = f === 0 && isDoorBay(b);
       if (f === 0) {
         if (isDoor && s.door === 'open') {
           // the forge: a dark opening with the glowing forge mouth inside (FORGE)
@@ -164,14 +178,14 @@ export function building(s: StreetBuilding, lod: number, seed: number, extra = f
           if (s.door === 'barn') { m.add(box(0.12, 0.2, dw, 0.08, dh / 2, z), trim, T2); m.add(beam(V(0.1, 0.2, z - dw / 2), V(0.1, dh - 0.2, z + dw / 2), 0.16), trim, T2); }
         } else if (s.shape !== 'gable') {
           const ww = Math.min(2.4, s.w / bays - 0.8), wh = Math.min(2.4, fh - 1.4);
-          win(box(0.04, wh, ww, 0.02, 0.9 + wh / 2, z), true);
+          win(box(0.04, wh, ww, 0.02, 0.9 + wh / 2, z), true, f, b, 0);
           if (lod === 0) { m.add(box(0.12, 0.12, ww + 0.2, 0.06, 0.9, z), trim, T2); m.add(box(0.12, 0.12, ww + 0.2, 0.06, 0.9 + wh, z), trim, T2); }
         } else {
-          win(box(0.04, 1.4, 1.2, 0.02, 2.4, z), false);
+          win(box(0.04, 1.4, 1.2, 0.02, 2.4, z), false, f, b, 0);
         }
       } else {
         const ww = 1.05, wh = Math.min(1.9, fh - 1.4);
-        win(box(0.04, wh, ww, 0.02, y + 0.85 + wh / 2, z), false);
+        win(box(0.04, wh, ww, 0.02, y + 0.85 + wh / 2, z), false, f, b, 0);
         if (lod === 0) {
           m.add(box(0.12, 0.1, ww + 0.25, 0.06, y + 0.82, z), trim, T2);
           m.add(box(0.18, 0.28, ww + 0.45, 0.08, y + 0.85 + wh + 0.2, z), trim, T2);
@@ -181,7 +195,7 @@ export function building(s: StreetBuilding, lod: number, seed: number, extra = f
     // production additions on Medium (LANDMARKS 3.1): two windows per storey on each side wall
     if (lod === 0) for (const sz of [-1, 1]) for (const dx of [0.3, 0.7]) {
       const wy = f === 0 ? 1.0 : y + 0.85, wh = f === 0 ? Math.min(1.6, fh - 1.6) : Math.min(1.6, fh - 1.4);
-      win(box(1.0, wh, 0.04, -s.d * dx, wy + wh / 2, sz * (hw + 0.02)), false);
+      win(box(1.0, wh, 0.04, -s.d * dx, wy + wh / 2, sz * (hw + 0.02)), false, f, dx < 0.5 ? 0 : 1, sz < 0 ? 1 : 2);
     }
     y += fh;
   }

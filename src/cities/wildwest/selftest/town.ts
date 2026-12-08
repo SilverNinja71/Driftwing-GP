@@ -9,7 +9,7 @@ import { placeProps, type PropItem } from '../../../world/propsLayout';
 import { PROP_SIZE } from '../props';
 import { CELL_IDS, COPIES } from '../art/atlas';
 import { paintAtlas, PAINTED_CELLS, COPIED_CELLS } from '../art/atlasPaint';
-import { townModels, cowGeometry, cowMaterial, cowDepth, cattleMesh, cattleExtra, COW_NECK } from '../art/town';
+import { building, townModels, cowGeometry, cowMaterial, cowDepth, cattleMesh, cattleExtra, COW_NECK } from '../art/town';
 import { PRESETS } from '../../../render/quality';
 import type { Atmosphere } from '../../../render/tod';
 import { buildProps } from '../art/props';
@@ -28,7 +28,33 @@ const CEILING: Record<string, [number, number]> = { main: [28000, 9500], north: 
 const both = () => Object.values(tracks());
 const minGap = (x: number, z: number, r = 0) => Math.min(...both().map((t) => corridorGap(t, x, z, r)));
 
+/** The front's windows of one building at a level: centre (y, z) keys, and the lit ones. */
+function frontWindows(b: (typeof STREET)[number], lod: number, seed: number) {
+  const all = new Set<string>(), lit = new Set<string>(), litStreet = new Set<string>();
+  const box3 = new THREE.Box3(), c = new THREE.Vector3();
+  for (const p of building(b, lod, seed).parts) {
+    if (p.cell !== 'F14' && p.cell !== 'F15') continue;
+    box3.setFromBufferAttribute(p.geo.getAttribute('position') as THREE.BufferAttribute);
+    if (box3.min.x < -0.1 || box3.max.x > 0.1) continue; // a side wall's window
+    box3.getCenter(c);
+    const key = `${c.y.toFixed(2)},${c.z.toFixed(2)}`;
+    all.add(key);
+    if (p.glow[0] > 0) { lit.add(key); if (c.y < b.floors[0]) litStreet.add(key); }
+  }
+  return { all, lit, litStreet };
+}
+
 export const TESTS: [string, () => void][] = [
+  ['night windows: the same front windows glow at LOD0 and LOD1, and every front lights a street window', () => {
+    STREET.forEach((b, i) => {
+      const seed = 11 + i;
+      const w0 = frontWindows(b, 0, seed), w1 = frontWindows(b, 1, seed);
+      expect([...w1.all].sort(), `${b.id} windows`).toEqual([...w0.all].sort());
+      expect([...w1.lit].sort(), `${b.id} lit windows`).toEqual([...w0.lit].sort());
+      const street = [...w0.all].filter((k) => Number(k.split(',')[0]) < b.floors[0]);
+      if (street.length) expect(w0.litStreet.size, `${b.id}: a lit street window`).toBeGreaterThan(0);
+    });
+  }],
   ['each town zone is at or under its §9.3 ceiling on every preset, both routes', () => {
     for (const t of both()) for (const preset of [0, 1, 3]) {
       const m = townModels(t, preset);
