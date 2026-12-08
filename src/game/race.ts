@@ -116,9 +116,9 @@ const HOLD_INPUT: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: fal
 /** Drift points scored inside a route's drift zone count this many times over. */
 export const DRIFT_ZONE_MULT = 2;
 
-/** Rivals and wing gates: a rival may only start lining up for a gate when the player is
- *  further back than this (m), and gives the gate up if the player closes within RIVAL_YIELD
- *  of it, so a ramp never rises in front of a player who can't glide. */
+/** Rivals and wing gates: playerBlocks() is asked with RIVAL_CLEAR before a rival lines up for a
+ *  gate and with RIVAL_YIELD while it is lined up (the margins are there, judged against the
+ *  rival), so a ramp never rises in front of a player who can't glide. */
 const RIVAL_CLEAR = 320;
 const RIVAL_YIELD = 140;
 /** Seconds of racing that fill a rival's wing with no drifting at all. */
@@ -753,8 +753,25 @@ export class Race {
   private playerBlocks(gi: number, range: number) {
     if (this.gateLatched[gi] || this.player.finished) return false;
     const t = this.track;
-    const ahead = t.forward(this.player.car.index, t.gates[gi].launch) * t.ds;
-    return ahead >= 0 && ahead < range;
+    const car = this.player.car;
+    const ahead = t.forward(car.index, t.gates[gi].launch) * t.ds;
+    if (ahead < 0) return false;
+    // Judged against the rival, not the player's distance alone: the kicker only rises for a
+    // rival lined up within 90 m of the lip and drops as it launches, so a player who can't reach
+    // the kicker until a margin after the rival leaves it is never in the way, however slow and
+    // close behind the pack. RIVAL_CLEAR asks with a wider margin than RIVAL_YIELD, so a rival
+    // lined up doesn't give the gate straight back.
+    const spare = range === RIVAL_YIELD ? 1.5 : 3.5;
+    // seconds until the player could be on the kicker, as if at least 20 m/s
+    const reach = (ahead - GLIDE.kickLen) / Math.max(car.speed, 20);
+    const lined = this.racers.filter((r) => r.ai && r.gate === gi && !r.car.glideGate && !r.finished);
+    const rivals = lined.length ? lined : this.racers.filter((r) => r.ai && r.gate < 0 && !r.car.glideGate && !r.finished);
+    for (const r of rivals) {
+      const d = t.forward(r.car.index, t.gates[gi].launch) * t.ds;
+      if (d > 170) continue; // too far out to line up for it
+      if (reach < d / Math.max(r.car.speed, 10) + spare) return true;
+    }
+    return false;
   }
 
   /** A glide saves a rival several seconds. On Easy they never glide; on Normal only a

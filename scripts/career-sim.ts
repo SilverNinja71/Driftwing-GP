@@ -68,9 +68,24 @@ for (const d of drivers) {
   const l = later.filter((r) => r.driver === d).flatMap((r) => r.runs);
   const podium = (xs: typeof b) => `${xs.filter((x) => x.position <= 3).length}/${xs.length} podium, ${xs.filter((x) => x.position === 1).length} wins`;
   const mean = (xs: typeof b, f: (x: (typeof b)[number]) => number) => (xs.length ? xs.reduce((a, x) => a + f(x), 0) / xs.length : NaN);
-  console.log(`  ${d.padEnd(6)} races 1–3: ${podium(b)}, mean spread ${s(mean(b, (x) => x.spread))} s` +
-    (l.length ? ` | race 4 on: ${podium(l)}, mean spread ${s(mean(l, (x) => x.spread))} s` : ''));
+  const parts = [];
+  if (b.length) parts.push(`races 1–3: ${podium(b)}, mean spread ${s(mean(b, (x) => x.spread))} s`);
+  if (l.length) parts.push(`race 4 on: ${podium(l)}, mean spread ${s(mean(l, (x) => x.spread))} s`);
+  console.log(`  ${d.padEnd(6)} ${parts.join(' | ')}`);
 }
+// From race 4 on there is no band, so a weaker driver should never place ahead of a stronger one
+// on the same seed (the drivers are listed strongest first).
+const flips: string[] = [];
+for (const label of [...new Set(later.map((r) => r.label))]) {
+  const byDriver = drivers.map((d) => later.find((r) => r.label === label && r.driver === d)!);
+  for (let i = 1; i < byDriver.length; i++) {
+    const a = byDriver[i - 1], b = byDriver[i];
+    b.runs.forEach((x, j) => {
+      if (x.position < a.runs[j].position) flips.push(`${label} seed ${seeds[j]}: ${b.driver} P${x.position}, ${a.driver} P${a.runs[j].position}`);
+    });
+  }
+}
+console.log(`  weaker ahead of stronger, race 4 on: ${flips.length ? flips.join('; ') : 'never'}`);
 for (const r of later.filter((o) => o.driver === 'pilot' && o.careerIndex === 3)) {
   console.log(`  the pilot's margin, ${r.label}: ${r.runs.map((x) => `${(x.margin * 100).toFixed(1)} %`).join(', ')} (aim: about 2–4 %)`);
 }
