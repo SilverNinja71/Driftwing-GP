@@ -375,6 +375,7 @@ describe('P2 cave and Sky Gate', async () => {
     expect(T.coneAlpha(0)).toBe(0);
     expect(T.coneAlpha(20)).toBe(0);
     expect(T.coneAlpha(80)).toBe(1);
+    expect(T.coneAlpha(80, -80)).toBe(0); // from inside, looking out through the doorway
   });
 
   it('sees an opening from the road, and neither from the far side of the Cathedral S', () => {

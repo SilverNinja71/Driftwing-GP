@@ -54,10 +54,15 @@ another package or the integrator.
   `CARVE_ZONES` as `Track.computeCarve` does) minus a margin: 0.3 m in the bore, 4.5 m in the cathedral, easing to
   1.2 m in the exit passage. The terrain mesh's cells (3.9 m on Medium, 5.8 m on Low, inside `land.fine`) smear the
   trench's vertical walls inward by up to a cell; the margin keeps the vault's foot clear of that rock. So the
-  cathedral's half-width peaks at 43.5 m, not 47 + 2.2. Between s 3610 and 3620 E5 narrows the floor from 48 to
-  18 m, so the vault funnels into the exit passage there rather than over 50 m.
-- **The exit passage** blends its centre toward the arch's (2 m west of the road) as well as its size, so its last
-  ring meets the arch. The floor's clamp keeps its west side 1.2 m inside the trench (opening -15.6..+17 m).
+  cathedral's half-width peaks at 43.5 m, not 47 + 2.2. The clamp takes the narrowest floor within 6 m along the
+  road, since the cells smear along it too: E5 widens the floor from 11.5 to 48 m over s 3314-3324 and narrows it to
+  18 m over 3610-3620, so the vault flares out of the bore's end wall and funnels into the exit passage there
+  (the first shots showed the trench wall standing inside the shell as black spikes before this).
+- **The exit passage** blends its centre toward the arch's (2 m west of the road) as well as its size. With the
+  4.5 m margin it is 27 m wide at the mouth (13.5 m either side of the road; the arch's opening is 34 m), and the
+  mouth's ice cliff closes the gap between its last ring and the arch.
+- **The glow cone** is also faded by how far the camera stands outside the arch (0 inside, full from 15 m out):
+  with only 6.8's distance fade it hung as a pale veil in the doorway from 30-40 m inside the cave.
 - **The clamp test** keeps vertices 0.31 m over the carved ground and 1.51 m under the natural ground (a centimetre
   spare for float32 positions); the carved height is the engine's own `terrainHeight(x, z)`.
 - **Draws on Medium:** shell 2 (rock with the rope lights merged in; ice), lid 1 + its shadow, shafts 1, glow 1

@@ -830,7 +830,8 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       }
       const shimmer = 0.95 + 0.05 * Math.sin(time * 3.1) * Math.sin(time * 1.7 + 0.6);
       glowMat.m.color.setScalar((0.6 + atm.lights) * shimmer);
-      glowMat.uFade.value = coneAlpha(Math.hypot(c.x - ARCH.x, c.y - (ARCH.y + 11), c.z - ARCH.z));
+      const ax = c.x - ARCH.x, az = c.z - ARCH.z;
+      glowMat.uFade.value = coneAlpha(Math.hypot(ax, c.y - (ARCH.y + 11), az), -ax * Math.sin(ARCH.rot) - az * Math.cos(ARCH.rot));
     },
     setShadows(on) {
       lid.castShadow = on;

@@ -112,12 +112,10 @@ export function floorHalf(s: number): number {
 }
 
 /** How far inside the carved floor's edge the shell's foot stays. The terrain mesh's cells (3.9 m
- *  on Medium, 5.8 m on Low) smear the trench's vertical walls inward by up to a cell, so the
- *  cathedral's vault keeps 4.5 m clear of them; the bore and the exit passage are too narrow to. */
+ *  on Medium, 5.8 m on Low) smear the trench's vertical walls inward by up to a cell, so the vault
+ *  and the exit passage keep 4.5 m clear of them; the bore is too narrow to. */
 function floorMargin(s: number) {
-  if (s < BORE_END) return 0.3;
-  if (s < EXIT_FROM) return 4.5;
-  return 4.5 + (1.2 - 4.5) * smooth(EXIT_FROM, EXIT_FROM + 20, s);
+  return s < BORE_END ? 0.3 : 4.5;
 }
 
 /** The arch's centre across the road at the mouth (negative: left, i.e. west). */
@@ -340,10 +338,12 @@ export function openings() {
   };
 }
 
-/** The glow cone's strength by the camera's distance from the arch's centre (CITY.md 6.8): 0 within
- *  25 m, full past 60 m, so the chase camera never flies through a screen-filling additive layer. */
-export function coneAlpha(d: number): number {
-  return smooth(25, 60, d);
+/** The glow cone's strength by the camera's distance d from the arch's centre (CITY.md 6.8): 0 within
+ *  25 m, full past 60 m, so the chase camera never flies through a screen-filling additive layer.
+ *  `out` is how far the camera stands out of the mountain past the arch: from inside the cave the
+ *  cone would veil the doorway and the summit, so it shows only from 15 m outside. */
+export function coneAlpha(d: number, out = Infinity): number {
+  return smooth(25, 60, d) * smooth(0, 15, out);
 }
 
 // ---------------------------------------------------------------- replay cameras
