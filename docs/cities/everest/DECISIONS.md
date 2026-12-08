@@ -580,3 +580,37 @@ P5a (camp: `kits/camp.ts`, `art/camp.ts`).
   granite skin under the Sky Gate chase shot). The fixed-camera `sky-gate-glide.jpg` and its `p7.json` row are gone;
   `sky-gate-glide-chase.jpg` is the Sky Gate shot. All eight JPEG q80, 59-98 kB.
 - **BUILD-BRIEF 6's checks:** typecheck, vitest, check:world, build (size checks) and `playtest.mjs --quick` pass.
+
+### M3 final, on the engine-budget base (claude/city-everest 8099b96: 221e537 and fb43499)
+
+The cloud deck's shader compiles now (221e537) and the lead's engine-budget base (fb43499) cuts the engine's own
+frame, so everything above was measured again. `shots/m3-measure.json` holds this run; no row logged an error and
+the page console showed no shader warning (`Shader Error`, `WebGLProgram`) in any row of either build.
+
+| View (Medium unless named) | Whole frame | Everest's share | Cap | Japan's matching frame (same run) |
+|---|---|---|---|---|
+| Windhorse grid | 301 / 0.69 M | 43 / 113 k | 90 / 250 k | grid 258 / 0.75 M (+17 % draws) |
+| Base Camp grid | 256 / 0.35 M | 28 / 69 k | 90 / 250 k | grid 258 / 0.75 M |
+| Double Kicker | 127 / 0.41 M | 33 / 64 k | 90 / 250 k | garden 228 / 0.67 M |
+| Sky Gate (fixed camera) | 108 / 0.21 M | 27 / 85 k | 90 / 250 k | glide 91 / 0.29 M (+19 % draws) |
+| Cathedral S | 105 / 0.22 M | 25 / 84 k | 60 / 150 k | tunnel 94 / 0.41 M (+12 % draws) |
+| Roof Col finish | 88 / 0.13 M | 15 / 52 k | 90 / 250 k | finish 95 / 0.45 M |
+| Yak Bends Drift | 115 / 0.29 M | 31 / 78 k | 90 / 250 k | dusk 91 / 0.39 M (+26 % draws) |
+| Starlight on the Stairs | 111 / 0.27 M | 27 / 62 k | 90 / 250 k | night 88 / 0.25 M (+26 % draws, +8 % triangles) |
+| Base Camp grid, Low | 244 / 0.28 M | 25 / 39 k | 60 / 150 k | |
+| Base Camp grid, High | 432 / 0.76 M | 59 / 163 k | 120 / 400 k | |
+| Base Camp grid, Ultra | 439 / 0.91 M | 65 / 170 k | 150 / 550 k | |
+
+- Every share is well within its cap. Against Japan's same-run frames, five Everest frames are more than 5 % over in
+  draws. Not trimmed further: Yak's and Starlight's bare frames alone (84 and 84 draws) are within a few draws of
+  Japan's whole dusk and night (91, 88), and Everest's 27-31 draws there are now one draw per distinct object (a
+  tally of Yak's frame: the deck, snow, points, tarn, ice, four zone meshes, flags, five camp kits, three prop
+  batches; the scatter is down to a handful of draws on this base). Reaching +5 % would mean removing most of the
+  camp from the Yak view. The fixed differences are the engine's per-object cost, for the lead.
+- **Drive to racing** (playtest's check, both slots, alternating, best of 3): Japan 11.9 s, Base Camp Dawn 13.4 s
+  (1.13x), Windhorse Ascent 14.1 s (1.19x); all under 15 s. Load alone (click to race mode): 10.5 / 10.9 / 12.0 s
+  (1.04x, 1.14x). Shader programs once racing: Japan 38, Everest 44 (Base Camp 44-47); P2's cave materials now
+  share M_HIMAL's program. This machine's Japan time moved by 1-2 s between runs, so the ratios are rough.
+- **The 8 shots** were all taken again on this build (the cloud sea now shows in the Roof Col, Last Light and Sky
+  Gate chase shots), JPEG q80, up to 101 kB. BUILD-BRIEF 6: typecheck, vitest (445), check:world, build and
+  `playtest.mjs --quick` pass.

@@ -1,11 +1,11 @@
 {
- "note": "M3 final: plans/m3.json on dist and dist-bare (Everest rows), Japan views in the same dist run, claude/city-everest a70d8c8 plus P7.",
+ "note": "M3 final on claude/city-everest 8099b96 (engine-budget base fb43499, cloud deck shader 221e537): plans/m3.json on dist and dist-bare (Everest rows), Japan views in the same dist run. No row logged an error or a shader warning.",
  "dist": [
   {
    "name": "ev-grid-ascent-medium",
    "quality": "medium",
-   "calls": 352,
-   "triangles": 814009,
+   "calls": 301,
+   "triangles": 692452,
    "mode": "paused",
    "cam": [
     3,
@@ -13,16 +13,14 @@
     51
    ],
    "index": 7,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-grid-ascent-medium.png"
   },
   {
    "name": "ev-grid-dawn-medium",
    "quality": "medium",
-   "calls": 280,
-   "triangles": 436702,
+   "calls": 256,
+   "triangles": 351372,
    "mode": "paused",
    "cam": [
     200,
@@ -30,16 +28,14 @@
     -929
    ],
    "index": 1045,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-grid-dawn-medium.png"
   },
   {
    "name": "ev-double-kicker-medium",
    "quality": "medium",
-   "calls": 163,
-   "triangles": 516365,
+   "calls": 127,
+   "triangles": 410460,
    "mode": "paused",
    "cam": [
     197,
@@ -47,16 +43,14 @@
     -1175
    ],
    "index": 672,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-double-kicker-medium.png"
   },
   {
    "name": "ev-skygate-glide-medium",
    "quality": "medium",
-   "calls": 130,
-   "triangles": 371481,
+   "calls": 108,
+   "triangles": 206529,
    "mode": "paused",
    "cam": [
     183,
@@ -64,16 +58,14 @@
     -2789
    ],
    "index": 1804,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-skygate-glide-medium.png"
   },
   {
    "name": "ev-cathedral-medium",
    "quality": "medium",
-   "calls": 131,
-   "triangles": 365843,
+   "calls": 105,
+   "triangles": 219513,
    "mode": "paused",
    "cam": [
     169,
@@ -81,16 +73,14 @@
     -2707
    ],
    "index": 1747,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-cathedral-medium.png"
   },
   {
    "name": "ev-roofcol-finish-medium",
    "quality": "medium",
-   "calls": 104,
-   "triangles": 329003,
+   "calls": 88,
+   "triangles": 125528,
    "mode": "paused",
    "cam": [
     136,
@@ -98,16 +88,14 @@
     -3170
    ],
    "index": 2110,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-roofcol-finish-medium.png"
   },
   {
    "name": "ev-yak-drift-medium",
    "quality": "medium",
-   "calls": 148,
-   "triangles": 370603,
+   "calls": 115,
+   "triangles": 287787,
    "mode": "paused",
    "cam": [
     106,
@@ -115,16 +103,14 @@
     -612
    ],
    "index": 857,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-yak-drift-medium.png"
   },
   {
    "name": "ev-starlight-stairs-medium",
    "quality": "medium",
-   "calls": 149,
-   "triangles": 472377,
+   "calls": 111,
+   "triangles": 274616,
    "mode": "paused",
    "cam": [
     333,
@@ -132,16 +118,14 @@
     -2119
    ],
    "index": 1307,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-starlight-stairs-medium.png"
   },
   {
    "name": "ev-grid-dawn-low",
    "quality": "low",
-   "calls": 263,
-   "triangles": 351707,
+   "calls": 244,
+   "triangles": 280413,
    "mode": "paused",
    "cam": [
     200,
@@ -149,16 +133,14 @@
     -929
    ],
    "index": 1045,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif"
-   ],
+   "errors": [],
    "file": "ev-grid-dawn-low.png"
   },
   {
    "name": "ev-grid-dawn-high",
    "quality": "high",
-   "calls": 481,
-   "triangles": 958631,
+   "calls": 432,
+   "triangles": 764075,
    "mode": "paused",
    "cam": [
     200,
@@ -166,17 +148,14 @@
     -929
    ],
    "index": 1045,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif",
-    "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: void main() {\n  76:   // soft edges: an ellipse that thins out to the sides and the top, torn by drifting noise\n  77:   float edge = 1.0 - smoothstep(0.3, 1.0, length(vC * vec2(1.0, 1.25)));\n  78:   float n = texture2D(uNoise, vec2(vC.x * 0.35 + vPh + uTime * 0.004, vC.y * 0.2 + vPh * 1.7)).r;\n  79:   float a = vA * edge * smoothstep(0.25, 0.7, n);\n  80:   vec3 col = evHaze(mix(uShade, uLit, 0.65), vWP);"
-   ],
+   "errors": [],
    "file": "ev-grid-dawn-high.png"
   },
   {
    "name": "ev-grid-dawn-ultra",
    "quality": "ultra",
-   "calls": 491,
-   "triangles": 1133223,
+   "calls": 439,
+   "triangles": 914528,
    "mode": "paused",
    "cam": [
     200,
@@ -184,17 +163,14 @@
     -929
    ],
    "index": 1045,
-   "errors": [
-    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: float deckN(vec2 p) {\n  76:   float n = texture2D(uNoise, p * 0.0012).r * 0.6;\n  77:   float amp = 0.6;\n  78: #if OCTAVES > 1\n  79:   n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;\n  80: #endif",
-    "THREE.WebGLProgram: Shader Error 1282 - VALIDATE_STATUS false\n\nMaterial Name: \nMaterial Type: ShaderMaterial\n\nProgram Info Log: Fragment shader is not compiled.\n\nFRAGMENT\n\nERROR: 0:74: 'undefined' : syntax error\n\n  69:   vec2 a = normalize(d.xz + vec2(1e-5, 0.0));\n  70:   vec2 b = normalize(sunDir.xz + vec2(1e-5, 0.0));\n  71:   float w = clamp(dot(a, b) * 0.5 + 0.5, 0.0, 1.0);\n  72:   return w * w * w;\n  73: }\n> 74: undefined\n  75: void main() {\n  76:   // soft edges: an ellipse that thins out to the sides and the top, torn by drifting noise\n  77:   float edge = 1.0 - smoothstep(0.3, 1.0, length(vC * vec2(1.0, 1.25)));\n  78:   float n = texture2D(uNoise, vec2(vC.x * 0.35 + vPh + uTime * 0.004, vC.y * 0.2 + vPh * 1.7)).r;\n  79:   float a = vA * edge * smoothstep(0.25, 0.7, n);\n  80:   vec3 col = evHaze(mix(uShade, uLit, 0.65), vWP);"
-   ],
+   "errors": [],
    "file": "ev-grid-dawn-ultra.png"
   },
   {
    "name": "jp-grid-medium",
    "quality": "medium",
-   "calls": 363,
-   "triangles": 998287,
+   "calls": 258,
+   "triangles": 749187,
    "mode": "paused",
    "cam": [
     -532,
@@ -208,8 +184,8 @@
   {
    "name": "jp-tunnel-medium",
    "quality": "medium",
-   "calls": 151,
-   "triangles": 668931,
+   "calls": 94,
+   "triangles": 410292,
    "mode": "paused",
    "cam": [
     -153,
@@ -223,8 +199,8 @@
   {
    "name": "jp-garden-medium",
    "quality": "medium",
-   "calls": 319,
-   "triangles": 905289,
+   "calls": 228,
+   "triangles": 666220,
    "mode": "paused",
    "cam": [
     -38,
@@ -238,8 +214,8 @@
   {
    "name": "jp-glide-medium",
    "quality": "medium",
-   "calls": 132,
-   "triangles": 512513,
+   "calls": 91,
+   "triangles": 291603,
    "mode": "paused",
    "cam": [
     -5,
@@ -253,8 +229,8 @@
   {
    "name": "jp-finish-medium",
    "quality": "medium",
-   "calls": 167,
-   "triangles": 664003,
+   "calls": 95,
+   "triangles": 451877,
    "mode": "paused",
    "cam": [
     -43,
@@ -268,8 +244,8 @@
   {
    "name": "jp-dusk-medium",
    "quality": "medium",
-   "calls": 140,
-   "triangles": 632839,
+   "calls": 91,
+   "triangles": 386348,
    "mode": "paused",
    "cam": [
     -190,
@@ -283,8 +259,8 @@
   {
    "name": "jp-night-medium",
    "quality": "medium",
-   "calls": 142,
-   "triangles": 408999,
+   "calls": 88,
+   "triangles": 253209,
    "mode": "paused",
    "cam": [
     -485,
@@ -300,8 +276,8 @@
   {
    "name": "ev-grid-ascent-medium",
    "quality": "medium",
-   "calls": 278,
-   "triangles": 680610,
+   "calls": 258,
+   "triangles": 579537,
    "mode": "paused",
    "cam": [
     3,
@@ -315,8 +291,8 @@
   {
    "name": "ev-grid-dawn-medium",
    "quality": "medium",
-   "calls": 235,
-   "triangles": 357779,
+   "calls": 228,
+   "triangles": 282769,
    "mode": "paused",
    "cam": [
     200,
@@ -330,8 +306,8 @@
   {
    "name": "ev-double-kicker-medium",
    "quality": "medium",
-   "calls": 109,
-   "triangles": 441122,
+   "calls": 94,
+   "triangles": 346229,
    "mode": "paused",
    "cam": [
     197,
@@ -345,8 +321,8 @@
   {
    "name": "ev-skygate-glide-medium",
    "quality": "medium",
-   "calls": 86,
-   "triangles": 271760,
+   "calls": 81,
+   "triangles": 121584,
    "mode": "paused",
    "cam": [
     183,
@@ -360,8 +336,8 @@
   {
    "name": "ev-cathedral-medium",
    "quality": "medium",
-   "calls": 86,
-   "triangles": 272552,
+   "calls": 80,
+   "triangles": 135060,
    "mode": "paused",
    "cam": [
     169,
@@ -375,8 +351,8 @@
   {
    "name": "ev-roofcol-finish-medium",
    "quality": "medium",
-   "calls": 76,
-   "triangles": 251912,
+   "calls": 73,
+   "triangles": 73901,
    "mode": "paused",
    "cam": [
     136,
@@ -390,8 +366,8 @@
   {
    "name": "ev-yak-drift-medium",
    "quality": "medium",
-   "calls": 94,
-   "triangles": 274327,
+   "calls": 84,
+   "triangles": 209591,
    "mode": "paused",
    "cam": [
     106,
@@ -405,8 +381,8 @@
   {
    "name": "ev-starlight-stairs-medium",
    "quality": "medium",
-   "calls": 92,
-   "triangles": 384402,
+   "calls": 84,
+   "triangles": 212233,
    "mode": "paused",
    "cam": [
     333,
@@ -420,8 +396,8 @@
   {
    "name": "ev-grid-dawn-low",
    "quality": "low",
-   "calls": 226,
-   "triangles": 308108,
+   "calls": 219,
+   "triangles": 241354,
    "mode": "paused",
    "cam": [
     200,
@@ -435,8 +411,8 @@
   {
    "name": "ev-grid-dawn-high",
    "quality": "high",
-   "calls": 386,
-   "triangles": 767083,
+   "calls": 373,
+   "triangles": 601287,
    "mode": "paused",
    "cam": [
     200,
@@ -450,8 +426,8 @@
   {
    "name": "ev-grid-dawn-ultra",
    "quality": "ultra",
-   "calls": 386,
-   "triangles": 934007,
+   "calls": 374,
+   "triangles": 744072,
    "mode": "paused",
    "cam": [
     200,
