@@ -220,6 +220,8 @@ describe('scripted drifts', () => {
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT > 120)).toBe(true);
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT < 120)).toBe(true);
     expect(zoned.race.mult).toBe(plain.race.mult);
+    // (these slides charge about 0.35 of a wing through the Bamboo Esses; the meter's rates are
+    // the gameplay merge's to retune, so this only checks it charges)
     expect(zoned.steps.at(-1)!.meter).toBeGreaterThan(0.3);
   });
 
