@@ -15,8 +15,8 @@ export type GreekBiome = 'town' | 'village' | 'rock' | 'olive' | 'scrub' | 'plat
 export function greekBiome(x: number, z: number): GreekBiome {
   const b = biomeAt(x, z);
   if (b === 'beach' || b === 'rock' || b === 'town') return b;
-  const h = naturalHeight(x, z);
-  if (x < -990 && x > -1470 && z < -265 && z > -450 && h > 55) return 'village';
+  // the box first: the height is only needed inside it
+  if (x < -990 && x > -1470 && z < -265 && z > -450 && naturalHeight(x, z) > 55) return 'village';
   if (b !== 'caldera' && z < -400 && x < plateauEdgeX(z) - 30 && x > -1900) return 'plateau';
   return b;
 }
@@ -91,15 +91,15 @@ export function ground(x: number, z: number, h: number, ny: number, _roadDist: n
   if (biome === 'beach' || (biome === 'town' && h < 2.2)) { set(o, BEACH); return; }
   // 4. the Rock's faces
   if (biome === 'rock' && ny < 0.6) { set(o, LIMESTONE); o.rock = 1; return; }
-  // 5. the caldera bands
+  // 5. the caldera bands (ATMOSPHERE 2.3, verbatim)
   if (ny < 0.6 && h >= 2 && BANDED.has(biome)) {
     const w = h + 5 * noise(x, z, 0.008) + 2 * noise(x, z, 0.05);
     if (w > 80) set(o, PUMICE);
     else if (w > 62) {
       const k = Math.floor((((w * 0.17 + noise(x, z, 0.02) + 3) % 3) + 3) % 3);
       set(o, k === 0 ? ASH : k === 1 ? TUFF : RUST);
-    } else if (w > 35) mix(o, RUST, ASH, smoothstep(35, 62, w) * 0.6);
-    else mix(o, LAVA, RUST, smoothstep(0, 35, w) * 0.6);
+    } else if (w > 35) mix(o, RUST, ASH, 0.5 * smoothstep(0.3, 0.7, n.noise(x * 0.03, h * 0.2) * 0.5 + 0.5));
+    else mix(o, LAVA, RUST, 0.6 * smoothstep(0.4, 0.8, n.noise(x * 0.04, h * 0.15) * 0.5 + 0.5));
     o.rock = 1;
     return;
   }

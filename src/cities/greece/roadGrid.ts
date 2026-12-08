@@ -146,3 +146,8 @@ export function distAny(x: number, z: number): number {
 export function warm() {
   for (const id of ROAD_IDS) grid(id);
 }
+
+/** Builds route `id`'s grid afresh (not cached), for the build-time check. */
+export function buildGrid(id: string) {
+  return build(id);
+}
