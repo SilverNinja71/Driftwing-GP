@@ -125,3 +125,10 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     over the side doors, a travertine cornice band and four shallow pilaster strips (LOD1 keeps the
     doors, windows and band as cheap shapes). G1 already has a third LOD (296 triangles), so (b) needs
     nothing; (c) more crowd motion is left as it is. E1-E14 stay parked (the lead may take E3 and E7).
+19. **Draw-call cuts (the lead's go, on base fb43499).** One commit each: the Fori, Circus and Tiber
+    groups cast no shadow on Low and Medium; birds and mist are High and Ultra only; the shop signs
+    ride in the furniture tiles; crowd groups over 450 m from the camera are left out. Same run,
+    Medium (calls / triangles): Rome grid 270 / 541k vs Japan grid 259 / 758k; Rome mid-race (80
+    frames, the Giro) 150 / 528k vs Japan mid-race 157 / 612k; Rome on the Chariot Straight 92 / 276k
+    vs Japan on the gates climb 224 / 699k. Before/after shots of the Giro and the Forum Boarium at
+    chase distance look the same (giro 101 -> 99 calls, far side 95 -> 92).
