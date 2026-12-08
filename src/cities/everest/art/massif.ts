@@ -280,8 +280,23 @@ export function massifGeometry(lod: MassifLod): MassifBuild {
       for (let ch = 0; ch < 3; ch++) col[i * 9 + k * 3 + ch] = own * v[ch] + (1 - own) * (a[ch] / a[3]);
     }
   }
-  g.setAttribute('aCol', new THREE.BufferAttribute(col, 3));
-  g.setIndex(new THREE.BufferAttribute(new Uint32Array(n * 3), 1));
+  // the Milky Way rides in the same draw: its triangles go after the massif's in the buffers and
+  // first in the index, so the mountains always paint over it
+  const way = milkyWay();
+  const nb = way.col.length / 9;
+  const cp = g.getAttribute('position').array as Float32Array, cn = g.getAttribute('normal').array as Float32Array;
+  const pos = new Float32Array((n + nb) * 9), nor = new Float32Array((n + nb) * 9), cols = new Float32Array((n + nb) * 9);
+  pos.set(cp); pos.set(way.pos, n * 9);
+  nor.set(cn); nor.set(way.nor, n * 9);
+  cols.set(col); cols.set(way.col, n * 9);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(cols, 3));
+  const index = new Uint32Array((n + nb) * 3);
+  for (let i = 0; i < nb * 3; i++) index[i] = n * 3 + i;
+  g.setIndex(new THREE.BufferAttribute(index, 1));
+  g.userData.massifTris = n;
+  g.userData.skyTris = nb;
   sortMassif(g, SORT_FROM[0], SORT_FROM[1], SORT_FROM[2]);
   g.computeBoundingSphere();
   const [summit, wall, spire, lantern] = counts;
@@ -290,32 +305,82 @@ export function massifGeometry(lod: MassifLod): MassifBuild {
   return out;
 }
 
+/** The Milky Way's great circle (ATMOSPHERE 5.7): its pole, so it rises at bearing 080, peaks 30° up
+ *  at 350 (over the summit) and sets at 260; and its half-width (radians) and segments. */
+export const MILKY_WAY = { pole: [0.087, 0.866, 0.492] as [number, number, number], half: 0.2, segments: 72 };
+
+/** The band as triangles of directions (x 1000 m, placed round the camera in the shader), flagged by
+ *  aCol = (-1, across -1..1, along 0..1). */
+function milkyWay() {
+  const P = new THREE.Vector3(...MILKY_WAY.pole).normalize();
+  const e1 = new THREE.Vector3(1, 0, 0).sub(P.clone().multiplyScalar(P.x)).normalize();
+  const e2 = new THREE.Vector3().crossVectors(P, e1);
+  const N = MILKY_WAY.segments, rows = [-1, -0.5, 0, 0.5, 1];
+  const at = (i: number, v: number) => {
+    const t = (i / N) * Math.PI * 2;
+    return e1.clone().multiplyScalar(Math.cos(t)).addScaledVector(e2, Math.sin(t)).addScaledVector(P, v * MILKY_WAY.half).normalize().multiplyScalar(1000);
+  };
+  const pos: number[] = [], nor: number[] = [], col: number[] = [];
+  const tri = (p: [number, number][]) => {
+    const q = p.map(([i, v]) => at(i, v));
+    // seen from the camera at its centre, every triangle must wind counter-clockwise (front side)
+    const nrm = new THREE.Vector3().subVectors(q[1], q[0]).cross(new THREE.Vector3().subVectors(q[2], q[0]));
+    if (nrm.dot(q[0]) > 0) { p = [p[0], p[2], p[1]]; q.splice(0, 3, q[0], q[2], q[1]); }
+    for (let k = 0; k < 3; k++) { pos.push(q[k].x, q[k].y, q[k].z); nor.push(0, 1, 0); col.push(-1, p[k][1], p[k][0] / N); }
+  };
+  for (let i = 0; i < N; i++) {
+    if (at(i, 0).y < -300 && at(i + 1, 0).y < -300) continue; // well under the horizon: the deck hides it
+    for (let r = 0; r + 1 < rows.length; r++) {
+      const a = rows[r], b = rows[r + 1];
+      tri([[i, a], [i + 1, a], [i, b]]);
+      tri([[i + 1, a], [i + 1, b], [i, b]]);
+    }
+  }
+  return { pos, nor, col };
+}
+
 /** how much of a corner's colour is its own triangle's (the rest is its neighbours' mean), per hero:
  *  the summit stays a crisp dark pyramid with its bands; the spire's flutes blend most */
 const OWN = [0.85, 0.5, 0.3, 0.5];
 
-// scratch for the painter's sort, grown once to the largest LOD
-let sortKey = new Float32Array(0);
+// scratch for the painter's sort, grown once to the largest LOD (a re-sort never allocates)
+let sortKey = new Uint16Array(0);
 let sortOrder = new Uint32Array(0);
+const BUCKETS = 4096;
+const bucketStart = new Uint32Array(BUCKETS + 1);
 
-/** Write the index buffer so the triangles draw far to near from (x, y, z). */
+/** Write the index buffer so the triangles draw far to near from (x, y, z): a counting sort on the
+ *  centroid distance quantised into 4,096 steps (about 3 m across the massif's 12 km), O(n) and
+ *  allocation-free, so High and Ultra's re-sort every 300 m costs well under a millisecond. */
 export function sortMassif(g: THREE.BufferGeometry, x: number, y: number, z: number) {
   const p = g.getAttribute('position').array as Float32Array;
   const idx = g.getIndex()!;
   const ia = idx.array as Uint32Array;
-  const n = ia.length / 3;
-  if (sortKey.length < n) { sortKey = new Float32Array(n); sortOrder = new Uint32Array(n); }
+  const n: number = g.userData.massifTris ?? ia.length / 3, off: number = g.userData.skyTris ?? 0;
+  if (sortKey.length < n) { sortKey = new Uint16Array(n); sortOrder = new Uint32Array(n); }
+  let lo = Infinity, hi = 0;
   for (let i = 0; i < n; i++) {
     const o = i * 9;
     const dx = (p[o] + p[o + 3] + p[o + 6]) / 3 - x, dy = (p[o + 1] + p[o + 4] + p[o + 7]) / 3 - y, dz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3 - z;
-    sortKey[i] = dx * dx + dy * dy + dz * dz;
-    sortOrder[i] = i;
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (d < lo) lo = d;
+    if (d > hi) hi = d;
   }
-  const key = sortKey;
-  sortOrder.subarray(0, n).sort((a, b) => key[b] - key[a]);
+  const scale = (BUCKETS - 1) / Math.max(1e-3, hi - lo);
+  bucketStart.fill(0);
   for (let i = 0; i < n; i++) {
-    const t = sortOrder[i] * 3;
-    ia[i * 3] = t; ia[i * 3 + 1] = t + 1; ia[i * 3 + 2] = t + 2;
+    const o = i * 9;
+    const dx = (p[o] + p[o + 3] + p[o + 6]) / 3 - x, dy = (p[o + 1] + p[o + 4] + p[o + 7]) / 3 - y, dz = (p[o + 2] + p[o + 5] + p[o + 8]) / 3 - z;
+    // far first: bucket 0 is the farthest
+    const k = (BUCKETS - 1) - Math.floor((Math.sqrt(dx * dx + dy * dy + dz * dz) - lo) * scale);
+    sortKey[i] = k;
+    bucketStart[k + 1]++;
+  }
+  for (let k = 0; k < BUCKETS; k++) bucketStart[k + 1] += bucketStart[k];
+  for (let i = 0; i < n; i++) sortOrder[bucketStart[sortKey[i]]++] = i;
+  for (let i = 0; i < n; i++) {
+    const t = sortOrder[i] * 3, o = (off + i) * 3;
+    ia[o] = t; ia[o + 1] = t + 1; ia[o + 2] = t + 2;
   }
   idx.needsUpdate = true;
 }
@@ -381,6 +446,12 @@ export function massifVisibility(cloud: number) {
   return 1 - THREE.MathUtils.smoothstep(cloud, 0.5, 0.95);
 }
 
+/** How much of a clear, starry night it is (0 by day and at dusk, 1 under full stars with no cloud):
+ *  the Milky Way, the starlit snow and the starlit deck follow it. */
+export function nightness(a: Atmosphere) {
+  return THREE.MathUtils.smoothstep(a.stars, 0.5, 0.9) * (1 - THREE.MathUtils.smoothstep(a.cloudCover, 0.3, 0.7));
+}
+
 /** The cloud deck's mean colour at this hour (the mist skirt fades the massif's foot into it): the
  *  deck's own formula with the relief's mean light (art/sky.ts). */
 export function deckColour(a: Atmosphere, out: THREE.Color) {
@@ -400,6 +471,7 @@ void main() {
   vCol = aCol;
   vN = normal;
   vec4 wp = modelMatrix * vec4(position, 1.0);
+  if (aCol.x < -0.5) wp.xyz = cameraPosition + position; // the Milky Way: a direction, round the camera
   vWP = wp.xyz;
   vec4 p = projectionMatrix * viewMatrix * wp;
   p.z = p.w; // at the far plane: never clipped; nearer land hides it with real depth
@@ -408,7 +480,7 @@ void main() {
 
 const frag = /* glsl */ `
 uniform vec3 uMoonDir, uZenith, uHorizon, uAway, uAlpen, uDeck, uSunColor;
-uniform float uSunI, uEnv, uMoon, uAlpK, uGlow, uVis;
+uniform float uSunI, uEnv, uMoon, uAlpK, uGlow, uVis, uNight;
 uniform sampler2D uNoise;
 varying vec3 vWP;
 varying vec3 vN;
@@ -416,6 +488,18 @@ varying vec3 vCol;
 ${sunSideGLSL}
 ${HAZE_GLSL}
 void main() {
+  if (vCol.x < -0.5) {
+    // the Milky Way: a soft glow with dark dust lanes, only on clear nights (the sky's stars do the rest)
+    float v = vCol.y, u = vCol.z;
+    vec4 nz = texture2D(uNoise, vec2(u * 3.0, v * 0.25 + 0.5));
+    vec4 nf = texture2D(uNoise, vec2(u * 9.0 + 0.37, v * 0.7 + 0.2));
+    float core = exp(-v * v * 5.0);
+    float lanes = mix(0.25, 1.0, smoothstep(0.38, 0.55, nz.g + 0.15 * (nf.r - 0.5)));
+    float up = smoothstep(0.02, 0.2, normalize(vWP - cameraPosition).y);
+    float a = core * (0.5 + 0.5 * nz.r) * (0.8 + 0.4 * nf.b) * lanes * 0.4 * up * uNight;
+    gl_FragColor = vec4(0.2, 0.22, 0.3, clamp(a, 0.0, 0.45));
+    return;
+  }
   vec3 n = normalize(vN);
   // the face's own frame: across the fall line and down it, 1:6, for streaks and a normal wobble
   vec2 fl = normalize(n.xz + vec2(1e-4, 0.0));
@@ -437,6 +521,8 @@ void main() {
   col += uAlpen * snowy * uAlpK * facing * 0.55;
   // moonlit snow at night
   col += alb * vec3(0.55, 0.65, 1.0) * max(dot(n, normalize(uMoonDir)), 0.0) * uMoon * 0.3;
+  // and the snow catching the starlight: a cold glow that keeps the faces from going black
+  col += alb * vec3(0.32, 0.38, 0.6) * snowy * uNight * 0.12;
   // a rim where the slope turns away, toward the sun
   vec3 dir = normalize(vWP - cameraPosition);
   float rim = pow(1.0 - abs(dot(n, -dir)), 4.0) * max(dot(normalize(dir.xz), lh), 0.0);
@@ -456,7 +542,7 @@ function massifMaterial() {
       uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uZenith: { value: new THREE.Color() },
       uHorizon: { value: new THREE.Color() }, uAway: { value: new THREE.Color() },
       uAlpen: { value: new THREE.Color(ALPENGLOW) }, uDeck: { value: new THREE.Color() },
-      uEnv: { value: 1 }, uMoon: { value: 0 }, uAlpK: { value: 0 }, uGlow: { value: 1 }, uVis: { value: 1 },
+      uEnv: { value: 1 }, uMoon: { value: 0 }, uAlpK: { value: 0 }, uGlow: { value: 1 }, uVis: { value: 1 }, uNight: { value: 0 },
       uNoise: { value: getTextures().noise },
     },
   });
@@ -491,6 +577,7 @@ export function massifExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       u.uGlow.value = a.glow;
       u.uAlpK.value = alpenglowK(Math.asin(THREE.MathUtils.clamp(a.sunDir.y, -1, 1)) / R);
       u.uVis.value = massifVisibility(a.cloudCover);
+      u.uNight.value = nightness(a);
       mesh.visible = !CAVE_VIEW.hideOutside && u.uVis.value > 0.004;
       if (resort && mesh.visible && camera.position.distanceToSquared(sortedAt) > RESORT_DIST * RESORT_DIST) {
         sortedAt.copy(camera.position);

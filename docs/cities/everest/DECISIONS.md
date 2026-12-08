@@ -172,6 +172,30 @@ another package or the integrator.
   open trench before P2's lid is merged). Headlamps are ropes of two along a line up the icefall, 3.5-6 px, each lamp wrapping
   every 24 m of climb with a fade.
 - **Postcard**: the cloud sea is painted over the shared postcard's sea (from the scene's `water` and `haze`).
+- **M3 polish** (from the committed shots and the review):
+  - *Last Light's second disc* was the engine's moon, drawn × `stars`, and the shared 18.9 key's 0.05 stars. In
+    `src/cities/everest/sky.ts` (P1's file, edited at the lead's request) the 18.9 key now sets `stars: 0` and the
+    19.25 afterglow `stars: 0` (was 0.15; 0.03 still left a faint disc), so the moon and stars stay out through the deadline (19.1 h);
+    they come up from 19.6 as before.
+  - *Starlight*: the Milky Way (ATMOSPHERE 5.7's great circle, pole (0.087, 0.866, 0.492)) rides in the massif's own
+    draw: about 280 triangles placed round the camera at far depth, first in the index so the mountains paint over
+    it; soft glow, dust lanes and a grain of faint stars, × `nightness` (stars 0.5→0.9, no cloud). The massif's snow
+    gets a starlight glow and the deck's tops catch the moon behind the driver and the starlight (`(0.9·uLit + a
+    cold floor) × 0.5-1 × nightness`), so the cloud sea reads pale under the stars. Headlamps are 5-8 px. No draw added and no light on the
+    cars changed (only our own far pieces' shaders).
+  - *Yak snow*: the volume is 40 × 20 × 40 m (2.7× the density of 60 × 30 × 60), the drawn share is
+    `snowDensity(snow) = min(1, 0.35 + 1.2·snow)` of the preset's count (81 % at the race's start, all at the peak),
+    flakes are 3-5 px far off and up to 12 px near, alpha 0.95, lit by `0.6·sun·sunI/4 + 0.9·env` (0.4 made them grey
+    on the grey sky). Same one draw.
+  - *Snow drift* is integrated per frame (dt × wind, wrapped by the box), so the wind's turns (the 0.25 lights flip,
+    the climb to the col) bend the fall instead of jumping the field. The fall itself still uses time mod 3000 s
+    (one jump every 50 minutes).
+  - *Painter's re-sort* is a counting sort on the centroid distance in 4,096 steps (~3 m), into arrays grown once:
+    O(n), allocation-free, well under a millisecond for High's 9.5 k triangles, so no hitch every 300 m.
+  - `weatherFog`'s key densities are read once at module load (plain numbers, no three.js), not per call.
+  - *Massif dispose*: the extra frees only its material; the geometry stays in the module's per-LOD cache for the
+    page's life (built once per LOD, at most ~16.4 k triangles and ~1 MB for all three), so a route change or
+    reload of the same preset costs nothing.
 - **Tests** import beside their block with `P3`-suffixed names (`expectP3`, `T3`, `TrackP3`...) so the test file's
   top lines and other blocks never conflict; the block stubs `document` (the shared noise texture paints sprites).
 - Unrelated: `tests/finishStop.test.ts` (Golden Gates seed 1234) failed once under load (a browser running) and passes

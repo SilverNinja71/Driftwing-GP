@@ -424,9 +424,9 @@ import { CAVE_VIEW } from '../../src/cities/everest/tunnel';
 import { SUMMIT } from '../../src/cities/everest/massif';
 import { EV } from '../../src/cities/everest/art/materials';
 import { triCount } from '../../src/cities/everest/art/core';
-import { massifExtras, massifGeometry, massifLod, type MassifLod } from '../../src/cities/everest/art/massif';
+import { massifExtras, massifGeometry, massifLod, nightness, type MassifLod } from '../../src/cities/everest/art/massif';
 import { skyExtras, DECK, DECK_FADE, deckFade } from '../../src/cities/everest/art/sky';
-import { weatherExtras, snowAmount, flakeCount, writeWind, windSpeed, sprintPoint } from '../../src/cities/everest/art/weather';
+import { weatherExtras, snowAmount, snowDensity, flakeCount, writeWind, windSpeed, sprintPoint } from '../../src/cities/everest/art/weather';
 import { pointsExtras, pointCounts, headlampSpots, ICEFALL } from '../../src/cities/everest/art/points';
 import { postcard } from '../../src/cities/everest/art/postcard';
 
@@ -462,8 +462,20 @@ describe('P3 massif, sky and weather', () => {
     for (const lod of ['low', 'medium', 'high'] as MassifLod[]) {
       const b = massifGeometry(lod);
       expectP3(Math.abs(b.tris.total - want[lod]) / want[lod]).toBeLessThanOrEqual(0.05);
-      expectP3(b.geometry.getIndex()!.count).toBe(b.tris.total * 3);
+      // the Milky Way rides in the same draw, ahead of the massif in the index
+      expectP3(b.geometry.getIndex()!.count).toBe((b.tris.total + b.geometry.userData.skyTris) * 3);
+      expectP3(b.geometry.userData.skyTris).toBeGreaterThan(0);
       if (lod === 'medium') console.log(`everest massif (medium): ${b.tris.total} triangles built in ${b.ms.toFixed(1)} ms (target < 75)`);
+    }
+    // the painter's order: far to near (within the counting sort's ~3 m steps), the Milky Way first
+    const g = massifGeometry('medium').geometry, pa = g.getAttribute('position').array, ix = g.getIndex()!.array;
+    const sky = g.userData.skyTris as number;
+    let last = Infinity;
+    for (let t = sky; t < ix.length / 3; t++) {
+      const o = ix[t * 3] * 3;
+      const d = Math.hypot((pa[o] + pa[o + 3] + pa[o + 6]) / 3 - 150, (pa[o + 1] + pa[o + 4] + pa[o + 7]) / 3 - 200, (pa[o + 2] + pa[o + 5] + pa[o + 8]) / 3 + 1500);
+      expectP3(d).toBeLessThanOrEqual(last + 6);
+      last = Math.min(last, d);
     }
     expectP3(massifLod('ultra')).toBe('high');
     expectP3(massifLod('high')).toBe('high');
@@ -575,11 +587,19 @@ describe('P3 massif, sky and weather', () => {
     for (const x of xs) x.dispose();
   });
 
+  it('keeps the moon and stars out of Last Light (no second disc by the setting sun) and lights clear nights', () => {
+    for (const h of [18.4, 18.9, 19.1]) expectP3(atm3(h, { cloud: 0.2 }, 0, 0.2).stars).toBeLessThan(0.02);
+    expectP3(nightness(atm3(21.6, { cloud: 0.05 }, -1.53, 0.05))).toBeGreaterThan(0.8);
+    expectP3(nightness(atm3(15.4))).toBe(0);
+  });
+
   it('draws no flakes with the camera inside the cave', () => {
     const [x, y, z] = sprintPoint(3450);
     expectP3(flakeCount('medium', 0.3, x, y + 2, z)).toBe(0);
-    expectP3(flakeCount('medium', 0.3, 150, 160, -1500)).toBe(Math.round(1800 * snowAmount(0.3)));
-    expectP3(flakeCount('low', 0.3, 150, 160, -1500)).toBe(Math.round(400 * snowAmount(0.3)));
+    expectP3(flakeCount('medium', 0.3, 150, 160, -1500)).toBe(1800);
+    expectP3(flakeCount('medium', 0.15, 150, 160, -1500)).toBe(Math.round(1800 * snowDensity(snowAmount(0.15))));
+    expectP3(snowDensity(snowAmount(0.15))).toBeGreaterThan(0.75);
+    expectP3(flakeCount('low', 0.3, 150, 160, -1500)).toBe(400);
     expectP3(flakeCount('medium', 0, 150, 160, -1500)).toBe(0);
     const snow = weatherExtras(windhorse(), ctx3('high')).find((e) => e.object.name === 'everest-snow')!;
     snow.update!(1, atm3(15.2, { wet: 0.3 }), cam3(150, 160, -1500));

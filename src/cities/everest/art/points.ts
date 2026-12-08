@@ -85,7 +85,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float d = max(-mv.z, 0.1);
   // crystals 6 cm, at least 1.2 px; headlamps 3 px, a little bigger near
-  gl_PointSize = aSet.x < 0.5 ? clamp(0.06 * uFocal / d, 1.2, 4.0) : clamp(0.4 * uFocal / d, 3.5, 6.0);
+  gl_PointSize = aSet.x < 0.5 ? clamp(0.06 * uFocal / d, 1.2, 4.0) : clamp(0.5 * uFocal / d, 5.0, 8.0);
 }`;
 
 const frag = /* glsl */ `
