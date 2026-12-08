@@ -7,7 +7,8 @@
 // the car's body. A part that moves (a wheel spins, steers and rides its suspension; a Driftwing panel
 // folds out) rides a bone that follows the group moving it, so the copy moves just as the part does.
 // The parts a stand-in draws for stay where they were, on a layer no camera draws: they can come back
-// at any time, and photo mode still measures the car by them.
+// at any time, and photo mode still measures the car by them. A stand-in hangs in the car's tree only
+// while it is drawn, so nothing that walks the tree (a Box3, a raycast) meets one that isn't.
 //
 // Exactness: a bone's matrix is its part's transform relative to the body now, times the inverse of
 // the one it was laid in, worked out in double precision from the groups' own matrices. (Bones made
@@ -221,14 +222,14 @@ export function reachSphere(pieces: Piece[], skeleton: PartSkeleton, travel: num
 }
 
 /** A skinned stand-in, bound to the skeleton with identity bind matrices (its geometry is already in
- *  the skeleton's space, and so is the mesh: it sits in it with no transform of its own). */
+ *  the skeleton's space, and so is the mesh: it sits in it with no transform of its own). It draws
+ *  whenever it hangs in the tree. */
 export function skinnedStandIn(geometry: THREE.BufferGeometry, material: THREE.Material, skeleton: PartSkeleton, sphere: THREE.Sphere) {
   const mesh = new THREE.SkinnedMesh(geometry, material);
   mesh.bindMode = THREE.DetachedBindMode;
   mesh.bind(skeleton, new THREE.Matrix4());
   mesh.boundingSphere = sphere;
   mesh.userData.standIn = true;
-  mesh.visible = false;
   return mesh;
 }
 

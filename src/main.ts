@@ -472,7 +472,8 @@ class Game {
     this.ghost = null;
     this.ghostKey = key;
     if (!data || !CAR_BY_ID[data.car]) return;
-    const vis = buildCar(CAR_BY_ID[data.car], { ...defaultCarSetup(data.paint) }, 0);
+    // never merged (its see-through parts blend in the order they draw), so built without stand-ins
+    const vis = buildCar(CAR_BY_ID[data.car], { ...defaultCarSetup(data.paint) }, 0, { merge: false });
     this.ghost = new GhostCar(vis, data);
     this.world.scene.add(vis.root);
   }

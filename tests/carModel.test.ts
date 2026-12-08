@@ -346,7 +346,7 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
     const v = buildCar(def, defaultCarSetup());
     const state = () => meshes(v).map((m) => [m.name, m.visible, m.castShadow, m.layers.mask]);
     const built = state();
-    for (const m of meshes(v)) expect(m.visible && isStandIn(m)).toBe(false);
+    expect(meshes(v).filter(isStandIn)).toEqual([]);
     v.setMerge(2);
     v.setMerge(1);
     v.setMerge(2);
@@ -370,6 +370,60 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
       expect(box(2)).toEqual(built);
     }
     v.dispose();
+  });
+
+  it('hangs a stand-in in the tree only while it draws', () => {
+    const v = buildCar(def, defaultCarSetup());
+    const hung = () => meshes(v).filter(isStandIn).map((m) => m.name);
+    expect(hung()).toEqual([]);
+    for (const [level, names] of [[1, ['shadow', 'decals']], [2, ['shadow', 'decals', 'plain']], [1, ['shadow', 'decals']], [0, []], [2, ['shadow', 'decals', 'plain']], [0, []]] as const) {
+      v.setMerge(level);
+      expect(hung()).toEqual(names);
+      for (const m of meshes(v).filter(isStandIn)) expect([m.visible, m.parent]).toEqual([true, v.body]);
+    }
+    v.dispose();
+  });
+
+  it('meets a Box3 and a raycast as built, with no stand-in hidden in it', () => {
+    const v = buildCar(def, defaultCarSetup());
+    const bare = buildCar(def, defaultCarSetup(), 7, { merge: false });
+    v.setMerge(2);
+    v.setMerge(0);
+    const ray = new THREE.Raycaster();
+    const hits = (x: CarVisual, from: THREE.Vector3, to: THREE.Vector3) => {
+      ray.set(from, to.clone().sub(from).normalize());
+      return ray.intersectObject(x.root, true).map((h) => [h.distance, h.object.name, h.faceIndex]);
+    };
+    for (let k = 0; k < 4; k++) {
+      pose(v, k);
+      pose(bare, k);
+      const box = new THREE.Box3().setFromObject(bare.root);
+      expect(new THREE.Box3().setFromObject(v.root)).toEqual(box);
+      const centre = box.getCenter(new THREE.Vector3());
+      for (const dir of [[1, 0, 0], [-1, 0.2, 0], [0, 0, 1], [0.3, 0.1, -1], [0, 1, 0], [0.7, -0.3, 0.6]]) {
+        const from = new THREE.Vector3(...dir).normalize().multiplyScalar(10).add(centre);
+        const got = hits(v, from, centre);
+        expect(got.length).toBeGreaterThan(0);
+        expect(got).toEqual(hits(bare, from, centre));
+      }
+    }
+    v.dispose();
+    bare.dispose();
+  });
+
+  it('builds no stand-ins when it will never be merged, and draws as built at every level', () => {
+    const v = buildCar(def, defaultCarSetup());
+    const bare = buildCar(def, defaultCarSetup(), 7, { merge: false });
+    const state = (x: CarVisual) => meshes(x).map((m) => [m.name, m.visible, m.castShadow, m.receiveShadow, m.layers.mask, m.renderOrder]);
+    expect(state(bare)).toEqual(state(v));
+    const built = draws(bare);
+    for (const level of [1, 2, 0, 2] as const) {
+      bare.setMerge(level);
+      expect(meshes(bare).filter(isStandIn)).toEqual([]);
+      expect(draws(bare)).toEqual(built);
+    }
+    v.dispose();
+    bare.dispose();
   });
 
   it('gives every plain part its old colour, roughness and metalness, exactly', () => {
@@ -408,6 +462,7 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
 
   it('keeps each part mesh to the attributes its material reads', () => {
     const v = buildCar(def, defaultCarSetup());
+    v.setMerge(2); // every stand-in in the tree too
     const skin = ['skinIndex', 'skinWeight'];
     for (const m of meshes(v)) {
       const mat = m.material as THREE.Material;
@@ -447,9 +502,14 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
     v.dispose();
   });
 
-  it('frees every geometry, material and texture of its own on dispose', () => {
-    const v = buildCar(def, defaultCarSetup());
+  it.each([
+    [2, 2, 7], [2, 0, 7], [0, 0, 4], [null, 2, 4],
+  ] as const)('frees every geometry, material and texture of its own on dispose (seen at %s, freed at %i)', (seen, at, own) => {
+    // seen: the level its parts are gathered at (null: a car built without stand-ins); at: the level
+    // it is freed at, so stand-ins out of the tree are freed too; own: its own textures seen
+    const v = buildCar(def, defaultCarSetup(), 7, { merge: seen !== null });
     const other = buildCar(def, defaultCarSetup());
+    v.setMerge(seen ?? 2);
     const freed = new Set<object>();
     const watch = (o: THREE.BufferGeometry | THREE.Material | THREE.Texture) => (o as unknown as THREE.EventDispatcher<{ dispose: object }>).addEventListener('dispose', () => freed.add(o));
     const geos = new Set<THREE.BufferGeometry>(), mats = new Set<THREE.Material>(), texs = new Set<THREE.Texture>();
@@ -468,22 +528,26 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
       }
     }
     [...geos, ...mats, ...texs].forEach(watch);
+    v.setMerge(at);
     v.dispose();
     for (const g of geos) expect(freed.has(g)).toBe(true);
     for (const m of mats) expect(freed.has(m)).toBe(true);
     for (const t of texs) expect(freed.has(t)).toBe(!shared.has(t));
-    // livery, flake, the plain looks' colours and roughness, the decals' colours, roughness and glow
-    expect([...texs].filter((t) => !shared.has(t)).length).toBe(7);
+    // livery, flake, the plain looks' colours and roughness, and (with stand-ins hung) the decals'
+    // colours, roughness and glow
+    expect([...texs].filter((t) => !shared.has(t)).length).toBe(own);
     other.dispose();
   });
 
-  it('frees the bones of its merged draws on dispose', () => {
+  it.each([2, 0] as const)('frees the bones of its merged draws on dispose (at level %i)', (level) => {
     const v = buildCar(def, defaultCarSetup());
+    v.setMerge(2);
     const sk = (standIn(v, 'plain') as THREE.SkinnedMesh).skeleton;
     expect((standIn(v, 'shadow') as THREE.SkinnedMesh).skeleton).toBe(sk);
     sk.computeBoneTexture(); // as the renderer does at the first draw
     let freed = false;
     sk.boneTexture!.addEventListener('dispose', () => { freed = true; });
+    v.setMerge(level);
     v.dispose();
     expect(freed).toBe(true);
   });
@@ -493,7 +557,9 @@ describe('car parts', () => {
   it('keep the calipers in the accent colour, merged or not', () => {
     const v = buildCar(CARS[0], defaultCarSetup());
     const caliper = (v.root.getObjectByName('caliper') as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    v.setMerge(2);
     const atlas = (standIn(v, 'plain').material as THREE.MeshStandardMaterial);
+    v.setMerge(0); // its texel follows the accent at every level
     const texel = (t: THREE.Texture) => Array.from(texels(t).data.subarray(-4));
     const check = () => {
       expect(texel(atlas.map!)).toEqual([caliper.color.r, caliper.color.g, caliper.color.b, 1].map(Math.fround));
@@ -511,6 +577,7 @@ describe('car parts', () => {
 
   it('light the merged lamps just as their own materials would, day or night, braking or not', () => {
     const v = buildCar(CARS[0], defaultCarSetup());
+    v.setMerge(1);
     const m = standIn(v, 'decals').material as THREE.MeshStandardMaterial;
     const looks = [v.headMat, v.tailMat, trimDecalOf(v).material as THREE.MeshStandardMaterial];
     // what the shader does with the texels: colour, roughness and metalness times 1, glow times white
