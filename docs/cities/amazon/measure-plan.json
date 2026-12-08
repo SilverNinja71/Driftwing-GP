@@ -1,0 +1,426 @@
+[
+ {
+  "name": "grid-medium",
+  "quality": "medium",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 0,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "pack-medium",
+  "quality": "medium",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "frames": 30,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "alley-medium",
+  "quality": "medium",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 400,
+  "hour": 17.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "stair-medium",
+  "quality": "medium",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 17.6,
+  "cam": {
+   "pos": [
+    -293.5,
+    11.6,
+    -90.9
+   ],
+   "look": [
+    -297.4,
+    31.6,
+    -115.6
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "leap-medium",
+  "quality": "medium",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 18.52,
+  "cam": {
+   "pos": [
+    149.3,
+    60.5,
+    -427.4
+   ],
+   "look": [
+    150,
+    25,
+    -472
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "lagoon-night-medium",
+  "quality": "medium",
+  "event": "amazon-firefly-night",
+  "at": "race",
+  "hour": 20.1,
+  "cam": {
+   "pos": [
+    -300,
+    6,
+    546
+   ],
+   "look": [
+    -150,
+    2,
+    545
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "storm-stair-medium",
+  "quality": "medium",
+  "event": "amazon-cloudburst",
+  "at": "race",
+  "s": 1300,
+  "hour": 15.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "grid-low",
+  "quality": "low",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 0,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "pack-low",
+  "quality": "low",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "frames": 30,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "alley-low",
+  "quality": "low",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 400,
+  "hour": 17.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "stair-low",
+  "quality": "low",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 17.6,
+  "cam": {
+   "pos": [
+    -293.5,
+    11.6,
+    -90.9
+   ],
+   "look": [
+    -297.4,
+    31.6,
+    -115.6
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "leap-low",
+  "quality": "low",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 18.52,
+  "cam": {
+   "pos": [
+    149.3,
+    60.5,
+    -427.4
+   ],
+   "look": [
+    150,
+    25,
+    -472
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "lagoon-night-low",
+  "quality": "low",
+  "event": "amazon-firefly-night",
+  "at": "race",
+  "hour": 20.1,
+  "cam": {
+   "pos": [
+    -300,
+    6,
+    546
+   ],
+   "look": [
+    -150,
+    2,
+    545
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "storm-stair-low",
+  "quality": "low",
+  "event": "amazon-cloudburst",
+  "at": "race",
+  "s": 1300,
+  "hour": 15.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "grid-high",
+  "quality": "high",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 0,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "pack-high",
+  "quality": "high",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "frames": 30,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "alley-high",
+  "quality": "high",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 400,
+  "hour": 17.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "stair-high",
+  "quality": "high",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 17.6,
+  "cam": {
+   "pos": [
+    -293.5,
+    11.6,
+    -90.9
+   ],
+   "look": [
+    -297.4,
+    31.6,
+    -115.6
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "leap-high",
+  "quality": "high",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 18.52,
+  "cam": {
+   "pos": [
+    149.3,
+    60.5,
+    -427.4
+   ],
+   "look": [
+    150,
+    25,
+    -472
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "lagoon-night-high",
+  "quality": "high",
+  "event": "amazon-firefly-night",
+  "at": "race",
+  "hour": 20.1,
+  "cam": {
+   "pos": [
+    -300,
+    6,
+    546
+   ],
+   "look": [
+    -150,
+    2,
+    545
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "storm-stair-high",
+  "quality": "high",
+  "event": "amazon-cloudburst",
+  "at": "race",
+  "s": 1300,
+  "hour": 15.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "grid-ultra",
+  "quality": "ultra",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 0,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "pack-ultra",
+  "quality": "ultra",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "frames": 30,
+  "hour": 17.0,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "alley-ultra",
+  "quality": "ultra",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "s": 400,
+  "hour": 17.2,
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "stair-ultra",
+  "quality": "ultra",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 17.6,
+  "cam": {
+   "pos": [
+    -293.5,
+    11.6,
+    -90.9
+   ],
+   "look": [
+    -297.4,
+    31.6,
+    -115.6
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "leap-ultra",
+  "quality": "ultra",
+  "event": "amazon-golden-canopy",
+  "at": "race",
+  "hour": 18.52,
+  "cam": {
+   "pos": [
+    149.3,
+    60.5,
+    -427.4
+   ],
+   "look": [
+    150,
+    25,
+    -472
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "lagoon-night-ultra",
+  "quality": "ultra",
+  "event": "amazon-firefly-night",
+  "at": "race",
+  "hour": 20.1,
+  "cam": {
+   "pos": [
+    -300,
+    6,
+    546
+   ],
+   "look": [
+    -150,
+    2,
+    545
+   ],
+   "fov": 60
+  },
+  "w": 1280,
+  "h": 720
+ },
+ {
+  "name": "storm-stair-ultra",
+  "quality": "ultra",
+  "event": "amazon-cloudburst",
+  "at": "race",
+  "s": 1300,
+  "hour": 15.2,
+  "w": 1280,
+  "h": 720
+ }
+]
