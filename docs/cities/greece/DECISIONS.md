@@ -18,3 +18,15 @@ Choices made while building, where CITY.md left room or had to change. Package n
 - **P5 harbour and crowds.** A crowd spot may stand inside the site mask it watches (the Propylaia, the dig fence, the Balcony terrace, the theatre front). Figures stand within 8 m of the road's height.
 - **P6 nature.** Birds flap by scaling on the CPU (one shared material, no shader of their own). The game's cypress, shrub and rock shapes were recovered from the retired coast city.
 - **P7 sky, sea and light.** Lamps sit 6.0 m beyond the corridor (5.0 m clear on the inside of bends) and try spots further out before dropping: 114 on Helios, 98 on the circuit. Lamp thresholds are 0.21–0.35, so all are out by 6.4 h. The sea ring's crest table keeps each cell's highest point so the far islands keep their summits.
+
+## Medal targets (P8, `scripts/time-events.ts`, GATES=1, 8 December)
+
+| Event | Pilot | Targets (was) |
+|---|---|---|
+| Skala at Dawn | 80.2 s, P1, 1 glide | Zenith 78.5 s (81.0) |
+| Akropolis Ring | 117.6 s, P1, no glide | Zenith 115.5 s (106.7) |
+| Parthenon Sunset | 117.1 s | 146.5 / 131.5 / 122.0 / 113.5 s (133.4 / 120.0 / 111.0 / 103.5) |
+| Helios Run | 80.1 s, P1, 1 glide | Zenith 78.5 s (81.0) |
+| White Noon Drift | PILOT_DRIFT 0.6: 5,610; 1.0: 31,679 (Silver); 1.5: 45,172 (Gold) | kept 6,500 / 13,000 / 21,000 / 34,000 |
+
+The pilot didn't take the Lion Leap in these runs (Japan's pilot skips its gates too), so the circuit targets are generous for a player who flies it. Gold in the drift event is reachable with steady drifting (margin 11k at drift 1.5); Parthenon Sunset's Bronze has a 29 s margin.
