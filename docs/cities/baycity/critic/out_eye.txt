@@ -1,0 +1,25 @@
+south tower's oculus: 1702 m away at bearing 277.6, 4.64 deg up
+  the sight line is 82.4 deg off the oculus's axis (it looks along the crown beam, not through it)
+  beam 1.2 m deep along the bridge: the hole shows 0 % open
+  beam 3 m deep along the bridge: the hole shows 0 % open
+  beam 4 m deep along the bridge: the hole shows 0 % open
+  a 3 m beam shows at least half the hole only within 55 deg of the bridge's axis
+south tower top    bearing 277.6, 4.91 deg up, 1702 m
+north tower top    bearing 298.7, 4.35 deg up, 1924 m
+cable at mid-span  bearing 288.8, 1.94 deg up, 1782 m
+deck at mid-span   bearing 288.8, 1.56 deg up, 1782 m
+the sun's disc: 3.03 deg across
+  terrain on bearing 272.0: highest 1.81 deg up, 1220 m out
+  terrain on bearing 277.6: highest 1.19 deg up, 11920 m out
+  terrain on bearing 282.0: highest 1.84 deg up, 7270 m out
+  terrain on bearing 286.0: highest 2.42 deg up, 5600 m out
+  terrain on bearing 288.8: highest 2.85 deg up, 4950 m out
+  terrain on bearing 292.0: highest 3.29 deg up, 4200 m out
+  terrain on bearing 296.0: highest 3.80 deg up, 3670 m out
+  terrain on bearing 298.7: highest 4.17 deg up, 3330 m out
+  terrain on bearing 302.0: highest 4.39 deg up, 3210 m out
+the original eye (the oculus centre): bearing 277.60, 4.64 deg up -> hour 18.750, sunYaw 0.218
+the sun resting on the cables at mid-span (lower limb on the cable): bearing 288.82, 3.46 deg up -> hour 18.839, sunYaw 0.392
+  ... half a minute of sky earlier (disc 0.5 deg higher): bearing 288.82, 3.96 deg up -> hour 18.801, sunYaw 0.401
+the sun on the deck at mid-span (centre on the deck): bearing 288.82, 1.56 deg up -> hour 18.983, sunYaw 0.357
+the sun sinks 0.0037 deg per sky second at 18.839 h

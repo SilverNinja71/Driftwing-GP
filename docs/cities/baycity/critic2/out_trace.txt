@@ -1,0 +1,66 @@
+cut 0: hardest wall hit 0.0 m/s at s -1
+  cut 2: hit 8.1 m/s at s 3011, t 85.8
+cut 2: hardest wall hit 8.1 m/s at s 3011
+s     | cut 0: speed/plan, lateral, heading error | cut 2: speed/plan, lateral, heading error
+2660  | 32.4/33.7 lat -4.9 hd -19°     drift | 33.1/33.7 lat -0.6 hd -7°     drift 
+2670  | 33.9/35.5 lat -3.6 hd -14°     drift | 34.8/35.5 lat -0.1 hd -3°           
+2680  | 35.1/37.1 lat -2.2 hd -11° AIR       | 36.5/37.1 lat 0.2 hd 1° AIR         
+2690  | 34.9/38.7 lat -0.8 hd -7° AIR        | 36.3/38.7 lat 0.4 hd 2° AIR         
+2700  | 34.7/40.2 lat 0.7 hd -3° AIR         | 36.1/40.2 lat 0.5 hd 2° AIR         
+2710  | 34.5/41.7 lat 2.1 hd 0° AIR          | 35.8/41.7 lat 0.7 hd 2° AIR         
+2720  | 34.3/43.1 lat 3.5 hd 4° AIR          | 35.6/43.1 lat 0.8 hd 2° AIR         
+2730  | 35.0/44.5 lat 4.7 hd 14°     drift   | 35.6/44.5 lat 0.9 hd 2°             
+2740  | 35.8/45.8 lat 5.3 hd 20° AIR drift   | 37.4/45.8 lat 0.8 hd 2°             
+2750  | 37.1/47.1 lat 5.7 hd 18°     drift   | 37.5/47.1 lat 0.5 hd 1°             
+2760  | 38.4/48.4 lat 5.7 hd 16°     drift   | 39.4/48.4 lat 0.3 hd 1°             
+2770  | 39.6/49.6 lat 5.4 hd 17°     drift   | 41.2/49.6 lat 0.1 hd 1°             
+2780  | 40.7/50.8 lat 4.8 hd 15°     drift   | 42.7/50.8 lat 0.0 hd 0°             
+2790  | 41.5/51.9 lat 4.1 hd 12°     drift   | 44.0/51.9 lat -0.1 hd 0°            
+2800  | 41.3/53.1 lat 3.3 hd 10° AIR drift   | 43.7/53.1 lat -0.1 hd -0° AIR       
+2810  | 41.0/54.2 lat 2.6 hd 8° AIR drift    | 43.5/54.2 lat -0.1 hd -0° AIR       
+2820  | 40.8/52.8 lat 1.8 hd 6° AIR          | 43.2/52.8 lat -0.2 hd -0° AIR       
+2830  | 40.5/51.0 lat 1.0 hd 4° AIR          | 43.0/51.0 lat -0.2 hd -0° AIR       
+2840  | 40.3/49.1 lat 0.2 hd 2° AIR          | 42.7/49.1 lat -0.3 hd -0° AIR       
+2850  | 40.2/47.1 lat -0.6 hd 1°             | 42.5/47.1 lat -0.3 hd -0° AIR       
+2860  | 40.5/45.0 lat -1.1 hd 1°             | 42.0/45.0 lat -0.4 hd 0°            
+2870  | 40.4/42.9 lat -1.4 hd 2° AIR         | 40.4/42.9 lat -0.5 hd 3°            
+2880  | 39.2/40.6 lat -1.7 hd 3°             | 39.8/40.6 lat -0.9 hd 7° AIR        
+2890  | 36.8/38.2 lat -2.2 hd 5°             | 37.8/38.2 lat -1.4 hd 11°           
+2900  | 33.9/35.6 lat -2.9 hd 8°             | 35.0/35.6 lat -2.3 hd 15°           
+2910  | 32.9/32.8 lat -3.9 hd 8° AIR         | 34.5/32.8 lat -3.4 hd 16° AIR       
+2920  | 30.2/29.8 lat -4.9 hd 6°             | 34.0/29.8 lat -4.5 hd 13°           
+2930  | 27.4/26.4 lat -5.4 hd 2°             | 31.6/26.4 lat -5.0 hd 6°            
+2940  | 24.9/24.3 lat -5.2 hd 5°             | 29.1/24.3 lat -4.6 hd 2°            
+2950  | 24.2/24.0 lat -4.9 hd 3°             | 25.9/24.0 lat -3.4 hd 1°            
+2960  | 24.2/22.9 lat -4.5 hd -0°            | 24.1/22.9 lat -1.7 hd -3°           
+2970  | 24.4/22.9 lat -4.0 hd 0°             | 24.1/22.9 lat 0.1 hd -7°            
+2980  | 24.6/24.0 lat -3.5 hd 2°             | 24.4/24.0 lat 1.9 hd -8°            
+2990  | 25.2/24.3 lat -3.0 hd 2°             | 25.1/24.3 lat 3.8 hd -6°            
+3000  | 26.4/25.7 lat -2.3 hd 1°             | 26.2/25.7 lat 5.8 hd -4°            
+3010  | 27.6/27.9 lat -1.4 hd -1°            | 26.8/27.9 lat 8.1 hd -7°            
+  s 2860: y 13.96 grade -15.2 %, sag, plan 45.0
+  s 2864: y 13.36 grade -15.4 %, crest R 1174 m, throws above 107.3 m/s, plan 44.2
+  s 2868: y 12.73 grade -15.9 %, crest R 1093 m, throws above 103.5 m/s, plan 43.3
+  s 2872: y 12.09 grade -16.2 %, sag, plan 42.4
+  s 2876: y 11.44 grade -15.8 %, sag, plan 41.5
+  s 2880: y 10.84 grade -13.8 %, sag, plan 40.6
+  s 2884: y 10.36 grade -9.2 %, sag, plan 39.7
+  s 2888: y 10.10 grade -4.2 %, sag, plan 38.7
+  s 2892: y 10.01 grade -1.1 %, sag, plan 37.7
+  s 2896: y 9.99 grade -0.9 %, crest R 473 m, throws above 68.1 m/s, plan 36.7
+  s 2900: y 9.92 grade -2.7 %, crest R 186 m, throws above 42.7 m/s, plan 35.6
+  s 2904: y 9.76 grade -5.2 %, crest R 217 m, throws above 46.2 m/s, plan 34.5
+  s 2908: y 9.52 grade -6.4 %, crest R 689 m, throws above 82.2 m/s, plan 33.4
+  s 2912: y 9.26 grade -6.3 %, sag, plan 32.3
+  s 2916: y 9.02 grade -5.8 %, sag, plan 31.1
+  s 2920: y 8.79 grade -5.7 %, crest R 2931 m, throws above 169.6 m/s, plan 29.8
+  s 2924: y 8.56 grade -6.0 %, crest R 882 m, throws above 93.0 m/s, plan 28.5
+  s 2928: y 8.31 grade -6.6 %, crest R 1032 m, throws above 100.6 m/s, plan 27.1
+  s 2932: y 8.04 grade -6.8 %, crest R 10706 m, throws above 324.1 m/s, plan 25.7
+  s 2936: y 7.77 grade -6.6 %, sag, plan 24.3
+  s 2940: y 7.51 grade -6.2 %, sag, plan 24.3
+  s 2944: y 7.27 grade -5.9 %, sag, plan 23.8
+  s 2948: y 7.03 grade -6.0 %, crest R 49399 m, throws above 696.1 m/s, plan 23.6
+  s 2952: y 6.79 grade -5.9 %, sag, plan 24.5
+  s 2956: y 6.56 grade -5.5 %, sag, plan 23.7
+  s 2960: y 6.35 grade -5.0 %, sag, plan 22.9

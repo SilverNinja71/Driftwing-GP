@@ -19,6 +19,37 @@ export const NIGHT_FLOOR = 1.2;
  *  road lights near it, so it needs more than the race to read. */
 export const GARAGE_FLOOR = 1.6;
 
+type SkyColours = {
+  zenith: THREE.Color; horizon: THREE.Color; away: THREE.Color;
+  cloudLit: THREE.Color; cloudShade: THREE.Color; cloudCover: number; exposure: number;
+};
+const lum = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+
+/** About how bright the sky overhead is in the reflections, from the sky's own colours (the
+ *  same blend as the sky shader in sky.ts, averaged over the upper half): the zenith fading to
+ *  the horizon, then the clouds over it by their cover. A car's roof and deck mirror this part,
+ *  and at night it is almost all the light a car gets. Cheap, and no GPU readback. */
+export function skyLight(a: SkyColours) {
+  const sky = 0.75 * lum(a.zenith) + 0.125 * (lum(a.horizon) + lum(a.away));
+  const clouds = 0.6 * lum(a.cloudLit) + 0.4 * lum(a.cloudShade);
+  const cover = 0.96 * THREE.MathUtils.smoothstep(a.cloudCover, 0.05, 0.85);
+  return a.exposure * (sky + (clouds - sky) * cover);
+}
+
+/** skyLight of Japan's lantern night (about 0.030 at 22:00, under lit clouds), where
+ *  NIGHT_FLOOR was tuned by eye, less a little so that night keeps its look. */
+export const SKY_REF = 0.027;
+/** The most a dark sky may lift the night floor. Everest's clear starlit night (skyLight
+ *  about 0.005) needs about this much for the body to read; more and the stars' glints glare. */
+export const MAX_LIFT = 5;
+
+/** How much to lift the night floor so a car under a darker night sky (Everest's starlit
+ *  black, say) shows about as much light as under Japan's: 1 for skies as bright or brighter. */
+export function nightLift(light: number | undefined) {
+  if (!(light! > 0)) return 1;
+  return THREE.MathUtils.clamp(SKY_REF / light!, 1, MAX_LIFT);
+}
+
 /** How far into the night the scene is: 0 in the day (env at or above DAY_ENV), 1 at night. */
 function nightness(env: number) {
   return 1 - THREE.MathUtils.smoothstep(env, NIGHT_ENV, DAY_ENV);
@@ -34,13 +65,13 @@ export function paintEnv(env: number, floor = NIGHT_FLOOR) {
 
 /** A material's strength. In the day every material shows the scene's strength, as it always
  *  did; towards night each one blends to its own strength next to the paint's (own / 1.35). */
-export function carEnvIntensity(own: number, env: number, floor = NIGHT_FLOOR) {
+export function carEnvIntensity(own: number, env: number, floor = NIGHT_FLOOR, lift = 1) {
   const ratio = 1 + (own / PAINT_OWN - 1) * nightness(env);
-  return ratio * paintEnv(env, floor);
+  return ratio * paintEnv(env, floor * lift);
 }
 
 type EnvMaterial = THREE.MeshStandardMaterial & { userData: { ownEnv?: number } };
-interface CarEnvState { materials: EnvMaterial[]; env: number; floor: number; map: THREE.Texture | null }
+interface CarEnvState { materials: EnvMaterial[]; env: number; floor: number; lift: number; map: THREE.Texture | null }
 const states = new WeakMap<THREE.Object3D, CarEnvState>();
 
 function collect(root: THREE.Object3D): CarEnvState {
@@ -57,11 +88,12 @@ function collect(root: THREE.Object3D): CarEnvState {
       materials.push(s);
     }
   });
-  return { materials, env: NaN, floor: NaN, map: null };
+  return { materials, env: NaN, floor: NaN, lift: NaN, map: null };
 }
 
 /** Call each frame for each car in the race scene, after the sky has set the scene's
- *  reflections. The garage (garage = true) gets the higher GARAGE_FLOOR at night.
+ *  reflections (and scene.userData.skyLight, see Sky.update). The garage (garage = true) gets
+ *  the higher GARAGE_FLOOR at night. A night sky darker than Japan's lifts either floor.
  *  Allocates nothing after the first call for a car. */
 export function updateCarEnv(root: THREE.Object3D, scene: THREE.Scene, garage = false) {
   const map = scene.environment;
@@ -69,12 +101,14 @@ export function updateCarEnv(root: THREE.Object3D, scene: THREE.Scene, garage = 
   let st = states.get(root);
   if (!st) states.set(root, (st = collect(root)));
   const env = scene.environmentIntensity, floor = garage ? GARAGE_FLOOR : NIGHT_FLOOR;
-  if (st.env === env && st.floor === floor && st.map === map) return;
+  const lift = nightLift(scene.userData.skyLight as number | undefined);
+  if (st.env === env && st.floor === floor && st.lift === lift && st.map === map) return;
   st.env = env;
   st.floor = floor;
+  st.lift = lift;
   st.map = map;
   for (const m of st.materials) {
     m.envMap = map;
-    m.envMapIntensity = carEnvIntensity(m.userData.ownEnv!, env, floor);
+    m.envMapIntensity = carEnvIntensity(m.userData.ownEnv!, env, floor, lift);
   }
 }

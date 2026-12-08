@@ -1,0 +1,1 @@
+[{"bases":["out/sheet"],"eye":[52,9,26],"target":[22,6,-6],"fov":50,"W":1280,"H":720,"out":"out/house-sheet.png","label":"L0 gable/canted, L0 flat/square, L0 2-storey, L1 gable, L1 flat, hero (window patches stand in for the atlas)","sun":[-0.5,0.62,0.35],"sunCol":[1.35,1.2,1],"skyCol":[0.3,0.36,0.44],"sky":[[122,162,205],[214,226,232]],"hazeCol":[0.78,0.82,0.86],"haze":0.0005}]
