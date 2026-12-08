@@ -135,6 +135,8 @@ export class Vehicle {
   rings: RingPoint[] = [];
   /** 0..1: how far into a dive (brake held in the air) */
   dive = 0;
+  /** a gate glide's dive is over the landing road and coming down onto it (glideStep) */
+  diveLanding = false;
   /** a dive never climbs back: the highest the line may take the car once diving */
   private diveCap = Infinity;
   /** speed (horizontal), height and vertical speed at lift-off */
@@ -240,6 +242,7 @@ export class Vehicle {
     this.wingDeploy = 0;
     this.boost = 0;
     this.dive = 0;
+    this.diveLanding = false;
     this.index = k;
     this.lat = lat;
     this.gear = speed > 20 ? 3 : 1;
@@ -762,16 +765,18 @@ export class Vehicle {
       yDes -= Math.min(d0, Math.max(0, yDes - groundY - FLIGHT.gateDiveFloor));
     }
     let vy = lerp(vyB, vyDes, b) + clamp((lerp(yB, yDes, b) - this.y) * 12, -15, 15);
-    if (ramp) {
-      // a fast flight's line comes down steeply, so near the road the sink eases off: every flight
-      // touches down gently
-      const h = Math.max(0, this.y - groundY);
-      vy = Math.max(vy, -(FLIGHT.rampFlare[0] + FLIGHT.rampFlare[1] * h));
-      if (this.dive > 0) {
-        // a real dive: sink fast while high, flaring to a gentle touchdown near the road
-        const sink = clamp(FLIGHT.rampDiveFlare * h, FLIGHT.rampDiveVy[0], Math.max(FLIGHT.rampDiveVy[1], FLIGHT.rampDiveFast * vh, -vyDes));
-        vy = lerp(vy, -sink, this.dive);
-      }
+    // a gate dive over the road the gate lands on, in its last FLIGHT.gateLandRoad m, comes down
+    // like a ramp dive and lands there (never anywhere else under the line: a gorge, water or the
+    // loop the gate skips)
+    this.diveLanding = !ramp && this.dive > 0 && t >= FLIGHT.landFromGate && this.overLandingRoad(g);
+    const h = Math.max(0, this.y - groundY);
+    // a fast flight's line comes down steeply, so near the road the sink eases off: every flight
+    // touches down gently
+    if (ramp) vy = Math.max(vy, -(FLIGHT.rampFlare[0] + FLIGHT.rampFlare[1] * h));
+    if (this.dive > 0 && (ramp || this.diveLanding)) {
+      // a real dive: sink fast while high, flaring to a gentle touchdown near the road
+      const sink = clamp(FLIGHT.rampDiveFlare * h, FLIGHT.rampDiveVy[0], Math.max(FLIGHT.rampDiveVy[1], FLIGHT.rampDiveFast * vh, -vyDes));
+      vy = lerp(vy, -sink, this.dive);
     }
     const lift = G + (vy - this.vy) / DT;
     // wing animation
@@ -805,8 +810,9 @@ export class Vehicle {
     const landed = !rescue && !this.airborne && t > (ramp ? FLIGHT.landFromRamp : FLIGHT.landFromGate) && this.glideTime > (ramp ? 0.25 : 0.6);
     const late = rescue || (ramp ? this.glideTime > FLIGHT.rampMaxTime : this.glideTime > span / 30 * 1.6 + 1.5) || t > 1.25;
     if (landed || late) {
-      // (a ramp flight can come down well short of its line's end: look from where the car is)
-      const road = tr.ground(this.x, this.z, ramp ? this.index : g.land, this.hit);
+      // (a ramp flight, or a gate dive onto the landing road, can come down well short of its
+      // line's end: look from where the car is)
+      const road = tr.ground(this.x, this.z, ramp || this.diveLanding ? this.index : g.land, this.hit);
       const roadHeading = tr.pointAt(road.index).heading;
       const align = Math.abs(wrapAngle(roadHeading - this.heading));
       const onAsphalt = road.onRoad && Math.abs(road.lat) < tr.halfW[road.index];
@@ -829,10 +835,21 @@ export class Vehicle {
       this.glideGate = null;
       this.glideGateIndex = -1;
       this.dive = 0;
+      this.diveLanding = false;
       this.sinceFlight = 0;
       return groundLift;
     }
     return lift;
+  }
+
+  /** Is the road under the car the one its gate lands on, in the last FLIGHT.gateLandRoad m before
+   *  the landing, with the car over its asphalt and the road running the glide's way? */
+  private overLandingRoad(g: WingGate) {
+    const tr = this.track, i = this.index;
+    const before = tr.forward(i, g.land) * tr.ds;
+    if (before < 0 || before > FLIGHT.gateLandRoad || !this.onRoad) return false;
+    if (Math.abs(this.lat) > tr.halfW[i] - this.def.width * 0.5) return false;
+    return Math.abs(wrapAngle(Math.atan2(tr.tx[i], tr.tz[i]) - g.bearing)) < 0.35;
   }
 
   /** Put the car back on the road (respawn or glide rescue). */

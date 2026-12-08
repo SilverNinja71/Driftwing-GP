@@ -21,7 +21,9 @@ export const FLIGHT = {
   diveAccel: 3, diveExtra: 8,      // m/s² forward while diving, up to the flight's starting speed + 8
   gateDiveFrom: 0.35,     // gates: a dive starts at this fraction of the line or later
   gateDiveDepth: 6,       // gates: at most 6 m below the line…
-  gateDiveFloor: 3,       // …and never closer than 3 m to the ground or water
+  gateDiveFloor: 3,       // …and never closer than 3 m to the ground or water, except over the
+  gateLandRoad: 60,       // landing road's last 60 m before the landing (from t 0.6): there it
+                          // comes down like a ramp dive and lands sooner
   rampDiveFrom: 0.25,     // ramps: a dive starts here or later
   rampDiveVy: [4.5, 10] as const,  // ramps: sink at clamp(8 × height above the road, 4.5, …) m/s: a
   rampDiveFlare: 8,       // gentle touchdown near the road. While high it sinks at least 10 m/s,

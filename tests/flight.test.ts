@@ -66,6 +66,9 @@ interface Trace {
   maxOff: number;
   maxBelow: number;
   minDiveClear: number;
+  /** gates: the line's fraction where a dive first came down onto the landing road (NaN never);
+   *  maxBelow and minDiveClear are measured before it */
+  sinkT: number;
   maxSpeed: number;
   maxDive: number;
   wing: number;
@@ -89,7 +92,7 @@ function fly(track: Track, o: FlyOpts): Trace {
   if (!o.race) placeAt(race, player, o.s, o.v, o.lat ?? 0);
   const tr: Trace = {
     race, car, approach: 0, lift: 0, liftS: 0, launches: [], landS: 0, landLat: 0, landT: 0, line: null, lineIndex: -1,
-    flyTime: 0, maxH: 0, maxLat: 0, maxOff: 0, maxBelow: 0, minDiveClear: Infinity, maxSpeed: 0, maxDive: 0, wing: 0,
+    flyTime: 0, maxH: 0, maxLat: 0, maxOff: 0, maxBelow: 0, minDiveClear: Infinity, sinkT: NaN, maxSpeed: 0, maxDive: 0, wing: 0,
     hop: 0, burst: 0, rings: 0, skills: [],
   };
   const foot = track.def.ramps?.[0]?.kind === 'crest' ? (track.def.ramps[0].s - 30) : LIP - RAMP.len;
@@ -133,8 +136,11 @@ function fly(track: Track, o: FlyOpts): Trace {
       const px = car.x - g.start[0], pz = car.z - g.start[2];
       tr.maxOff = Math.max(tr.maxOff, Math.abs(px * uz - pz * ux));
       const below = lineAt(g, car.glideT) - car.y;
-      tr.maxBelow = Math.max(tr.maxBelow, below);
-      if (car.dive > 0 && below > 0.5) tr.minDiveClear = Math.min(tr.minDiveClear, car.y - ground);
+      if (car.diveLanding && Number.isNaN(tr.sinkT)) tr.sinkT = car.glideT;
+      if (Number.isNaN(tr.sinkT)) {
+        tr.maxBelow = Math.max(tr.maxBelow, below);
+        if (car.dive > 0 && below > 0.5) tr.minDiveClear = Math.min(tr.minDiveClear, car.y - ground);
+      }
     }
     const land = race.events.find((e): e is Extract<RaceEvent, { type: 'land' }> => e.type === 'land' && e.racer === 'player');
     if (land) {
@@ -441,7 +447,7 @@ describe('wing gates', () => {
     }
   });
 
-  it('a gate dive stays within 6 m under its line and 3 m over the ground, and lands at the gate\'s landing', () => {
+  it('a gate dive stays within 6 m under its line and 3 m over the ground until the landing road', () => {
     for (const v of [32, 45, 75]) {
       const what = `${v} m/s`;
       const tr = glide({ v, dive: {} });
@@ -450,7 +456,7 @@ describe('wing gates', () => {
       expect(tr.maxBelow, what).toBeGreaterThan(FLIGHT.gateDiveDepth - 0.5);
       expect(tr.maxBelow, what).toBeLessThanOrEqual(FLIGHT.gateDiveDepth + 0.15);
       expect(tr.minDiveClear, what).toBeGreaterThanOrEqual(FLIGHT.gateDiveFloor - 0.2);
-      expect(Math.abs(tr.landS - landS), what).toBeLessThan(4);
+      expect(tr.sinkT, what).toBeGreaterThanOrEqual(FLIGHT.landFromGate);
     }
     // over flat ground the floor holds it higher
     const flat = glide({ v: 45, dive: {} }, flatGateRoad);
@@ -460,6 +466,20 @@ describe('wing gates', () => {
     expect(flat.minDiveClear).toBeGreaterThanOrEqual(FLIGHT.gateDiveFloor - 0.2);
   });
 
+  it('over the landing road a gate dive comes down: 15 m or more sooner, never more than 60 m before the landing', () => {
+    for (const road of [gateRoad, flatGateRoad]) for (const v of [32, 45, 75]) {
+      const what = `${road === gateRoad ? 'gorge' : 'flat'}, ${v} m/s`;
+      const plain = glide({ v }, road);
+      const dive = glide({ v, dive: {} }, road);
+      expectCleanLanding(plain, what);
+      expectCleanLanding(dive, what);
+      if (road === gateRoad) expect(Math.abs(plain.landS - landS), what).toBeLessThan(4);
+      expect(dive.landS, what).toBeLessThanOrEqual(plain.landS - 15);
+      expect(dive.landS, what).toBeGreaterThanOrEqual(landS - FLIGHT.gateLandRoad);
+      expect(dive.flyTime, what).toBeLessThan(plain.flyTime - 0.3);
+    }
+  });
+
   it('a dive before t 0.35 is ignored', () => {
     const plain = glide({ v: 45 });
     const early = glide({ v: 45, dive: { to: FLIGHT.gateDiveFrom - 0.01 } });
@@ -467,15 +487,6 @@ describe('wing gates', () => {
     expect(early.maxDive).toBe(0);
     expect(Math.abs(early.flyTime - plain.flyTime)).toBeLessThanOrEqual(DT);
     expect(early.landS).toBeCloseTo(plain.landS, 6);
-  });
-
-  it('a dive reaches the gate\'s landing sooner', () => {
-    for (const v of [32, 45]) {
-      const plain = glide({ v });
-      const dive = glide({ v, dive: {} });
-      expect(dive.flyTime, `${v} m/s`).toBeLessThan(plain.flyTime - 0.1);
-      expect(Math.abs(dive.landS - plain.landS)).toBeLessThan(3);
-    }
   });
 
   it('a rewind out of a glide flown at minSpeed + 1 takes the car back to the open gate, and it flies again', () => {
