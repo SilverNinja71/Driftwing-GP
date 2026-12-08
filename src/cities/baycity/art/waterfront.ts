@@ -259,7 +259,7 @@ function leaf(k: Kit, lod: 0 | 1, xa: number, xb: number, heel: number, y: numbe
     k.paint(C.plain, '#56646c');
     for (let i = 0; i < 4; i++) sb(k, xa + ((i + 0.5) / 4) * (xb - xa), y - 2.0, z, 0.5, 0.8, 18, true);
     k.paint(C.plain, '#1c2024');
-    for (const s of [-1, 1]) sb(k, heel, y - 1.02, z + s * (SLIP.girder + 0.31), 0.25, 1.54, 0.04);
+    for (const s of [-1, 1]) sb(k, heel, y - 1.02, z + s * (SLIP.girder + 0.325), 0.25, 1.54, 0.04);
   }
 }
 
