@@ -8,7 +8,7 @@
 //                         the grid. Shadows on High and up.
 //   wildwest-puffs        one instanced draw of soft camera-facing quads, simulated in the vertex shader
 //                         from static attributes and uniforms: the Sundown Mail's steam (mailState(), a
-//                         32-slot uniform ring), the forge, five chimneys and the idling engine, the dust devils (off on Low)
+//                         32-slot uniform ring), the forge, five chimneys, the idling engine and the campfires, the dust devils (off on Low)
 //                         and the tumbleweeds' hit puffs (a 4-slot ring). W12's backlight is in the shader.
 //                         Puffs within 10 m of a glide line, above it, are culled (the glide is never fogged).
 //   wildwest-halos        one additive instanced draw, a quad per cityLights(track) entry, sized and flickered
@@ -501,6 +501,10 @@ function sources(track: Track): Source[] {
     smoke(PLACE.barber.x + 4, PLACE.barber.z + 3, (PLACE.barber.h ?? 6) + 1.5, true),
     // the idling engine at the depot (P4's Tier 1b): a slow white plume, 1 -> 5 m over 3 s, one a second
     idler(track),
+    // the campfires (P5's wagon camp): a thin grey column, 0.6 -> 5 m over 4 s, one a second
+    ...cityLights(track).filter((l) => l.kind === 'campfire').map((l): Source => ({
+      x: l.x, y: l.y + 0.4, z: l.z, colour: '#9a928a', to: '#aaa49c', alpha: 0.35, s0: 0.6, s1: 5, life: 4, every: 1, rise: 1.6, chimney: false,
+    })),
   ];
 }
 

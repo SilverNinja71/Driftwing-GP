@@ -452,4 +452,26 @@ export const TESTS: [string, () => void][] = [
       p.dispose();
     }
   }],
+
+  ["the wagon camp's fire smokes in a thin column, and its embers rise from it (sprint)", () => {
+    const t = track(SPRINT);
+    const fires = cityLights(t).filter((l) => l.kind === 'campfire');
+    expect(fires.length).toBeGreaterThan(0);
+    const f = fires.find((l) => Math.hypot(l.x + 3000, l.z + 700) < 30)!;
+    expect(f).toBeDefined();
+    const p = new Puffs(t, 'medium', { slots: [new THREE.Vector4()], next: 0 });
+    const geo = p.mesh.geometry;
+    const kind = geo.getAttribute('iKind') as THREE.BufferAttribute, pos = geo.getAttribute('iPos') as THREE.BufferAttribute;
+    let n = 0;
+    for (let i = 0; i < kind.count; i++) if (kind.getX(i) === PUFF.fixed && Math.hypot(pos.getX(i) - f.x, pos.getZ(i) - f.z) < 0.5) n++;
+    expect(n).toBe(4);
+    expect(p.count).toBeLessThanOrEqual(500);
+    p.dispose();
+    const m = new Motes(t, 'medium', { slots: [new THREE.Vector4(0, 0, 0, -1e9)], next: 0 }, cityLights(t), keepOuts(t));
+    const mp = m.points.geometry.getAttribute('position') as THREE.BufferAttribute, md = m.points.geometry.getAttribute('aData') as THREE.BufferAttribute;
+    let e = 0;
+    for (let i = 0; i < mp.count; i++) if (md.getX(i) === 3 && Math.hypot(mp.getX(i) - f.x, mp.getZ(i) - f.z) < 0.5) e++;
+    expect(e).toBeGreaterThan(5);
+    m.dispose();
+  }],
 ];
