@@ -5,8 +5,9 @@
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
-import { DISTRICTS, JAGUARS, PLANNED, ROOT_FINS, SUN_TERRACE, type RootFin } from '../places';
+import { DISTRICTS, JAGUARS, ROOT_FINS, SUN_TERRACE, type RootFin } from '../places';
 import { amazonHeight, canopyTop } from '../terrain';
+import { AMZ_LAMPS } from '../sky';
 import { roadDist } from '../trees';
 import {
   CELL, hash, limbPath, placeAt, rng, V,
@@ -162,8 +163,9 @@ export const BOWL = { lat: 9.6, below: 0.2, top: 1.3 };
 
 /** The bowls' road samples and sides (32: 16 stations, both sides). */
 export function bowlSpots(t: Track) {
-  const z = PLANNED['amazon-canopy'].lampZones[0];
   const out: { i: number; s: number; side: 1 | -1 }[] = [];
+  const z = t.def.lampZones?.find((l) => l.colour === AMZ_LAMPS.fireBowl);
+  if (!z) return out;
   for (let s = z.from; s <= z.to; s += z.spacing) for (const side of [-1, 1] as const) out.push({ i: sampleAt(t, s), s, side });
   return out;
 }

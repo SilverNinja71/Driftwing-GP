@@ -17,6 +17,8 @@ export const amazon: CityDef = {
   name: 'Amazon',
   place: 'Sumaúma Falls',
   tagline: 'Climb out of the rainforest and leap the falls',
+  // the title hero: past the car's right flank, aimed high, up the creek to the falls (CITY.md 5.3, E8)
+  title: { side: 1, lookUp: 1.3 },
   land,
   routes: ROUTES,
   routeOrder: ROUTE_ORDER,
