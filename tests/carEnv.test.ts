@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { carEnvIntensity, paintEnv, updateCarEnv, DAY_ENV, GARAGE_FLOOR, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
+import { carEnvIntensity, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
 
 // the cars' own strengths: paint, clear-coat glass, carbon, mirror glass, and the default 1
 const OWN = [PAINT_OWN, 1.8, 0.6, 1.2, 1];
@@ -55,5 +55,47 @@ describe('car reflections by time of day', () => {
     expect(paint.envMapIntensity).toBeCloseTo(0.9, 10);
     expect(carbon.envMapIntensity).toBeCloseTo(0.9, 10);
     expect(paint.userData.ownEnv).toBe(PAINT_OWN);
+  });
+
+  // sky colours as the game had them (luminance as grey), measured in the browser
+  const grey = (l: number) => new THREE.Color(l, l, l);
+  const sky = (z: number, h: number, a: number, cl: number, cs: number, cover: number, exposure: number) =>
+    skyLight({ zenith: grey(z), horizon: grey(h), away: grey(a), cloudLit: grey(cl), cloudShade: grey(cs), cloudCover: cover, exposure });
+  const japanNight = sky(0.00485, 0.02569, 0.01694, 0.05232, 0.00512, 0.529, 1.25);
+  const everestNight = sky(0.00129, 0.01422, 0.00803, 0.05879, 0.00349, 0.098, 1.3);
+  const japanDusk = sky(0.03551, 0.25345, 0.21397, 0.3233, 0.03906, 0.438, 1.12);
+
+  it('leaves Japan night and dusk as they are, and lifts Everest\'s starlit night', () => {
+    expect(nightLift(japanNight)).toBe(1);
+    expect(nightLift(japanDusk)).toBe(1);
+    expect(nightLift(everestNight)).toBeGreaterThan(4);
+    expect(nightLift(everestNight)).toBeLessThanOrEqual(MAX_LIFT);
+    expect(nightLift(undefined)).toBe(1);
+    expect(nightLift(0)).toBe(1);
+  });
+
+  it('lifts more the darker the sky, and never the day', () => {
+    let last = 0;
+    for (let l = 0.06; l > 0.0005; l *= 0.9) {
+      const v = nightLift(l);
+      expect(v).toBeGreaterThanOrEqual(last);
+      last = v;
+    }
+    for (const own of OWN) for (const env of [0.8, 0.9]) expect(carEnvIntensity(own, env, NIGHT_FLOOR, MAX_LIFT)).toBeCloseTo(env, 10);
+  });
+
+  it('reads the sky light the sky leaves on the scene', () => {
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.Texture();
+    scene.environmentIntensity = 0.35;
+    const paint = new THREE.MeshPhysicalMaterial({ envMapIntensity: PAINT_OWN });
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BufferGeometry(), paint));
+    scene.userData.skyLight = everestNight;
+    updateCarEnv(root, scene);
+    expect(paint.envMapIntensity).toBeCloseTo(NIGHT_FLOOR * nightLift(everestNight), 10);
+    scene.userData.skyLight = japanNight;
+    updateCarEnv(root, scene);
+    expect(paint.envMapIntensity).toBeCloseTo(NIGHT_FLOOR, 10);
   });
 });

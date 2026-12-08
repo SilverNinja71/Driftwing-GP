@@ -1,0 +1,3 @@
+import { bayHeight } from '../scripts/bayRegion.ts';
+for (const [n, x, z] of [['lookout650', 650, -330], ['lookout700', 700, -330], ['hotels', 380, 330], ['hotelB', 410, 320], ['mast', -360, 1360], ['rotunda', -605, -470], ['gatehouse', -195, -40], ['lantern', 300, -20], ['view', -1100, -1957], ['island-light', 240, -1460], ['cell', 310, -1460], ['wtower', 380, -1440], ['dock', 440, -1430], ['fort', -1640, -750], ['opNE', -282, -622], ['opSW', -318, -588], ['turntable', 300, -632], ['clock', 130, -655], ['downtown', 950, 0], ['dt2', 800, -250], ['dt3', 1100, 250]] as [string, number, number][])
+  console.log(n.padEnd(12), x, z, bayHeight(x, z).toFixed(1));

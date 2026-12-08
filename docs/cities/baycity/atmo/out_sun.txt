@@ -1,0 +1,162 @@
+
+== E1 Above the Fog (sprint) 17.8->18.9 yaw 0
+grid            s   36 h 17.80 road 270  sun  16.9 deg at 252 rel  -18
+gully lip       s  112 h 17.82 road 270  sun  16.7 deg at 252 rel  -18
+bend exit       s  745 h 18.01 road 180  sun  14.3 deg at 255 rel   75
+onto deck       s  857 h 18.04 road 180  sun  13.8 deg at 255 rel   75
+N tower         s 1027 h 18.10 road 180  sun  13.2 deg at 256 rel   76
+mid-span        s 1377 h 18.20 road 180  sun  11.8 deg at 257 rel   77
+S tower         s 1727 h 18.30 road 180  sun  10.5 deg at 259 rel   79
+Anchorage exit  s 2120 h 18.42 road  91  sun   9.0 deg at 261 rel  170
+Hollow lip      s 2212 h 18.45 road  90  sun   8.6 deg at 261 rel  171
+Steps           s 2740 h 18.61 road  76  sun   6.5 deg at 263 rel -172
+waterfront      s 3150 h 18.73 road  90  sun   4.9 deg at 265 rel  175
+Leap            s 3468 h 18.82 road  90  sun   3.7 deg at 266 rel  176
+finish          s 3726 h 18.90 road  90  sun   2.7 deg at 267 rel  177
+
+== E2 Marine Layer (circuit, dawn) 6.0->6.9 yaw 0
+L1 line            s    0 h 6.00 road 270  sun  -2.7 deg at  87 rel  177
+L1 Leap            s  340 h 6.03 road 270  sun  -2.2 deg at  88 rel  178
+L1 marina          s  640 h 6.06 road 269  sun  -1.9 deg at  88 rel  179
+L1 Lagoon Sweep    s 1100 h 6.10 road 149  sun  -1.3 deg at  89 rel  -60
+L1 Ridge St        s 1400 h 6.13 road  90  sun  -0.9 deg at  89 rel   -1
+L1 reservoir       s 1600 h 6.15 road  34  sun  -0.7 deg at  89 rel   55
+L1 Painted Row     s 1910 h 6.18 road  90  sun  -0.3 deg at  90 rel   -0
+L1 Bends top       s 2200 h 6.21 road  90  sun   0.1 deg at  90 rel    0
+L1 hairpins        s 2420 h 6.23 road  88  sun   0.3 deg at  90 rel    3
+L1 Drop top        s 2600 h 6.24 road   0  sun   0.6 deg at  91 rel   91
+L1 Drop mid        s 2750 h 6.26 road   0  sun   0.8 deg at  91 rel   91
+L1 plaza           s 2950 h 6.28 road 329  sun   1.0 deg at  91 rel  122
+L1 promenade       s 3120 h 6.29 road 270  sun   1.2 deg at  91 rel -179
+L3 line            s    0 h 6.60 road 270  sun   5.3 deg at  96 rel -174
+L3 Leap            s  340 h 6.63 road 270  sun   5.7 deg at  96 rel -174
+L3 marina          s  640 h 6.66 road 269  sun   6.1 deg at  96 rel -173
+L3 Lagoon Sweep    s 1100 h 6.70 road 149  sun   6.6 deg at  97 rel  -52
+L3 Ridge St        s 1400 h 6.73 road  90  sun   7.0 deg at  97 rel    7
+L3 reservoir       s 1600 h 6.75 road  34  sun   7.3 deg at  98 rel   64
+L3 Painted Row     s 1910 h 6.78 road  90  sun   7.6 deg at  98 rel    8
+L3 Bends top       s 2200 h 6.81 road  90  sun   8.0 deg at  98 rel    8
+L3 hairpins        s 2420 h 6.83 road  88  sun   8.3 deg at  99 rel   11
+L3 Drop top        s 2600 h 6.84 road   0  sun   8.5 deg at  99 rel   99
+L3 Drop mid        s 2750 h 6.86 road   0  sun   8.7 deg at  99 rel   99
+L3 plaza           s 2950 h 6.88 road 329  sun   8.9 deg at  99 rel  130
+L3 promenade       s 3120 h 6.89 road 270  sun   9.1 deg at 100 rel -170
+
+== E2 Marine Layer (circuit, dawn) 6.0->6.9 yaw -0.35
+L1 line            s    0 h 6.00 road 270  sun  -2.7 deg at  67 rel  157
+L1 Leap            s  340 h 6.03 road 270  sun  -2.2 deg at  68 rel  158
+L1 marina          s  640 h 6.06 road 269  sun  -1.9 deg at  68 rel  159
+L1 Lagoon Sweep    s 1100 h 6.10 road 149  sun  -1.3 deg at  69 rel  -80
+L1 Ridge St        s 1400 h 6.13 road  90  sun  -0.9 deg at  69 rel  -21
+L1 reservoir       s 1600 h 6.15 road  34  sun  -0.7 deg at  69 rel   35
+L1 Painted Row     s 1910 h 6.18 road  90  sun  -0.3 deg at  70 rel  -20
+L1 Bends top       s 2200 h 6.21 road  90  sun   0.1 deg at  70 rel  -20
+L1 hairpins        s 2420 h 6.23 road  88  sun   0.3 deg at  70 rel  -17
+L1 Drop top        s 2600 h 6.24 road   0  sun   0.6 deg at  71 rel   71
+L1 Drop mid        s 2750 h 6.26 road   0  sun   0.8 deg at  71 rel   71
+L1 plaza           s 2950 h 6.28 road 329  sun   1.0 deg at  71 rel  102
+L1 promenade       s 3120 h 6.29 road 270  sun   1.2 deg at  71 rel  161
+L3 line            s    0 h 6.60 road 270  sun   5.3 deg at  76 rel  166
+L3 Leap            s  340 h 6.63 road 270  sun   5.7 deg at  76 rel  166
+L3 marina          s  640 h 6.66 road 269  sun   6.1 deg at  76 rel  167
+L3 Lagoon Sweep    s 1100 h 6.70 road 149  sun   6.6 deg at  77 rel  -72
+L3 Ridge St        s 1400 h 6.73 road  90  sun   7.0 deg at  77 rel  -13
+L3 reservoir       s 1600 h 6.75 road  34  sun   7.3 deg at  78 rel   44
+L3 Painted Row     s 1910 h 6.78 road  90  sun   7.6 deg at  78 rel  -12
+L3 Bends top       s 2200 h 6.81 road  90  sun   8.0 deg at  78 rel  -12
+L3 hairpins        s 2420 h 6.83 road  88  sun   8.3 deg at  79 rel   -9
+L3 Drop top        s 2600 h 6.84 road   0  sun   8.5 deg at  79 rel   79
+L3 Drop mid        s 2750 h 6.86 road   0  sun   8.7 deg at  79 rel   79
+L3 plaza           s 2950 h 6.88 road 329  sun   8.9 deg at  79 rel  110
+L3 promenade       s 3120 h 6.89 road 270  sun   9.1 deg at  80 rel  170
+
+== E3 time attack (circuit, noon) 12.4->12.9 yaw 0
+line            s    0 h 12.40 road 270  sun  54.3 deg at 177 rel  -93
+Leap            s  340 h 12.45 road 270  sun  54.4 deg at 177 rel  -93
+marina          s  640 h 12.50 road 269  sun  54.4 deg at 178 rel  -91
+Lagoon Sweep    s 1100 h 12.57 road 149  sun  54.4 deg at 179 rel   30
+Ridge St        s 1400 h 12.62 road  90  sun  54.4 deg at 180 rel   90
+reservoir       s 1600 h 12.65 road  34  sun  54.4 deg at 180 rel  146
+Painted Row     s 1910 h 12.70 road  90  sun  54.4 deg at 181 rel   91
+Bends top       s 2200 h 12.74 road  90  sun  54.4 deg at 181 rel   91
+hairpins        s 2420 h 12.78 road  88  sun  54.4 deg at 182 rel   94
+Drop top        s 2600 h 12.80 road   0  sun  54.4 deg at 182 rel -178
+Drop mid        s 2750 h 12.83 road   0  sun  54.4 deg at 182 rel -178
+plaza           s 2950 h 12.86 road 329  sun  54.4 deg at 183 rel -146
+promenade       s 3120 h 12.89 road 270  sun  54.3 deg at 183 rel  -87
+
+== E4 Lamplighter (circuit, dusk) 19.1->19.8 yaw 0
+L1 line            s    0 h 19.10 road 270  sun  -0.0 deg at 270 rel    0  moon 20 deg at 293 rel 23
+L1 Leap            s  340 h 19.12 road 270  sun  -0.3 deg at 270 rel    0  moon 20 deg at 293 rel 23
+L1 marina          s  640 h 19.15 road 269  sun  -0.6 deg at 271 rel    1  moon 20 deg at 293 rel 24
+L1 Lagoon Sweep    s 1100 h 19.18 road 149  sun  -1.1 deg at 271 rel  122  moon 20 deg at 293 rel 144
+L1 Ridge St        s 1400 h 19.20 road  90  sun  -1.3 deg at 271 rel -179  moon 20 deg at 293 rel -157
+L1 reservoir       s 1600 h 19.22 road  34  sun  -1.5 deg at 272 rel -122  moon 20 deg at 293 rel -101
+L1 Painted Row     s 1910 h 19.24 road  90  sun  -1.8 deg at 272 rel -178  moon 20 deg at 293 rel -157
+L1 Bends top       s 2200 h 19.26 road  90  sun  -2.1 deg at 272 rel -178  moon 20 deg at 293 rel -157
+L1 hairpins        s 2420 h 19.28 road  88  sun  -2.3 deg at 272 rel -175  moon 20 deg at 293 rel -155
+L1 Drop top        s 2600 h 19.29 road   0  sun  -2.5 deg at 273 rel  -87  moon 20 deg at 293 rel -67
+L1 Drop mid        s 2750 h 19.30 road   0  sun  -2.6 deg at 273 rel  -87  moon 20 deg at 293 rel -67
+L1 plaza           s 2950 h 19.31 road 329  sun  -2.8 deg at 273 rel  -56  moon 20 deg at 293 rel -36
+L1 promenade       s 3120 h 19.33 road 270  sun  -3.0 deg at 273 rel    3  moon 20 deg at 293 rel 23
+L3 line            s    0 h 19.57 road 270  sun  -6.2 deg at 277 rel    7  moon 20 deg at 293 rel 23
+L3 Leap            s  340 h 19.59 road 270  sun  -6.5 deg at 277 rel    7  moon 20 deg at 293 rel 23
+L3 marina          s  640 h 19.61 road 269  sun  -6.8 deg at 277 rel    8  moon 20 deg at 293 rel 24
+L3 Lagoon Sweep    s 1100 h 19.65 road 149  sun  -7.2 deg at 278 rel  129  moon 20 deg at 293 rel 144
+L3 Ridge St        s 1400 h 19.67 road  90  sun  -7.5 deg at 278 rel -172  moon 20 deg at 293 rel -157
+L3 reservoir       s 1600 h 19.68 road  34  sun  -7.7 deg at 278 rel -116  moon 20 deg at 293 rel -101
+L3 Painted Row     s 1910 h 19.71 road  90  sun  -8.0 deg at 278 rel -172  moon 20 deg at 293 rel -157
+L3 Bends top       s 2200 h 19.73 road  90  sun  -8.3 deg at 279 rel -171  moon 20 deg at 293 rel -157
+L3 hairpins        s 2420 h 19.74 road  88  sun  -8.5 deg at 279 rel -169  moon 20 deg at 293 rel -155
+L3 Drop top        s 2600 h 19.76 road   0  sun  -8.7 deg at 279 rel  -81  moon 20 deg at 293 rel -67
+L3 Drop mid        s 2750 h 19.77 road   0  sun  -8.8 deg at 279 rel  -81  moon 20 deg at 293 rel -67
+L3 plaza           s 2950 h 19.78 road 329  sun  -9.0 deg at 280 rel  -50  moon 20 deg at 293 rel -36
+L3 promenade       s 3120 h 19.79 road 270  sun  -9.1 deg at 280 rel   10  moon 20 deg at 293 rel 23
+
+== E5 Foghorn Run (sprint, night) 21.2->21.8 yaw -0.8
+grid            s   36 h 21.20 road 270  sun -26.6 deg at 253 rel  -17  moon 20 deg at 247 rel -23
+gully lip       s  112 h 21.21 road 270  sun -26.8 deg at 254 rel  -16  moon 20 deg at 247 rel -23
+bend exit       s  745 h 21.32 road 180  sun -28.0 deg at 255 rel   75  moon 20 deg at 247 rel 67
+onto deck       s  857 h 21.33 road 180  sun -28.2 deg at 255 rel   75  moon 20 deg at 247 rel 67
+N tower         s 1027 h 21.36 road 180  sun -28.5 deg at 256 rel   76  moon 20 deg at 247 rel 67
+mid-span        s 1377 h 21.42 road 180  sun -29.1 deg at 257 rel   77  moon 20 deg at 247 rel 67
+S tower         s 1727 h 21.47 road 180  sun -29.8 deg at 257 rel   77  moon 20 deg at 247 rel 67
+Anchorage exit  s 2120 h 21.54 road  91  sun -30.5 deg at 258 rel  167  moon 20 deg at 247 rel 156
+Hollow lip      s 2212 h 21.55 road  90  sun -30.6 deg at 258 rel  168  moon 20 deg at 247 rel 157
+Steps           s 2740 h 21.64 road  76  sun -31.6 deg at 260 rel -176  moon 20 deg at 247 rel 171
+waterfront      s 3150 h 21.71 road  90  sun -32.3 deg at 261 rel  171  moon 20 deg at 247 rel 157
+Leap            s 3468 h 21.76 road  90  sun -32.8 deg at 261 rel  171  moon 20 deg at 247 rel 157
+finish          s 3726 h 21.80 road  90  sun -33.3 deg at 262 rel  172  moon 20 deg at 247 rel 157
+
+== E5 Foghorn Run (sprint, night) 21.2->21.8 yaw 0
+grid            s   36 h 21.20 road 270  sun -26.6 deg at 299 rel   29  moon 20 deg at 293 rel 23
+gully lip       s  112 h 21.21 road 270  sun -26.8 deg at 299 rel   30  moon 20 deg at 293 rel 23
+bend exit       s  745 h 21.32 road 180  sun -28.0 deg at 301 rel  121  moon 20 deg at 293 rel 113
+onto deck       s  857 h 21.33 road 180  sun -28.2 deg at 301 rel  121  moon 20 deg at 293 rel 113
+N tower         s 1027 h 21.36 road 180  sun -28.5 deg at 302 rel  122  moon 20 deg at 293 rel 113
+mid-span        s 1377 h 21.42 road 180  sun -29.1 deg at 302 rel  122  moon 20 deg at 293 rel 113
+S tower         s 1727 h 21.47 road 180  sun -29.8 deg at 303 rel  123  moon 20 deg at 293 rel 113
+Anchorage exit  s 2120 h 21.54 road  91  sun -30.5 deg at 304 rel -147  moon 20 deg at 293 rel -158
+Hollow lip      s 2212 h 21.55 road  90  sun -30.6 deg at 304 rel -146  moon 20 deg at 293 rel -157
+Steps           s 2740 h 21.64 road  76  sun -31.6 deg at 305 rel -130  moon 20 deg at 293 rel -143
+waterfront      s 3150 h 21.71 road  90  sun -32.3 deg at 306 rel -144  moon 20 deg at 293 rel -157
+Leap            s 3468 h 21.76 road  90  sun -32.8 deg at 307 rel -143  moon 20 deg at 293 rel -157
+finish          s 3726 h 21.80 road  90  sun -33.3 deg at 308 rel -142  moon 20 deg at 293 rel -157
+
+== E6 Squall (sprint, afternoon) 15.8->16.6 yaw 0
+grid            s   36 h 15.80 road 270  sun  39.2 deg at 224 rel  -46
+gully lip       s  112 h 15.82 road 270  sun  39.0 deg at 224 rel  -46
+bend exit       s  745 h 15.95 road 180  sun  37.7 deg at 226 rel   46
+onto deck       s  857 h 15.98 road 180  sun  37.5 deg at 226 rel   46
+N tower         s 1027 h 16.01 road 180  sun  37.2 deg at 227 rel   47
+mid-span        s 1377 h 16.09 road 180  sun  36.4 deg at 228 rel   48
+S tower         s 1727 h 16.17 road 180  sun  35.7 deg at 229 rel   49
+Anchorage exit  s 2120 h 16.25 road  91  sun  34.8 deg at 230 rel  139
+Hollow lip      s 2212 h 16.27 road  90  sun  34.6 deg at 231 rel  141
+Steps           s 2740 h 16.39 road  76  sun  33.4 deg at 232 rel  157
+waterfront      s 3150 h 16.48 road  90  sun  32.5 deg at 233 rel  143
+Leap            s 3468 h 16.54 road  90  sun  31.7 deg at 234 rel  144
+finish          s 3726 h 16.60 road  90  sun  31.1 deg at 235 rel  145
+
+sun elevation by hour (yaw 0): 5.6:-7.9/82  6:-2.7/87  6.4:2.7/93  6.9:9.2/100  12.5:54.4/178  15.8:39.2/224  16.6:31.1/235  17.8:16.9/252  18.1:13.1/256  18.5:7.9/262  18.9:2.7/267  19.1:-0.0/270  19.4:-4.0/274  19.8:-9.2/280
+moon by yaw at night: -1:236/20  -0.8:247/20  -0.5:264/20  -0.3:276/20  0:293/20  0.3:310/20
