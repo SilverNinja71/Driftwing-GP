@@ -271,7 +271,9 @@ export function signQuads(signs: HeroSign[] = HERO_SIGNS): SignQuad[] {
     if (s.picture === 'cup') out.push({ c, u, v: up, w: s.w, h: s.h, cell: cellOf('steam'), kind: KIND.steam, colour: s.colour });
     if (s.name === 'hotel') {
       // two legs down into the mansard
-      for (const k of [-0.35, 0.35]) post(s.x + s.ux * s.w * k, s.z + s.uz * s.w * k, HOTEL_LEG_Y0, s.y - s.h / 2 + 0.2, 0.15);
+      // three legs down into the roof slopes and a rail along the sign's foot (it stands, not floats)
+      for (const k of [-0.35, 0, 0.35]) post(s.x + s.ux * s.w * k, s.z + s.uz * s.w * k, HOTEL_LEG_Y0, s.y - s.h / 2 + 0.2, 0.22);
+      out.push({ c: [s.x, s.y - s.h / 2 - 0.25, s.z], u, v: up, w: s.w + 0.4, h: 0.45, cell: BLANK_CELL, kind: KIND.dark, colour: '#000000' });
     } else if (s.name === 'plaza' || s.name === 'ridge' || s.name === 'kiosk') {
       // the blades and the kiosk's sign stand on slim posts (a house's bracket may take a
       // blade's place later)
