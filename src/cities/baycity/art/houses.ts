@@ -10,7 +10,7 @@ import { at, hex } from './kit';
 import { ATLAS_CELL } from './atlas';
 import { FLOOR_H, gableH, type Lot } from '../lots';
 
-export const TRIM = '#f7f4ee', ROOF = '#55514f', SHINGLE = '#c9b8a0', STEP = '#a39d94', GLASS = '#3b4352', DOOR = '#6b3b2e', PLINTH = '#9e978c';
+export const TRIM = '#f7f4ee', ROOF = '#55514f', SHINGLE = '#c9b8a0', STEP = '#a39d94', GLASS = '#3b4352', DOOR = '#6b3b2e', PLINTH = '#9e978c', RECESS = '#3e3631';
 
 const C = ATLAS_CELL;
 const tints = new Map<string, [number, number, number]>();
@@ -60,8 +60,12 @@ function shell(k: Kit, l: Lot, hTop: number, frontTop: number) {
   paint(k, C.siding, l.body, 1);
   wall(k, -hw, 0, hw, 0, p, frontTop, 3.4, FLOOR_H, p);
   if (hTop > frontTop + 0.01) { paint(k, C.plain, l.body); wall(k, -hw, 0, hw, 0, frontTop, hTop, 4, 4, 0); }
+  // the back: windows too (seen from the next street, the promenade and the hills above), lit at
+  // night like the front; a flat front's parapet band above them is plain
+  paint(k, C.siding, l.body, 1);
+  wall(k, hw, -d, -hw, -d, yb, frontTop, 3.4, FLOOR_H, p);
   paint(k, C.plain, l.body);
-  wall(k, hw, -d, -hw, -d, yb, hTop, 4, 4, 0); // back
+  if (hTop > frontTop + 0.01) wall(k, hw, -d, -hw, -d, frontTop, hTop, 4, 4, 0);
   wall(k, hw, 0, hw, -d, yb, hTop, 4, 4, 0); // +x side
   wall(k, -hw, -d, -hw, 0, yb, hTop, 4, 4, 0); // -x side
 }
@@ -139,6 +143,11 @@ export function victorian(k: Kit, l: Lot): void {
     k.poly([[s1, 0, run], [s1, 0, 0.02], [s1, p, 0.02]]);
     k.poly([[s0, 0, 0.02], [s0, 0, run], [s0, p, 0.02]]);
   } else {
+    // recessed stairs (a house pushed back off a race street): they climb inside a dark opening
+    // under the door, so the door never hangs over the sidewalk with no way up
+    paint(k, C.plain, RECESS);
+    quv(k, [ex - 0.7, 0, 0.03], [ex + 0.7, 0, 0.03], [ex + 0.7, p, 0.03], [ex - 0.7, p, 0.03], 0, 1, 0, 1);
+    paint(k, C.stoop, STEP);
     trimBox(k, ex, p - 0.12, 0.5, 1.6, 0.25, 1.0, false);
   }
   // trim: corner boards, the plinth's cap, the belt course between the upper storeys, the sills

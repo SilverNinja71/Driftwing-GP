@@ -30,6 +30,8 @@ export interface TileState {
   l1: THREE.Mesh | null;
   /** distance from the route's start (build order) */
   start: number;
+  /** the plan box round its tiles [x0, x1, z0, z1] */
+  box: [number, number, number, number];
 }
 
 /** The fabric for one route: its group, its meshes and the stepper that builds them. */
@@ -116,9 +118,11 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
       let t = by.get(key);
       if (!t) {
         const bx = tileBox(l.tile);
-        t = { tile: key, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1) };
+        t = { tile: key, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1), box: [bx.x0, bx.x1, bx.z0, bx.z1] };
         by.set(key, t);
       }
+      const lb = boxOf(l.tile), b = t.box;
+      b[0] = Math.min(b[0], lb[0]); b[1] = Math.max(b[1], lb[1]); b[2] = Math.min(b[2], lb[2]); b[3] = Math.max(b[3], lb[3]);
       t.start = Math.min(t.start, boxDist(sx, sz, ...boxOf(l.tile)));
       t.lots.push(l);
       if (!t.blocks.includes(l.block)) t.blocks.push(l.block);
@@ -144,6 +148,8 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   for (const t of tiles) if (t.l0Blocks.size) jobs.push({ t, level: 0 });
   let next = 0;
   let shadows = ctx.shadows;
+  /** the reach of the L1 pieces' shadows from the camera: the preset's shadow box and a margin */
+  const shadowReach = ctx.preset.shadowExtent + 30;
   const runJob = () => {
     const { t, level } = jobs[next++];
     const k = new Kit();
@@ -205,6 +211,10 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
         let any1 = false;
         for (const b of g.blocks) if (wanted[b] === 0 || wanted[b] === 1) any1 = true;
         g.l1.visible = any1;
+        // shadows only from the L1 pieces under the sun's shadow box round the camera: the rest
+        // fall outside it, but their bounding spheres (480 x 220 m) still put them in the shadow
+        // pass (the row-medium shot: 78 k of the city's 262 k triangles)
+        g.l1.castShadow = shadows && boxDist(x, z, g.box[0], g.box[1], g.box[2], g.box[3]) < shadowReach;
       }
       if (changed) tex.needsUpdate = true;
       return changed;

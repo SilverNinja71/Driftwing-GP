@@ -176,6 +176,15 @@ describe('P4a city fabric', () => {
           expect(levels, `block ${b.id} at ${id} sample ${i}`).toBe(1);
           if (table[b.id] === 0) zeros++;
         }
+        // shadows only from the L1 pieces near the camera, and always from the one under it
+        let casting = 0;
+        for (const g of B.groups) {
+          if (!g.l1?.castShadow) continue;
+          casting++;
+          const [x0, x1, z0, z1] = g.box, dx = Math.max(x0 - t.x[i], 0, t.x[i] - x1), dz = Math.max(z0 - t.z[i], 0, t.z[i] - z1);
+          expect(Math.hypot(dx, dz)).toBeLessThan(PRESETS.medium.shadowExtent + 30);
+        }
+        expect(casting).toBeLessThanOrEqual(4);
       }
       expect(zeros).toBeGreaterThan(0);
       B.dispose();
