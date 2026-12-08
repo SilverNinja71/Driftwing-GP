@@ -1428,9 +1428,9 @@ class Game {
       return;
     }
     const racing = this.mode === 'race' || this.mode === 'results';
-    const blur = racing && s.motionBlur ? smoothstep(30, 85, car.speed) * 0.45 + (car.boost > 0 ? 0.25 : 0) + (car.glideGate ? 0.2 : 0) : 0;
+    const blur = racing && s.motionBlur ? smoothstep(30, 85, car.speed) * 0.45 + (car.boost > 0 ? 0.25 : 0) + (car.glideGate ? 0.05 : 0) : 0;
     st.speedBlur = lerp(st.speedBlur, Math.min(1, blur), 0.1);
-    const ca = racing ? (car.boost > 0 ? 0.7 : 0) + (car.glideGate ? 0.5 : 0) : 0;
+    const ca = racing ? (car.boost > 0 ? 0.7 : 0) + (car.glideGate ? 0.12 : 0) : 0;
     st.aberration = lerp(st.aberration, ca, 0.08);
     st.filter = this.race.rewinding ? 3 : 0;
   }
