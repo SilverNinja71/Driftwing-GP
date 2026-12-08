@@ -140,8 +140,19 @@ roughnessFactor *= 1.0 - 0.4 * uWet;
 
 const FRAG_EMIT = (cut: boolean) => /* glsl */ `
 if (uNight > 0.001) {
-${cut ? '' : `  float lit = step(bayHash3(vec3(floor(vBayW.x / 4.0), floor(vBayW.z / 4.0), floor(vBayW.y / 3.4))), uLitFrac);
-  totalEmissiveRadiance += uNight * vBayLight.x * bayTex.a * lit * vec3(1.0, 0.61, 0.25) * 1.4;`}
+${cut ? '' : `  // which window this is: on the facade cells (24-29) each window of the painting is its own
+  // (the uv's window grid, plus a 24 m world cell so faces sharing a uv differ), so a window is
+  // never half lit; elsewhere a 4 x 4 x 3.4 m world cell
+  float bayCell = floor(vBay.a * 255.0 + 0.5);
+  vec2 bayWg = bayCell == 24.0 ? vec2(8.0, 4.0) : bayCell == 25.0 ? vec2(6.0, 4.0) : bayCell == 26.0 ? vec2(4.0, 4.0) : bayCell == 27.0 ? vec2(4.0, 2.0) : vec2(1.0);
+  vec3 bayWin = (bayCell >= 23.5 && bayCell <= 29.5)
+    ? vec3(floor(vBayUv * bayWg) + vec2(floor(vBayW.x / 24.0) * 61.0, 0.0), floor(vBayW.z / 24.0) + 0.37)
+    : vec3(floor(vBayW.x / 4.0), floor(vBayW.z / 4.0), floor(vBayW.y / 3.4));
+  float lit = step(bayHash3(bayWin), uLitFrac);
+  // each lit window its own lamp: from a dim amber to a warm white, never a flat cream sheet
+  float bayH = bayHash3(bayWin.zxy + 17.0);
+  vec3 bayLamp = mix(vec3(1.0, 0.5, 0.17), vec3(1.0, 0.68, 0.36), bayH);
+  totalEmissiveRadiance += uNight * vBayLight.x * bayTex.a * lit * bayLamp * (0.45 + 0.65 * bayH);`}
   // the flood: warm light washing the part's own colour (towers glow red out of the fog)
   totalEmissiveRadiance += uNight * vBayLight.y * vec3(1.0, 0.85, 0.66) * 0.5 * (0.03 + diffuseColor.rgb * 1.1);
 }
@@ -165,7 +176,7 @@ function patch(m: THREE.MeshStandardMaterial, cut: boolean) {
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_EMIT(cut));
   };
-  m.customProgramCacheKey = () => (cut ? 'bay-cut-1' : 'bay-solid-1');
+  m.customProgramCacheKey = () => (cut ? 'bay-cut-1' : 'bay-solid-3');
 }
 
 let solidMat: THREE.MeshStandardMaterial | null = null;

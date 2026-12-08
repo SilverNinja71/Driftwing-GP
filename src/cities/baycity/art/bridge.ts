@@ -19,6 +19,9 @@ import { district } from './district';
 import { glowFor, type Glow } from './glow';
 
 export const RED = '#b5402c', RED_DK = '#9c3424', CABLE = '#a53a29', CONC = '#b8b0a2', CONC_DK = '#7f786c', MOUTH = '#2a2420', WALK = '#a19a8e', LAMP_Y = '#ffd9a0', AIR = '#ff2a1a', SODIUM = '#ffa54a', LANTERN = '#ffc48a';
+/** the deck pools: the sodium colour at about half strength, so a pool under the camera reads as
+ *  light on the road, not an orange wash */
+const POOL = '#b4733a';
 
 const BX = BRIDGE.x;
 export const T = { north: BRIDGE.anchorN, nTower: BRIDGE.northZ, sTower: BRIDGE.southZ, south: BRIDGE.anchorS, gateHalf: 15 };
@@ -249,7 +252,9 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
   if (lod === 0) {
     for (const sd of [-1, 1]) {
       s.paint(ATLAS_CELL.concrete, WALK);
-      s.sweep(st, (sd > 0 ? [[8.6, 0], [8.6, 0.15], [13.9, 0.15], [13.9, -0.55], [8.6, -0.55]] : [[-8.6, -0.55], [-13.9, -0.55], [-13.9, 0.15], [-8.6, 0.15], [-8.6, 0]]) as [number, number][]);
+      // counter-clockwise in (lat, up), as sweep wants, so the tops face up (they faced down and
+      // showed the top chord through the walkway)
+      s.sweep(st, (sd > 0 ? [[8.6, -0.55], [13.9, -0.55], [13.9, 0.15], [8.6, 0.15], [8.6, 0]] : [[-8.6, 0], [-8.6, 0.15], [-13.9, 0.15], [-13.9, -0.55], [-8.6, -0.55]]) as [number, number][]);
       s.paint(ATLAS_CELL.rivetPlate, RED);
       s.sweep(st, rect(sd * CABLE_X, -0.95, 0.7, 0.8), true); // top chord
       s.sweep(st, rect(sd * CABLE_X, -5.0, 0.7, 1.0), true); // bottom chord
@@ -259,7 +264,7 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
       c.sweep(st, [[sd * 13.9, 0.15], [sd * 13.9, 1.3]], false, true); // the outer railing
     }
     s.paint(ATLAS_CELL.rivetPlate, RED_DK);
-    s.sweep(st, [[13.9, -1.0], [-13.9, -1.0]]); // the soffit
+    s.sweep(st, [[-13.9, -1.0], [13.9, -1.0]]); // the soffit, facing down
     c.paint(ATLAS_CELL.bracing, RED_DK);
     c.sweep(st, [[-CABLE_X, -5.4], [CABLE_X, -5.4]], false, true); // lateral bracing
   } else {
@@ -267,7 +272,7 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
     s.paint(ATLAS_CELL.girders, RED);
     s.sweep(st, [[-13.9, 0.15], [-13.9, -5.5], [13.9, -5.5], [13.9, 0.15]]);
     s.paint(ATLAS_CELL.concrete, WALK);
-    for (const sd of [-1, 1]) s.sweep(st, (sd > 0 ? [[8.6, 0.15], [13.9, 0.15]] : [[-13.9, 0.15], [-8.6, 0.15]]) as [number, number][]);
+    for (const sd of [-1, 1]) s.sweep(st, (sd > 0 ? [[13.9, 0.15], [8.6, 0.15]] : [[-8.6, 0.15], [-13.9, 0.15]]) as [number, number][]);
   }
   // the lamp standards on the walkways' outer edge, arms reaching in to heads at +-11.6
   if (lod === 0 && poles) for (const z of lampZs()) for (const sd of [-1, 1]) {
@@ -275,8 +280,10 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
     s.paint(ATLAS_CELL.plain, RED_DK);
     s.cylinder(BX + sd * 13.2, y + 0.15, z, 0.15, 0.11, 7.4, 4, true);
     s.beam([BX + sd * 13.25, y + 7.4, z], [BX + sd * 11.5, y + 7.4, z], 0.12, 0.12);
+    // the head: a dark hood over a thin lens that only shows from below (no glowing block)
+    s.box(BX + sd * 11.6, y + 7.42, z, 0.8, 0.2, 0.46);
     s.paint(ATLAS_CELL.lampGlass, LAMP_Y, [0, 1]);
-    s.box(BX + sd * 11.6, y + 7.2, z, 0.55, 0.42, 0.42);
+    s.box(BX + sd * 11.6, y + 7.27, z, 0.6, 0.1, 0.32);
     s.light = [0, 0];
   }
 }
@@ -296,8 +303,8 @@ export function bridgeLights(g: Glow, deck: Deck) {
     const y = deck.y(z);
     const grade = (deck.y(z + 1) - deck.y(z - 1)) / 2;
     for (const sd of [-1, 1]) {
-      g.halo(BX + sd * 11.6, y + 7.0, z, 2.2, SODIUM);
-      g.pool(BX + sd * 4.0, y, z, 7, SODIUM, 0, 1.4, Math.atan(grade), 0);
+      g.halo(BX + sd * 11.6, y + 7.15, z, 2.2, SODIUM);
+      g.pool(BX + sd * 4.0, y, z, 7, POOL, 0, 1.4, Math.atan(grade), 0);
     }
   }
   // aircraft lamps: the four saddles and the two crowns, 1 s on and 1 s off, the towers half a period apart

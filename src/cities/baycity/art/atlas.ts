@@ -40,7 +40,7 @@ export const CELL_TILE: [number, number][] = (() => {
   set(ATLAS_CELL.rivetPlate, 3, 3); set(ATLAS_CELL.warrenWeb, 7.5, 1); set(ATLAS_CELL.railing, 2.4, 1);
   set(ATLAS_CELL.bracing, 7.5, 1); set(ATLAS_CELL.cableWrap, 2, 2); set(ATLAS_CELL.lampStandard, 1, 4);
   set(ATLAS_CELL.girders, 7.5, 5.5); set(ATLAS_CELL.rustStreaks, 6, 8);
-  set(ATLAS_CELL.facadeA, 7.2, 7.2); set(ATLAS_CELL.facadeB, 6, 7); set(ATLAS_CELL.facadeC, 6, 6.8);
+  set(ATLAS_CELL.facadeA, 14.4, 14.4); set(ATLAS_CELL.facadeB, 12, 14); set(ATLAS_CELL.facadeC, 12, 13.6); // 3.4-3.6 m floors
   set(ATLAS_CELL.facadeD, 7.2, 7.2); set(ATLAS_CELL.pierShed, 8, 8); set(ATLAS_CELL.campanile, 4, 4);
   set(ATLAS_CELL.boatHull, 6, 2); set(ATLAS_CELL.deckPlanks, 3, 3);
   set(ATLAS_CELL.boom, 2, 1); set(ATLAS_CELL.tram, 8, 3); set(ATLAS_CELL.kerb, 2, 0.4);
@@ -174,6 +174,17 @@ const PAINTERS: Partial<Record<number, Painter>> = {
   27: (g, m) => { base(g, 228); g.fillStyle = grey(195); for (let x = 0; x < S; x += 64) g.fillRect(x, 0, 10, S); for (let y = 10; y < S; y += 128) for (let x = 20; x < S; x += 64) window(g, m, x, y, 34, 96); },
   28: (g, m) => { base(g, 232); g.fillStyle = grey(205); g.fillRect(0, 0, 26, S); g.fillRect(S - 26, 0, 26, S); window(g, m, 54, 30, 148, 210, true); window(g, m, 40, 6, 176, 10); },
   29: (g, m, r) => { courses(g, r, 64, 32, 228, 185, 3); window(g, m, 88, 40, 80, 180, true); },
+  // a painted wooden hull (v up from the keel, 2 m a repeat): dark antifouling under the waterline,
+  // a boot stripe, white strakes with their seams, a navy sheer band under the deck edge
+  30: (g, _m, r) => {
+    base(g, 244);
+    for (let y = 104; y < 190; y += 14) { g.fillStyle = grey(236 + (r() - 0.5) * 10); g.fillRect(0, y, S, 12); g.fillStyle = grey(200); g.fillRect(0, y + 12, S, 2); }
+    g.fillStyle = '#2c3e5c'; g.fillRect(0, 86, S, 14);
+    g.fillStyle = '#f4f1ea'; g.fillRect(0, 100, S, 4);
+    g.fillStyle = '#20262c'; g.fillRect(0, 190, S, 7);
+    g.fillStyle = '#7a2e24'; g.fillRect(0, 197, S, S - 197);
+    for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(40,30,25,${0.08 + r() * 0.1})`; g.fillRect(r() * S, 197 + r() * 50, 6 + r() * 20, 2); }
+  },
   31: (g, _m, r) => { for (let y = 0; y < S; y += 24) { g.fillStyle = grey(205 + (r() - 0.5) * 30); g.fillRect(0, y, S, 22); g.fillStyle = grey(120); g.fillRect(0, y + 22, S, 2); g.fillRect(r() * S, y, 2, 22); } },
   // props
   32: (g, m) => { full(m); for (let x = 0; x < S; x += 64) { g.fillStyle = '#d23a2c'; g.fillRect(x, 0, 32, S); g.fillStyle = '#f4f1ea'; g.fillRect(x + 32, 0, 32, S); } },
@@ -182,6 +193,16 @@ const PAINTERS: Partial<Record<number, Painter>> = {
     for (let x = 10; x < S; x += 42) { g.fillStyle = '#39424c'; g.fillRect(x, 40, 30, 70); }
   },
   35: (g, m) => { full(m); base(g, 252); g.fillStyle = grey(225); g.fillRect(0, 0, S, 8); g.fillRect(0, S - 8, S, 8); },
+  // a clipped hedge: dense leaf clusters, lighter at the clipped top, shadowed toward the foot
+  36: (g, _m, r) => {
+    base(g, 150);
+    for (let i = 0; i < 1400; i++) {
+      const x = r() * S, y = r() * S, lift = (1 - y / S) * 50;
+      g.fillStyle = grey(120 + lift + (r() - 0.5) * 70);
+      g.beginPath(); g.arc(x, y, 2 + r() * 4, 0, Math.PI * 2); g.fill();
+    }
+    for (let i = 0; i < 90; i++) { g.fillStyle = grey(70 + r() * 25); g.beginPath(); g.arc(r() * S, r() * S, 1.5 + r() * 2.5, 0, Math.PI * 2); g.fill(); }
+  },
   38: (g, _m) => { base(g, 150); for (let y = 20; y < S; y += 40) { g.fillStyle = grey(225); g.fillRect(0, y, S, 26); } },
   39: (g, _m, r) => { base(g, 222); for (let x = 0; x < S; x += 128) { g.fillStyle = grey(175); g.fillRect(x, 0, 3, S); } speckle(g, r, 800, 222, 40, 2); },
   // street

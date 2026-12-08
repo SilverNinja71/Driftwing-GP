@@ -12,6 +12,7 @@ import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { LM } from '../places';
 import { bayHeight } from '../region';
+import { HOTELS, hotelBase } from './heights';
 
 // ------------------------------------------------------------------------------------ the atlas
 
@@ -220,10 +221,19 @@ export interface HeroSign {
 }
 
 const SQ = Math.SQRT1_2;
-const hb = LM.hotelB;
-// the taller hotel: a 12 x 6 m open roof sign over the mansard's north-west hip (centre 14 m west
-// and 8 m north of the body's centre), from 6 m under the roof's top to the top, facing north-west
-const HOTEL_C = [hb.x - 14, hb.y + hb.h - 3, hb.z - 8] as const;
+// the taller hotel (turned 7 degrees): a 12 x 6 m open roof sign straddling the mansard's
+// north-west hip, 15 m west and 7.5 m north of the body's centre in the hotel's own frame, facing
+// north-west; its bottom clears the hip line (2.8 m over the mansard's foot there) and two legs
+// stand on the roof slopes either side
+const HB = HOTELS[1], HB_ROOF = hotelBase(1) + HB.h - 6.8;
+const toWorld = (lx: number, lz: number): [number, number] => {
+  const c = Math.cos(HB.yaw), s = Math.sin(HB.yaw);
+  return [lx * c + lz * s, -lx * s + lz * c];
+};
+const HOTEL_OFF = toWorld(-15, -7.5), HOTEL_U = toWorld(-SQ, SQ);
+const HOTEL_C = [HB.x + HOTEL_OFF[0], HB_ROOF + 3.0 + 3, HB.z + HOTEL_OFF[1]] as const;
+/** the gull sign's legs: from inside the roof slope (1.2 m over the mansard's foot) to the sign */
+export const HOTEL_LEG_Y0 = HB_ROOF + 1.2;
 // the plaza's blade: Lantern s 2,950, 15 m left of the centreline (5.5 m past the corridor), the
 // blade across the road's line so both directions see it
 const PLAZA = { x: 284.15 - 0.797 * 15, z: -573.71 + 0.604 * 15, ux: 0.797, uz: -0.604 };
@@ -233,7 +243,7 @@ export const RIDGE_BLADE = { x: 171, z: -95, y: 78.1 };
 
 /** The six hero signs of CITY.md 10.5. */
 export const HERO_SIGNS: HeroSign[] = [
-  { name: 'hotel', picture: 'gull', colour: '#ff4a3a', x: HOTEL_C[0], y: HOTEL_C[1], z: HOTEL_C[2], w: 12, h: 6, ux: -SQ, uz: SQ, backed: false },
+  { name: 'hotel', picture: 'gull', colour: '#ff4a3a', x: HOTEL_C[0], y: HOTEL_C[1], z: HOTEL_C[2], w: 12, h: 6, ux: HOTEL_U[0], uz: HOTEL_U[1], backed: false },
   // the clock pier's shed: its south face (z -665), x 167-173, under the eaves (y 12)
   { name: 'pier', picture: 'fish', colour: '#5ab4ff', x: 170, y: 10.75, z: -664.85, w: 6, h: 2.5, ux: 1, uz: 0, backed: true },
   // the yacht club (6 x 18 m along the west mole): its east face, over the basin
@@ -261,7 +271,9 @@ export function signQuads(signs: HeroSign[] = HERO_SIGNS): SignQuad[] {
     if (s.picture === 'cup') out.push({ c, u, v: up, w: s.w, h: s.h, cell: cellOf('steam'), kind: KIND.steam, colour: s.colour });
     if (s.name === 'hotel') {
       // two legs down into the mansard
-      for (const k of [-0.35, 0.35]) post(s.x + s.ux * s.w * k, s.z + s.uz * s.w * k, s.y - s.h / 2 - 3, s.y - s.h / 2 + 0.2, 0.15);
+      // three legs down into the roof slopes and a rail along the sign's foot (it stands, not floats)
+      for (const k of [-0.35, 0, 0.35]) post(s.x + s.ux * s.w * k, s.z + s.uz * s.w * k, HOTEL_LEG_Y0, s.y - s.h / 2 + 0.2, 0.22);
+      out.push({ c: [s.x, s.y - s.h / 2 - 0.25, s.z], u, v: up, w: s.w + 0.4, h: 0.45, cell: BLANK_CELL, kind: KIND.dark, colour: '#000000' });
     } else if (s.name === 'plaza' || s.name === 'ridge' || s.name === 'kiosk') {
       // the blades and the kiosk's sign stand on slim posts (a house's bracket may take a
       // blade's place later)

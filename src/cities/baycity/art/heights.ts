@@ -120,14 +120,19 @@ export const HOTELS: { x: number; z: number; h: number; yaw: number }[] = [
   { x: LM.hotelA.x, z: LM.hotelA.z, h: 45, yaw: 0 },
   { x: LM.hotelB.x, z: LM.hotelB.z, h: 60, yaw: 0.12 },
 ];
+/** A hotel's base (1 m under the lowest ground of its footprint); its mansard starts h - 6.8 m up. */
+export function hotelBase(i: number): number {
+  const { x, z, yaw } = HOTELS[i];
+  let g = Infinity;
+  for (const dx of [-21, 0, 21]) for (const dz of [-13, 0, 13]) g = Math.min(g, bayHeight(x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw)));
+  return g - 1;
+}
 function hotels(p: Parts, lod: 0 | 1): void {
   const k = p.solid;
-  for (const { x, z, h, yaw } of HOTELS) {
-    let g = Infinity;
-    for (const dx of [-21, 0, 21]) for (const dz of [-13, 0, 13]) g = Math.min(g, bayHeight(x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw)));
-    const y = g - 1;
+  for (const [i, { x, z, h, yaw }] of HOTELS.entries()) {
+    const y = hotelBase(i);
     k.transform(at(x, 0, z, yaw));
-    k.paint(ATLAS_CELL.facadeA, PAL.hotel, [0.65, 0]);
+    k.paint(ATLAS_CELL.facadeC, PAL.hotel, [0.65, 0]); // arched windows, 3 m bays, 3.4 m floors
     sbox(k, 40, h - 8, 25, 0, y, 0);
     k.paint(ATLAS_CELL.stone, PAL.white);
     sbox(k, 41, 1.2, 26, 0, y + h - 8, 0);
