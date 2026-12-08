@@ -291,6 +291,22 @@ describe('what a boost does', () => {
     expect(boosted / plain).toBeLessThan(1.16);
   });
 
+  it('pushes the car itself, so a boost out of a slow corner pulls hard too', () => {
+    // at 12 m/s the starter's tyres are already at their limit: a push through them would add
+    // nothing, and the flames would only be for show
+    const gain = (boost: boolean) => {
+      const { race, car } = onRoad(300, 12);
+      for (let n = 0; n < 1 / DT; n++) {
+        if (boost) race.meter = 1;
+        race.step(boost ? BOOSTING : FLAT_OUT);
+      }
+      return car.speed - 12;
+    };
+    const plain = gain(false), boosted = gain(true);
+    expect(boosted, `1 s from 12 m/s: ${plain.toFixed(1)} m/s plain, ${boosted.toFixed(1)} boosting`).toBeGreaterThan(plain * 1.5);
+    expect(boosted).toBeLessThan(plain * 2.2);
+  });
+
   it('a rewind puts back the bar and the boost', () => {
     const { race, car } = onRoad();
     race.meter = 0.9;

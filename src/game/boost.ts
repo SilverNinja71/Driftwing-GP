@@ -5,6 +5,8 @@ export const BOOST = {
   fill: 0.2,              // bar per second of full drift (× the car's boostFill): 5 s fills it
   driftAngle: [0.15, 0.40] as const, driftSpeed: [12, 26] as const,  // smoothstep ranges (rad, m/s)
   burn: 0.4,              // bar per second while boosting: a full bar lasts 2.5 s
+  thrustFloor: 15,        // m/s: the boost's push is power × boostThrust / max(15, speed), so a
+                          // standing start or a hairpin exit gets a firm kick, not an endless one
   minStart: 0.1,          // bar needed to start a boost
   landClean: 1.5,         // seconds of automatic burst after a clean landing
   landPerfect: 2.0,       // … after a perfect one

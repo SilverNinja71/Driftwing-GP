@@ -417,9 +417,10 @@ export class Vehicle {
       drive = Math.min(drive, (this.power * 1.25) / Math.max(4, Math.abs(u)));
       if (reversing) drive = -Math.min(drive, 4500);
     }
-    // boost (the bar, or a landing's burst on the throttle or the boost key) pushes through gear
-    // changes too
-    if ((this.boosting || (this.boost > 0 && (input.throttle > 0 || input.wing))) && contactFrac > 0 && !reversing) drive += (this.power * this.boostPower) / Math.max(10, Math.abs(u));
+    // boost (the bar, or a landing's burst on the throttle or the boost key): the flames push the
+    // car along its nose, but not through the tyres (a hard launch or a corner exit has them at
+    // their limit already, and the push would be lost), and through gear changes too
+    const thrust = (this.boosting || (this.boost > 0 && (input.throttle > 0 || input.wing))) && contactFrac > 0 && !reversing ? (this.power * this.boostPower) / Math.max(BOOST.thrustFloor, Math.abs(u)) : 0;
     // automatic gearbox
     if (!reversing && this.shiftTimer <= 0) {
       if (rpmFrac > 0.94 && this.gear < p.gears.length && !this.airborne) {
@@ -496,7 +497,7 @@ export class Vehicle {
     FxR *= sR; FyR *= sR;
     this.dbg.aF = alphaF; this.dbg.aR = alphaR; this.dbg.FyF = FyF; this.dbg.FyR = FyR; this.dbg.Nf = Nf; this.dbg.Nr = Nr; this.dbg.FxR = FxR; this.dbg.sR = sR;
     const cs = Math.cos(this.steer), sn = Math.sin(this.steer);
-    Fx = FxF * cs - FyF * sn + FxR + roll;
+    Fx = FxF * cs - FyF * sn + FxR + roll + thrust;
     Fy = FyF * cs + FxF * sn + FyR;
     torque = this.a * (FyF * cs + FxF * sn) - this.b * FyR;
     // aero drag
