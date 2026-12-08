@@ -5,7 +5,13 @@
 //               the bunting, the back lots and the forge
 //   Town-North  the water tower with the town's emblem (D35: no letters), the depot, platform and
 //               siding, cordwood and baggage carts
-//   West        the windmill and its stock tank, the stockyards' pens (the cattle are Tier 1b)
+//   West        the windmill and its stock tank, the stockyards' pens
+//   Cattle      (Tier 1b) 20 / 40 / 40 / 60 longhorns in the pens: one InstancedMesh on the atlas, the
+//               head's graze-and-bob and the tail's swish done in the vertex shader from one uTime
+//               uniform (nothing per frame but uniforms)
+// High and Ultra add the production extras (§9.7, LANDMARKS 13) to Town-Main's LOD0: rear stairs on
+// the two-storey buildings, wash lines with laundry (cut-out) in the back yards, and more boardwalk
+// props. Low and Medium build exactly what they did before.
 //   Church      the church, its picket fence, Boot Hill's crosses, fence and dead tree (beside the
 //               loop, behind its barrier, no overhead frame anywhere: BUILD-BRIEF §4), Church
 //               Corner's 6 lamps
@@ -13,17 +19,20 @@
 // horse, cross, bootHillBits), with the flat colours replaced by atlas cells. Positions come from
 // fixed/town.ts and places.ts, so the footprints and the art agree.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
-import type { CellId } from './atlas';
+import type { Atmosphere } from '../../../render/tod';
+import { patchShader, wwMaterials, type CellId } from './atlas';
 import { Model, type PartOptions } from './model';
 import { box, cyl, beam, rod, roofSheets, lathe, extrude, sag, V, mat4 } from './geo';
 import { zone, NEAR, presetIndex } from './zone';
 import { PLACE } from '../places';
 import {
   STREET, BEHIND, HOUSE, BOARDWALKS, BUNTING, BUNTING_LOW, FRONT_X, WALK_H, mainLamps, churchLamps, armDir,
-  DEPOT, SIDING, PENS, HITCHES, HORSE_X, BOOT_HILL, CHURCH_YARD, EAST_CORRAL, FORGE, LAMP_ARM, LAMP_GLASS_Y, townHash,
-  type StreetBuilding,
+  DEPOT, SIDING, HITCHES, HORSE_X, BOOT_HILL, CHURCH_YARD, EAST_CORRAL, FORGE, LAMP_ARM, LAMP_GLASS_Y, townHash,
+  PENS, PEN_COLS, PEN_ROWS, PEN_TROUGHS, HAY_RACK, CATTLE_COUNT, HIDES, cattle, STAIR, stairLayout, LAUNDRY, WALK_PROPS,
+  type StreetBuilding, type WalkProp,
 } from '../fixed/town';
 
 /** Metres per repeat for walls, roofs and timbers (LANDMARKS 11: boards repeat every 2 m). */
@@ -56,7 +65,7 @@ function wheelAt(r: number, w: number, n: number, x: number, y: number, z: numbe
 
 /** One building in its own frame: the front on x = 0 facing +x (the street), the body to -x, the
  *  frontage along z, the floor at y = 0. `lit` picks which windows glow. */
-export function building(s: StreetBuilding, lod: number, seed: number): Model {
+export function building(s: StreetBuilding, lod: number, seed: number, extra = false): Model {
   const m = new Model(s.id);
   const H = s.floors.reduce((a, b) => a + b, 0);
   const hw = s.w / 2;
@@ -211,7 +220,24 @@ export function building(s: StreetBuilding, lod: number, seed: number): Model {
     m.add(cyl(0.12, 0.12, 1.5, 8, pd - 0.1, 2.2, hw - 0.3 - 0.25, true), 'F8', { repeat: [1, 1.5] });
     m.add(cyl(0.16, 0.16, 0.15, 8, pd - 0.1, 3.0, hw - 0.55), 'F30', { repeat: [1, 1] });
   }
+  if (extra && s.floors.length >= 2) rearStairs(m, s);
   return m;
+}
+
+/** Production extra (High, Ultra): the outside stairs on the back wall, from the ground (0.6 m under
+ *  the floor) along the frontage to a landing and a door at the first floor (fixed/town.ts stairLayout). */
+function rearStairs(m: Model, s: StreetBuilding) {
+  const { rise, n, top, land, foot } = stairLayout(s);
+  const xb = -s.d, xo = xb - STAIR.out, xm = (xb + xo) / 2, y0 = -WALK_H, yt = s.floors[0];
+  for (const x of [xb - 0.1, xo + 0.08]) m.add(beam(V(x, y0, foot), V(x, yt, land), 0.08, 0.28), 'R1', T2);
+  for (let k = 1; k < n; k++) m.add(box(STAIR.out - 0.1, 0.06, 0.3, xm, y0 + (k * rise) / n - 0.03, foot + (k - 0.5) * STAIR.step), 'R3', T1);
+  m.add(box(STAIR.out, 0.12, top - land, xm, yt - 0.06, (top + land) / 2), 'R3', T1);
+  const px = xo + 0.07;
+  for (const z of [land, top]) m.add(box(0.14, yt - y0 + 1.0, 0.14, px, (yt + y0 + 1.0) / 2, z, 0, true), 'R1', T2);
+  m.add(beam(V(px, y0 + 0.95, foot), V(px, yt + 0.95, land), 0.06), 'R1', T1);
+  m.add(beam(V(px, yt + 0.95, land), V(px, yt + 0.95, top), 0.06), 'R1', T1);
+  m.add(beam(V(px, yt + 0.95, top), V(xb, yt + 0.95, top), 0.06), 'R1', T1);
+  m.add(box(0.06, 2.2, 1.0, xb - 0.03, yt + 1.1, (top + land) / 2), 'F16');
 }
 
 /** The small house behind the grid (P11): walls, a gable roof and a porch out to x -14.8. */
@@ -385,6 +411,8 @@ const COATS: CellId[] = ['R24', 'R25', 'R26', 'R27'];
 function townMain(track: Track, lod: number, preset: number): Model {
   const m = new Model(`town-main-${lod}`);
   const G = groundOf(track);
+  /** High and Ultra's production extras, on LOD0 only (§9.7) */
+  const extra = preset >= 2 && lod === 0;
   /** the ground, or the boardwalk's deck where one stands */
   const walk = (x: number, z: number) => G.h(x, z) + (BOARDWALKS.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1) ? WALK_H : 0);
   // buildings: the floor at the boardwalk's height, a stone footing under the walls
@@ -392,7 +420,7 @@ function townMain(track: Track, lod: number, preset: number): Model {
   for (const b of [...STREET, ...BEHIND]) {
     const fx = b.side * FRONT_X, gy = Math.min(G.h(fx, b.z), G.h(b.side * (FRONT_X + b.d), b.z));
     const mat = mat4(fx, gy + WALK_H, b.z, b.side < 0 ? 0 : Math.PI);
-    m.addModel(building(b, lod, seed++), mat);
+    m.addModel(building(b, lod, seed++, extra), mat);
     m.add(box(b.d, WALK_H + 0.4, b.w, b.side * (FRONT_X + b.d / 2), gy + (WALK_H - 0.4) / 2, b.z, 0, true), 'F10', T2);
   }
   {
@@ -467,7 +495,91 @@ function townMain(track: Track, lod: number, preset: number): Model {
     for (const [x, z] of [[-30, 22], [-30, -8], [-33, -46], [32, 22], [30, -8], [31, -37]]) m.add(box(3.0, 1.2, 1.0, x, G.h(x, z) + 0.6, z), 'R2', T1);
     for (const [x, z] of [[-18.4, 18], [-18.4, -16.4], [18.4, 18.4], [18.4, -14]]) m.addModel(barrelM(), mat4(x, G.h(x, z), z));
   }
+  if (extra) {
+    // production extras: more boardwalk props, and wash lines with laundry in the back yards
+    for (const [kind, x, z, r] of WALK_PROPS) m.addModel(walkProp(kind), mat4(x, on(x, z), z, r));
+    for (const [x0, z0, x1, z1] of LAUNDRY) washLine(m, G, x0, z0, x1, z1);
+  }
   return m;
+}
+
+/** One extra boardwalk prop (High, Ultra), standing at its origin; the street is +x. */
+function walkProp(kind: WalkProp): Model {
+  const m = new Model(kind);
+  const o: PartOptions = { repeat: [1, 1] };
+  switch (kind) {
+    case 'chair': case 'rocker':
+      m.add(box(0.45, 0.05, 0.45, 0, 0.45, 0), 'R1', T1);
+      m.add(box(0.05, 0.55, 0.45, -0.21, 0.75, 0), 'R1', T1);
+      for (const z of [-0.2, 0.2]) m.add(box(0.42, 0.43, 0.04, 0, 0.21, z, 0, true), 'R1', T1);
+      if (kind === 'rocker') for (const z of [-0.2, 0.2]) m.add(beam(V(-0.4, 0.06, z), V(0.35, 0.0, z), 0.04, 0.05), 'R1', T1);
+      break;
+    case 'can':
+      m.add(lathe([[0.15, 0], [0.16, 0.42], [0.09, 0.52], [0.07, 0.62]], 6), 'F19', o);
+      break;
+    case 'sack':
+      m.add(box(0.5, 0.32, 0.36, 0, 0.16, 0), 'F35', o);
+      m.add(box(0.12, 0.1, 0.16, 0.27, 0.22, 0), 'F35', o);
+      break;
+    case 'wheel':
+      // a spare wagon wheel leaning on the wall (the wall at -x)
+      m.add(new THREE.CylinderGeometry(0.6, 0.6, 0.08, 12).rotateZ(Math.PI / 2 + 0.12).translate(0.05, 0.6, 0), 'R1', o);
+      break;
+    case 'spittoon':
+      m.add(lathe([[0.1, 0], [0.15, 0.08], [0.08, 0.17], [0.12, 0.22]], 7), 'F30', o);
+      break;
+    case 'trunk':
+      m.add(box(0.5, 0.5, 0.9, 0, 0.25, 0), 'F13d', o);
+      m.add(box(0.52, 0.05, 0.92, 0, 0.4, 0), 'R5', o);
+      break;
+    case 'saddle':
+      // a saddle on a sawhorse
+      m.add(box(0.12, 0.1, 1.0, 0, 0.8, 0), 'R1', T1);
+      for (const z of [-0.4, 0.4]) for (const x of [-0.2, 0.2]) m.add(beam(V(0, 0.78, z), V(x, 0, z), 0.06), 'R1', T1);
+      m.add(box(0.62, 0.16, 0.5, 0, 0.93, 0), 'R24', o);
+      for (const x of [-0.3, 0.3]) m.add(box(0.04, 0.45, 0.32, x, 0.7, 0), 'R24', o);
+      break;
+    case 'barrel':
+      m.addModel(barrelM());
+      break;
+    case 'crate':
+      m.addModel(crateM(0.7));
+      break;
+    case 'broom':
+      // leaning on the wall (at -x)
+      m.add(rod(V(0.3, 0.3, 0), V(0.03, 1.45, 0), 0.02, 4), 'R2', o);
+      m.add(box(0.12, 0.35, 0.3, 0.33, 0.17, 0), 'R20', o);
+      break;
+  }
+  return m;
+}
+
+/** A wash line (production extra): two T-posts, the sagging line at 2.2 m, laundry hanging under it
+ *  (F26, cut-out, both faces). */
+function washLine(m: Model, G: Ground, x0: number, z0: number, x1: number, z1: number) {
+  const len = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / len, uz = (z1 - z0) / len;
+  const ya = G.h(x0, z0), yb = G.h(x1, z1), tie = 2.2, dip = 0.22;
+  for (const [x, z, y] of [[x0, z0, ya], [x1, z1, yb]]) {
+    m.add(beam(V(x, y - 0.1, z), V(x, y + 2.4, z), 0.12), 'R2', T1);
+    m.add(beam(V(x - uz * 0.6, y + tie + 0.05, z + ux * 0.6), V(x + uz * 0.6, y + tie + 0.05, z - ux * 0.6), 0.08), 'R2', T1);
+  }
+  const a = V(x0, ya + tie, z0), b = V(x1, yb + tie, z1);
+  m.add(sag(a, b, dip, 0.012, 6), 'R21', { repeat: [1, 4] });
+  // the laundry: a strip whose top follows the line, 0.9 m deep, one copy of the cell every 1.6 m
+  const n = 8, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, y = a.y + (b.y - a.y) * t - dip * 4 * t * (1 - t) - 0.02;
+    const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t, u = (t * len) / 1.6;
+    pos.push(x, y, z, x, y - 0.9, z);
+    uv.push(u, 0.999, u, 0);
+    if (i < n) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  m.add(g, 'F26', { cutout: true });
 }
 
 /** One string's pennants: 30 opaque triangles (both faces), 0.6 m wide, 0.45 m deep, cycling F36's
@@ -652,19 +764,19 @@ function west(track: Track, lod: number): Model {
   const wind = (250 * Math.PI) / 180, toward: [number, number] = [Math.sin(wind), -Math.cos(wind)];
   m.addModel(windmillM(lod), mat4(wm.x, G.h(wm.x, wm.z), wm.z, Math.atan2(-toward[1], toward[0])));
   // the pens: three columns by three rows, 4-5 m alleys between them
-  const cols = [[PENS.x0, -286], [-282, -256], [-252, PENS.x1]], rows = [[PENS.z0, -70], [-65, -28], [-23, PENS.z1]];
   const step = lod === 0 ? 2.4 : 4.8, rails = lod === 0 ? 3 : 2;
-  for (const [x0, x1] of cols) for (const [z0, z1] of rows) {
+  for (const [x0, x1] of PEN_COLS) for (const [z0, z1] of PEN_ROWS) {
     // a gate gap on each pen's alley side
     const gx = (x0 + x1) / 2;
     fence(m, G, [[gx - 1.6, z0], [x0, z0], [x0, z1], [x1, z1], [x1, z0], [gx + 1.6, z0]], step, 1.6, rails);
   }
   if (lod === 0) {
-    for (const [x, z] of [[-299, -88], [-269, -50], [-239, -5], [-299, -10]]) m.addModel(troughM(), mat4(x, G.h(x, z), z, 0.2));
+    for (const [x, z] of PEN_TROUGHS) m.addModel(troughM(), mat4(x, G.h(x, z), z, 0.2));
     // a hay rack and the loading platform on the west side
-    m.add(box(4, 1.4, 1.2, -269, G.h(-269, -90) + 0.7, -90), 'R1', T2);
-    m.add(box(3.6, 0.6, 1.0, -269, G.h(-269, -90) + 1.4, -90), 'R20', T1);
-    m.add(box(6, 1.2, 4, -317, G.h(-317, -48) + 0.6, -48), 'R3', T2);
+    const [hx, hz] = HAY_RACK;
+    m.add(box(4, 1.4, 1.2, hx, G.h(hx, hz) + 0.7, hz), 'R1', T2);
+    m.add(box(3.6, 0.6, 1.0, hx, G.h(hx, hz) + 1.4, hz), 'R20', T1);
+    m.add(box(6, 1.2, 4, PENS.x0 - 3, G.h(PENS.x0 - 3, -48) + 0.6, -48), 'R3', T2);
   }
   return m;
 }
@@ -780,6 +892,176 @@ function church(track: Track, lod: number): Model {
   return m;
 }
 
+// ---------------------------------------------------------------- the cattle (Tier 1b; LANDMARKS 3.9)
+
+/** The neck's pivot (the head and horns turn about z through it) and the tail's root, in the steer's
+ *  frame: body along +x, standing on y 0. */
+export const COW_NECK = V(0.62, 1.2, 0);
+export const COW_TAIL = V(-0.82, 1.18, 0);
+/** aPart: 0 body and legs, 1 neck and head, 2 horns (untinted), 3 tail. */
+const COW_PARTS = 4;
+
+/** One longhorn, about 116 triangles (§9.7: about 120): the atlas's hide cell R28 (tinted per
+ *  instance) and cream horns spanning 1.8 m. Exported for the selftest. */
+export function cowGeometry(): THREE.BufferGeometry {
+  const parts: Model[] = [];
+  for (let k = 0; k < COW_PARTS; k++) parts.push(new Model(`cow-${k}`));
+  const hide: PartOptions = { tile: [1.2, 1.2] };
+  // body: a six-sided barrel, a touch narrower than deep
+  parts[0].add(new THREE.CylinderGeometry(0.4, 0.44, 1.55, 6).rotateZ(Math.PI / 2).scale(1, 1, 0.82).translate(-0.05, 1.08, 0), 'R28', hide);
+  for (const [x, s] of [[0.5, -1], [0.5, 1], [-0.56, -1], [-0.56, 1]] as const) parts[0].add(beam(V(x, 0.86, s * 0.19), V(x + 0.02, 0, s * 0.18), 0.12), 'R28', hide);
+  // neck and head, hanging a little forward
+  parts[1].add(beam(V(0.58, 1.2, 0), V(0.92, 1.2, 0), 0.32, 0.28), 'R28', hide);
+  parts[1].add(beam(V(0.86, 1.24, 0), V(1.24, 0.94, 0), 0.26, 0.2, false), 'R28', hide);
+  // horns: out, then up and forward, tips 0.9 m from the middle
+  for (const s of [-1, 1]) {
+    parts[2].add(beam(V(0.96, 1.26, s * 0.08), V(1.0, 1.32, s * 0.58), 0.065), 'F13a', { repeat: [1, 1] });
+    parts[2].add(beam(V(1.0, 1.32, s * 0.58), V(1.1, 1.5, s * 0.9), 0.045), 'F13a', { repeat: [1, 1] });
+  }
+  // tail
+  parts[3].add(beam(COW_TAIL, V(-0.86, 0.45, 0), 0.05), 'R28', hide);
+  const geos = parts.map((m, k) => {
+    const g = m.bake().opaque;
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(k), 1));
+    return g;
+  });
+  const out = mergeGeometries(geos, false);
+  for (const g of geos) g.dispose();
+  out.name = 'wildwest-cow';
+  return out;
+}
+
+/** The idle motion, shared by the colour and shadow programs: per steer (aCow.x its phase), the head
+ *  bobs, and now and then goes down to graze for a while; the tail swishes. Only uTime moves. */
+const COW_VERT_DECL = `
+attribute float aPart;
+attribute vec4 aCow;
+uniform float uTime;
+float wwCowHead() {
+  float t = uTime + aCow.x * 97.0;
+  float graze = smoothstep(0.15, 0.75, sin(t * 0.09 + aCow.x * 6.2832));
+  return -0.95 * graze + mix(0.07 * sin(t * 1.6), 0.05 * sin(t * 2.6), graze);
+}
+vec3 wwCowMove(vec3 p) {
+  if (aPart > 0.5 && aPart < 2.5) {
+    float a = wwCowHead(), c = cos(a), s = sin(a);
+    vec2 d = p.xy - vec2(${COW_NECK.x.toFixed(3)}, ${COW_NECK.y.toFixed(3)});
+    p.xy = vec2(${COW_NECK.x.toFixed(3)}, ${COW_NECK.y.toFixed(3)}) + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+  } else if (aPart > 2.5) {
+    float a = 0.35 * sin(uTime * 2.1 + aCow.x * 40.0) * smoothstep(-0.2, 0.6, sin(uTime * 0.4 + aCow.x * 9.0)), c = cos(a), s = sin(a);
+    vec2 d = p.yz - vec2(${COW_TAIL.y.toFixed(3)}, 0.0);
+    p.yz = vec2(${COW_TAIL.y.toFixed(3)}, 0.0) + vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+  }
+  return p;
+}
+vec3 wwCowTurn(vec3 n) {
+  if (aPart > 0.5 && aPart < 2.5) { float a = wwCowHead(), c = cos(a), s = sin(a); n.xy = vec2(c * n.x - s * n.y, s * n.x + c * n.y); }
+  return n;
+}`;
+
+function cowVertex(sh: { uniforms: Record<string, THREE.IUniform>; vertexShader: string }, uTime: THREE.IUniform<number>, colour: boolean) {
+  sh.uniforms.uTime = uTime;
+  let v = sh.vertexShader.replace('#include <common>', `#include <common>\n${COW_VERT_DECL}${colour ? '\nattribute vec3 aHide;\nvarying vec3 vCowTint;\nvarying vec4 vCowSpot;' : ''}`);
+  v = v.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed = wwCowMove(transformed);');
+  if (colour) {
+    v = v.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n  objectNormal = wwCowTurn(objectNormal);');
+    // the horns keep their cream; the white hides get brown patches (from the steer's own frame)
+    v = v.replace('#include <uv_vertex>', `#include <uv_vertex>
+  vCowTint = (aPart > 1.5 && aPart < 2.5) ? vec3(1.0) : aHide;
+  vCowSpot = vec4(position, (aPart > 1.5 && aPart < 2.5) ? 0.0 : aCow.y);`);
+  }
+  sh.vertexShader = v;
+}
+
+/** The cattle's material: ww.arch's atlas program plus the motion, the hide tint and the patches. */
+export function cowMaterial(map: THREE.Texture, uLights: THREE.IUniform<number>, uTime: THREE.IUniform<number>) {
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.9, metalness: 0 });
+  mat.name = 'ww.cattle';
+  mat.onBeforeCompile = (sh) => {
+    patchShader(sh, 'arch', uLights);
+    cowVertex(sh, uTime, true);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCowTint;\nvarying vec4 vCowSpot;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float wwPatch = sin(vCowSpot.x * 4.1 + vCowSpot.w * 31.0) * sin(vCowSpot.z * 7.3 + vCowSpot.y * 3.7 + vCowSpot.w * 17.0);
+  float wwSpot = step(0.001, vCowSpot.w) * smoothstep(0.12, 0.26, wwPatch);
+  diffuseColor.rgb *= vCowTint * mix(vec3(1.0), vec3(0.36, 0.25, 0.19), wwSpot);`);
+  };
+  mat.customProgramCacheKey = () => 'ww.cattle';
+  return mat;
+}
+
+export function cowDepth(uTime: THREE.IUniform<number>) {
+  const mat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  mat.name = 'ww.cattle-depth';
+  mat.onBeforeCompile = (sh) => cowVertex(sh, uTime, false);
+  mat.customProgramCacheKey = () => 'ww.cattle-depth';
+  return mat;
+}
+
+/** The herd for a preset (0 Low .. 3 Ultra) as one InstancedMesh, standing on the track's ground.
+ *  Exported for the selftest (no WebGL needed). */
+export function cattleMesh(track: Track, preset: number, mat: THREE.Material): THREE.InstancedMesh {
+  const herd = cattle().slice(0, CATTLE_COUNT[Math.max(0, Math.min(3, preset))]);
+  const geo = cowGeometry();
+  const im = new THREE.InstancedMesh(geo, mat, herd.length);
+  const hide = new Float32Array(herd.length * 3), info = new Float32Array(herd.length * 4);
+  const base = new THREE.Color('#d9cbb2'), c = new THREE.Color();
+  const mtx = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V(0, 1, 0), sc = V(1, 1, 1), at = V(0, 0, 0);
+  herd.forEach((s, k) => {
+    // the lowest ground under the steer, so no hoof floats on the pens' slight slope
+    const y = Math.min(track.terrainHeight(s.x, s.z), track.terrainHeight(s.x + 0.6, s.z), track.terrainHeight(s.x - 0.6, s.z), track.terrainHeight(s.x, s.z + 0.6), track.terrainHeight(s.x, s.z - 0.6)) - 0.04;
+    sc.setScalar(s.scale);
+    mtx.compose(at.set(s.x, y, s.z), q.setFromAxisAngle(up, s.yaw), sc);
+    im.setMatrixAt(k, mtx);
+    c.set(HIDES[s.hide]);
+    hide.set([c.r / base.r, c.g / base.g, c.b / base.b], k * 3);
+    // aCow: phase, patches (white hides only: > 0 turns them on), unused
+    info.set([s.phase, s.hide === 1 ? 0.55 + s.phase * 0.4 : 0, 0, 0], k * 4);
+  });
+  geo.setAttribute('aHide', new THREE.InstancedBufferAttribute(hide, 3));
+  geo.setAttribute('aCow', new THREE.InstancedBufferAttribute(info, 4));
+  im.instanceMatrix.needsUpdate = true;
+  im.computeBoundingSphere();
+  im.computeBoundingBox();
+  im.name = 'wildwest-cattle';
+  im.receiveShadow = true;
+  im.castShadow = false;
+  return im;
+}
+
+/** The cattle extra: one draw; High and Ultra cast shadows (through a depth program with the same
+ *  motion); hidden beyond 2.5 x the town's LOD0 radius. update() writes two uniforms, nothing else. */
+export function cattleExtra(track: Track, ctx: ExtrasContext): CityExtra {
+  const pi = Math.max(0, presetIndex(ctx.preset));
+  const mats = wwMaterials(ctx.preset);
+  const uTime: THREE.IUniform<number> = { value: 0 };
+  const mat = cowMaterial(mats.arch.map!, mats.uLights, uTime);
+  const depth = cowDepth(uTime);
+  const im = cattleMesh(track, pi, mat);
+  im.customDepthMaterial = depth;
+  const shadowOk = pi >= 2;
+  im.castShadow = ctx.shadows && shadowOk;
+  const cx = (PENS.x0 + PENS.x1) / 2, cz = (PENS.z0 + PENS.z1) / 2, far = NEAR.town[pi] * 2.5;
+  return {
+    object: im,
+    update(time: number, atm: Atmosphere, camera: THREE.Camera) {
+      uTime.value = time;
+      mats.uLights.value = atm.lights;
+      const p = camera.position;
+      im.visible = Math.hypot(p.x - cx, p.z - cz) < far;
+    },
+    setShadows(on: boolean) { im.castShadow = on && shadowOk; },
+    dispose() {
+      im.geometry.dispose();
+      im.dispose();
+      mat.dispose();
+      depth.dispose();
+      mats.release();
+    },
+  };
+}
+
 // ---------------------------------------------------------------- the extras
 
 export interface TownModels { main: Model[]; north: Model[]; west: Model[]; church: Model[] }
@@ -804,5 +1086,6 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
     zone({ id: 'wildwest-zone-town-north', lods: t.north, near: NEAR.town, shadows: 'lod0' }, ctx),
     zone({ id: 'wildwest-zone-west', lods: t.west, near: NEAR.town, shadows: 'lod0' }, ctx),
     zone({ id: 'wildwest-zone-church', lods: t.church, near: NEAR.town, shadows: 'lod0' }, ctx),
+    cattleExtra(track, ctx),
   ];
 }

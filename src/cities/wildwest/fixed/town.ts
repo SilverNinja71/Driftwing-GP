@@ -139,6 +139,91 @@ export const DEPOT = { x: 92, z: -222.5, L: 30, D: 8, H: 4.4 };
 export const SIDING = { x0: 110, x1: 190, z: -241 };
 /** The stockyards' pens: x -314..-226, z -106..10, in three columns and three rows with alleys. */
 export const PENS = { x0: -314, x1: -226, z0: -106, z1: 10 };
+/** The pens' columns (x) and rows (z): 4-5 m alleys between them; each pen's gate gap is on its z0 side. */
+export const PEN_COLS: [number, number][] = [[PENS.x0, -286], [-282, -256], [-252, PENS.x1]];
+export const PEN_ROWS: [number, number][] = [[PENS.z0, -70], [-65, -28], [-23, PENS.z1]];
+/** The pens' water troughs (2.2 x 0.7 m, turned 0.2) and the hay rack (4 x 1.2 m at (-269, -90)). */
+export const PEN_TROUGHS: [number, number][] = [[-299, -88], [-269, -50], [-239, -5], [-299, -10]];
+export const HAY_RACK: [number, number] = [-269, -90];
+
+// ---------------------------------------------------------------- the cattle (Tier 1b; LANDMARKS 3.9)
+
+/** Cattle by preset (Low, Medium, High, Ultra): §9.7. */
+export const CATTLE_COUNT = [20, 40, 40, 60] as const;
+/** A steer's centre keeps this far inside its pen's fence (the body with horns reaches about 1.4 m
+ *  from its centre), this far from a trough's or the hay rack's centre, and this far from the next steer. */
+export const CATTLE_MARGIN = 2.0;
+export const CATTLE_CLEAR = 3.0;
+export const CATTLE_SPACING = 2.8;
+/** The hides (LANDMARKS 3.9): red-brown, white with patches, dun. */
+export const HIDES = ['#7b4a2e', '#d9cbb2', '#a8854f'] as const;
+
+export interface Steer { x: number; z: number; yaw: number; scale: number; hide: number; phase: number }
+
+let herd: Steer[] | null = null;
+/** Every steer for Ultra (60), in a fixed order: a preset takes the first CATTLE_COUNT of them, so
+ *  Low's 20 are Medium's first 20. Each stands inside a pen, clear of the fences, troughs and rack. */
+export function cattle(): Steer[] {
+  if (herd) return herd;
+  const out: Steer[] = [];
+  // pens filled unevenly (a herd, not a grid): weights by pen, row-major from the north-west
+  const pens: [[number, number], [number, number]][] = [];
+  for (const r of PEN_ROWS) for (const c of PEN_COLS) pens.push([c, r]);
+  const weight = [3, 1, 2, 2, 3, 0, 1, 2, 3];
+  const total = weight.reduce((a, b) => a + b, 0);
+  const blocked: [number, number][] = [...PEN_TROUGHS, HAY_RACK];
+  for (let k = 0; out.length < CATTLE_COUNT[3] && k < 5000; k++) {
+    let w = hash(k * 1.7 + 0.3, 5.1) * total, p = 0;
+    while (w >= weight[p]) w -= weight[p++];
+    const [[x0, x1], [z0, z1]] = pens[p];
+    const x = x0 + CATTLE_MARGIN + hash(k, 13.3) * (x1 - x0 - 2 * CATTLE_MARGIN);
+    const z = z0 + CATTLE_MARGIN + hash(17.9, k) * (z1 - z0 - 2 * CATTLE_MARGIN);
+    if (blocked.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < CATTLE_CLEAR)) continue;
+    if (out.some((s) => Math.hypot(s.x - x, s.z - z) < CATTLE_SPACING)) continue;
+    const h = hash(x, z);
+    out.push({ x, z, yaw: hash(z, x) * Math.PI * 2, scale: 0.9 + hash(k, 2.2) * 0.18, hide: h < 0.45 ? 0 : h < 0.75 ? 1 : 2, phase: hash(k + 0.5, 7.7) });
+  }
+  return (herd = out);
+}
+
+// ---------------------------------------------------------------- production extras (High, Ultra; §9.7)
+
+/** The rear stairs: outside the back wall of every two-storey street building, climbing along the
+ *  frontage to a landing and a door at the first floor. In the building's frame (front at x 0, back
+ *  at x -d, frontage along z), the stairs stand at x -d-out..-d, z foot..top. */
+export const STAIR = { out: 1.3, landing: 1.8, step: 0.27, riser: 0.24, edge: 0.6 };
+export const STAIR_BUILDINGS = STREET.filter((b) => b.floors.length >= 2);
+export function stairLayout(b: StreetBuilding) {
+  const rise = b.floors[0] + WALK_H, n = Math.round(rise / STAIR.riser);
+  const top = b.w / 2 - STAIR.edge, land = top - STAIR.landing, foot = land - n * STAIR.step;
+  return { rise, n, top, land, foot };
+}
+/** The stairs' world rectangle [cx, cz, hx, hz] (the building's frame is turned by pi on the east row). */
+export function stairRect(b: StreetBuilding): [number, number, number, number] {
+  const { top, foot } = stairLayout(b);
+  const cx = b.side * (FRONT_X + b.d + STAIR.out / 2), lz = (top + foot) / 2;
+  return [cx, b.z + (b.side < 0 ? lz : -lz), STAIR.out / 2, (top - foot) / 2];
+}
+/** Wash lines in the back yards [x0, z0, x1, z1]: T-posts 2.4 m, the line at 2.2 m, laundry under it. */
+export const LAUNDRY: [number, number, number, number][] = [[-31, 84.5, -31, 95.5], [-43, 34, -43, 48], [46, 32, 46, 46], [-44, -36, -44, -24]];
+/** Extra boardwalk props (High, Ultra): [kind, x, z, turn]. On the decks, |x| 15.6-16.95, clear of
+ *  the doors, lamps, benches, troughs and the Tier 1 props. */
+export type WalkProp = 'chair' | 'rocker' | 'can' | 'sack' | 'wheel' | 'spittoon' | 'trunk' | 'saddle' | 'barrel' | 'crate' | 'broom';
+export const WALK_PROPS: [WalkProp, number, number, number][] = [
+  // west row: saloon, assay, mercantile, livery, blacksmith
+  ['rocker', -16.2, 53, 0.3], ['spittoon', -15.6, 39.4, 0], ['barrel', -16.5, 30.6, 0], ['chair', -16.3, 35.2, -0.2],
+  ['sack', -16.4, 2.2, 0.1], ['sack', -16.5, 2.9, -0.3], ['crate', -16.4, 13.5, 0.2], ['broom', -16.9, 5.0, 0],
+  ['sack', -16.4, -33.0, 0.2], ['sack', -16.3, -33.7, -0.1], ['sack', -16.5, -33.4, 0.4], ['can', -16.4, -38.2, 0], ['can', -16.0, -38.6, 0],
+  ['wheel', -16.95, -17.3, 0], ['broom', -16.9, -21.8, 0],
+  ['saddle', -16.2, -58.0, 0], ['barrel', -16.4, -62.0, 0],
+  ['wheel', -16.95, -93.2, 0], ['can', -16.0, -101.9, 0],
+  // east row: hotel, bank, sheriff, barber, telegraph
+  ['chair', 16.3, 31.0, Math.PI + 0.2], ['chair', 16.3, 44.6, Math.PI - 0.3], ['trunk', 16.4, 34.6, 0.05], ['trunk', 16.3, 35.5, -0.1],
+  ['barrel', 16.5, 15.2, 0], ['spittoon', 15.7, 1.0, 0],
+  ['chair', 16.3, -17.6, Math.PI + 0.4], ['rocker', 16.2, -27.8, Math.PI - 0.2],
+  ['chair', 16.3, -57.5, Math.PI], ['broom', 16.9, -44.6, Math.PI],
+  ['crate', 16.4, -81.6, -0.2], ['sack', 16.4, -82.6, 0.3], ['chair', 16.3, -90.5, Math.PI + 0.2],
+];
 export const BOOT_HILL = { x: -40, z: 192, r: 22 };
 /** The church yard's picket fence (round the church and its tower), the gate on the north. */
 export const CHURCH_YARD = { x0: 2, x1: 22, z0: 189, z1: 220 };
@@ -163,6 +248,11 @@ export function candidates(): FixedProp[] {
     const cx = b.side * (FRONT_X + b.d / 2);
     const h = b.shape === 'gable' ? b.floors[0] + 4.2 : Math.max(b.front, b.floors.reduce((a, c) => a + c, 0));
     out.push(...footprintRect(kindOf(b.id), cx, b.z, b.d / 2, b.w / 2, 0, h + WALK_H));
+  }
+  // the rear stairs (High and Ultra draw them; declared on every preset, footprints being preset-free)
+  for (const b of STAIR_BUILDINGS) {
+    const [cx, cz, hx, hz] = stairRect(b);
+    out.push(...footprintRect('ww-stairs', cx, cz, hx, hz, 0, b.floors[0] + WALK_H + 1));
   }
   out.push(...footprintRect('ww-house', (HOUSE.x0 + HOUSE.x1) / 2, (HOUSE.z0 + HOUSE.z1) / 2, (HOUSE.x1 - HOUSE.x0) / 2, (HOUSE.z1 - HOUSE.z0) / 2, 0, 6));
   for (const [x0, x1, z0, z1] of BOARDWALKS) {
