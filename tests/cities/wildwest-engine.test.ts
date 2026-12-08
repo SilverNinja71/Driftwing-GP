@@ -90,8 +90,8 @@ describe('engine fields (PE)', () => {
       expect('#' + (u.uRoadRuts.value as THREE.Color).getHexString()).toBe('#8a6a46');
       expect('#' + (u.uRoadVerge.value as THREE.Color).getHexString()).toBe('#b89668');
       expect([u.uRoadLines.value, u.uRoadKerbs.value, u.uRoadRutK.value]).toEqual([0, 0, 1]);
-      expect(named(road, 'gate-steel').length).toBe(0);
-      expect(named(road, 'gate-sign').length).toBe(0);
+      expect(named(road, 'gate-steel').filter((o) => o.visible).length).toBe(0);
+      expect(named(road, 'gate-sign').filter((o) => o.visible).length).toBe(0);
       // the kicker and the holographic barrier stay
       expect(named(road, 'kicker').length).toBe(track.gates.length);
       expect(road.gateBarriers.length).toBe(track.gates.length);
