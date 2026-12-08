@@ -157,7 +157,7 @@ function hills(s: PostcardScene) {
   const x0 = W * 0.3, cx = W * 0.76, cyTop = H * 0.24;
   const k = (H - cyTop) / (cx - x0);
   const slope = (x: number) => H - (x - x0) * k;
-  g.fillStyle = rgb(shade(land, near, 0.3));
+  g.fillStyle = rgb(shade(land, hz, night ? 0.1 : 0.25));
   g.beginPath(); g.moveTo(x0 - W * 0.06, H); g.lineTo(cx, cyTop);
   g.quadraticCurveTo(W * 0.88, cyTop - 2, W, H * 0.34); g.lineTo(W, H); g.fill();
 
@@ -205,6 +205,17 @@ function hills(s: PostcardScene) {
   for (const off of [0.35, 0.6]) {
     g.beginPath(); g.moveTo(x0 - W * 0.06 + off * W * 0.08, H); g.lineTo(cx + off * 2, cyTop + 1 + off * 3); g.stroke();
   }
+  // the near row below the street: flat-topped fronts whose cornices sit just under the kerb
+  const lower = (x: number) => H + roadW * 3 + ((x - (x0 + W * 0.02)) * (cyTop + 4 - H - roadW * 3)) / (cx + 2 - x0 - W * 0.02);
+  let n = 0;
+  for (let x = x0 + W * 0.04; x < cx - 10; x += 29, n++) {
+    const hh = 40;
+    house(x, lower(x + 28) + hh + 3, 28, hh, PASTELS[(n * 5 + 3) % PASTELS.length], 0, false, n + 2);
+  }
+  g.fillStyle = rgb(shade(near, land, 0.3));
+  g.beginPath(); g.moveTo(x0 + W * 0.02, H);
+  for (let x = x0 + W * 0.04; x < cx - 10; x += 29) g.lineTo(x, lower(x + 28) + 46), g.lineTo(x + 29, lower(x + 28) + 46);
+  g.lineTo(W, H * 0.5); g.lineTo(W, H); g.fill();
   // the cable car partway up: cream body, bottle-green ends and roof, level to the slope
   const tx = x0 + (cx - x0) * 0.42, ty = slope(tx) + 1;
   g.save();

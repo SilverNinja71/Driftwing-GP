@@ -18,14 +18,29 @@ import { bayHeight } from '../region';
 export const NEON_ATLAS = { w: 1024, h: 512, cols: 8, rows: 4, cell: 128 } as const;
 
 type G = CanvasRenderingContext2D;
+/** The path calls a picture makes. */
+type Pen = Pick<G, 'moveTo' | 'lineTo' | 'quadraticCurveTo' | 'bezierCurveTo' | 'arc' | 'closePath'>;
 /** A picture: its aspect (width / height of the quad it is made for) and its tube paths, in a
- *  virtual box 128 * aspect wide and 128 high. */
-interface Picture { name: string; aspect: number; draw(g: G, W: number): void }
+ *  box 128 * aspect wide and 128 high (a blade's paths are drawn 4 times larger, in a 128 x 512
+ *  virtual box, so its tubes are as thin as the others'). */
+interface Picture { name: string; aspect: number; draw(g: Pen, W: number): void }
+
+/** A pen that scales every coordinate (and radius) by f. */
+function scaledPen(g: G, f: number): Pen {
+  return {
+    moveTo: (x, y) => g.moveTo(x * f, y * f),
+    lineTo: (x, y) => g.lineTo(x * f, y * f),
+    quadraticCurveTo: (a, b, x, y) => g.quadraticCurveTo(a * f, b * f, x * f, y * f),
+    bezierCurveTo: (a, b, c, d, x, y) => g.bezierCurveTo(a * f, b * f, c * f, d * f, x * f, y * f),
+    arc: (x, y, r, a0, a1, ccw) => g.arc(x * f, y * f, r * f, a0, a1, ccw),
+    closePath: () => g.closePath(),
+  };
+}
 
 const BLADE = 0.25; // 0.6 x 2.4 m
 
 /** A blade's frame: a tube round the edge. */
-const frame = (g: G, W: number) => { g.moveTo(4, 6); g.lineTo(W - 4, 6); g.lineTo(W - 4, 122); g.lineTo(4, 122); g.closePath(); };
+const frame = (g: Pen, W: number) => { g.moveTo(4, 6); g.lineTo(W - 4, 6); g.lineTo(W - 4, 122); g.lineTo(4, 122); g.closePath(); };
 
 /** Every picture, in atlas order (cells 0..). No letters, numbers or emblems: shapes only. */
 export const NEON_PICTURES: Picture[] = [
@@ -33,12 +48,11 @@ export const NEON_PICTURES: Picture[] = [
     // a gull gliding, its wings spread in a long shallow M
     g.moveTo(22, 58); g.quadraticCurveTo(58, 26, 96, 50); g.quadraticCurveTo(112, 60, 128, 70);
     g.quadraticCurveTo(144, 60, 160, 50); g.quadraticCurveTo(198, 26, 234, 58);
-    // the body under the wings, the tail and the head with its beak
-    g.moveTo(100, 74); g.quadraticCurveTo(128, 88, 158, 76);
-    g.moveTo(158, 76); g.lineTo(176, 70); g.lineTo(172, 82); g.lineTo(158, 76);
-    g.moveTo(100, 74); g.quadraticCurveTo(90, 68, 82, 74); g.lineTo(70, 78);
-    // a line of water below
-    g.moveTo(40, 112); g.quadraticCurveTo(70, 102, 100, 112); g.quadraticCurveTo(130, 122, 160, 112); g.quadraticCurveTo(190, 102, 220, 112);
+    // a slim body under the wings' joint, the fanned tail and a small round head with its beak
+    g.moveTo(108, 80); g.quadraticCurveTo(130, 94, 156, 82); g.quadraticCurveTo(130, 74, 108, 80);
+    g.moveTo(156, 82); g.lineTo(176, 76); g.lineTo(174, 92); g.closePath();
+    g.moveTo(106, 80); g.arc(98, 80, 8, 0, Math.PI * 2);
+    g.moveTo(90, 80); g.lineTo(78, 84);
   } },
   { name: 'fish', aspect: 2.4, draw(g) {
     // a fat fish swimming left, a forked tail, an eye, a gill and two bubbles
@@ -140,13 +154,13 @@ export function paintNeonAtlas(g: G) {
   g.fillRect(0, 0, w, h);
   NEON_PICTURES.forEach((p, i) => {
     const ox = (i % cols) * cell, oy = Math.floor(i / cols) * cell;
-    const W = 128 * p.aspect;
+    const W = 128 * p.aspect, f = p.aspect < 1 ? 1 / p.aspect : 1;
     g.save();
     g.beginPath(); g.rect(ox + 2, oy + 2, cell - 4, cell - 4); g.clip();
     g.translate(ox, oy);
-    g.scale(cell / W, cell / 128);
+    g.scale(cell / (W * f), cell / (128 * f));
     g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); p.draw(g, W);
+    g.beginPath(); p.draw(scaledPen(g, f), W);
     // the halo (soft, wide and dim), then the tube itself
     g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 18; g.stroke();
     g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 11; g.stroke();
