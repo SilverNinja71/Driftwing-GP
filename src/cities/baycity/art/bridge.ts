@@ -252,7 +252,9 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
   if (lod === 0) {
     for (const sd of [-1, 1]) {
       s.paint(ATLAS_CELL.concrete, WALK);
-      s.sweep(st, (sd > 0 ? [[8.6, 0], [8.6, 0.15], [13.9, 0.15], [13.9, -0.55], [8.6, -0.55]] : [[-8.6, -0.55], [-13.9, -0.55], [-13.9, 0.15], [-8.6, 0.15], [-8.6, 0]]) as [number, number][]);
+      // counter-clockwise in (lat, up), as sweep wants, so the tops face up (they faced down and
+      // showed the top chord through the walkway)
+      s.sweep(st, (sd > 0 ? [[8.6, -0.55], [13.9, -0.55], [13.9, 0.15], [8.6, 0.15], [8.6, 0]] : [[-8.6, 0], [-8.6, 0.15], [-13.9, 0.15], [-13.9, -0.55], [-8.6, -0.55]]) as [number, number][]);
       s.paint(ATLAS_CELL.rivetPlate, RED);
       s.sweep(st, rect(sd * CABLE_X, -0.95, 0.7, 0.8), true); // top chord
       s.sweep(st, rect(sd * CABLE_X, -5.0, 0.7, 1.0), true); // bottom chord
@@ -262,7 +264,7 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
       c.sweep(st, [[sd * 13.9, 0.15], [sd * 13.9, 1.3]], false, true); // the outer railing
     }
     s.paint(ATLAS_CELL.rivetPlate, RED_DK);
-    s.sweep(st, [[13.9, -1.0], [-13.9, -1.0]]); // the soffit
+    s.sweep(st, [[-13.9, -1.0], [13.9, -1.0]]); // the soffit, facing down
     c.paint(ATLAS_CELL.bracing, RED_DK);
     c.sweep(st, [[-CABLE_X, -5.4], [CABLE_X, -5.4]], false, true); // lateral bracing
   } else {
@@ -270,7 +272,7 @@ function span(k: BridgeKits, deck: Deck, lod: 0 | 1, poles: boolean) {
     s.paint(ATLAS_CELL.girders, RED);
     s.sweep(st, [[-13.9, 0.15], [-13.9, -5.5], [13.9, -5.5], [13.9, 0.15]]);
     s.paint(ATLAS_CELL.concrete, WALK);
-    for (const sd of [-1, 1]) s.sweep(st, (sd > 0 ? [[8.6, 0.15], [13.9, 0.15]] : [[-13.9, 0.15], [-8.6, 0.15]]) as [number, number][]);
+    for (const sd of [-1, 1]) s.sweep(st, (sd > 0 ? [[13.9, 0.15], [8.6, 0.15]] : [[-8.6, 0.15], [-13.9, 0.15]]) as [number, number][]);
   }
   // the lamp standards on the walkways' outer edge, arms reaching in to heads at +-11.6
   if (lod === 0 && poles) for (const z of lampZs()) for (const sd of [-1, 1]) {
