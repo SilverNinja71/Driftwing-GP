@@ -111,8 +111,6 @@ function lookout(p: Parts, lod: 0 | 1): void {
   k.light = [0, 0]; k.surf = 0;
   k.paint(ATLAS_CELL.verdigris, PAL.verdigris);
   lathe(k, X, Y + 47.4, Z, [[4.8, 0], [4.2, 1.0], [2.4, 2.0], [0, 2.6]], n);
-  k.paint(ATLAS_CELL.plain, PAL.iron);
-  k.cylinder(X, Y + 50, Z, 0.12, 0.05, 0.5, 4, true);
 }
 
 /** Grand Hill's two hotels (LANDMARKS 5.8): warm stone bodies 40 x 25 m (45 and 60 m tall, the

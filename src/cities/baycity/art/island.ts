@@ -57,7 +57,7 @@ function lighthouse(p: Parts, lod: 0 | 1): void {
   k.cylinder(X, Y + 18.1, Z, 1.6, 1.6, 3.0, n, true);
   k.light = [0, 0]; k.surf = 0;
   k.paint(ATLAS_CELL.plain, PAL.iron);
-  lathe(k, X, Y + 21.1, Z, lod ? [[1.9, 0], [1.2, 1.4], [0, 3.4]] : [[1.9, 0], [1.6, 0.9], [0.9, 1.8], [0.25, 2.6], [0, 3.4]], n);
+  lathe(k, X, Y + 21.1, Z, lod ? [[1.9, 0], [1.2, 1.4], [0, 3.2]] : [[1.9, 0], [1.6, 0.9], [0.9, 1.8], [0.25, 2.6], [0, 3.2]], n);
   // the keeper's house beside it
   k.paint(ATLAS_CELL.stone, PAL.white);
   const by = base(224, -1466, 8, 7);
