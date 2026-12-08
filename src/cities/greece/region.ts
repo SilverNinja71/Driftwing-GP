@@ -106,28 +106,61 @@ function insideIsland(x: number, z: number) {
 const FAR_CELL = 40;
 const farInside = new Map<number, boolean>();
 
+/** Squared distance from (x, z) to segment g. */
+function segD2(g: Seg, x: number, z: number) {
+  const dx = g.bx - g.ax, dz = g.bz - g.az;
+  const l2 = dx * dx + dz * dz;
+  const t = l2 > 0 ? clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+  const ex = x - g.ax - dx * t, ez = z - g.az - dz * t;
+  return ex * ex + ez * ez;
+}
+
+// Per 30 m cell, only the segments that can be the nearest for some point in it (built lazily from
+// the 60 m hash): those whose box distance to the cell is within the cell centre's nearest distance
+// plus the half diagonal (and within REACH). The nearest segment is always kept, in the hash's
+// order, so coast() returns exactly what a scan of the whole hash list returns.
+const FINE_CELL = 30;
+const NEAR_LISTS = new Map<number, Int32Array>();
+const EMPTY = new Int32Array(0);
+function nearList(gx: number, gz: number): Int32Array {
+  const k = (gx + 100000) * 200000 + gz; // collision-free
+  let l = NEAR_LISTS.get(k);
+  if (l) return l;
+  const all = HASH.get(key(Math.floor(gx / 2), Math.floor(gz / 2)));
+  if (!all) { NEAR_LISTS.set(k, EMPTY); return EMPTY; }
+  const x0 = gx * FINE_CELL, z0 = gz * FINE_CELL, cx = x0 + FINE_CELL / 2, cz = z0 + FINE_CELL / 2;
+  let u = Infinity;
+  for (const s of all) u = Math.min(u, segD2(SEGS[s], cx, cz));
+  const lim = Math.min(Math.sqrt(u) + FINE_CELL * Math.SQRT1_2, REACH) + 1e-6;
+  const keep: number[] = [];
+  for (const s of all) {
+    const g = SEGS[s];
+    // distance from the cell's box to the segment's box: a lower bound on any point-to-segment distance
+    const bx = Math.max(0, Math.min(g.ax, g.bx) - (x0 + FINE_CELL), x0 - Math.max(g.ax, g.bx));
+    const bz = Math.max(0, Math.min(g.az, g.bz) - (z0 + FINE_CELL), z0 - Math.max(g.az, g.bz));
+    if (bx * bx + bz * bz <= lim * lim) keep.push(s);
+  }
+  NEAR_LISTS.set(k, (l = Int32Array.from(keep)));
+  return l;
+}
+
 const coastOut = { d: 0, w: 100 };
 /** Signed distance to the coast (m, + on land, clamped to +-REACH) and the cliff width there. */
 export function coast(x: number, z: number) {
-  const list = HASH.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
-  let best = Infinity, bw = 100, bs = 0;
-  if (list) {
-    for (const s of list) {
-      const g = SEGS[s];
-      const dx = g.bx - g.ax, dz = g.bz - g.az;
-      const l2 = dx * dx + dz * dz;
-      const t = l2 > 0 ? clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
-      const px = g.ax + dx * t, pz = g.az + dz * t;
-      const d = Math.hypot(x - px, z - pz);
-      if (d < best) {
-        best = d; bw = lerp(g.wa, g.wb, t);
-        bs = dx * (z - g.az) - dz * (x - g.ax); // side of the segment the point lies on
-      }
-    }
+  const list = nearList(Math.floor(x / FINE_CELL), Math.floor(z / FINE_CELL));
+  let best = Infinity, bi = -1;
+  for (let i = 0; i < list.length; i++) {
+    const d2 = segD2(SEGS[list[i]], x, z);
+    if (d2 < best) { best = d2; bi = list[i]; }
   }
+  best = Math.sqrt(best);
   if (best <= REACH) {
+    const g = SEGS[bi];
+    const dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz;
+    const t = l2 > 0 ? clamp(((x - g.ax) * dx + (z - g.az) * dz) / l2, 0, 1) : 0;
+    const bs = dx * (z - g.az) - dz * (x - g.ax); // side of the segment the point lies on
     coastOut.d = (bs < 0 ? 1 : -1) * best * ORIENT;
-    coastOut.w = bw;
+    coastOut.w = lerp(g.wa, g.wb, t);
     return coastOut;
   }
   const k = key(Math.floor(x / FAR_CELL), Math.floor(z / FAR_CELL));
@@ -168,16 +201,20 @@ export const VALLEY: [number, number, number][] = [
   [-400, -130, 3], [-330, -330, 14], [-270, -520, 30], [-230, -700, 46], [-210, -900, 58], [-200, -1120, 64],
 ];
 
+const VSEG = VALLEY.slice(1).map(([bx, bz, by], i) => {
+  const [ax, az, ay] = VALLEY[i];
+  return { ax, az, ay, by, dx: bx - ax, dz: bz - az, l2: (bx - ax) ** 2 + (bz - az) ** 2 };
+});
+const valleyOut = { d: 0, y: 0 };
 function valleyFloor(x: number, z: number) {
   let best = Infinity, fy = 0;
-  for (let i = 1; i < VALLEY.length; i++) {
-    const [ax, az, ay] = VALLEY[i - 1], [bx, bz, by] = VALLEY[i];
-    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
-    const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
-    if (d < best) { best = d; fy = lerp(ay, by, t); }
+  for (const g of VSEG) {
+    const t = clamp(((x - g.ax) * g.dx + (z - g.az) * g.dz) / g.l2, 0, 1);
+    const d = Math.hypot(x - g.ax - g.dx * t, z - g.az - g.dz * t);
+    if (d < best) { best = d; fy = lerp(g.ay, g.by, t); }
   }
-  return { d: best, y: fy };
+  valleyOut.d = best; valleyOut.y = fy;
+  return valleyOut;
 }
 
 /** Land height before the coast profile, the landmarks and the noise. */
@@ -230,17 +267,23 @@ function skalaRamp(x: number, z: number, h: number, d: number) {
  *  (the climb onto it) and west (the descent from the Propylaia). */
 export const ROCK = { x: 40, z: 40, a: 170, b: 86, top: 57, rot: -0.06 };
 
+const rockOut = { r: 0, u: 0, v: 0 };
+const ROCK_C = Math.cos(ROCK.rot), ROCK_S = Math.sin(ROCK.rot);
 function rockDist(x: number, z: number) {
-  const c = Math.cos(ROCK.rot), s = Math.sin(ROCK.rot);
+  const c = ROCK_C, s = ROCK_S;
   const dx = x - ROCK.x, dz = z - ROCK.z;
   // the outline wanders a little, so the rock never reads as a stadium
   const wob = 1 + 0.05 * noise2.noise(x * 0.012, z * 0.012) + 0.025 * noise2.noise(x * 0.04, z * 0.04);
   const u = (dx * c - dz * s) / ROCK.a / wob, v = (dx * s + dz * c) / ROCK.b / wob;
-  const r = Math.pow(Math.pow(Math.abs(u), 4) + Math.pow(Math.abs(v), 4), 0.25); // superellipse
-  return { r, u, v };
+  rockOut.r = Math.pow(Math.pow(Math.abs(u), 4) + Math.pow(Math.abs(v), 4), 0.25); // superellipse
+  rockOut.u = u; rockOut.v = v;
+  return rockOut;
 }
 
+/** Beyond this from the rock's centre its talus has met the ground (r >= 3.6 there, see rockHeight). */
+const ROCK_FAR2 = 950 * 950;
 export function rockHeight(x: number, z: number, ground: number) {
+  if ((x - ROCK.x) ** 2 + (z - ROCK.z) ** 2 > ROCK_FAR2) return ground;
   const q = rockDist(x, z);
   const ends = smoothstep(0.55, 0.95, Math.abs(q.u)); // the east and west shoulders
   const cliffW = lerp(15, 70, ends), talusW = lerp(55, 150, ends);
@@ -260,20 +303,28 @@ export const PROPYLAIA_RAMP = {
   pts: [[-246, 60], [-240, 0], [-214, -38], [-170, -48], [-110, -38], [-50, -27]] as [number, number][],
   y0: 27, y1: 53, halfW: 16, blend: 34,
 };
+const RSEG = PROPYLAIA_RAMP.pts.slice(1).map(([bx, bz], i) => {
+  const [ax, az] = PROPYLAIA_RAMP.pts[i];
+  return { ax, az, dx: bx - ax, dz: bz - az, l: Math.hypot(bx - ax, bz - az) };
+});
+const RAMP_TOTAL = RSEG.reduce((a, g) => a + g.l, 0);
+const RAMP_REACH = PROPYLAIA_RAMP.halfW + PROPYLAIA_RAMP.blend;
+const RAMP_BOX = (() => {
+  const xs = PROPYLAIA_RAMP.pts.map((p) => p[0]), zs = PROPYLAIA_RAMP.pts.map((p) => p[1]);
+  return [Math.min(...xs) - RAMP_REACH, Math.min(...zs) - RAMP_REACH, Math.max(...xs) + RAMP_REACH, Math.max(...zs) + RAMP_REACH];
+})();
 function rampCut(x: number, z: number, h: number) {
+  if (x < RAMP_BOX[0] || z < RAMP_BOX[1] || x > RAMP_BOX[2] || z > RAMP_BOX[3]) return h;
   const r = PROPYLAIA_RAMP;
-  let best = Infinity, sAt = 0, acc = 0, total = 0;
-  for (let i = 1; i < r.pts.length; i++) total += Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]);
-  for (let i = 1; i < r.pts.length; i++) {
-    const [ax, az] = r.pts[i - 1], [bx, bz] = r.pts[i];
-    const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz);
-    const t = clamp(((x - ax) * dx + (z - az) * dz) / (l * l), 0, 1);
-    const d = Math.hypot(x - ax - dx * t, z - az - dz * t);
-    if (d < best) { best = d; sAt = acc + t * l; }
-    acc += l;
+  let best = Infinity, sAt = 0, acc = 0;
+  for (const g of RSEG) {
+    const t = clamp(((x - g.ax) * g.dx + (z - g.az) * g.dz) / (g.l * g.l), 0, 1);
+    const d = Math.hypot(x - g.ax - g.dx * t, z - g.az - g.dz * t);
+    if (d < best) { best = d; sAt = acc + t * g.l; }
+    acc += g.l;
   }
-  if (best > r.halfW + r.blend) return h;
-  const y = lerp(r.y0, r.y1, sAt / total);
+  if (best > RAMP_REACH) return h;
+  const y = lerp(r.y0, r.y1, sAt / RAMP_TOTAL);
   return lerp(h, y, smoothstep(r.halfW + r.blend, r.halfW, best));
 }
 
@@ -358,7 +409,8 @@ export type Biome = 'town' | 'caldera' | 'olive' | 'scrub' | 'beach' | 'rock';
 export function biomeAt(x: number, z: number): Biome {
   const c = coast(x, z);
   if (c.d < 14 && c.w > 60) return 'beach';
-  if (rockDist(x, z).r < 1.05) return 'rock';
+  // r < 1.05 needs the point within a * 1.05 * 1.075 (the widest wobble) of the rock's centre
+  if ((x - ROCK.x) ** 2 + (z - ROCK.z) ** 2 < 200 * 200 && rockDist(x, z).r < 1.05) return 'rock';
   if (x > -420 && z > -200 && z < 420 && x < 420) return 'town';
   if (c.d < c.w + 10 && c.w < 60) return 'caldera';
   if (noise2.noise(x * 0.004, z * 0.004) > 0.15) return 'scrub';

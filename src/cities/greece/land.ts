@@ -15,8 +15,8 @@ export type GreekBiome = 'town' | 'village' | 'rock' | 'olive' | 'scrub' | 'plat
 export function greekBiome(x: number, z: number): GreekBiome {
   const b = biomeAt(x, z);
   if (b === 'beach' || b === 'rock' || b === 'town') return b;
-  const h = naturalHeight(x, z);
-  if (x < -990 && x > -1470 && z < -265 && z > -450 && h > 55) return 'village';
+  // the box first: the height is only needed inside it
+  if (x < -990 && x > -1470 && z < -265 && z > -450 && naturalHeight(x, z) > 55) return 'village';
   if (b !== 'caldera' && z < -400 && x < plateauEdgeX(z) - 30 && x > -1900) return 'plateau';
   return b;
 }
