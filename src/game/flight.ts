@@ -4,7 +4,7 @@
 
 import { RAMP, FLY, kickersOf, resolveRings, routePlacements, type RampSite, type RingPoint } from '../world/placements';
 import { glideShape, type GroundHit, type Track, type WingGate } from '../world/track';
-import { clamp, lerp } from '../core/math';
+import { clamp, lerp, smoothstep } from '../core/math';
 
 /** Where a route's ramps launch cars, per road sample: the ramp (index into the route's ramps)
  *  whose launch window covers it, or -1. A kicker launches from 2 m before its lip to 8 m past
@@ -55,11 +55,18 @@ export function flightLength(site: RampSite, v: number, wingLift: number) {
   return clamp(((site.flight ?? RAMP.flight) * wingLift * v) / 35, RAMP.minFlight, RAMP.maxFlight);
 }
 
+/** Below FULL_FLIGHT m/s a ramp flight shrinks towards a real hop, so a slow car doesn't float:
+ *  at RAMP.wingSpeed it is HOP_LENGTH as long (never under RAMP.minFlight) and HOP_APEX m high. */
+const FULL_FLIGHT = 30;
+const HOP_LENGTH = 0.6;
+const HOP_APEX = 1.5;
+
 /** A ramp flight's line, from where the car leaves the ground (x, y, z at road metres s, lat
  *  across) to a point D metres down the same road, kept over the asphalt, 0.3 m above it. */
 export function rampLine(track: Track, site: RampSite, s: number, car: { x: number; y: number; z: number; lat: number; vx: number; vz: number; wingLift: number }): WingGate {
   const v = Math.hypot(car.vx, car.vz);
-  const D = flightLength(site, v, car.wingLift);
+  const full = smoothstep(RAMP.wingSpeed, FULL_FLIGHT, v);
+  const D = Math.max(RAMP.minFlight, flightLength(site, v, car.wingLift) * lerp(HOP_LENGTH, 1, full));
   const sample = (m: number) => (track.closed ? track.idx(Math.round(m / track.ds)) : clamp(Math.round(m / track.ds), 0, track.n - 1));
   const launch = sample(s), land = sample(s + D);
   const edge = Math.max(1.5, track.halfW[land] - FLY.wingHalfSpan);
@@ -70,7 +77,7 @@ export function rampLine(track: Track, site: RampSite, s: number, car: { x: numb
   return {
     kickFrom: launch, launch, land, side: 1, inSide: 1, latIn: 0, latOut: 0, kickH: 0,
     start, target, bearing: Math.atan2(dx, dz), span: Math.max(1, Math.hypot(dx, dz)),
-    apex: clamp(0.12 * D, 4, 10), minSpeed: RAMP.wingSpeed,
+    apex: lerp(HOP_APEX, clamp(0.12 * D, 4, 10), full), minSpeed: RAMP.wingSpeed,
     holo: { from: launch, to: launch - 1 }, gaps: [],
   };
 }

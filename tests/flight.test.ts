@@ -198,6 +198,17 @@ describe('ramp flights', () => {
     }
   });
 
+  it('just over the launch speed the wing gives a short, low hop, not a float', () => {
+    for (const v of [22.5, 24]) {
+      const what = `${v} m/s`;
+      const tr = fly(kickerRoad, { s: LIP - 60, v });
+      expectCleanLanding(tr, what);
+      expect(tr.flyTime, what).toBeLessThan(1.4);
+      expect(tr.maxH, what).toBeLessThan(3);
+      expect(tr.landS - tr.liftS, what).toBeLessThan(RAMP.minFlight + 3);
+    }
+  });
+
   it('at 18 m/s a kicker only hops: no wing', () => {
     const tr = fly(kickerRoad, { s: LIP - 60, v: 18 });
     expect(tr.hop).toBeGreaterThan(0.2);
