@@ -229,10 +229,11 @@ export function ring(ctx: ExtrasContext): RingExtra {
  *  the playa (ATMOSPHERE 4.3's mirage mesh, on a 50 m grid, 10 m by the road, so it can fade out there) lays the
  *  clay's colour in the low sun's light over it: a pale cream lake bed glowing warm. Its strength
  *  follows the sun: full from sunI 2.9 down to 1.2, gone by noon light (3.8) and at night. 1 draw. */
-export const GLOW = { cell: 50, fine: 10, lift: 0.05, clay: '#ecd6b2', gain: 0.95, alpha: 0.62, roadIn: 5, roadOut: 14 };
+export const GLOW = { cell: 50, fine: 10, lift: 0.05, clay: '#ecd6b2', gain: 0.95, alpha: 0.62, roadIn: 5, roadOut: 14, rail: 40, flat: 0.25, levelIn: 0.3, levelOut: 1.2, bedIn: 10, bedOut: 20 };
 
-/** The glow sheet: a 50 m grid over PLAYA's ellipse (10 m within a cell of the road), its alpha fading at
- *  the rim (ell 0.75-1) and toward the road (corridor distance 5-14 m), each vertex GLOW.lift over the carved ground (the road stands
+/** The glow sheet: a 50 m grid over PLAYA's ellipse (10 m within a cell of the road, and within 40 m of
+ *  the railway where the ground is not flat), its alpha fading at the rim (ell 0.75-1), toward the road (corridor distance 5-14 m)
+ *  and where the ground within a lattice step rises 0.5-2 m over the lake bed (the railway's fill), each vertex GLOW.lift over the carved ground (the road stands
  *  0.25 m over the ground it carves, so the road hides the sheet). RGBA vertex colours: white, alpha. */
 export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
   const P = PLAYA, U = GLOW.fine, K = Math.round(GLOW.cell / U); // vertices on a U-metre lattice; K units a cell
@@ -246,8 +247,17 @@ export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
     const x = P.x - P.rx + i * U, z = P.z - P.rz + j * U;
     const rim = 1 - THREE.MathUtils.smoothstep(ell(x, z), 0.75, 1);
     const road = THREE.MathUtils.smoothstep(corridorDistance(track, x, z), GLOW.roadIn, GLOW.roadOut);
-    pos.push(x, track.terrainHeight(x, z) + GLOW.lift, z);
-    col.push(1, 1, 1, rim * road);
+    const h = track.terrainHeight(x, z);
+    // off the lake bed's level (the railway's fill, a bank) the sheet would only be a pale ramp (L6): it
+    // fades out by the highest ground on the lattice round the vertex, so a triangle reaching up a bank
+    // is clear at both ends
+    let hi = h;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (a || b) hi = Math.max(hi, track.terrainHeight(x + a * U, z + b * U));
+    const level = (1 - THREE.MathUtils.smoothstep(hi, P.y + GLOW.levelIn, P.y + GLOW.levelOut))
+      // and off the railway's bed and ditches, which are not lake clay
+      * THREE.MathUtils.smoothstep(railDist(x, z), GLOW.bedIn, GLOW.bedOut);
+    pos.push(x, h + GLOW.lift, z);
+    col.push(1, 1, 1, rim * road * level);
     vid.set(key, pos.length / 3 - 1);
     return pos.length / 3 - 1;
   };
@@ -255,12 +265,25 @@ export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
     const a = vert(i, j), b = vert(i + n, j), c = vert(i + n, j + n), d = vert(i, j + n);
     idx.push(a, d, b, b, d, c); // counter-clockwise from above
   };
+  // a cell is flat when the ground on its U-metre lattice stays within GLOW.flat of its two triangles
+  const flat = (i: number, j: number) => {
+    const h = (a: number, b: number) => track.terrainHeight(P.x - P.rx + (i + a) * U, P.z - P.rz + (j + b) * U);
+    const h00 = h(0, 0), h10 = h(K, 0), h01 = h(0, K), h11 = h(K, K);
+    for (let b = 0; b <= K; b++) for (let a = 0; a <= K; a++) {
+      const u = a / K, v = b / K;
+      // the quad's diagonal runs from (K, 0) to (0, K): which triangle the point is in
+      const plane = u + v <= 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
+      if (Math.abs(h(a, b) - plane) > GLOW.flat) return false;
+    }
+    return true;
+  };
   for (let j = 0; j < nz; j += K) for (let i = 0; i < nx; i += K) {
     const x = P.x - P.rx + (i + K / 2) * U, z = P.z - P.rz + (j + K / 2) * U;
     if (ell(x, z) > 1.08) continue;
-    // cells by the road are split into U-metre quads, so the fade to the road is short and no big
-    // triangle spans the road (its corners' heights would lift it over the road's surface)
-    if (corridorDistance(track, x, z) < GLOW.cell) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) quad(i + a, j + b, 1);
+    // cells by the road, and those by the railway that are not flat, are split into U-metre quads, so the
+    // fade to the road is short and no big triangle spans the road or the railway's fill (its corners' heights would lift it over
+    // the ground between them: a cream ramp floating over the flats)
+    if (corridorDistance(track, x, z) < GLOW.cell || (railDist(x, z) < GLOW.rail && !flat(i, j))) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) quad(i + a, j + b, 1);
     else quad(i, j, K);
   }
   const g = new THREE.BufferGeometry();
