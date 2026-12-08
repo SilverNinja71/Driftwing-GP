@@ -88,7 +88,9 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
-const deckFrag = /* glsl */ `
+// built on first use: massif.ts and this file import each other, so HAZE_GLSL is not yet set
+// while this module first runs (a module-level string would hold `undefined`)
+const deckFrag = () => /* glsl */ `
 uniform vec3 uLit, uShade, uHorizon, uAway, uGround, uSkyFog, uSkyFogSun, uSunColor;
 uniform vec2 uDrift;
 uniform float uFar, uGlow, uSunVis, uNight;
@@ -152,7 +154,7 @@ function deckExtra(preset: string): CityExtra {
   geometry.rotateX(-Math.PI / 2);
   geometry.translate(DECK.x, DECK.y, DECK.z);
   const material = new THREE.ShaderMaterial({
-    vertexShader: deckVert, fragmentShader: deckFrag, fog: false,
+    vertexShader: deckVert, fragmentShader: deckFrag(), fog: false,
     defines: { OCTAVES: DECK_OCTAVES[presetIndex(preset)] },
     uniforms: {
       ...hazeUniforms(),
@@ -264,7 +266,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
 }`;
 
-const mistFrag = /* glsl */ `
+const mistFrag = () => /* glsl */ `
 uniform vec3 uLit, uShade;
 uniform float uTime;
 uniform sampler2D uNoise;
@@ -305,7 +307,7 @@ function mistExtra(): CityExtra {
   geometry.setAttribute('aCorner', new THREE.BufferAttribute(corner, 2));
   geometry.setIndex(idx);
   const material = new THREE.ShaderMaterial({
-    vertexShader: mistVert, fragmentShader: mistFrag, transparent: true, depthWrite: false, fog: false,
+    vertexShader: mistVert, fragmentShader: mistFrag(), transparent: true, depthWrite: false, fog: false,
     side: THREE.DoubleSide,
     uniforms: {
       ...hazeUniforms(),
