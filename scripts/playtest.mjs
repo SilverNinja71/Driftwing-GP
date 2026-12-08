@@ -13,6 +13,8 @@
 //   - one click on Drive reaches racing, and the car drives;
 //   - R puts the car back on the road and Enter restarts, each in one frame and well under 0.5 s
 //     of work, and ten restarts don't grow GPU memory;
+//   - going to an event on another route and back never uploads a texture again once it was
+//     disposed, which nothing would ever free (skipped with --quick);
 //   - pausing stops the race and blocks driving input;
 //   - F opens photo mode (the race stands still), Save photo downloads a PNG at least 1920 px
 //     wide, and Escape goes back to the race;
@@ -36,6 +38,8 @@ const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const quick = args.includes('--quick');
+// an event on another route, for each route the playtest may start on
+const OTHER_ROUTE_EVENT = { 'japan-gates': 'japan-mirror-dawn', 'japan-lake': 'japan-golden-gates' };
 const dist = path.resolve(opt('--dist', 'dist'));
 const out = path.resolve(opt('--out', 'playtest-output'));
 fs.mkdirSync(out, { recursive: true });
@@ -275,6 +279,41 @@ try {
   });
   check('restart work under 0.5 s', leak.worstMs < 500, `worst ${leak.worstMs.toFixed(1)} ms, mean ${leak.meanMs.toFixed(1)} ms`);
   check('ten restarts leak no GPU memory', leak.m1.geometries <= leak.m0.geometries && leak.m1.textures <= leak.m0.textures, leak);
+
+  // ---------- 3b. another route and back ----------
+  // every texture disposed meanwhile (the old worlds', the cars that left) must stay off the GPU:
+  // one drawn again after its dispose() is uploaded anew, and nothing frees it a second time
+  if (!quick) {
+    const swap = await page.evaluate((other) => {
+      const g = window.__dw;
+      const to = other[g.routeId];
+      if (!to) return null;
+      // EventDispatcher.prototype, from any three object
+      let proto = g.world.scene;
+      while (proto && !Object.prototype.hasOwnProperty.call(proto, 'dispatchEvent')) proto = Object.getPrototypeOf(proto);
+      const gone = new Set();
+      const dispatch = proto.dispatchEvent;
+      proto.dispatchEvent = function (ev) { if (ev.type === 'dispose' && this.isTexture) gone.add(this); return dispatch.call(this, ev); };
+      window.__swap = { gone, proto, dispatch, from: g.eventId };
+      g.prepareRace(to);
+      return { from: window.__swap.from, to };
+    }, OTHER_ROUTE_EVENT);
+    if (swap) {
+      await waitFrames(page, 4);
+      await page.evaluate(() => window.__dw.prepareRace(window.__swap.from));
+      await waitFrames(page, 4);
+      const back = await page.evaluate(() => {
+        const g = window.__dw, w = window.__swap;
+        w.proto.dispatchEvent = w.dispatch;
+        const again = [...w.gone].filter((t) => g.renderer.properties.get(t).__webglInit === true);
+        const res = { disposed: w.gone.size, uploadedAgain: again.length, sizes: again.slice(0, 5).map((t) => `${t.image?.width}x${t.image?.height}`), route: g.routeId };
+        window.__swap = null;
+        g.restart();
+        return res;
+      });
+      check('another route and back uploads no disposed texture again', back.disposed > 0 && back.uploadedAgain === 0, { ...swap, ...back });
+    } else check('another route and back uploads no disposed texture again', false, 'no event on another route for this one');
+  }
 
   // ---------- 4. pause blocks input ----------
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });

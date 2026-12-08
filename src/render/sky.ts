@@ -380,6 +380,8 @@ export class Sky {
   }
 
   dispose() {
+    // the sun's shadow map goes with the world
+    this.sun.dispose();
     this.cubeRT.dispose();
     this.envRT?.dispose();
     this.spareRT?.dispose();
