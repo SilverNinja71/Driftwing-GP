@@ -14,7 +14,7 @@ Each package records its own choices in `decisions/<package>.md`; this file list
 - Packages ran as parallel agents in their own worktrees; wave 2 (P3–P8) branched from a staging merge of P1's early contracts, PE and P2.
 - E3 hides the gate's steel and sign (`visible = false`) instead of leaving them out, so the shared `tests/roadMesh.test.ts` still finds each gate's arm and the frame still costs no draw.
 - Drive-to-racing measured 17.3 s in headless software rendering (Japan 9.7 s on the same machine). Not yet treated as over the 15 s limit: see the M1 report; the terrain build (1.26 s) and deferred art are the levers.
-- M2 review: the low-sun sky keys (18.55 h, 18.9 h) trim saturation from 1.2/1.18 to 1.1, so sunlit slopes read rust and brick rather than Mars-red (the lead's M2 note); the sunset's hues are unchanged.
+- M2 review: the low-sun sky keys (18.55 h, 18.9 h) trim saturation from 1.2/1.18 to 1.1, so sunlit slopes read rust and brick rather than Mars-red (the lead's M2 note); the sunset's hues are unchanged. The M3 review's dry sundown (L5) re-keyed those hues and kept the 1.1 trim on both keys.
 - The dry lake gets a warm "playa glow" sheet at low sun (the sun is under 1° up at the finish, so the flat bed lit only by the blue sky read as water).
 - From the road before the lip the rim hides the Mail whatever its timing; it enters the frame as the glide starts (AI-pilot test: 33–72 m ahead). Its schedule is unchanged.
 - Lead (M2): the 1.3 s Drive-to-racing gap is accepted; shared shader precompile is the lead's at integration.

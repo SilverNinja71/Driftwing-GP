@@ -39,21 +39,23 @@ export const SKY_KEYS: KeyTint[] = [
     h: 17.9, zenith: '#2d5ca8', horizon: '#ffb060', away: '#9fb4d4', ground: '#4a3426', sun: '#ffc078', fog: '#a7aec4', fogSun: '#f2b070',
     cloudLit: '#ffd6a0', cloudShade: '#7c7698', tint: '#fff0dc', sunI: 3.5, fogD: 0.00046, bloom: 0.9, sat: 1.18, con: 1.1, glow: 1.35,
   },
-  // the low sun (new): amber light, violet shade, the town glowing
+  // the low sun (new): amber light, the zenith already deepening, the town glowing. Dry air: the sky
+  // between the gold horizon and a dark zenith stays dusty blue, never lilac (M3 review L5)
   {
-    h: 18.55, zenith: '#2a4a92', horizon: '#ff9848', away: '#b4a6c0', ground: '#3e2a22', sun: '#ffa45a', fog: '#a89aae', fogSun: '#ffa060',
-    cloudLit: '#ffb070', cloudShade: '#6a4c70', tint: '#ffead8',
+    h: 18.55, zenith: '#1c2c64', horizon: '#ffa448', away: '#8e94aa', ground: '#3e2a20', sun: '#ffa452', fog: '#a8968a', fogSun: '#ffa65a',
+    cloudLit: '#e0965a', cloudShade: '#4a3a44', tint: '#fff0dc',
     sunI: 2.9, env: 0.72, fogD: 0.00052, exp: 1.03, stars: 0, lights: 0.25, bloom: 1.0, sat: 1.1, con: 1.1, lift: 0.004, glow: 1.55,
   },
-  // sunset: the sun on the Ember Range, the Belt of Venus in the east
+  // sunset: a dry desert sundown, not a coastal one: a dark navy zenith over an amber-gold horizon, dust
+  // (not mauve) in the air so the red rock stays red, a warm neutral tint, the few clouds dim
   {
-    h: 18.9, zenith: '#243a7c', horizon: '#ff7a3e', away: '#c493b0', ground: '#34242a', sun: '#ff8446', fog: '#9e7896', fogSun: '#ff8450',
-    cloudLit: '#ff9060', cloudShade: '#553664', tint: '#ffe4d4', env: 0.62, fogD: 0.00058, lights: 0.5, bloom: 1.12, sat: 1.1, con: 1.09, glow: 1.6,
+    h: 18.9, zenith: '#111a40', horizon: '#ff9a3a', away: '#5e6280', ground: '#36261e', sun: '#ff8e3e', fog: '#9a7a62', fogSun: '#ff9446',
+    cloudLit: '#b4703e', cloudShade: '#30242c', tint: '#fff0dc', env: 0.62, fogD: 0.00058, lights: 0.5, bloom: 1.12, sat: 1.1, con: 1.09, glow: 1.6,
   },
-  // the afterglow (new): the sun just gone, the sky still burning, the walls ember-dark
+  // the afterglow (new): the sun just gone, an ember band under a near-night zenith, the walls dark
   {
-    h: 19.15, zenith: '#1f2c68', horizon: '#f0603e', away: '#7e5c8e', ground: '#2c2028', sun: '#ff6a44', fog: '#6e5682', fogSun: '#e8684e',
-    cloudLit: '#f07a62', cloudShade: '#3e2852', tint: '#f8dcdc',
+    h: 19.15, zenith: '#0c1232', horizon: '#e8742e', away: '#3e3e5a', ground: '#2a1e1c', sun: '#ff7436', fog: '#5e4a48', fogSun: '#e07a3e',
+    cloudLit: '#9a5232', cloudShade: '#22182a', tint: '#fbe6d2',
     sunI: 1.2, env: 0.55, fogD: 0.0006, exp: 1.12, stars: 0.12, lights: 0.7, bloom: 1.15, sat: 1.16, con: 1.08, lift: 0.008, glow: 1.3,
   },
   // dusk: a magenta band, the first stars, the lamps up
