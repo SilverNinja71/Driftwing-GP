@@ -10,7 +10,7 @@ import { cityKeys, createAtmosphere, evaluate, type Atmosphere } from '../../../
 import { SKY } from '../sky';
 import type { CityExtra } from '../../artTypes';
 import { ROUTES } from '../routes';
-import { mailState, extras as railExtras } from '../art/rail';
+import { mailState, extras as railExtras, idlerSteam } from '../art/rail';
 import {
   extras, Halos, HALO_ON, HIT_HIDE, inGallery, lanes, laneCounts, PUFF, Puffs, STEAM_SLOTS, TUMBLE_COUNT, Tumbleweeds,
   tumbleweedGeometry, GLIDE_CLEAR, keepOuts, keptOut, KEEP_MAX, GLIDE_KEEP, Motes, MOTE_MAX, MOTE_COUNT, MOTHS_PER_LAMP,
@@ -430,5 +430,26 @@ export const TESTS: [string, () => void][] = [
     m.update(2, firstLight(0.8));
     expect(m.mesh.visible).toBe(false);
     m.dispose();
+  }],
+
+  ['the idling engine at the depot steams slowly: three fixed puffs at its stack, on both routes', () => {
+    for (const id of [SPRINT, LOOP]) {
+      const t = track(id);
+      const p = new Puffs(t, 'low', { slots: [new THREE.Vector4()], next: 0 });
+      const geo = p.mesh.geometry;
+      const kind = geo.getAttribute('iKind') as THREE.BufferAttribute, pos = geo.getAttribute('iPos') as THREE.BufferAttribute;
+      const tm = geo.getAttribute('iTime') as THREE.BufferAttribute;
+      const st = idlerSteam(t);
+      let n = 0;
+      for (let i = 0; i < kind.count; i++) {
+        if (kind.getX(i) !== PUFF.fixed || Math.hypot(pos.getX(i) - st.x, pos.getZ(i) - st.z) > 0.5) continue;
+        n++;
+        expect(pos.getY(i) - st.y).toBeLessThan(1);
+        expect(pos.getW(i)).toBe(0); // all day, not a chimney
+        expect(tm.getX(i)).toBe(3); // 3 s life
+      }
+      expect(n).toBe(3);
+      p.dispose();
+    }
   }],
 ];

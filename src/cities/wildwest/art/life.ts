@@ -8,7 +8,7 @@
 //                         the grid. Shadows on High and up.
 //   wildwest-puffs        one instanced draw of soft camera-facing quads, simulated in the vertex shader
 //                         from static attributes and uniforms: the Sundown Mail's steam (mailState(), a
-//                         32-slot uniform ring), the forge and five chimneys, the dust devils (off on Low)
+//                         32-slot uniform ring), the forge, five chimneys and the idling engine, the dust devils (off on Low)
 //                         and the tumbleweeds' hit puffs (a 4-slot ring). W12's backlight is in the shader.
 //                         Puffs within 10 m of a glide line, above it, are culled (the glide is never fogged).
 //   wildwest-halos        one additive instanced draw, a quad per cityLights(track) entry, sized and flickered
@@ -31,7 +31,7 @@ import type { QualityName } from '../../../core/save';
 import { cityLights, HALO, type Light, type LightKind } from '../lights';
 import { PLACE } from '../places';
 import { PORTALS } from '../routes';
-import { mailState } from './rail';
+import { mailState, idlerSteam } from './rail';
 import { hash3, vnoise } from './geo';
 import { GORGE, GULLY } from '../terrain';
 import { rampFlightZones } from '../../../world/placements';
@@ -499,7 +499,15 @@ function sources(track: Track): Source[] {
     smoke(PLACE.mercantile.x - 6, PLACE.mercantile.z - 3, (PLACE.mercantile.h ?? 10) + 1, true),
     smoke(PLACE.sheriff.x + 4, PLACE.sheriff.z - 2, (PLACE.sheriff.h ?? 6) + 1.5, true),
     smoke(PLACE.barber.x + 4, PLACE.barber.z + 3, (PLACE.barber.h ?? 6) + 1.5, true),
+    // the idling engine at the depot (P4's Tier 1b): a slow white plume, 1 -> 5 m over 3 s, one a second
+    idler(track),
   ];
+}
+
+/** The idling engine's stack (ATMOSPHERE 8.4): steam `#f2ece4`, opacity 0.35, 1 -> 5 m, 3 s, one per s. */
+function idler(track: Track): Source {
+  const p = idlerSteam(track);
+  return { x: p.x, y: p.y + 0.2, z: p.z, colour: '#f2ece4', to: '#e4ded8', alpha: 0.35, s0: 1, s1: 5, life: 3, every: 1, rise: 0.9, chimney: false };
 }
 
 const PUFF_VERTEX = /* glsl */ `
