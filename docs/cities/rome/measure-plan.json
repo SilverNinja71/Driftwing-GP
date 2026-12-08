@@ -1,0 +1,17 @@
+[
+  { "name": "title-medium", "quality": "medium", "event": "rome-oro", "at": "title" },
+  { "name": "grid-medium", "quality": "medium", "event": "rome-oro", "at": "race", "frames": 2, "pause": true },
+  { "name": "midrace-medium", "quality": "medium", "event": "rome-oro", "at": "race", "frames": 80 },
+  { "name": "glide-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 414, "pause": true, "cam": { "pos": [572, 28, 311.7], "look": [618.7, 26, 332.1], "fov": 60 } },
+  { "name": "giro-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 880, "pause": true },
+  { "name": "aqueduct-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 1383, "pause": true },
+  { "name": "circus-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 1763, "pause": true },
+  { "name": "quay-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 2350, "pause": true },
+  { "name": "capitol-medium", "quality": "medium", "event": "rome-trionfo", "at": "race", "s": 900, "pause": true },
+  { "name": "hairpin-medium", "quality": "medium", "event": "rome-carosello", "at": "race", "s": 2897, "pause": true },
+  { "name": "sprint-grid-medium", "quality": "medium", "event": "rome-trionfo", "at": "race", "frames": 2, "pause": true },
+  { "name": "sprint-r2-medium", "quality": "medium", "event": "rome-trionfo", "at": "race", "s": 330, "pause": true },
+  { "name": "r0-medium", "quality": "medium", "event": "rome-oro", "at": "race", "s": 170, "pause": true },
+  { "name": "grid-low", "quality": "low", "event": "rome-oro", "at": "race", "frames": 2, "pause": true },
+  { "name": "grid-high", "quality": "high", "event": "rome-oro", "at": "race", "frames": 2, "pause": true }
+]
