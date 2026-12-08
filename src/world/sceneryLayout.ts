@@ -6,7 +6,7 @@
 
 import { cityOf } from '../cities';
 import type { Track } from './track';
-import { propBlocks, type PropItem } from './propsLayout';
+import { propBlocker, type PropItem } from './propsLayout';
 import { hash2 } from '../core/rng';
 import { clamp, lerp } from '../core/math';
 
@@ -205,6 +205,7 @@ export function placeScenery(track: Track, density = 1, props: PropItem[] = []):
   const seed = Math.round(track.x[0] * 7 + track.z[0] * 13) | 0;
   const land = track.def.land, kit = cityOf(track.def.city).kit.scenery;
   const sea = land.seaLevel ?? -Infinity;
+  const blocked = propBlocker(props);
   for (let b = 0; b < BANDS.length; b++) {
     const band = BANDS[b];
     const pad = band.to + 10;
@@ -235,7 +236,7 @@ export function placeScenery(track: Track, density = 1, props: PropItem[] = []):
         kind, x, z, y: h - kit.drop(kind, scale, slope, biome),
         rot: hash2(gx * 5 + 1, gz * 9 - 2) * Math.PI * 2, scale, stretch, tint: hash2(gx * 41, gz * 43 + b), radius, far: band.far,
       };
-      if (props.length && propBlocks(props, x, z, radius)) continue;
+      if (props.length && blocked(x, z, radius)) continue;
       // keep clear of the road and the glide lines, with a margin to spare
       if (rd < 90 + radius) {
         if (itemClearance(track, item) < SCENERY_CLEARANCE + PLACE_MARGIN) continue;

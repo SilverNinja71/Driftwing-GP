@@ -206,3 +206,30 @@ export function propBlocks(props: PropItem[], x: number, z: number, r: number) {
   for (const p of props) if (Math.hypot(p.x - x, p.z - z) < p.radius + r + 1) return true;
   return false;
 }
+
+/** propBlocks for many questions (the tree placer asks for every tree): the same answers, from
+ *  the props sorted into 50 m cells, so each question looks only at the cells within reach. */
+export function propBlocker(props: PropItem[]): (x: number, z: number, r: number) => boolean {
+  const CELL = 50;
+  const cells = new Map<number, PropItem[]>();
+  const key = (i: number, j: number) => i * 65536 + j;
+  let reachR = 0;
+  for (const p of props) {
+    reachR = Math.max(reachR, p.radius);
+    const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
+    const list = cells.get(k);
+    if (list) list.push(p);
+    else cells.set(k, [p]);
+  }
+  return (x, z, r) => {
+    const reach = reachR + r + 1;
+    const i1 = Math.floor((x + reach) / CELL), j1 = Math.floor((z + reach) / CELL);
+    for (let i = Math.floor((x - reach) / CELL); i <= i1; i++) {
+      for (let j = Math.floor((z - reach) / CELL); j <= j1; j++) {
+        const list = cells.get(key(i, j));
+        if (list) for (const p of list) if (Math.hypot(p.x - x, p.z - z) < p.radius + r + 1) return true;
+      }
+    }
+    return false;
+  };
+}

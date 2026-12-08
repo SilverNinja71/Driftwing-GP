@@ -70,29 +70,39 @@ export function pondD(x: number, z: number) {
   return d;
 }
 
+/** The shrine hill's foot at its widest (m from the precinct): beyond it the hill is no more than
+ *  its 2 m of bumps, so ground above 2.5 m needs no look at it. */
+const HILL_FOOT = Math.max(HILL.n.F, HILL.e.F, HILL.s.F, HILL.w.F);
+
+/** The ground's height. Each part is skipped where it adds nothing (the far ridges' noise between
+ *  them, the shore's noise under the lake, the shrine hill beyond its foot): the same heights,
+ *  about twice as fast, which matters as the terrain is built before the title shows. */
 export function naturalHeight(x: number, z: number): number {
   const d = lakeD(x, z);
   // land around the lake: low shore flats rising gently, small undulations
-  let h = 2.2 + 18 * smoothstep(1.05, 2.6, d) + n1.fbm(x * 0.004, z * 0.004, 3) * 5 * smoothstep(1.0, 1.4, d);
+  let h = 2.2 + 18 * smoothstep(1.05, 2.6, d);
+  if (d > 1.0) h += n1.fbm(x * 0.004, z * 0.004, 3) * 5 * smoothstep(1.0, 1.4, d);
   // hills all round: the front range in the north, wooded ridges east, west and south
-  const ridge = n2.ridge(x * 0.0007, z * 0.0007, 4);
-  h += smoothstep(-1300, -2900, z) * (70 + 90 * ridge);
-  h += smoothstep(800, 1700, Math.abs(x + 40)) * (60 + 70 * ridge) * smoothstep(-1500, -300, z);
-  h += smoothstep(700, 1500, z) * (70 + 80 * ridge);
+  if (z < -1300 || z > 700 || Math.abs(x + 40) > 800) {
+    const ridge = n2.ridge(x * 0.0007, z * 0.0007, 4);
+    h += smoothstep(-1300, -2900, z) * (70 + 90 * ridge);
+    h += smoothstep(800, 1700, Math.abs(x + 40)) * (60 + 70 * ridge) * smoothstep(-1500, -300, z);
+    h += smoothstep(700, 1500, z) * (70 + 80 * ridge);
+  }
   // the shrine hill: the precinct on its level crest, a shelf round it, then the slope
-  {
-    const dp = precinctD(x, z);
+  const dp = precinctD(x, z);
+  if (dp < HILL_FOOT || h <= 2.5) {
     const cx = (PRECINCT.x0 + PRECINCT.x1) / 2, cz = (PRECINCT.z0 + PRECINCT.z1) / 2;
     const ax = x - cx, az = z - cz, al = Math.hypot(ax, az) || 1;
-    const w = [Math.max(0, -az / al) ** 2, Math.max(0, ax / al) ** 2, Math.max(0, az / al) ** 2, Math.max(0, -ax / al) ** 2];
-    const k = [HILL.n, HILL.e, HILL.s, HILL.w];
-    const ws = w[0] + w[1] + w[2] + w[3];
-    const S = k.reduce((a, q, i) => a + q.S * w[i], 0) / ws;
-    const Y = k.reduce((a, q, i) => a + q.Y * w[i], 0) / ws;
-    const F = k.reduce((a, q, i) => a + q.F * w[i], 0) / ws;
+    // each side's share: north, east, south, west
+    const w0 = Math.max(0, -az / al) ** 2, w1 = Math.max(0, ax / al) ** 2, w2 = Math.max(0, az / al) ** 2, w3 = Math.max(0, -ax / al) ** 2;
+    const ws = w0 + w1 + w2 + w3;
+    const S = (HILL.n.S * w0 + HILL.e.S * w1 + HILL.s.S * w2 + HILL.w.S * w3) / ws;
+    const Y = (HILL.n.Y * w0 + HILL.e.Y * w1 + HILL.s.Y * w2 + HILL.w.Y * w3) / ws;
+    const F = (HILL.n.F * w0 + HILL.e.F * w1 + HILL.s.F * w2 + HILL.w.F * w3) / ws;
     const shelf = lerp(PRECINCT.y, Y, smoothstep(0, S, dp));
     // the shrine axis comes down the north face as one even slope: no bumps within 70 m of it
-    const calm = 1 - (1 - smoothstep(40, 110, Math.abs(x - AXIS_X))) * smoothstep(0, 1, w[0] / ws);
+    const calm = 1 - (1 - smoothstep(40, 110, Math.abs(x - AXIS_X))) * smoothstep(0, 1, w0 / ws);
     const hill = dp < S ? shelf : lerp(Y, 0, smoothstep(S, F, dp)) + n1.fbm(x * 0.012, z * 0.012, 2) * 2 * smoothstep(S, S + 40, dp) * calm;
     h = Math.max(h, hill);
   }
