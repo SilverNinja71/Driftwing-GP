@@ -150,8 +150,13 @@ export interface FixedProp {
   water?: boolean;
   /** spans the road (a torii, a lantern string): two posts `half` metres either side of its centre
    *  along its local x, and its lowest beam `clear` metres above its base. Held to the arch rule
-   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. */
-  arch?: { half: number; clear: number; post: number };
+   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. With
+   *  `wall`, the posts are the road's wall (a torii tunnel): they may stand from 0.5 m beyond the
+   *  wall line, with no barrier in front (the invisible wall still stops cars). */
+  arch?: { half: number; clear: number; post: number; wall?: boolean };
+  /** lines the road (a street front, a row of bamboo): its footprint keeps this many metres beyond
+   *  the wall line (at least 0.5) instead of the corridor rule's 4 m, and 4 m from glide lines */
+  lining?: number;
   /** stands under a glide line (a garden bridge): only its top must keep well below the flight */
   underGlide?: boolean;
 }

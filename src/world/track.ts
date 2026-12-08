@@ -57,6 +57,9 @@ export interface RouteDef {
   rings?: RingSite[];
   crowds?: CrowdSite[];
   checkpointSpacing?: number;
+  /** open routes: where the checkpoints stand (m along the road) instead of every checkpointSpacing,
+   *  to keep them out of a set piece's frame (one in a glide shortcut moves past its landing) */
+  checkpointsAt?: number[];
   /** minimum road height above the land's sea level (and its lakes) */
   minY?: number;
   /** zones, in metres along the road, that use a different barrier */
@@ -618,6 +621,13 @@ export class Track {
     } else {
       this.startIndex = Math.round(36 / this.ds);
       this.finishIndex = this.n - 1 - Math.round(30 / this.ds);
+      const at = this.def.checkpointsAt?.map((s) => Math.round(s / this.ds));
+      for (const i of at ?? []) {
+        let k = i;
+        while (this.inShortcut(k) && k < this.finishIndex - 1) k++;
+        if (k > this.startIndex && k < this.finishIndex) this.checkpoints.push(k);
+      }
+      if (at) { this.checkpoints.push(this.finishIndex); return; }
       for (let i = this.startIndex + step; i < this.finishIndex - step / 2; i += step) {
         let k = i;
         while (this.inShortcut(k) && k < this.finishIndex - 1) k++;

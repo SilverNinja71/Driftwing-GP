@@ -72,8 +72,10 @@ function hipRoof(ax: number, az: number, bx: number, bz: number, rise: number, l
   return g;
 }
 
-/** A myōjin torii spanning 2 x half metres between its posts (at scale 1). */
-function torii(half: number): Part[] {
+/** A myōjin torii spanning 2 x half metres between its posts (at scale 1): black-lacquered feet,
+ *  a black donor's band up the front and back of each post, and (in the tunnel) a paper lantern
+ *  hung from the tie beam's middle. */
+function torii(half: number, lantern: boolean): Part[] {
   const { nuki, top, sink } = TORII;
   const r = TORII.post / 2;
   const parts: Part[] = [];
@@ -85,9 +87,11 @@ function torii(half: number): Part[] {
       return g;
     };
     const x = side * half;
-    parts.push({ geo: shear(post(r * 1.06, r * 0.92, 1.0, top - 1.0, 12, x)), colour: VERMILION });
-    // black-painted foot, down into the ground wherever the bank falls away
-    parts.push({ geo: shear(post(r * 1.14, r * 1.08, -sink, 1.0, 12, x)), colour: BLACK });
+    parts.push({ geo: shear(post(r * 1.06, r * 0.92, 1.4, top - 1.0, 10, x)), colour: VERMILION });
+    // black-lacquered foot, down into the ground wherever the bank falls away
+    parts.push({ geo: shear(post(r * 1.14, r * 1.08, -sink, 1.4, 10, x)), colour: BLACK });
+    // the donor's band: a black strip up the post's front and back (no lettering)
+    for (const f of [-1, 1]) parts.push({ geo: shear(box(0.16, 6.2, 0.04, x, 5.4, f * (r * 0.98 + 0.01))), colour: BLACK });
   }
   const tieY = nuki + 0.275;
   parts.push({ geo: box(2 * half + 2.4, 0.55, 0.42, 0, tieY, 0), colour: VERMILION }); // nuki
@@ -103,6 +107,18 @@ function torii(half: number): Part[] {
   }
   kasagi.computeVertexNormals();
   parts.push({ geo: kasagi, colour: BLACK });
+  if (lantern) {
+    // a paper lantern (chōchin) on a cord from the tie beam: red paper, black rims, lit after dark
+    const y0 = TORII.lantern, y1 = y0 + 1.15;
+    const body = new THREE.LatheGeometry([
+      new THREE.Vector2(0.3, 0), new THREE.Vector2(0.47, 0.22), new THREE.Vector2(0.5, 0.575),
+      new THREE.Vector2(0.47, 0.93), new THREE.Vector2(0.3, 1.15),
+    ], 8).translate(0, y0, 0);
+    parts.push({ geo: body, colour: '#c8342a', glow: 1 });
+    parts.push({ geo: post(0.32, 0.32, y0 - 0.1, y0 + 0.02, 8, 0, 0, false), colour: BLACK });
+    parts.push({ geo: post(0.32, 0.32, y1 - 0.02, y1 + 0.1, 8, 0, 0, false), colour: BLACK });
+    parts.push({ geo: box(0.04, nuki - y1 - 0.1, 0.04, 0, (nuki + y1 + 0.1) / 2, 0), colour: '#2a2522' });
+  }
   return parts;
 }
 
@@ -306,7 +322,7 @@ function redBridge(): Part[] {
 function shapeOf(it: PropItem): Part[] {
   const s = it.scale ?? 1;
   switch (it.kind) {
-    case 'torii': return torii((it.arch?.half ?? 10.5 * s) / s);
+    case 'torii': return torii((it.arch?.half ?? 10.5 * s) / s, it.variant === 1);
     case 'lantern_string': return lanternString(it.arch?.half ?? 11, it.variant);
     case 'stone_lantern': return stoneLantern();
     case 'banner': return banner(it.variant);
@@ -351,7 +367,7 @@ function bake(parts: Part[]): Baked {
 /** Shapes that don't depend on the item's size are baked once per kind and look. */
 function cacheKey(it: PropItem) {
   switch (it.kind) {
-    case 'torii': return `torii:${((it.arch?.half ?? 0) / (it.scale ?? 1)).toFixed(2)}`;
+    case 'torii': return `torii:${((it.arch?.half ?? 0) / (it.scale ?? 1)).toFixed(2)}:${it.variant === 1 ? 1 : 0}`;
     case 'lantern_string': return `string:${(it.arch?.half ?? 0).toFixed(2)}:${Math.floor(it.variant * 4)}`;
     case 'banner': case 'townhouse': case 'townhouse_b': case 'inn': return `${it.kind}:${Math.floor(it.variant * 4) % 4}`;
     default: return it.kind;

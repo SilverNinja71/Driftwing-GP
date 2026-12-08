@@ -31,6 +31,8 @@ export interface PropItem {
   arch?: FixedProp['arch'];
   /** stands under a glide line (FixedProp.underGlide) */
   underGlide?: boolean;
+  /** lines the road (FixedProp.lining) */
+  lining?: number;
 }
 
 /** Extra metres kept beyond SCENERY_CLEARANCE, as the trees do. */
@@ -178,7 +180,7 @@ function fixedItem(track: Track, f: FixedProp): PropItem {
     kind: f.kind, x: f.x, z: f.z, rot: f.rot, radius, height: f.height ?? size.height * scale,
     y: f.y ?? footprint(track, f.x, f.z, Math.min(radius, 6)).min - 0.12,
     variant: f.variant ?? hash2(Math.round(f.x * 3), Math.round(f.z * 3)),
-    water: !!f.water, scale, arch: f.arch, underGlide: f.underGlide,
+    water: !!f.water, scale, arch: f.arch, underGlide: f.underGlide, lining: f.lining,
   };
 }
 
@@ -188,10 +190,10 @@ export function placeProps(track: Track): PropItem[] {
   const props = cityOf(track.def.city).kit.props;
   // the city's own spots first, so the searched-for props keep clear of them. A spot laid out
   // for one route may crowd another's road where it bends away: such a prop is left out there.
-  // Props that span the road or stand under a glide line keep their own rules (check-world).
+  // Props that span the road, line it or stand under a glide line keep their own rules (check-world).
   for (const f of props.fixed?.(track) ?? []) {
     const it = fixedItem(track, f);
-    if (!it.arch && !it.underGlide && !it.water && itemClearance(track, it) < SCENERY_CLEARANCE + MARGIN) continue;
+    if (!it.arch && !it.underGlide && !it.water && it.lining === undefined && itemClearance(track, it) < SCENERY_CLEARANCE + MARGIN) continue;
     out.push(it);
   }
   props.wants(track).forEach((w, i) => placeWant(track, w, out, i * 31 + 7));

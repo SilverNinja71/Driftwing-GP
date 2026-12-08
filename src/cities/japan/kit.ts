@@ -109,8 +109,9 @@ export const PROP_SIZE: Record<string, { radius: number; height: number }> = {
 
 /** The torii's shape at scale 1, in metres from its base (the road under its middle): posts
  *  `post` thick, sunk `sink` below the base to reach the ground on banks, the tie beam (nuki) from
- *  `nuki` up, the top lintel (kasagi) up to `top`. Trees keep `behind` metres clear behind them. */
-export const TORII = { post: 0.8, nuki: 11.2, top: 15.6, sink: 6, behind: 4 };
+ *  `nuki` up, the top lintel (kasagi) up to `top`, and a hung lantern's foot at `lantern`. Trees
+ *  keep `behind` metres clear behind them. */
+export const TORII = { post: 0.8, nuki: 11.2, top: 15.6, sink: 6, behind: 4, lantern: 9.1 };
 /** Lantern strings over Lantern Street: poles beyond the barrier, the wire's lowest point `wire`
  *  metres up and the lanterns hanging below it. */
 export const STRING = { wire: 8.1, lanterns: 7.3, every: 25 };
@@ -120,28 +121,36 @@ const across = (t: Track, i: number) => Math.atan2(-t.rz[i], t.rx[i]);
 /** Yaw that turns a prop's front (+z) to face the road from the side it stands on. */
 const facing = (t: Track, i: number, side: number) => Math.atan2(-t.rx[i] * side, -t.rz[i] * side);
 
-/** The torii tunnel: about 95 gates 5.0-6.5 m apart from road s 1000 to 1500, then the great gate
- *  at the precinct, 1.6 times the size. Posts stand 2.5 m beyond the barrier, whatever the width. */
+/** The torii tunnel: about 160 gates 2.4-3.0 m apart from road s 1000 to 1440, their posts 0.6 m
+ *  beyond the wall line so they are the tunnel's wall (the road has no rail there), a paper
+ *  lantern under every eighth; then 80 m of open approach and the great gate at the precinct, 1.6
+ *  times the size, its posts 2.5 m beyond the barrier. */
+export const TUNNEL = { from: 1000, to: 1440, great: 1522 };
+
 function toriiRun(t: Track, out: FixedProp[]) {
-  const from = 1000, to = 1500, great = 1522;
-  let wall = 0;
-  for (let s = from - 10; s <= great + 10; s += t.ds) wall = Math.max(wall, t.wallOffset(Math.round(s / t.ds)));
-  const half = wall + 2.5 + TORII.post / 2;
-  const gate = (s: number, scale: number) => {
+  const { from, to, great } = TUNNEL;
+  const widest = (a: number, b: number) => {
+    let w = 0;
+    for (let s = a; s <= b; s += t.ds) w = Math.max(w, t.wallOffset(Math.round(s / t.ds)));
+    return w;
+  };
+  const gate = (s: number, half: number, scale: number, lantern: boolean, wall: boolean) => {
     const i = Math.round(s / t.ds);
     out.push({
       kind: 'torii', x: t.x[i], z: t.z[i], y: t.y[i], rot: across(t, i), scale, radius: (half + TORII.behind) * scale,
-      height: TORII.top * scale, arch: { half: half * scale, clear: TORII.nuki * scale, post: (TORII.post / 2) * scale },
+      height: TORII.top * scale, variant: lantern ? 1 : 0,
+      arch: { half: half * scale, clear: (lantern ? TORII.lantern : TORII.nuki) * scale, post: (TORII.post / 2) * scale, wall },
     });
   };
+  const half = widest(from - 10, to + 10) + 0.6 + TORII.post / 2;
   let s = from, k = 0;
   while (s <= to) {
-    gate(s, 1);
-    // spacing wanders between 5.0 and 6.5 m so the gates never beat at one steady rhythm
-    s += 5.0 + 1.5 * (0.5 + 0.35 * Math.sin(k * 0.9) + 0.15 * (hash2(k, 77) * 2 - 1));
+    gate(s, half, 1, k % 8 === 4, true);
+    // spacing wanders between 2.4 and 3.0 m so the gates never beat at one steady rhythm
+    s += 2.4 + 0.6 * (0.5 + 0.35 * Math.sin(k * 0.9) + 0.15 * (hash2(k, 77) * 2 - 1));
     k++;
   }
-  gate(great, 1.6);
+  gate(great, widest(great - 10, great + 10) + 2.5 + TORII.post / 2, 1.6, false, false);
 }
 
 /** Samples on Lantern Street, in road order (both routes drive it). */
