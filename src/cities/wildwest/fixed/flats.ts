@@ -2,16 +2,19 @@
 // package P5). Pure TS (no three.js). art/gorge.ts builds the zones from the same spots.
 //
 // Tier 1: the Grade's red boulders, the Lake Road's two-wire fence (undeclared: posts 0.12 m), the
-// water stop's tank, the finish's five lamps on plain poles (wagon poles come with Tier 1b), the
-// finish box's rope lines (undeclared, >= 4 m off), and the closure's hay bales and old freight
-// wagon. Tier 1b (not built): the section house, the wagons and horses, the wagon camp.
+// water stop's tank, the finish's five lamps, the finish box's rope lines (undeclared, >= 4 m off),
+// and the closure's hay bales and old freight wagon.
+// Tier 1b: the finish's five lamps hang from poles lashed to five parked wagons (covered and open),
+// with six horses tethered behind them, clear of the finish crowd's box; the section house and its
+// cordwood beside the water stop; and the wagon camp on the Sundown Flats (LANDMARKS 7): eight covered
+// wagons in a 16 m ring round a campfire, with six horses on a picket line. The campfire is a light.
 
 import type { Track } from '../../../world/track';
 import type { FixedProp } from '../../types';
 import type { Light } from '../lights';
 import type { Spot } from '../places';
 import { RAILWAY } from '../terrain';
-import { footprintCircle, sampleAt } from './util';
+import { footprintCircle, footprintRect, sampleAt } from './util';
 import { SPRINT } from './gorge';
 
 /** A point `off` m beyond the corridor's edge at road metre s, on a side (+1 right, -1 left). */
@@ -71,18 +74,103 @@ export const FINISH_ROPE = { from: 3946, to: 4004, off: 4.3 };
  *  road, its spout stowed over the track. Returns the tank's centre and the turn that points the
  *  spout (local -z) at the line. */
 export function waterStop() {
-  const X = -3240;
+  const r = railAt(-3240);
+  return { x: r.x + r.nx * 8, z: r.z + r.nz * 8, rail: { x: r.x, z: r.z, y: r.y }, turn: Math.atan2(r.nx, r.nz) };
+}
+
+/** The railway at x = X: its point, its unit direction (westward) and the unit normal away from the
+ *  road (the road lies north, -z). */
+export function railAt(X: number) {
   for (let k = 0; k + 1 < RAILWAY.length; k++) {
     const a = RAILWAY[k], b = RAILWAY[k + 1];
     if ((X - a.x) * (X - b.x) > 0) continue;
     const t = (X - a.x) / (b.x - a.x);
-    const rz = a.z + (b.z - a.z) * t, ry = a.y + (b.y - a.y) * t;
+    const z = a.z + (b.z - a.z) * t, y = a.y + (b.y - a.y) * t;
     const L = Math.hypot(b.x - a.x, b.z - a.z);
-    let nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L;
-    if (nz < 0) { nx = -nx; nz = -nz; } // away from the road (the road lies north, -z)
-    return { x: X + nx * 8, z: rz + nz * 8, rail: { x: X, z: rz, y: ry }, turn: Math.atan2(nx, nz) };
+    let ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+    if (ux > 0) { ux = -ux; uz = -uz; }
+    let nx = -uz, nz = ux;
+    if (nz < 0) { nx = -nx; nz = -nz; }
+    return { x: X, z, y, ux, uz, nx, nz };
   }
-  throw new Error('wildwest: no railway at the water stop');
+  throw new Error(`wildwest: no railway at x ${X}`);
+}
+
+// ---------------------------------------------------------------- Tier 1b: the finish's wagons and horses
+
+/** A placed piece: centre, the yaw that turns its local +x (mat4 / FixedProp.rot), and what it is. */
+export interface Piece { x: number; z: number; rot: number }
+export interface Wagon extends Piece { covered: boolean }
+export interface Horse extends Piece { coat: number }
+
+/** The yaw that turns local +x along the unit direction (dx, dz). */
+export const yawTo = (dx: number, dz: number) => Math.atan2(-dz, dx);
+
+/** The finish's wagons: one parked behind each lamp, parallel to the road and facing the way the cars
+ *  run, its centre `off` m beyond the corridor and `back` m before the lamp, so the lamp's pole stands
+ *  at the bed's road-side front corner (the wagon pole). Covered and open (buckboard) by turns. */
+export const FINISH_WAGON = { off: 5.9, back: 2.15, half: [1.9, 0.9] as [number, number], height: 2.7 };
+/** Horses tethered behind the wagons (the wagon's index, metres along from its centre), off 7.7 m. */
+const FINISH_HORSES: [wagon: number, along: number][] = [[0, 0.4], [0, -2.4], [1, -0.6], [2, 0.6], [2, -2.2], [4, -0.8]];
+export const FINISH_HORSE_OFF = 7.7;
+
+export function finishWagons(track: Track): Wagon[] {
+  return lampStations(track).map((s, k) => {
+    const p = besideRoad(track, s - FINISH_WAGON.back, FINISH_LAMPS.side, FINISH_WAGON.off);
+    const i = p.i;
+    return { x: p.x, z: p.z, rot: yawTo(track.tx[i], track.tz[i]), covered: k % 2 === 0 };
+  });
+}
+
+export function finishHorses(track: Track): Horse[] {
+  const wagons = finishWagons(track);
+  const out = FINISH_HORSE_OFF - FINISH_WAGON.off;
+  return FINISH_HORSES.map(([w, along], k) => {
+    // from the wagon's own frame: its local +x runs along the road, local -z away from it
+    const wg = wagons[w], ux = Math.cos(wg.rot), uz = -Math.sin(wg.rot), vx = Math.sin(wg.rot), vz = Math.cos(wg.rot);
+    // they face the way the wagons do, except one in three turned round
+    const turn = k % 3 === 1 ? Math.PI : 0;
+    return { x: wg.x + ux * along - vx * out, z: wg.z + uz * along - vz * out, rot: wg.rot + turn, coat: k % 4 };
+  });
+}
+
+/** The section house (LANDMARKS 4.4: 6 × 4 m) and its cordwood, beside the line east of the water stop,
+ *  on the tank's side, off the rail bed's slope: the house's long side along the line, 11.5 m from its centre. */
+export const SECTION_HOUSE = { x: -3222, fromRail: 11.5, half: [3, 2] as [number, number], height: 4.6 };
+export function sectionHouse() {
+  const r = railAt(SECTION_HOUSE.x);
+  const d = SECTION_HOUSE.fromRail;
+  const house = { x: r.x + r.nx * d, z: r.z + r.nz * d, rot: yawTo(r.ux, r.uz) };
+  // the cordwood stack: 2.4 m long along the line, west of the house, between it and the tank
+  const wood = { x: house.x + r.ux * 5.2, z: house.z + r.uz * 5.2 - 0.6 * r.nz, rot: house.rot };
+  return { house, wood, rail: r };
+}
+
+// ---------------------------------------------------------------- Tier 1b: the wagon camp
+
+/** The wagon camp (LANDMARKS 7): eight covered wagons in a ring 16 m across round the campfire, their
+ *  tongues laid out, never chained; six horses on a picket line on the road's side (south). */
+export const CAMP = { x: -3000, z: -700, ring: 8, wagons: 8, picket: 13.5, fire: 0.7 };
+
+export function campWagons(): Wagon[] {
+  const out: Wagon[] = [];
+  for (let k = 0; k < CAMP.wagons; k++) {
+    const a = ((k + 0.5) / CAMP.wagons) * Math.PI * 2 + 0.12 * (hash1(70 + k) - 0.5);
+    const x = CAMP.x + Math.cos(a) * CAMP.ring, z = CAMP.z + Math.sin(a) * CAMP.ring;
+    // tangent, nose to tail round the ring
+    out.push({ x, z, rot: yawTo(-Math.sin(a), Math.cos(a)) + 0.08 * (hash1(80 + k) - 0.5), covered: true });
+  }
+  return out;
+}
+
+export function campHorses(): Horse[] {
+  // heads to the picket line (north), standing south of it
+  return [0, 1, 2, 3, 4, 5].map((k) => ({ x: CAMP.x - 6 + k * 2.4, z: CAMP.z + CAMP.picket + 1.35, rot: yawTo(0, -1) + 0.15 * (hash1(90 + k) - 0.5), coat: (k * 3 + 1) % 4 }));
+}
+
+/** The campfire's light (§8.5): over the fire's middle. */
+export function campfire(track: Track): Light {
+  return { kind: 'campfire', x: CAMP.x, y: track.terrainHeight(CAMP.x, CAMP.z) + CAMP.fire, z: CAMP.z, phase: 2.1 };
 }
 
 /** Where the closure's extras stand: the old freight wagon right of the road end, the hay bales
@@ -96,18 +184,27 @@ export function closureDress(track: Track) {
 
 // ---------------------------------------------------------------- the contract
 
-export function lamps(track: Track): Spot[] {
-  if (track.def.id !== SPRINT) return [];
-  const out: Spot[] = [];
-  for (let s = FINISH_LAMPS.from; s <= FINISH_LAMPS.to; s += FINISH_LAMPS.every) {
-    const p = besideRoad(track, s, FINISH_LAMPS.side, FINISH_LAMPS.off);
-    out.push({ x: p.x, z: p.z, y: track.terrainHeight(p.x, p.z), rot: p.heading });
-  }
+/** The road metres of the finish's lamps. */
+function lampStations(_track: Track) {
+  const out: number[] = [];
+  for (let s = FINISH_LAMPS.from; s <= FINISH_LAMPS.to; s += FINISH_LAMPS.every) out.push(s);
   return out;
 }
 
+export function lamps(track: Track): Spot[] {
+  if (track.def.id !== SPRINT) return [];
+  return lampStations(track).map((s) => {
+    const p = besideRoad(track, s, FINISH_LAMPS.side, FINISH_LAMPS.off);
+    return { x: p.x, z: p.z, y: track.terrainHeight(p.x, p.z), rot: p.heading };
+  });
+}
+
 export function lights(track: Track): Light[] {
-  return lamps(track).map((p, k) => ({ kind: 'post' as const, x: p.x, y: (p.y ?? 0) + LAMP.glass, z: p.z, phase: hash1(40 + k) }));
+  if (track.def.id !== SPRINT) return [];
+  return [
+    ...lamps(track).map((p, k) => ({ kind: 'post' as const, x: p.x, y: (p.y ?? 0) + LAMP.glass, z: p.z, phase: hash1(40 + k) })),
+    campfire(track),
+  ];
 }
 
 export function fixed(track: Track): FixedProp[] {
@@ -120,5 +217,16 @@ export function fixed(track: Track): FixedProp[] {
   const c = closureDress(track);
   out.push(footprintCircle('ww-wagon', c.wagon.x, c.wagon.z, 2.4, 3.2));
   for (const h of c.hay) out.push(footprintCircle('ww-dress', h.x, h.z, 0.7, 1));
+  // Tier 1b: the finish's wagons and horses, the section house and its cordwood
+  const [whx, whz] = FINISH_WAGON.half;
+  for (const wg of finishWagons(track)) out.push(...footprintRect('ww-wagon', wg.x, wg.z, whx, whz, wg.rot, FINISH_WAGON.height));
+  for (const h of finishHorses(track)) out.push(...footprintRect('ww-dress', h.x, h.z, 1.3, 0.45, h.rot, 2.1));
+  const sh = sectionHouse();
+  out.push(...footprintRect('ww-shed', sh.house.x, sh.house.z, SECTION_HOUSE.half[0], SECTION_HOUSE.half[1], sh.house.rot, SECTION_HOUSE.height));
+  out.push(...footprintRect('ww-dress', sh.wood.x, sh.wood.z, 1.3, 0.6, sh.wood.rot, 1.3));
+  // Tier 1b: the wagon camp: its wagons, the fire's ring (keeps the scenery out of the circle), the horses
+  for (const wg of campWagons()) out.push(...footprintRect('ww-wagon', wg.x, wg.z, 1.9, 1.0, wg.rot, 2.7));
+  out.push(footprintCircle('ww-dress', CAMP.x, CAMP.z, 5.5, 2));
+  out.push(...footprintRect('ww-dress', CAMP.x + 0.4, CAMP.z + CAMP.picket + 1.2, 8, 1.3, 0, 2.1));
   return out;
 }
