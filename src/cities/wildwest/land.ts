@@ -42,6 +42,14 @@ const ell = (e: { x: number; z: number; rx: number; rz: number }, x: number, z: 
 /** The mine yard's box: headframe, mill, tailings. */
 export const MINE_BOX = { x0: -1230, x1: -1070, z0: -690, z1: -480 };
 
+/** Long Wash and Rattlesnake Gully with the box their banks fit in (the widest half width x 0.55
+ *  plus 14 m, padded to 60 m). */
+const WASHES = [WASH, GULLY].map((W) => {
+  const pad = 60, xs = W.pts.map((p) => p[0]), zs = W.pts.map((p) => p[1]);
+  if (Math.max(...W.w) * 0.55 + 14 > pad) throw new Error('wash box too small');
+  return { ...W, box: { x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, z0: Math.min(...zs) - pad, z1: Math.max(...zs) + pad } };
+});
+
 /** The biome from a known height and slope (rise over run). */
 export function biomeFrom(x: number, z: number, h: number, slope: number): Biome {
   const t = ell(TOWN, x, z);
@@ -52,8 +60,9 @@ export function biomeFrom(x: number, z: number, h: number, slope: number): Biome
   const g = gorgeAt(x, z);
   if (g && h < 86) return 'riparian'; // the river is at 78
   if (slope > 0.3) return 'slickrock';
-  for (const W of [WASH, GULLY]) {
-    // the floor is 0.55 x the wash's half width
+  for (const W of WASHES) {
+    // the floor is 0.55 x the wash's half width (a bank reaches 14 m past it: under the box's pad)
+    if (x < W.box.x0 || x > W.box.x1 || z < W.box.z0 || z > W.box.z1) continue;
     const q = polyDist(W.pts, x, z), w = lerp(W.w[q.seg], W.w[q.seg + 1], q.t) * 0.55;
     if (q.d < w) return 'wash';
     if (q.d < w + 14) return 'bank';
