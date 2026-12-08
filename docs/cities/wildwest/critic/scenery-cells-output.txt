@@ -1,0 +1,4 @@
+wildwest-sundown: near cells 33907 (town 4039), far cells 32763 (town 754); non-town 61877; a stub at 2 % gives about 1238, at 5 % about 3094
+wildwest-goldspur: near cells 10221 (town 6470), far cells 12277 (town 237); non-town 15791; a stub at 2 % gives about 316, at 5 % about 790
+japan-gates: near cells 27301 (town 5413), far cells 23661 (town 451); non-town 45098; a stub at 2 % gives about 902, at 5 % about 2255
+japan-lake: near cells 18897 (town 2330), far cells 16205 (town 1130); non-town 31642; a stub at 2 % gives about 633, at 5 % about 1582

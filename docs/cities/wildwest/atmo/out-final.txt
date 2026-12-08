@@ -1,0 +1,11 @@
+sundown (density 1): 1810 items: scrub 1328, cactus 155, yucca 40, boulder 138, cottonwood 95, pear 54; by biome bench 728, talus 113, desert 792, cliff 5, riparian 110, bank 14, townrim 14, badlands 34
+goldspur (density 1): 495 items: cactus 89, boulder 115, scrub 269, pear 22; by biome desert 351, talus 42, townrim 29, badlands 73
+Low    sundown kept 815, goldspur kept 224; calls median 10 p95 19 max 21 (sundown s425); tris median 4.9k p95 9.7k max 12.2k (sundown s550); shadow casters p95 5 max 9
+   mean calls per view by kind: near scrub 4.3, near cactus 1.9, near pear 0.6, near boulder 0.8, far cactus 0.2, far boulder 0.3, near cottonwood 0.3, far cottonwood 0.1, near yucca 0.5; near-cell groups median 2, far 0
+Medium sundown kept 1342, goldspur kept 372; calls median 17 p95 33 max 36 (sundown s2825); tris median 12.1k p95 22.1k max 24.7k (sundown s500); shadow casters p95 8 max 15
+   worst: sundown s2825:36 sundown s2850:36 sundown s2750:35 sundown s2800:35 sundown s2875:35 sundown s2700:34 sundown s2725:34 sundown s2900:34 sundown s2925:34 sundown s2675:33 sundown s2775:33 sundown s2950:33 sundown s475:32 sundown s500:32
+   mean calls per view by kind: near scrub 6.2, near pear 1.2, near cactus 3.3, near boulder 1.9, far cactus 0.4, far boulder 1.0, far cottonwood 0.3, near cottonwood 0.5, near yucca 1.3; near-cell groups median 3, far 1
+High   sundown kept 1810, goldspur kept 495; calls median 21 p95 39 max 43 (sundown s2625); tris median 19.6k p95 34.1k max 37.8k (sundown s500); shadow casters p95 12 max 17
+   mean calls per view by kind: near scrub 7.2, near pear 1.3, near cactus 4.1, near boulder 2.5, far cactus 0.5, far boulder 1.8, far cottonwood 0.5, near cottonwood 0.7, near yucca 1.7; near-cell groups median 4, far 2
+Ultra  sundown kept 1810, goldspur kept 495; calls median 23 p95 47 max 52 (sundown s2100); tris median 22.2k p95 40.6k max 43.6k (sundown s1975); shadow casters p95 12 max 17
+   mean calls per view by kind: near scrub 8.3, near pear 1.4, near cactus 4.8, near boulder 3.0, far cactus 0.6, far boulder 2.2, far cottonwood 0.7, near cottonwood 0.8, near yucca 2.2; near-cell groups median 4, far 3

@@ -1,0 +1,4 @@
+wildwest-sundown: 65 terrain meshes, 528k triangles in all (Medium detail 0.75)
+wildwest-goldspur: 38 terrain meshes, 226k triangles in all (Medium detail 0.75)
+japan-gates: 53 terrain meshes, 386k triangles in all (Medium detail 0.75)
+japan-lake: 43 terrain meshes, 283k triangles in all (Medium detail 0.75)
