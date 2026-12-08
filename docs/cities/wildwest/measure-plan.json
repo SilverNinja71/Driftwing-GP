@@ -148,5 +148,27 @@
   "event": "wildwest-lantern-night",
   "at": "race",
   "frames": 4
+ },
+ {
+  "name": "ww-first-light-gully-C3-paused",
+  "quality": "medium",
+  "event": "wildwest-first-light",
+  "at": "race",
+  "s": 900,
+  "speed": 0,
+  "pause": true,
+  "cam": {
+   "pos": [
+    -282,
+    122,
+    246
+   ],
+   "look": [
+    -229.1,
+    120.5,
+    215.8
+   ],
+   "fov": 60
+  }
  }
 ]
