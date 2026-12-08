@@ -53,10 +53,16 @@ export interface WingGateDef {
   /** m/s a car needs to open this gate (default GLIDE.minSpeed): a gate up a climb out of a
    *  slow corner can ask less */
   minSpeed?: number;
+  /** optional chase-camera hint while gliding through this gate: turn the view by `yaw` radians
+   *  (+ to the car's right) between glide fractions `from` and `to`, eased in and out */
+  look?: GateLook;
   /** the glide's lowest apex above the straight lip-to-target line, in metres (default: only what
    *  the ground under the line needs, at least 5); still capped at GLIDE.maxApex */
   minApex?: number;
 }
+
+/** A gate's chase-camera hint (WingGateDef.look). */
+export interface GateLook { yaw: number; from: number; to: number }
 
 /** A stretch where drift points count double, in metres along the road (like barrierZones). */
 export interface DriftZoneDef {
@@ -239,6 +245,8 @@ export interface WingGate {
   span: number; // glide line length (m)
   apex: number; // glide apex above the straight lip-to-target line
   minSpeed: number; // m/s a car needs to open it
+  /** the chase camera's hint while gliding (WingGateDef.look); absent = the default camera */
+  look?: GateLook;
   /** the wall gap that the holographic barrier fills (launch side) */
   holo: { from: number; to: number };
   /** gap ranges in walls (sample index ranges and side) */
@@ -580,6 +588,7 @@ export class Track {
         kickFrom, launch: iL, land: iT, side, inSide, latIn, latOut, kickH: GLIDE.kickH,
         start: [lip.x, y0, lip.z], target: [tx, ty, tz], bearing, span, apex, holo, gaps,
         minSpeed: g.minSpeed ?? GLIDE.minSpeed,
+        ...(g.look ? { look: { ...g.look } } : {}),
       });
     });
     this.kickRaise = new Float32Array(this.gates.length);

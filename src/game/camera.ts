@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import type { Vehicle } from '../car/physics';
-import type { Track } from '../world/track';
+import type { Track, WingGate } from '../world/track';
 import { clamp, lerp, wrapAngle } from '../core/math';
 
 export const CAMERA_NAMES = ['Chase', 'Far chase', 'Hood', 'Bumper'];
@@ -104,7 +104,9 @@ export class CameraRig {
     const s = CHASE[this.view];
     // follow the direction of travel more than the nose, so drifts show the car's slide
     const travel = speed > 3 ? Math.atan2(car.vx, car.vz) : car.heading;
-    const target = car.heading + wrapAngle(travel - car.heading) * (gliding ? 0.9 : 0.6);
+    let target = car.heading + wrapAngle(travel - car.heading) * (gliding ? 0.9 : 0.6);
+    const gl = car.glideGate?.look;
+    if (gl) target -= gl.yaw * gateLookWeight(car.glideGate!, gl.from, gl.to, root.position.x, root.position.z);
     const yawRate = 4.2 + Math.min(Math.abs(car.yawRate), 2) * 1.5;
     this.yaw += wrapAngle(target - this.yaw) * (1 - Math.exp(-yawRate * dt));
     const wantDist = (gliding ? s.dist * 1.75 : s.dist) + Math.min(speed, 80) * 0.012;
@@ -196,6 +198,20 @@ export class CameraRig {
 }
 
 const ORBIT_AT = new THREE.Vector3();
+
+/**
+ * How much of a gate's camera hint applies (0..1) at a point on its glide: the progress u along
+ * start -> target, eased in over the first 30 % of from..to and out over the last 30 %. No allocation.
+ */
+export function gateLookWeight(g: WingGate, from: number, to: number, x: number, z: number) {
+  const dx = g.target[0] - g.start[0], dz = g.target[2] - g.start[2];
+  const u = ((x - g.start[0]) * dx + (z - g.start[2]) * dz) / (dx * dx + dz * dz || 1);
+  const ramp = (to - from) * 0.3;
+  if (ramp <= 0 || u <= from || u >= to) return 0;
+  const a = Math.min(1, (u - from) / ramp), b = Math.min(1, (to - u) / ramp);
+  const e = Math.min(a, b);
+  return e * e * (3 - 2 * e);
+}
 
 /** How far above the car's root the title camera aims (and the Drive swing, to match). */
 export const HERO_LOOK_UP = 0.7;
