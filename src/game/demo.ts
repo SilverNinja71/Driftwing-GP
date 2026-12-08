@@ -20,6 +20,16 @@ export const PERFECT: AIStyle = { id: 'perfect', name: 'Perfect run', skill: 1, 
 /** The perfect driver's pace, and the second try's if the first falls short. */
 export const DEMO_PACE = [1.03, 1.06];
 
+/** The seed of an event's perfect run: the same run every time it is watched. */
+export function demoSeed(eventId: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < eventId.length; i++) h = Math.imul(h ^ eventId.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
+/** How long the replay player stays on the run's last frame before going back to the results (s). */
+export const DEMO_LINGER = 1.5;
+
 /** How long the run goes on after the player's finish (s), so the replay shows the line. */
 const AFTER_FINISH = 6;
 /** A run that hasn't finished by then is given up (s of race time). */

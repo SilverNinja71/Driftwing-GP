@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { trackFor } from './careerFixture';
 import { careerEvents, careerRaceIndex, demoType } from '../src/game/careerRules';
-import { demoRunner } from '../src/game/demo';
+import { demoRunner, demoSeed } from '../src/game/demo';
 import { rivalsFor } from '../src/game/roster';
 import { SaveStore, defaultCarSetup, type Storage } from '../src/core/save';
 import type { EventDef } from '../src/game/race';
@@ -28,13 +28,23 @@ describe('the perfect run', () => {
   it('wins the first four career events that offer it, with no respawns', () => {
     expect(offered.length).toBe(4);
     for (const def of offered) {
-      const d = demo(def, 1);
+      // the seed the game gives this event
+      const d = demo(def, demoSeed(def.id));
       while (!d.step(1000));
       expect(d.success, def.id).toBe(true);
       expect(d.respawns, def.id).toBe(0);
       expect(d.progress, def.id).toBe(1);
     }
   }, SLOW);
+
+  it("each event has its own seed, the same every time", () => {
+    const ids = careerEvents().map((e) => e.id);
+    expect(new Set(ids.map(demoSeed)).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(demoSeed(id)).toBe(demoSeed(id));
+      expect(Number.isInteger(demoSeed(id)) && demoSeed(id) >= 0 && demoSeed(id) < 2 ** 32).toBe(true);
+    }
+  });
 
   it('is the same every time for the same seed', () => {
     const a = demo(offered[0], 5), b = demo(offered[0], 5);

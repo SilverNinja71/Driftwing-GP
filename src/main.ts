@@ -41,7 +41,8 @@ import {
   addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
 } from './game/careerRules';
 import { rivalsFor } from './game/roster';
-import { addGrid } from './game/demo';
+import { addGrid, demoRunner, demoSeed, DEMO_LINGER, type DemoRunner } from './game/demo';
+import { DemoPrepOverlay } from './ui/demoPrep';
 import { registerTimeTrials, isTimeTrial, timeTrials, ttSetup, ttTargets } from './game/timeTrial';
 import { STARTER_CAR } from './game/gameplay';
 import { TimeTrialPage } from './ui/timeTrial';
@@ -205,6 +206,12 @@ class Game {
   readonly timeTrialPage: TimeTrialPage;
   /** a time trial's start lights, watched for the crew chief's line at the green */
   private greenRaf = 0;
+  /** the perfect run being worked out behind its overlay, from B's own frame callback */
+  private demoPrep: { runner: DemoRunner; overlay: DemoPrepOverlay; raf: number; padB: boolean } | null = null;
+  /** the live race, set aside while the perfect run plays in the replay player */
+  private demoLive: Race | null = null;
+  /** how long the perfect run's replay has stood at its end (s) */
+  private demoEndT = 0;
 
   constructor(private canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
     registerTimeTrials();
@@ -294,6 +301,7 @@ class Game {
       menu: () => this.toTitle(),
       photo: () => this.enterPhoto(),
       replay: () => this.enterReplay(),
+      demo: () => this.watchDemo(),
     });
     this.pauseMenu = new PauseMenu(this.ui, {
       resume: () => this.resume(),
@@ -419,6 +427,7 @@ class Game {
 
   /** New race for an event: cars on the grid, ghost loaded, nothing moving yet. */
   private prepareRace(eventId: string) {
+    this.cancelDemo();
     const def = EVENT_BY_ID[eventId];
     this.eventId = eventId;
     this.loadRoute(def.route);
@@ -963,6 +972,11 @@ class Game {
       return;
     }
     if (this.mode !== 'race') {
+      // the perfect run being worked out: Esc (or Start) cancels it, and nothing else does a thing
+      if (this.demoPrep) {
+        if (acts.includes('pause')) this.cancelDemo(true);
+        return;
+      }
       if (this.mode === 'paused' && !this.page && acts.includes('pause')) this.resume();
       else if ((this.mode === 'paused' || this.mode === 'results') && !this.page && acts.includes('photo')) this.enterPhoto();
       return;
@@ -1144,6 +1158,69 @@ class Game {
     return p;
   }
 
+  /** Results → "Watch a perfect run" (offered after three losses): the event won by the player's
+   *  own car, driven at its best against the same rivals. It is worked out a few milliseconds a
+   *  frame behind an overlay that Esc, B or Cancel stops, then shown in the replay player. Nothing
+   *  is scored or saved. */
+  private watchDemo() {
+    if (this.mode !== 'results' || this.page || this.demoPrep || this.demoLive) return;
+    const live = this.race, k = careerRaceIndex(this.eventId), carId = live.player.car.def.id;
+    const rivals = live.racers.filter((r) => r.ai).map((r) => r.id);
+    const runner = demoRunner(live.def, this.track, rivals, carId, this.carSetup(carId), demoSeed(this.eventId), {
+      careerIndex: k, difficulty: live.difficulty, meter: k === 0 ? 0.6 : undefined,
+    });
+    this.results.setVisible(false);
+    const key = this.input.usingPad ? 'B' : keyName(this.save.data.settings.keys.pause[0] ?? 'Escape');
+    const overlay = new DemoPrepOverlay(this.ui, key, () => this.cancelDemo(true));
+    const pad = this.input.gamepad();
+    const prep = (this.demoPrep = { runner, overlay, raf: 0, padB: !!pad && this.padDown(pad, 1) });
+    // about 8 ms a frame keeps the game smooth (a few seconds in all); test runs on a software
+    // renderer draw a frame or two a second, so they may spend more (?test&demobudget=ms)
+    const budget = TEST && params.has('demobudget') ? Math.max(1, Number(params.get('demobudget')) || 8) : 8;
+    const tick = () => {
+      if (this.demoPrep !== prep) return;
+      // B on a controller cancels (Start and Esc come through handleActions as the pause action)
+      const p = this.input.gamepad(), b = !!p && this.padDown(p, 1);
+      if (b && !prep.padB) { this.cancelDemo(true); return; }
+      prep.padB = b;
+      const t0 = performance.now();
+      let done = false;
+      while (!done && performance.now() - t0 < budget) done = runner.step(20);
+      overlay.set(runner.progress);
+      if (done) this.playDemo();
+      else prep.raf = requestAnimationFrame(tick);
+    };
+    prep.raf = requestAnimationFrame(tick);
+  }
+
+  /** Stop working out the perfect run (Esc, B, Cancel, or a new race), back to the results if asked. */
+  private cancelDemo(toResults = false) {
+    const prep = this.demoPrep;
+    if (!prep) return;
+    cancelAnimationFrame(prep.raf);
+    prep.overlay.remove();
+    this.demoPrep = null;
+    if (toResults && this.mode === 'results') this.results.setVisible(true);
+  }
+
+  /** The perfect run worked out: the replay player shows it in place of the live race. */
+  private playDemo() {
+    const prep = this.demoPrep;
+    if (!prep) return;
+    this.cancelDemo();
+    const demo = prep.runner.race;
+    // (a run that fell short of a win is still the best line there is: it is shown, named for what it is)
+    demo.player.name = prep.runner.success ? 'Perfect run' : 'Demo run';
+    this.demoLive = this.race;
+    this.race = demo;
+    this.demoEndT = 0;
+    this.enterReplay();
+    if (this.mode === 'replay') return;
+    this.race = this.demoLive;
+    this.demoLive = null;
+    this.results.setVisible(true);
+  }
+
   /** Replay on the results or in the pause menu: the race again, cut like television. The live
    * race waits where it was. From the pause menu it starts 20 s back (an instant replay). */
   enterReplay() {
@@ -1180,6 +1257,11 @@ class Game {
   /** Back to the results or the pause menu, with the live race as it was. */
   exitReplay() {
     if (this.mode !== 'replay') return;
+    // the perfect run over: the live race back (track.kickRaise comes back just below)
+    if (this.demoLive) {
+      this.race = this.demoLive;
+      this.demoLive = null;
+    }
     this.replayBar.hide();
     this.director = null;
     this.replaySubject = null;
@@ -1215,6 +1297,16 @@ class Game {
 
   private replayInfo(): ReplayInfo {
     const race = this.race;
+    if (this.demoLive) {
+      const key = this.input.usingPad ? 'B' : keyName(this.save.data.settings.keys.pause[0] ?? 'Escape');
+      return {
+        event: `${race.def.name} · ${key} to skip`,
+        label: race.player.name,
+        start: this.replayStart,
+        end: race.tape?.end ?? 0,
+        markers: this.replayMarkers(this.replayCar),
+      };
+    }
     return {
       event: `${race.def.name} · ${this.track.def.name}`,
       start: this.replayStart,
@@ -1339,8 +1431,16 @@ class Game {
 
   /** Move the replay on; returns the replay seconds this frame covered. */
   private advanceReplay(dt: number) {
-    if (!this.replayPlaying) return 0;
     const end = this.race.tape?.end ?? 0;
+    // the perfect run goes back to the results a moment after its end
+    if (this.demoLive && this.replayT >= end - 1e-3) {
+      this.demoEndT += dt;
+      if (this.demoEndT > DEMO_LINGER) {
+        this.exitReplay();
+        return 0;
+      }
+    } else this.demoEndT = 0;
+    if (!this.replayPlaying) return 0;
     let step = dt * REPLAY_SPEEDS[this.replaySpeedIdx];
     if (this.replayT + step >= end) {
       step = Math.max(0, end - this.replayT);
