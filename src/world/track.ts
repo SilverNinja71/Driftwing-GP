@@ -79,6 +79,10 @@ export interface RouteDef {
   /** stretches (m along the road) whose bridge the city dresses itself (an arch, an arcade): the
    *  road mesh draws no pillars inside them (default none) */
   dressedSpans?: { from: number; to: number; dress: string }[];
+  /** steepest grade the height limiter allows (rise/run; default 0.13) */
+  maxGrade?: number;
+  /** half-width of the height smoothing window (m; default 24) */
+  heightWindow?: number;
 }
 
 /**
@@ -367,7 +371,7 @@ export class Track {
     const minY = this.def.minY ?? 2.5;
     // moving-average smoothing (±24 m) then grade limiting
     const src = Float32Array.from(this.y);
-    const w = Math.round(24 / this.ds);
+    const w = Math.round((this.def.heightWindow ?? 24) / this.ds);
     for (let i = 0; i < n; i++) {
       let sum = 0, cnt = 0;
       for (let k = -w; k <= w; k++) {
@@ -378,7 +382,7 @@ export class Track {
       }
       this.y[i] = Math.max(minY, sum / cnt);
     }
-    const maxStep = 0.13 * this.ds;
+    const maxStep = (this.def.maxGrade ?? 0.13) * this.ds;
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 1; i < n; i++) this.y[i] = clamp(this.y[i], this.y[i - 1] - maxStep, this.y[i - 1] + maxStep);
       for (let i = n - 2; i >= 0; i--) this.y[i] = clamp(this.y[i], this.y[i + 1] - maxStep, this.y[i + 1] + maxStep);
