@@ -132,3 +132,9 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     frames, the Giro) 150 / 528k vs Japan mid-race 157 / 612k; Rome on the Chariot Straight 92 / 276k
     vs Japan on the gates climb 224 / 699k. Before/after shots of the Giro and the Forum Boarium at
     chase distance look the same (giro 101 -> 99 calls, far side 95 -> 92).
+20. **Stage 0 (the lead's integration data; the current build ignores it).** Base bebc291 merged
+    (registries keep both Amazon and Rome). Added: the open quay as `{ side: -1, kind: 'none', open:
+    true }` behind `OPEN_QUAY` in routes.ts (off: the stone stays until W3-W6); `lampZones` on both
+    routes (the city's lamp colour `sky.lamp` '#ffc27a'; the quay '#ffd08a', the tunnel '#ffae52');
+    `setPieces` (circuit glide 414, crane 1763, low 2350, tunnel 2752; sprint glide 1968, crane 286,
+    low 747, tunnel 1149); `title: { lookUp: 1.3 }`. The cup's unlock was already 0.

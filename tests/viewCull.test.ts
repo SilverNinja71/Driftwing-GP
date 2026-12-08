@@ -67,4 +67,24 @@ describe('road drawn only where it is in view', () => {
       expect(m.castShadow).toBe(false);
     }
   });
+
+  it('draws nothing and uploads nothing when it looks at empty sky', () => {
+    const cam = new THREE.PerspectiveCamera(30, 16 / 9, 0.3, 4000);
+    const i = Math.floor(track.n * 0.4);
+    cam.position.set(track.x[i], track.y[i] + 3000, track.z[i]);
+    cam.lookAt(track.x[i], track.y[i] + 6000, track.z[i] + 1);
+    cam.updateMatrixWorld();
+    // first a view with some road in it, so the next one changes the list
+    const low = new THREE.PerspectiveCamera(60, 16 / 9, 0.3, 4000);
+    low.position.set(track.x[i], track.y[i] + 2, track.z[i]);
+    low.lookAt(track.x[track.idx(i + 10)], track.y[i], track.z[track.idx(i + 10)]);
+    low.updateMatrixWorld();
+    road.update!(low);
+    const versions = culled().map((m) => m.geometry.getIndex()!.version);
+    road.update!(cam);
+    culled().forEach((m, k) => {
+      expect(m.geometry.drawRange.count).toBe(0);
+      expect(m.geometry.getIndex()!.version).toBe(versions[k]);
+    });
+  });
 });

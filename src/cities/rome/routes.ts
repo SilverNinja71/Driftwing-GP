@@ -68,6 +68,13 @@ const TRIONFI_POINTS: RoutePoint[] = [
  *  minApex lifts it level with the arena's second storey (the computed apex is 6.3 m). */
 const GATE = { launch: [524.4, 285.5] as [number, number], land: [714.6, 374.2] as [number, number], minApex: 10 };
 
+/** The open quay (W3-W6): the river side of the quay left open, with no wall, so a car steered
+ *  off it falls into the Tiber. Off until the engine reads open edges, falls and water; the
+ *  stone stays until then. */
+export const OPEN_QUAY = false;
+const openQuay = (from: number, to: number): NonNullable<RouteDef['barrierZones']> =>
+  OPEN_QUAY ? [{ from, to, kind: 'none', side: -1, open: true }] : [];
+
 /** Where the crowds cheer (GAMEPLAY 4, with the gate's site moved to the re-laid group). */
 export const ROME_CROWDS: CrowdSite[] = [
   { x: 599, z: 344.5, size: 2.5 }, // between the glide and the arena's wall: the signature moment's crowd
@@ -88,7 +95,15 @@ export function anello(): RouteDef {
     barrierZones: [
       { from: 1625, to: 2020, kind: 'wood' }, // the Circus Maximus: a low timber rail on the grass
       { from: 2585, to: 2765, kind: 'concrete' }, // the tunnel's tube walls
-    ], // the open quay (2300-2440, 'none') waits for the engine (E2): stone until then
+      ...openQuay(2300, 2440), // the open quay (W3-W6): stone until the engine opens it
+    ],
+    lampZones: [
+      { from: 0, to: 1250, spacing: 30, side: 0, stagger: true }, // the Fori, the arena and San Gregorio
+      { from: 2233, to: 2585, spacing: 25, side: 1, colour: '#ffd08a' }, // the quay: lamps on the embankment
+      { from: 2585, to: 2765, spacing: 12, side: 0, colour: '#ffae52' }, // the tunnel
+      { from: 2850, to: 3156, spacing: 30, side: 0 }, // Piazza Venezia and the run to the line
+    ],
+    setPieces: [{ s: 414, kind: 'glide' }, { s: 1763, kind: 'crane' }, { s: 2350, kind: 'low' }, { s: 2752, kind: 'tunnel' }],
     driftZones: [
       { from: 690, to: 1070, name: N.drift.arena },
       { from: 1525, to: 1630, name: N.drift.capena },
@@ -113,8 +128,15 @@ export function trionfi(): RouteDef {
     checkpointSpacing: 380, // not 300: 336 would fall inside R2's flight
     barrierZones: [
       { from: 0, to: 417, kind: 'wood' }, // the Chariot Straight
-      { from: 982, to: 1162, kind: 'concrete' }, // the tunnel (the open quay 697-837 waits for E2)
+      { from: 982, to: 1162, kind: 'concrete' }, // the tunnel
+      ...openQuay(697, 837), // the open quay (W3-W6): stone until the engine opens it
     ],
+    lampZones: [
+      { from: 630, to: 982, spacing: 25, side: 1 }, // the quay
+      { from: 982, to: 1162, spacing: 12, side: 0 }, // the tunnel
+      { from: 1247, to: 2803, spacing: 30, side: 0 }, // Piazza Venezia, the Fori and the arena
+    ],
+    setPieces: [{ s: 1968, kind: 'glide' }, { s: 286, kind: 'crane' }, { s: 747, kind: 'low' }, { s: 1149, kind: 'tunnel' }],
     driftZones: [
       { from: 1247, to: 1397, name: N.drift.venezia },
       { from: 2243, to: 2623, name: N.drift.arena },

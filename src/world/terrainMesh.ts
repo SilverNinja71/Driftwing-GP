@@ -488,6 +488,7 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
   // stays under LOD_MAX_PX. A mesh's index buffer is only rewritten when one of its chunks changes.
   const frustum = new THREE.Frustum();
   const viewProj = new THREE.Matrix4();
+  const fwd = new THREE.Vector3();
   const update = (camera: THREE.Camera, frameHeight: number) => {
     const lens = camera as THREE.PerspectiveCamera;
     // pixels a metre of error covers at a metre off: half the frame over the lens's half-height
@@ -495,15 +496,20 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     camera.updateMatrixWorld();
     frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const cp = camera.position;
+    camera.getWorldDirection(fwd);
+    const fwdAt = cp.x * fwd.x + cp.y * fwd.y + cp.z * fwd.z;
     for (const g of lodGroups) {
       let first = -1;
       for (let c = 0; c < g.chunks.length; c++) {
         const ch = g.chunks[c], cur = g.level[c];
         let l = CULLED;
         if (frustum.intersectsBox(ch.bounds)) {
+          // the box's nearest depth along the view: an error shows as big as at that depth anywhere
+          // across the frame (straight-line distance would understate it towards the frame's edges)
           const b = ch.box;
-          const dx = Math.max(b[0] - cp.x, 0, cp.x - b[3]), dy = Math.max(b[1] - cp.y, 0, cp.y - b[4]), dz = Math.max(b[2] - cp.z, 0, cp.z - b[5]);
-          l = ch.err.length < 2 ? 0 : pickLevel(ch.err, k / Math.max(1e-3, Math.hypot(dx, dy, dz)), cur === CULLED ? 0 : cur);
+          const depth = (b[0] + b[3]) * 0.5 * fwd.x + (b[1] + b[4]) * 0.5 * fwd.y + (b[2] + b[5]) * 0.5 * fwd.z - fwdAt
+            - ((b[3] - b[0]) * Math.abs(fwd.x) + (b[4] - b[1]) * Math.abs(fwd.y) + (b[5] - b[2]) * Math.abs(fwd.z)) * 0.5;
+          l = ch.err.length < 2 ? 0 : pickLevel(ch.err, k / Math.max(1e-3, depth), cur === CULLED ? 0 : cur);
         }
         if (l !== cur) { g.level[c] = l; if (first < 0) first = c; }
       }
@@ -518,9 +524,13 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
         if (c >= first) arr.set(list, n);
         n += list.length;
       }
-      g.index.clearUpdateRanges();
-      if (n > from) g.index.addUpdateRange(from, n - from);
-      g.index.needsUpdate = true;
+      // queue the range without clearing earlier ones: a frame this mesh isn't drawn leaves its
+      // range waiting, and three.js clears the list once it has uploaded them. A list that only got
+      // shorter needs no upload: the draw range hides the tail.
+      if (n > from) {
+        g.index.addUpdateRange(from, n - from);
+        g.index.needsUpdate = true;
+      }
       g.geo.setDrawRange(0, n);
     }
   };

@@ -10,7 +10,7 @@ import { RADIO } from './radio';
 import { kit } from './kit';
 import { land } from './land';
 import { audio } from './audio';
-import { BACKDROP, ROME_TINTS, WATER } from './sky';
+import { BACKDROP, ROME_LAMP, ROME_TINTS, WATER } from './sky';
 import { N } from './names';
 
 export const rome: CityDef = {
@@ -25,7 +25,9 @@ export const rome: CityDef = {
   championships: CHAMPIONSHIPS,
   firstEvent: FIRST_EVENT,
   radio: RADIO,
-  sky: { keys: ROME_TINTS, fogScale: 0.85 },
+  sky: { keys: ROME_TINTS, fogScale: 0.85, lamp: ROME_LAMP },
+  // the title's hero sweep aims a little higher, so the avenue's festival cloths sit in frame
+  title: { lookUp: 1.3 },
   water: WATER,
   backdrop: BACKDROP,
   kit,
