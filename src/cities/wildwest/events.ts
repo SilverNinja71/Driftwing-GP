@@ -62,7 +62,7 @@ export const EVENTS: EventDef[] = [
     sweep: { from: 20.8, to: 21.6, weather: clear(0.1), sunYaw: EVENING_YAW, baseCloud: 0.1 },
     classes: ALL, rivals: ['nyx', 'rook', 'mags', 'celeste', 'pia'], pace: 1,
     targets: [0, 0, 0, 214000], reward: 12000,
-    blurb: 'Four laps of Goldspur by lamplight. The forge is lit, the church bell rings, and the gully gate\'s lanterns show you the way.',
+    blurb: 'Four laps of Goldspur by lamplight. The forge is lit, the saloon is loud, and the gully gate\'s lanterns show you the way.',
   },
 ];
 
