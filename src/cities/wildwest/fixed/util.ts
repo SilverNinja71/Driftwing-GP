@@ -78,17 +78,70 @@ export function spanCheck(track: Track, x: number, z: number, rot: number, half:
 }
 
 /** Smallest gap (m) from a footprint circle to the drivable corridor (asphalt plus shoulder),
- *  measured against every road segment, as check-world does. */
+ *  measured against every road segment, as check-world does. The segments are bucketed in a grid
+ *  (built once per track) and searched ring by ring outwards, stopping once no unseen segment can
+ *  come closer; each segment's gap is computed as before, so the minimum is the same number. */
 export function corridorGap(track: Track, x: number, z: number, radius = 0): number {
-  const segs = track.closed ? track.n : track.n - 1;
+  const g = segGrid(track);
+  const cx = Math.floor((x - g.x0) / GAP_CELL), cz = Math.floor((z - g.z0) / GAP_CELL);
+  // rings needed to cover the whole grid from this cell
+  const far = Math.max(cx, g.nx - 1 - cx, cz, g.nz - 1 - cz, 0);
   let best = Infinity;
-  for (let i = 0; i < segs; i++) {
-    const j = (i + 1) % track.n;
-    const ax = track.x[i], az = track.z[i], dx = track.x[j] - ax, dz = track.z[j] - az;
-    const l2 = dx * dx + dz * dz;
-    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
-    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    best = Math.min(best, d - (track.halfW[i] * (1 - t) + track.halfW[j] * t + track.shoulder) - radius);
+  const seen = g.seen;
+  const stamp = ++g.stamp;
+  for (let r = 0; r <= far; r++) {
+    for (let a = cx - r; a <= cx + r; a++) {
+      for (let b = cz - r; b <= cz + r; b++) {
+        if (Math.max(Math.abs(a - cx), Math.abs(b - cz)) !== r) continue; // ring r only
+        if (a < 0 || b < 0 || a >= g.nx || b >= g.nz) continue;
+        const list = g.cells[a * g.nz + b];
+        if (!list) continue;
+        for (const i of list) {
+          if (seen[i] === stamp) continue;
+          seen[i] = stamp;
+          best = Math.min(best, segGap(track, i, x, z, radius));
+        }
+      }
+    }
+    // every unseen segment lies wholly outside this block of cells, at least r cells away
+    if (best <= r * GAP_CELL - g.maxW - radius) break;
   }
   return best;
+}
+
+const GAP_CELL = 24;
+interface SegGrid { x0: number; z0: number; nx: number; nz: number; cells: (number[] | undefined)[]; maxW: number; seen: Uint32Array; stamp: number }
+const segGrids = new WeakMap<Track, SegGrid>();
+
+function segGap(track: Track, i: number, x: number, z: number, radius: number) {
+  const j = (i + 1) % track.n;
+  const ax = track.x[i], az = track.z[i], dx = track.x[j] - ax, dz = track.z[j] - az;
+  const l2 = dx * dx + dz * dz;
+  const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+  const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+  return d - (track.halfW[i] * (1 - t) + track.halfW[j] * t + track.shoulder) - radius;
+}
+
+function segGrid(track: Track): SegGrid {
+  let g = segGrids.get(track);
+  if (g) return g;
+  const segs = track.closed ? track.n : track.n - 1;
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity, maxW = 0;
+  for (let i = 0; i < track.n; i++) {
+    x0 = Math.min(x0, track.x[i]); x1 = Math.max(x1, track.x[i]);
+    z0 = Math.min(z0, track.z[i]); z1 = Math.max(z1, track.z[i]);
+    maxW = Math.max(maxW, track.halfW[i]);
+  }
+  x0 -= GAP_CELL; z0 -= GAP_CELL;
+  const nx = Math.ceil((x1 - x0) / GAP_CELL) + 2, nz = Math.ceil((z1 - z0) / GAP_CELL) + 2;
+  const cells: (number[] | undefined)[] = new Array(nx * nz);
+  for (let i = 0; i < segs; i++) {
+    const j = (i + 1) % track.n;
+    const a0 = Math.floor((Math.min(track.x[i], track.x[j]) - x0) / GAP_CELL), a1 = Math.floor((Math.max(track.x[i], track.x[j]) - x0) / GAP_CELL);
+    const b0 = Math.floor((Math.min(track.z[i], track.z[j]) - z0) / GAP_CELL), b1 = Math.floor((Math.max(track.z[i], track.z[j]) - z0) / GAP_CELL);
+    for (let a = a0; a <= a1; a++) for (let b = b0; b <= b1; b++) (cells[a * nz + b] ??= []).push(i);
+  }
+  g = { x0, z0, nx, nz, cells, maxW: maxW + track.shoulder, seen: new Uint32Array(segs), stamp: 0 };
+  segGrids.set(track, g);
+  return g;
 }

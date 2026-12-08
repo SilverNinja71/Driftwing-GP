@@ -127,17 +127,27 @@ export const BADLANDS = { x: 150, z: 1050, rx: 1300, rz: 620 };
 // ---------------------------------------------------------------- helpers
 
 export function polyDist(pts: [number, number][], x: number, z: number) {
-  let best = Infinity, seg = 0, t = 0, along = 0, acc = 0, bestAlong = 0;
+  const q = nearSeg(pts, x, z);
+  return { d: q.d, seg: q.seg, t: q.t, along: q.along, total: q.total };
+}
+
+/** polyDist into one shared object (no allocation: the height function calls it a few times a
+ *  sample). Valid until the next call. Segments are compared by squared distance; the winner's
+ *  distance is then taken with Math.hypot as before. */
+const NEAR = { d: 0, seg: 0, t: 0, along: 0, total: 0 };
+function nearSeg(pts: [number, number][], x: number, z: number) {
+  let best = Infinity, seg = 0, t = 0, acc = 0, bestAlong = 0, bx = 0, bz = 0;
   for (let i = 1; i < pts.length; i++) {
     const ax = pts[i - 1][0], az = pts[i - 1][1], dx = pts[i][0] - ax, dz = pts[i][1] - az;
     const l2 = dx * dx + dz * dz, l = Math.sqrt(l2);
     const u = clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1);
-    const d = Math.hypot(x - ax - dx * u, z - az - dz * u);
-    if (d < best) { best = d; seg = i - 1; t = u; bestAlong = acc + u * l; }
+    const ex = x - ax - dx * u, ez = z - az - dz * u;
+    const d2 = ex * ex + ez * ez;
+    if (d2 < best) { best = d2; seg = i - 1; t = u; bestAlong = acc + u * l; bx = ex; bz = ez; }
     acc += l;
   }
-  void along;
-  return { d: best, seg, t, along: bestAlong, total: acc };
+  NEAR.d = Math.hypot(bx, bz); NEAR.seg = seg; NEAR.t = t; NEAR.along = bestAlong; NEAR.total = acc;
+  return NEAR;
 }
 
 const bbox = (pts: [number, number][], pad: number) => {
@@ -153,7 +163,7 @@ const RAIL_PTS = RAILWAY.map((p) => [p.x, p.z] as [number, number]);
 /** Distance from the gorge's centre line, the half width there and the water level. */
 export function gorgeAt(x: number, z: number) {
   if (!inBox(GORGE_BOX, x, z)) return null;
-  const q = polyDist(GORGE.pts, x, z);
+  const q = nearSeg(GORGE.pts, x, z);
   const w0 = GORGE.w[q.seg], w1 = GORGE.w[q.seg + 1];
   // walls wander a little: buttresses and alcoves
   const wander = 1 + 0.07 * nB.noise(x * 0.013, z * 0.013) + 0.035 * nB.noise(x * 0.05, z * 0.05);
@@ -162,12 +172,20 @@ export function gorgeAt(x: number, z: number) {
   return { d: q.d, w, water, along: q.along };
 }
 
+const TRIG = new Map<Mesa, [cos: number, sin: number]>();
+/** cos (k 0) or sin (k 1) of the mesa's rotation, worked out once per mesa. */
+function mesaTrig(m: Mesa, k: 0 | 1) {
+  let t = TRIG.get(m);
+  if (!t) TRIG.set(m, (t = [Math.cos(m.rot), Math.sin(m.rot)]));
+  return t[k];
+}
+
 /** The mesa's height at (x, z), or -Infinity well outside it. */
 function mesaHeight(m: Mesa, x: number, z: number) {
   const dx = x - m.x, dz = z - m.z;
   const reach = Math.max(m.rx, m.rz) + m.talus + 40;
   if (Math.abs(dx) > reach || Math.abs(dz) > reach) return -Infinity;
-  const c = Math.cos(m.rot), s = Math.sin(m.rot);
+  const c = mesaTrig(m, 0), s = mesaTrig(m, 1);
   const lx = dx * c - dz * s, lz = dx * s + dz * c;
   const p = m.p ?? 3;
   const r = Math.pow(Math.pow(Math.abs(lx) / m.rx, p) + Math.pow(Math.abs(lz) / m.rz, p), 1 / p);
@@ -196,14 +214,12 @@ function baseLand(x: number, z: number) {
   // broad swells and small dunes
   h += 3.2 * nA.fbm(x * 0.0016, z * 0.0016, 3) + 0.9 * nB.fbm(x * 0.012, z * 0.012, 2);
   // west of the gorge: the west bench at ~149 m by the rim, falling to the playa (104 m)
-  const g = polyDist(GORGE.pts, x, z);
   const westSide = x < -1500 ? smoothstep(-40, 40, (gorgeCentreX(z) - x)) : 0;
   if (westSide > 0) {
     const fromRim = Math.max(0, gorgeCentreX(z) - x - 60);
     const bench = 149 + 1.5 * nA.noise(x * 0.004, z * 0.004) - 45 * smoothstep(120, 1300, fromRim);
     h = lerp(h, bench, westSide);
   }
-  void g;
   return h;
 }
 
@@ -217,8 +233,22 @@ export function gorgeCentreX(z: number) {
   return p[p.length - 1][0];
 }
 
+/** The last few heights asked for: the scenery placer asks for (x, z) and two neighbours, then the
+ *  biome asks for the same three again. A pure function, so a hit is the same number. */
+const MEMO = 4;
+const memoX = new Float64Array(MEMO).fill(NaN), memoZ = new Float64Array(MEMO), memoH = new Float64Array(MEMO);
+let memoNext = 0;
+
 /** Natural terrain height (before road carving). */
 export function naturalHeight(x: number, z: number): number {
+  for (let k = 0; k < MEMO; k++) if (memoX[k] === x && memoZ[k] === z) return memoH[k];
+  const h = heightAt(x, z);
+  memoX[memoNext] = x; memoZ[memoNext] = z; memoH[memoNext] = h;
+  memoNext = (memoNext + 1) % MEMO;
+  return h;
+}
+
+function heightAt(x: number, z: number): number {
   let h = baseLand(x, z);
   // the painted badlands: rounded striped hills cut by rills
   const bl = Math.hypot((x - BADLANDS.x) / BADLANDS.rx, (z - BADLANDS.z) / BADLANDS.rz);
@@ -241,7 +271,7 @@ export function naturalHeight(x: number, z: number): number {
   if (bh < BOOT_HILL_KNOLL.r) h += BOOT_HILL_KNOLL.h * (1 - smoothstep(BOOT_HILL_KNOLL.r * 0.25, BOOT_HILL_KNOLL.r, bh));
   // Long Wash: a sandy arroyo, deepest where the railway bridges it
   if (inBox(WASH_BOX, x, z)) {
-    const q = polyDist(WASH.pts, x, z);
+    const q = nearSeg(WASH.pts, x, z);
     const w = lerp(WASH.w[q.seg], WASH.w[q.seg + 1], q.t);
     const depth = lerp(WASH.depth[q.seg], WASH.depth[q.seg + 1], q.t);
     // a flat sandy floor, then cutbanks that steepen where the arroyo is deep
@@ -249,7 +279,7 @@ export function naturalHeight(x: number, z: number): number {
   }
   // Rattlesnake Gully: cutbanks 11 m deep, a sandy floor
   if (inBox(GULLY_BOX, x, z)) {
-    const q = polyDist(GULLY.pts, x, z);
+    const q = nearSeg(GULLY.pts, x, z);
     const w = lerp(GULLY.w[q.seg], GULLY.w[q.seg + 1], q.t) * (1 + 0.08 * nB.noise(x * 0.04, z * 0.04));
     // the head is round: the depth eases in over the first 25 m of the centre line
     const depth = GULLY.depth * smoothstep(-12, 25, q.along) ;
@@ -274,7 +304,8 @@ export function naturalHeight(x: number, z: number): number {
  *  centre, then a cutting (steep) or an embankment (1:1.5) back to the land. */
 function railBed(x: number, z: number, h: number) {
   if (x > 4300 || x < -6300 || z < -620 || z > -170) return h;
-  const q = polyDist(RAIL_PTS, x, z);
+  if (railNear(x, z) > 60) return h; // the bucket grid answers exactly up to 75 m
+  const q = nearSeg(RAIL_PTS, x, z);
   if (q.d > 60) return h;
   const a = RAILWAY[q.seg], b = RAILWAY[q.seg + 1];
   if (a.kind === 'trestle') return h;
@@ -297,6 +328,25 @@ const railKey = (gx: number, gz: number) => gx * 73856093 ^ gz * 19349663;
  *  bucket grid of segments is built on the first call; far from the line it falls back to every
  *  segment, so the answer is exact everywhere. */
 export function railDist(x: number, z: number): number {
+  const best = railNear(x, z);
+  // a cell holds every segment passing within a cell of it, so a hit closer than one cell is exact
+  if (best <= RAIL_CELL) return best;
+  let all = Infinity;
+  for (let i = 1; i < RAIL_PTS.length; i++) all = Math.min(all, railSeg(i, x, z));
+  return all;
+}
+
+function railSeg(i: number, x: number, z: number) {
+  const [ax, az] = RAIL_PTS[i - 1], [bx, bz] = RAIL_PTS[i];
+  const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+  const u = l2 > 0 ? clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0;
+  return Math.hypot(x - ax - dx * u, z - az - dz * u);
+}
+
+/** The nearest of the segments bucketed in (x, z)'s cell (Infinity if none). Exact wherever the
+ *  true distance is under 75 m: the segment is sampled every 50 m into the 3 x 3 cells round each
+ *  sample, so a segment that close has a sample within 100 m, one cell over at most. */
+function railNear(x: number, z: number): number {
   if (!railGrid) {
     railGrid = new Map();
     for (let i = 1; i < RAIL_PTS.length; i++) {
@@ -316,15 +366,7 @@ export function railDist(x: number, z: number): number {
   }
   const segs = railGrid.get(railKey(Math.floor(x / RAIL_CELL), Math.floor(z / RAIL_CELL)));
   let best = Infinity;
-  const test = (i: number) => {
-    const [ax, az] = RAIL_PTS[i - 1], [bx, bz] = RAIL_PTS[i];
-    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
-    const u = l2 > 0 ? clamp(((x - ax) * dx + (z - az) * dz) / l2, 0, 1) : 0;
-    best = Math.min(best, Math.hypot(x - ax - dx * u, z - az - dz * u));
-  };
-  if (segs) for (const i of segs) test(i);
-  // a cell holds every segment passing within a cell of it, so a hit closer than one cell is exact
-  if (best > RAIL_CELL) { best = Infinity; for (let i = 1; i < RAIL_PTS.length; i++) test(i); }
+  if (segs) for (const i of segs) best = Math.min(best, railSeg(i, x, z));
   return best;
 }
 
