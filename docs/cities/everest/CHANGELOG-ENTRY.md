@@ -2,8 +2,8 @@
 
 (By P7, at M3. The lead merges the section below into CHANGELOG.md under the release's date.)
 
-### The second stop: Chomolungma
-- **The tour climbs to the roof of the world.** The second stop is base camp under Chomolungma, an invented
+### The tour climbs Chomolungma
+- **The world tour climbs to the roof of the world:** base camp under Chomolungma, an invented
   corner of the Himalaya with our own peaks, glacier and ice cave: black granite, snow, a deep cobalt sky and a
   sea of cloud at the foot of the valley instead of a coast.
 - **Windhorse Ascent**, a sprint of four kilometres up the mountain: through the village and base camp, over the
@@ -19,3 +19,6 @@
   lodges glow amber after dark, and headlamps climb the icefall at night.
 - The chortens, stone walls and prayer wheels stand beside the road, never on it: none is a ramp, none can be hit
   at speed, and nothing in the city carries lettering or script.
+- Inside the Blue Cathedral the light turns turquoise and the sun goes out; it comes back as your eyes adjust at the
+  Sky Gate, where the whole summit fills the doorway.
+- In Last Light on the Roof the sun really does set into the cloud sea as the clock runs out, seen from the finish.
