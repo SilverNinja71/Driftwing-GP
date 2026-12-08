@@ -8,10 +8,13 @@ import type { EventDef } from '../game/race';
 import { japan } from './japan';
 import { amazon } from './amazon';
 import { rome } from './rome';
+import { everest } from './everest';
 
-export const CITIES: CityDef[] = [japan, amazon, rome];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest];
 
-export const CITIES: CityDef[] = [japan, amazon, rome];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest];
+
+export const CITIES: CityDef[] = [japan, amazon, rome, everest];
 
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 

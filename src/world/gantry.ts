@@ -5,11 +5,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Track } from './track';
 import { canvasTexture } from '../render/textures';
+import { cityOf } from '../cities';
 
 const FONT = "'Barlow Condensed', 'Arial Narrow', Impact, sans-serif";
 
-/** Clear height under the beam, the beam's size, and the start-light pods hung below it. */
-const CLEAR = 5.8, BEAM_H = 1.9, BEAM_D = 1.1, PYLON = 1.0;
+/** Clear height under the beam (a city may raise it with CityKit.gantry.clear), the beam's size, and
+ *  the start-light pods hung below it. */
+export const CLEAR = 5.8;
+const BEAM_H = 1.9, BEAM_D = 1.1, PYLON = 1.0;
 const POD_W = 0.95, POD_H = 1.5, POD_D = 0.5, POD_GAP = 1.35, LAMP_R = 0.29;
 
 export type GantryKind = 'line' | 'start' | 'finish';
@@ -82,6 +85,11 @@ function placed(geo: THREE.BufferGeometry, x: number, y: number, z: number, rotY
   return geo;
 }
 
+/** The clear height under a city's gantry beams: its kit's `gantry.clear`, or CLEAR. */
+export function gantryClear(city: string): number {
+  return cityOf(city).kit.gantry?.clear ?? CLEAR;
+}
+
 /** Build the gantry across road sample li. Its front (lights, main title) faces the cars arriving. */
 export function buildGantry(track: Track, li: number, kind: GantryKind, metal: THREE.Material, routeName: string): Gantry {
   const holder = new THREE.Group();
@@ -91,7 +99,7 @@ export function buildGantry(track: Track, li: number, kind: GantryKind, metal: T
   const tx = Math.sin(heading), tz = Math.cos(heading);
   const reach = track.wallOffset(li) + 1.6;
   const left = track.pointAt(li, -reach), right = track.pointAt(li, reach);
-  const bottom = Math.max(c.y, left.y, right.y) + CLEAR;
+  const bottom = Math.max(c.y, left.y, right.y) + gantryClear(track.def.city);
   const top = bottom + BEAM_H;
   const len = reach * 2 + PYLON;
   const bands: GantryBand[] = [];

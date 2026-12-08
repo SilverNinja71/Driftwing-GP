@@ -1,0 +1,9 @@
+[
+  {"name": "basecamp-dawn-grid", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "double-kicker", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1180, "frames": 10},
+  {"name": "cathedral-s", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3330, "frames": 10},
+  {"name": "roof-col-finish", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 4190, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [136, 299, -3170], "look": [128, 301, -3285], "fov": 60}},
+  {"name": "yak-bends-drift", "quality": "medium", "event": "everest-yak-drift", "at": "race", "s": 1560, "hour": 15.2, "frames": 10},
+  {"name": "starlight-stairs", "quality": "medium", "event": "everest-starlight", "at": "race", "s": 2460, "frames": 10},
+  {"name": "last-light-deadline", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 4190, "hour": 19.1, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [136, 299, -3170], "look": [40, 301, -3270], "fov": 75}}
+]

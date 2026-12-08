@@ -1,0 +1,442 @@
+{
+ "note": "M3 final on claude/city-everest 8099b96 (engine-budget base fb43499, cloud deck shader 221e537): plans/m3.json on dist and dist-bare (Everest rows), Japan views in the same dist run. No row logged an error or a shader warning.",
+ "dist": [
+  {
+   "name": "ev-grid-ascent-medium",
+   "quality": "medium",
+   "calls": 301,
+   "triangles": 692452,
+   "mode": "paused",
+   "cam": [
+    3,
+    102,
+    51
+   ],
+   "index": 7,
+   "errors": [],
+   "file": "ev-grid-ascent-medium.png"
+  },
+  {
+   "name": "ev-grid-dawn-medium",
+   "quality": "medium",
+   "calls": 256,
+   "triangles": 351372,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-medium.png"
+  },
+  {
+   "name": "ev-double-kicker-medium",
+   "quality": "medium",
+   "calls": 127,
+   "triangles": 410460,
+   "mode": "paused",
+   "cam": [
+    197,
+    133,
+    -1175
+   ],
+   "index": 672,
+   "errors": [],
+   "file": "ev-double-kicker-medium.png"
+  },
+  {
+   "name": "ev-skygate-glide-medium",
+   "quality": "medium",
+   "calls": 108,
+   "triangles": 206529,
+   "mode": "paused",
+   "cam": [
+    183,
+    287,
+    -2789
+   ],
+   "index": 1804,
+   "errors": [],
+   "file": "ev-skygate-glide-medium.png"
+  },
+  {
+   "name": "ev-cathedral-medium",
+   "quality": "medium",
+   "calls": 105,
+   "triangles": 219513,
+   "mode": "paused",
+   "cam": [
+    169,
+    276,
+    -2707
+   ],
+   "index": 1747,
+   "errors": [],
+   "file": "ev-cathedral-medium.png"
+  },
+  {
+   "name": "ev-roofcol-finish-medium",
+   "quality": "medium",
+   "calls": 88,
+   "triangles": 125528,
+   "mode": "paused",
+   "cam": [
+    136,
+    299,
+    -3170
+   ],
+   "index": 2110,
+   "errors": [],
+   "file": "ev-roofcol-finish-medium.png"
+  },
+  {
+   "name": "ev-yak-drift-medium",
+   "quality": "medium",
+   "calls": 115,
+   "triangles": 287787,
+   "mode": "paused",
+   "cam": [
+    106,
+    112,
+    -612
+   ],
+   "index": 857,
+   "errors": [],
+   "file": "ev-yak-drift-medium.png"
+  },
+  {
+   "name": "ev-starlight-stairs-medium",
+   "quality": "medium",
+   "calls": 111,
+   "triangles": 274616,
+   "mode": "paused",
+   "cam": [
+    333,
+    193,
+    -2119
+   ],
+   "index": 1307,
+   "errors": [],
+   "file": "ev-starlight-stairs-medium.png"
+  },
+  {
+   "name": "ev-grid-dawn-low",
+   "quality": "low",
+   "calls": 244,
+   "triangles": 280413,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-low.png"
+  },
+  {
+   "name": "ev-grid-dawn-high",
+   "quality": "high",
+   "calls": 432,
+   "triangles": 764075,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-high.png"
+  },
+  {
+   "name": "ev-grid-dawn-ultra",
+   "quality": "ultra",
+   "calls": 439,
+   "triangles": 914528,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-ultra.png"
+  },
+  {
+   "name": "jp-grid-medium",
+   "quality": "medium",
+   "calls": 258,
+   "triangles": 749187,
+   "mode": "paused",
+   "cam": [
+    -532,
+    6,
+    -326
+   ],
+   "index": 7,
+   "errors": [],
+   "file": "jp-grid-medium.png"
+  },
+  {
+   "name": "jp-tunnel-medium",
+   "quality": "medium",
+   "calls": 94,
+   "triangles": 410292,
+   "mode": "paused",
+   "cam": [
+    -153,
+    25,
+    595
+   ],
+   "index": 628,
+   "errors": [],
+   "file": "jp-tunnel-medium.png"
+  },
+  {
+   "name": "jp-garden-medium",
+   "quality": "medium",
+   "calls": 228,
+   "triangles": 666220,
+   "mode": "paused",
+   "cam": [
+    -38,
+    30,
+    224
+   ],
+   "index": 832,
+   "errors": [],
+   "file": "jp-garden-medium.png"
+  },
+  {
+   "name": "jp-glide-medium",
+   "quality": "medium",
+   "calls": 91,
+   "triangles": 291603,
+   "mode": "paused",
+   "cam": [
+    -5,
+    30,
+    147
+   ],
+   "index": 887,
+   "errors": [],
+   "file": "jp-glide-medium.png"
+  },
+  {
+   "name": "jp-finish-medium",
+   "quality": "medium",
+   "calls": 95,
+   "triangles": 451877,
+   "mode": "paused",
+   "cam": [
+    -43,
+    5,
+    -901
+   ],
+   "index": 1482,
+   "errors": [],
+   "file": "jp-finish-medium.png"
+  },
+  {
+   "name": "jp-dusk-medium",
+   "quality": "medium",
+   "calls": 91,
+   "triangles": 386348,
+   "mode": "paused",
+   "cam": [
+    -190,
+    25,
+    615
+   ],
+   "index": 607,
+   "errors": [],
+   "file": "jp-dusk-medium.png"
+  },
+  {
+   "name": "jp-night-medium",
+   "quality": "medium",
+   "calls": 88,
+   "triangles": 253209,
+   "mode": "paused",
+   "cam": [
+    -485,
+    6,
+    -862
+   ],
+   "index": 507,
+   "errors": [],
+   "file": "jp-night-medium.png"
+  }
+ ],
+ "bare": [
+  {
+   "name": "ev-grid-ascent-medium",
+   "quality": "medium",
+   "calls": 258,
+   "triangles": 579537,
+   "mode": "paused",
+   "cam": [
+    3,
+    102,
+    51
+   ],
+   "index": 7,
+   "errors": [],
+   "file": "ev-grid-ascent-medium.png"
+  },
+  {
+   "name": "ev-grid-dawn-medium",
+   "quality": "medium",
+   "calls": 228,
+   "triangles": 282769,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-medium.png"
+  },
+  {
+   "name": "ev-double-kicker-medium",
+   "quality": "medium",
+   "calls": 94,
+   "triangles": 346229,
+   "mode": "paused",
+   "cam": [
+    197,
+    133,
+    -1175
+   ],
+   "index": 672,
+   "errors": [],
+   "file": "ev-double-kicker-medium.png"
+  },
+  {
+   "name": "ev-skygate-glide-medium",
+   "quality": "medium",
+   "calls": 81,
+   "triangles": 121584,
+   "mode": "paused",
+   "cam": [
+    183,
+    287,
+    -2789
+   ],
+   "index": 1804,
+   "errors": [],
+   "file": "ev-skygate-glide-medium.png"
+  },
+  {
+   "name": "ev-cathedral-medium",
+   "quality": "medium",
+   "calls": 80,
+   "triangles": 135060,
+   "mode": "paused",
+   "cam": [
+    169,
+    276,
+    -2707
+   ],
+   "index": 1747,
+   "errors": [],
+   "file": "ev-cathedral-medium.png"
+  },
+  {
+   "name": "ev-roofcol-finish-medium",
+   "quality": "medium",
+   "calls": 73,
+   "triangles": 73901,
+   "mode": "paused",
+   "cam": [
+    136,
+    299,
+    -3170
+   ],
+   "index": 2110,
+   "errors": [],
+   "file": "ev-roofcol-finish-medium.png"
+  },
+  {
+   "name": "ev-yak-drift-medium",
+   "quality": "medium",
+   "calls": 84,
+   "triangles": 209591,
+   "mode": "paused",
+   "cam": [
+    106,
+    112,
+    -612
+   ],
+   "index": 857,
+   "errors": [],
+   "file": "ev-yak-drift-medium.png"
+  },
+  {
+   "name": "ev-starlight-stairs-medium",
+   "quality": "medium",
+   "calls": 84,
+   "triangles": 212233,
+   "mode": "paused",
+   "cam": [
+    333,
+    193,
+    -2119
+   ],
+   "index": 1307,
+   "errors": [],
+   "file": "ev-starlight-stairs-medium.png"
+  },
+  {
+   "name": "ev-grid-dawn-low",
+   "quality": "low",
+   "calls": 219,
+   "triangles": 241354,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-low.png"
+  },
+  {
+   "name": "ev-grid-dawn-high",
+   "quality": "high",
+   "calls": 373,
+   "triangles": 601287,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-high.png"
+  },
+  {
+   "name": "ev-grid-dawn-ultra",
+   "quality": "ultra",
+   "calls": 374,
+   "triangles": 744072,
+   "mode": "paused",
+   "cam": [
+    200,
+    125,
+    -929
+   ],
+   "index": 1045,
+   "errors": [],
+   "file": "ev-grid-dawn-ultra.png"
+  }
+ ]
+}
