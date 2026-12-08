@@ -96,3 +96,12 @@ shadow pass itself) are untouched.
 - **Shot 8** is now the player's view of the finish (the road by the canal, the bridge's land arch ahead); the old one
   was a free camera in the canal, which no player sees.
 - **Rail cutting:** its fine terrain only where the routes cross it.
+
+## Stage 0 data (8 December 2026)
+
+- **E2:** the promenade stays walled (`stone`, both sides) until W3-W6; the open canal edge is written as
+  `CANAL_EDGE_OPEN` in `routes.ts` (the canal is the road's right, +1), ready to swap in.
+- **La Caldera's gate:** `rivals: { clearLane: 150 }` (Madrid never had the old `clearLane`/`rivalClear` fields).
+- **Title** `{ side: 1, lookUp: 1.4 }`; **lamp** `#ffc070` on `CitySky.lamp`; **lampZones**, **setPieces** and
+  **dressedSpans** as the lead listed; the circuit's **ttSweep** is Hora Dorada's sky (`HORA_DORADA_SWEEP` in `sky.ts`,
+  shared with the event so they can't drift apart).

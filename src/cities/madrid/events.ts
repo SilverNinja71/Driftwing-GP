@@ -6,7 +6,7 @@
 
 import type { EventDef } from '../../game/race';
 import type { Championship } from '../types';
-import { BALDEO, CALIMA, GOLDEN_DUST, GOLDEN_YAW, NIGHT_YAW, SUNSET_DUST, TORMENTA } from './sky';
+import { BALDEO, CALIMA, GOLDEN_YAW, HORA_DORADA_SWEEP, NIGHT_YAW, SUNSET_DUST, TORMENTA } from './sky';
 
 const ALL = ['A', 'B', 'C', 'D'];
 
@@ -20,7 +20,7 @@ const ULTIMO_P = 97500;
 export const EVENTS: EventDef[] = [
   {
     id: 'madrid-hora-dorada', name: 'Hora Dorada', type: 'sprint', route: 'madrid-paseo', laps: 1,
-    sweep: { from: 17.9, to: 18.7, weather: GOLDEN_DUST, sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
+    sweep: HORA_DORADA_SWEEP,
     classes: ALL, rivals: ['mags', 'dario', 'nyx', 'rook', 'pia'],
     targets: [0, 0, 0, 95500], reward: 3000,
     blurb: 'Golden hour on the Gran Paseo. Fly under the twin towers, fly the stadium, then race the low sun down to the river beach.',

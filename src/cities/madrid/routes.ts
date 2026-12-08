@@ -5,8 +5,9 @@
 // Caldera is the circuit: clockwise round the towers and the stadium. Control points are frozen:
 // every number in CITY.md 5.5 was measured on them.
 
-import type { RouteDef, RoutePoint } from '../../world/track';
+import type { BarrierZoneDef, RouteDef, RoutePoint } from '../../world/track';
 import { land } from './land';
+import { HORA_DORADA_SWEEP } from './sky';
 
 type P = [number, number, number?];
 const pts = (a: P[]): RoutePoint[] => a.map(([x, z, y]) => (y === undefined ? { x, z } : { x, z, y }));
@@ -37,8 +38,20 @@ export const ANILLO: P[] = [
 const common = {
   city: 'madrid', land, width: 14, shoulder: 2.6, barrier: 'concrete' as const, minY: 2,
   /** La Caldera: the kicker in the right lane before the Ronda, the landing past the south portal */
-  wingGates: [{ launch: [0, -1010] as [number, number], land: [0, -788] as [number, number], minApex: 12 }],
+  wingGates: [{
+    launch: [0, -1010] as [number, number], land: [0, -788] as [number, number], minApex: 12,
+    // rivals leave the kicker's lane 150 m before its foot (D5: the old clearLane, now under rivals)
+    rivals: { clearLane: 150 },
+  }],
 };
+
+/** E2, the promenade's open canal edge (the road's right, +1, is the canal): the zone that replaces
+ *  the walled `{ from: 3710, to: 4122, kind: 'stone' }` once open edges, falls, water and the AI's
+ *  edge manners land (W3-W6). Until then the promenade stays walled on both sides. */
+export const CANAL_EDGE_OPEN: BarrierZoneDef[] = [
+  { from: 3710, to: 4122, kind: 'stone', side: -1 },
+  { from: 3710, to: 4122, kind: 'none', side: 1, open: true },
+];
 
 export function paseoDorado(): RouteDef {
   return {
@@ -52,8 +65,22 @@ export function paseoDorado(): RouteDef {
       { from: 2840, to: 2940, kind: 'stone' }, // the Plaza de los Jinetes
       { from: 2940, to: 3570, kind: 'guardrail' }, // the Cuesta
       { from: 3570, to: 3710, kind: 'stone' }, // the River Bend
-      { from: 3710, to: 4122, kind: 'stone' }, // the promenade (E2 would open its canal edge)
+      { from: 3710, to: 4122, kind: 'stone' }, // the promenade: walled until W3-W6 (then CANAL_EDGE_OPEN)
     ],
+    lampZones: [
+      { from: 0, to: 1270, spacing: 30, side: 0 },
+      { from: 1600, to: 2115, spacing: 30, side: 0 },
+      { from: 2115, to: 3570, spacing: 25, side: 0 },
+      { from: 3570, to: 4452, spacing: 20, side: -1 },
+    ],
+    setPieces: [
+      { s: 234, kind: 'low', at: [-40, 49, -1470] },
+      { s: 750, kind: 'crane', at: [60, 140, -1090] },
+      { s: 858, kind: 'glide', at: [-60, 105, -900] },
+      { s: 1390, kind: 'tunnel' },
+    ],
+    // the x 0 rail bridge: the city's granite parapets, no road pillars
+    dressedSpans: [{ from: 366, to: 396, dress: 'rail' }],
     driftZones: [
       { from: 490, to: 690, name: 'Glorieta del Globo' },
       { from: 865, to: 1210, name: 'Ronda de La Caldera' },
@@ -83,6 +110,20 @@ export function anilloCaldera(): RouteDef {
       { from: 1010, to: 1110, kind: 'stone' }, // the Gran Paseo's rail bridge
       { from: 1195, to: 1390, kind: 'stone' }, // the Glorieta
     ],
+    lampZones: [
+      { from: 0, to: 700, spacing: 30, side: 0 },
+      { from: 700, to: 950, spacing: 24, side: 0 },
+      { from: 950, to: 2494, spacing: 30, side: 0 },
+    ],
+    setPieces: [
+      { s: 1000, kind: 'low' },
+      { s: 1490, kind: 'crane' },
+      { s: 1564, kind: 'glide' },
+    ],
+    // the time trial's sky: the Hora Dorada look
+    ttSweep: HORA_DORADA_SWEEP,
+    // the x -280 and x 0 rail bridges
+    dressedSpans: [{ from: 456, to: 484, dress: 'rail' }, { from: 1070, to: 1100, dress: 'rail' }],
     driftZones: [
       { from: 1195, to: 1390, name: 'Glorieta del Globo' },
       { from: 1565, to: 1910, name: 'Ronda de La Caldera' },

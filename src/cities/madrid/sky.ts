@@ -3,7 +3,7 @@
 // weather keys the events use (CITY.md 10.4). Pure data.
 
 import type { CitySky, KeyTint } from '../types';
-import type { WeatherKey } from '../../render/tod';
+import type { SkySweep, WeatherKey } from '../../render/tod';
 
 /** Madrid's key tints: a deeper noon cobalt, an ochre ground bounce, a more orange sunset with a
  *  pinker away side, a lilac dusk and a warm purple night horizon. */
@@ -22,10 +22,10 @@ export const SKY_KEYS: KeyTint[] = [
   { h: 24, zenith: '#050816', horizon: '#2e2542', away: '#251f3a', ground: '#0c0b14', sun: '#9aacff', sunI: 0.2, env: 0.38, fog: '#1b1830', fogSun: '#231d38', fogD: 0.0008, exp: 1.22, cloudLit: '#4e3e56', cloudShade: '#120f20', stars: 0.75, bloom: 1.12, tint: '#d0caf2', lift: 0.012, glow: 0.25 },
 ];
 
-export const SKY: CitySky = { fogScale: 1, keys: SKY_KEYS };
-
-/** Sodium amber: road pools and lamp heads (CitySky.lamp once E6 lands). */
+/** Sodium amber: road pools and lamp heads (CitySky.lamp). */
 export const MADRID_LAMP = '#ffc070';
+
+export const SKY: CitySky = { fogScale: 1, keys: SKY_KEYS, lamp: MADRID_LAMP };
 /** The snow's colour while the sun is within 6 deg of the horizon (CitySky.alpenglow once E6 lands). */
 export const MADRID_ALPENGLOW = '#ffb4a0';
 
@@ -76,3 +76,6 @@ export const DUST = {
   GOLDEN_DUST: [0.10, 0.12], CALIMA: [0.6, 0.8], SUNSET_DUST: [0.2, 0.2],
   calimaFog: [0, 0.05],
 };
+
+/** Hora Dorada's sky (the cup's opener); the circuit's time trial uses it too (RouteDef.ttSweep). */
+export const HORA_DORADA_SWEEP: SkySweep = { from: 17.9, to: 18.7, weather: GOLDEN_DUST, sunYaw: GOLDEN_YAW, baseCloud: 0.25 };

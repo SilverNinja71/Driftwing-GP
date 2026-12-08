@@ -27,5 +27,7 @@ export const madrid: CityDef = {
   water: { colour: '#24443c', wind: 0.22, calm: 0.08 },
   kit,
   audio,
+  // the title frames the car from the road's right, aiming a little higher at the towers behind
+  title: { side: 1, lookUp: 1.4 },
   credits: [['Madrid', 'Terrain, roads, towers, stadium and river generated from the route data']],
 };
