@@ -35,10 +35,16 @@ export const CAMS: CamSpot[] = [
   { id: 'S10', name: 'heli, north of the glide over the Narrows', route: 'wildwest-sundown', at: [-1660, 232, -775], look: ['glide:0.15', 'glide:0.413', 'glide:0.75'] },
   { id: 'S11', name: 'west rim head-on, north verge past the landing', route: 'wildwest-sundown', at: [-1802, 153.5, -575], look: ['glide:0.55', 'glide:0.8', 'glide:0.95', 'road:2500'] },
   { id: 'S12', name: 'Sundown Arch low (LAYOUT)', route: 'wildwest-sundown', at: [-1905, 151.5, -548], look: ['road:2530', 'road:2556', 'road:2575'] },
-  { id: 'S13', name: 'Culvert side, north verge under the apex', route: 'wildwest-sundown', at: [-2290, 136, -604], look: ['road:3000', 'road:3010', 'road:3045', 'road:3080'] },
+  // S13 stood 7 m behind the s 3,006 checkpoint's flag, which filled the frame, and faced away from the culvert
+  // (fix2): now on the same verge 35 m before the culvert, framing its headwall, R2 and the flight past the flag
+  { id: 'S13', name: 'Culvert side, south verge before the headwall', route: 'wildwest-sundown', at: [-2221.4, 141, -634.8], look: ['road:2960', 'road:2990', 'road:3020'] },
   { id: 'S14', name: 'finish crowd', route: 'wildwest-sundown', at: [-3236, 106, -532], look: ['road:3900', 'road:3960', 'road:3976'] },
-  { id: 'C1', name: 'Cattle Chute low, east verge', route: 'wildwest-goldspur', at: [-329, 120.3, -52], look: ['road:594', 'road:610', 'road:640', 'road:670'] },
-  { id: 'C2', name: 'gully floor, under the glide', route: 'wildwest-goldspur', at: [-186, 110, 232], look: ['glide:0.3', 'glide:0.45', 'glide:0.6'] },
+  // C1 stood beside the chute's end looking down the run-out, with R3 (s 610), the chute and the pens all
+  // outside the frame (fix2): now 28 m on, on the east verge looking back at the lip, the chute and the pens
+  { id: 'C1', name: 'Cattle Chute low, east verge', route: 'wildwest-goldspur', at: [-330, 120.6, -24], look: ['road:600', 'road:612', [-320, 121, -64]] },
+  // C2 stood 16 m from the glide's line and looked 45° up at it: sky only (fix2). Now 72 m down the gully's
+  // floor, so its cutbanks frame the glide crossing overhead
+  { id: 'C2', name: 'gully floor, down the wash from the glide', route: 'wildwest-goldspur', at: [-187, 109.5, 288], look: ['glide:0.3', 'glide:0.45', 'glide:0.6'] },
   { id: 'C3', name: 'gully crowd (LAYOUT box)', route: 'wildwest-goldspur', at: [-282, 122, 246], look: ['glide:0.05', 'glide:0.2', 'glide:0.45'] },
   { id: 'C4', name: 'gully far rim, south verge past the landing, head-on', route: 'wildwest-goldspur', at: [-96, 122, 230], look: ['glide:0.5', 'glide:0.8', 'glide:0.95'] },
   { id: 'C5', name: 'Church Corner crane', route: 'wildwest-goldspur', at: [30, 140, 176], look: ['road:1360', 'road:1383', 'road:1405'] },
