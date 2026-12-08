@@ -371,8 +371,60 @@ export interface RampHit {
 /** The kicker under sample a + f, lateral lat (Track.ground() asks this every call, so it must be
  *  cheap: a per-sample lookup built once per track). Crests add nothing. No ramp: h = 0. */
 export function rampAt(track: Track, a: number, f: number, lat: number, out: RampHit): RampHit {
-  void track; void a; void f; void lat;
   out.h = 0;
   out.slope = 0;
+  const c = kickerCache.get(track) ?? buildKickers(track);
+  const k = c.at[a];
+  if (k === undefined || k < 0) return out;
+  const r = c.kickers[k];
+  let d = (a + f) * track.ds - r.from;
+  if (track.closed) d -= Math.floor(d / c.loop) * c.loop;
+  if (d < 0 || d >= r.len) return out; // the lip ends abruptly
+  // across the road: its own width, or the asphalt's full width; bevelled sides
+  const side = r.half >= 0 ? r.half - Math.abs(lat - r.lat) : track.halfW[a] - Math.abs(lat);
+  if (side <= 0) return out;
+  const edge = Math.min(1, side / KICKER_BEVEL);
+  const t = d / r.len;
+  out.h = r.h * t * t * edge;
+  out.slope = ((2 * r.h * t) / r.len) * edge;
   return out;
+}
+
+/** A kicker's sides slope down over this much (m). */
+export const KICKER_BEVEL = 0.3;
+
+/** A route's kickers, resolved once: the road metres each slope starts at, its length, lip
+ *  height, centre and half-width (-1: the asphalt's full width), its look, and per road sample
+ *  the kicker over it (-1 for none). */
+export interface KickerSet {
+  kickers: { site: number; from: number; len: number; h: number; lat: number; half: number; style: NonNullable<RampSite['style']> }[];
+  at: Int16Array;
+  /** a circuit's length (m) */
+  loop: number;
+}
+
+const kickerCache = new WeakMap<Track, KickerSet>();
+
+/** The route's kickers (built on first use and kept with the track). */
+export function kickersOf(track: Track): KickerSet {
+  return kickerCache.get(track) ?? buildKickers(track);
+}
+
+function buildKickers(track: Track): KickerSet {
+  const at = new Int16Array(track.n).fill(-1);
+  const kickers: KickerSet['kickers'] = [];
+  routePlacements(track.def).ramps.forEach((r, site) => {
+    if (r.kind !== 'kicker') return;
+    const len = r.len ?? RAMP.len, k = kickers.length;
+    const from = r.s - len;
+    kickers.push({ site, from, len, h: r.h ?? RAMP.h, lat: r.lat ?? 0, half: r.w !== undefined ? r.w / 2 : -1, style: r.style ?? 'plate' });
+    // every sample whose stretch to the next one touches the slope
+    for (let i = Math.floor(from / track.ds); i * track.ds < r.s; i++) {
+      const j = track.closed ? track.idx(i) : i;
+      if (j >= 0 && j < track.n) at[j] = k;
+    }
+  });
+  const set: KickerSet = { kickers, at, loop: track.n * track.ds };
+  kickerCache.set(track, set);
+  return set;
 }

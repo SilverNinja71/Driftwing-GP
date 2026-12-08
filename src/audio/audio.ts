@@ -651,10 +651,7 @@ export class AudioEngine {
         if (!this.playShot('sfx_glide_land', 0.75)) this.tone('sine', 50, 0.5, 0.002, 0.3);
         if (e.clean) { this.tone('sine', 880, 0.1, 0.01, 0.3, 0.05); this.tone('sine', 1320, 0.09, 0.01, 0.45, 0.13); }
         break;
-      case 'wingFull':
-        this.tone('sine', 784, 0.09, 0.01, 0.3); this.tone('sine', 1175, 0.08, 0.01, 0.4, 0.08);
-        break;
-      case 'boost':
+      case 'boostOn':
         this.noiseShot('bandpass', 400, 1, 0.3, 0.05, 0.8, 0, 1800);
         break;
       case 'checkpoint':

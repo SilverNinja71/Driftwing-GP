@@ -1,13 +1,29 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { CARS, CAR_BY_ID, type CarDef } from '../src/car/carDefs';
 import { Vehicle, DT } from '../src/car/physics';
 import { RIVALS, RIVAL_BY_ID, rivalCar, playerCar } from '../src/game/roster';
 import { AIDriver, PILOT } from '../src/game/ai';
-import { EVENT_BY_ID } from '../src/game/events';
-import { Race, type Racer } from '../src/game/race';
+import { Race, type Racer, type EventDef } from '../src/game/race';
+import { BOOST, roll } from '../src/game/boost';
+import { traitsFor, type RivalTune } from '../src/game/gameplay';
+import { IDLE, SPRINT, straightRoute } from './flightFixtures';
 import { Track } from '../src/world/track';
-import { ROUTES } from '../src/world/routes';
 import { defaultCarSetup } from '../src/core/save';
+
+// The rivals' tune comes from a stand-in in 'rivals and wing gates' (B replaces today's stub, whose
+// rules are B's to set): a test sets pace.tune, and every rival drives with it.
+const pace = vi.hoisted(() => ({ tune: null as Partial<import('../src/game/gameplay').RivalTune> | null }));
+vi.mock('../src/game/rivalPace', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../src/game/rivalPace')>();
+  const { DEFAULT_TUNE } = await import('../src/game/gameplay');
+  return {
+    ...real,
+    tuneRival: (...a: Parameters<typeof real.tuneRival>) => {
+      real.tuneRival(...a);
+      if (pace.tune) Object.assign(a[1].tune, DEFAULT_TUNE, pace.tune);
+    },
+  };
+});
 
 const CLASSES = ['A', 'B', 'C', 'D'];
 const noTrack = {} as Track;
@@ -93,19 +109,21 @@ describe('rivals race in your class', () => {
 });
 
 describe('rivals and wing gates', () => {
-  const track = new Track(ROUTES.corniche());
-  const gate = track.gates[1];
-  const def = EVENT_BY_ID['golden-corniche'];
-  const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
+  // gates are free (no wing to charge), and a rival's tune says whether it takes them (airWill).
+  // On a fixture road: a straight with one wing gate over a valley, so the test fits every city
+  const track = new Track(straightRoute({ gates: [{ from: 1000, to: 1220 }], valley: { from: 980, to: 1240, depth: 25 } }));
+  const gate = track.gates[0];
+  const def: EventDef = { ...SPRINT, rivals: ['mags'] };
+  afterEach(() => { pace.tune = null; });
 
-  /** The road sample m metres past gate 1's lip (negative: before it). */
+  /** The road sample m metres past the gate's lip (negative: before it). */
   const fromLip = (m: number) => track.idx(gate.launch + Math.round(m / track.ds));
 
-  /** Two-car race: a rival `rivalBefore` m short of gate 1's lip, the player at road sample
-   *  `playerAt`, already racing. */
-  function setup(difficulty: Race['difficulty'], rivalBefore: number, playerAt: number) {
-    const race = new Race({ ...def, rivals: ['mags'] }, track);
-    race.difficulty = difficulty;
+  /** Two-car race with the rival's tune set: the rival `rivalBefore` m short of the lip on its
+   *  kicker lane, the player at road sample `playerAt`, already racing. */
+  function setup(tune: Partial<RivalTune>, rivalBefore: number, playerAt: number, playerSpeed = 30) {
+    pace.tune = tune;
+    const race = new Race(def, track);
     const m = RIVAL_BY_ID.mags;
     const rival = race.addRacer(m.id, m.short, CAR_BY_ID.albatross, defaultCarSetup(m.colour), m.colour, m.style, 0);
     const player = race.addRacer('player', 'You', CAR_BY_ID.albatross, defaultCarSetup(), '#fff', null, 1);
@@ -115,96 +133,115 @@ describe('rivals and wing gates', () => {
       r.progress = track.sAt(r.lastIndex) - track.sAt(track.startIndex);
     };
     place(rival, fromLip(-rivalBefore), 32, gate.side * (gate.latIn + gate.latOut) * 0.5);
-    place(player, playerAt, 30);
+    place(player, playerAt, playerSpeed);
     race.state = 'racing';
     race.countdown = 0;
-    rival.wing = 1;
     return { race, rival, player };
   }
 
-  it('on Normal a charged rival well behind the player glides, then lands and frees the gate', () => {
-    const { race, rival } = setup('normal', 150, fromLip(400));
-    race.step(idle);
-    expect(rival.gate).toBe(1);
+  it('a rival glides a gate with an empty bar, then lands and frees the gate', () => {
+    const { race, rival } = setup({ airWill: 1, boostWill: 0 }, 150, fromLip(400));
+    rival.wing = 0;
+    race.step(IDLE);
+    expect(rival.gate).toBe(0);
     expect(rival.car.holoSolid).toBe(false);
     let glided = false, landed = 0;
     for (let n = 0; n < 15 / DT && !landed; n++) {
-      race.step(idle);
+      race.step(IDLE);
       glided ||= !!rival.car.glideGate;
       landed = rival.car.events.glideEnd;
     }
     expect(glided).toBe(true);
-    expect(landed).toBeGreaterThan(0);
+    expect(landed).toBe(1);
     expect(rival.gate).toBe(-1);
     expect(rival.car.holoSolid).toBe(true);
-    expect(rival.wing).toBeLessThan(0.1);
   });
 
-  it('on Normal a rival close behind or ahead of the player does not glide', () => {
-    const close = setup('normal', 150, fromLip(80));
-    close.race.step(idle);
-    expect(close.rival.gate).toBe(-1);
-    const ahead = setup('normal', 150, fromLip(-800));
-    ahead.race.step(idle);
-    expect(ahead.rival.gate).toBe(-1);
+  it('with airWill 0 a rival never takes a gate', () => {
+    const { race, rival } = setup({ airWill: 0 }, 150, fromLip(400));
+    let glided = false;
+    for (let n = 0; n < 8 / DT; n++) {
+      race.step(IDLE);
+      expect(rival.gate).toBe(-1);
+      glided ||= !!rival.car.glideGate;
+    }
+    expect(glided).toBe(false);
   });
 
-  it('on Easy rivals never glide; on Hard a leader may, if the player is far back', () => {
-    const easy = setup('easy', 150, fromLip(800));
-    easy.race.step(idle);
-    expect(easy.rival.gate).toBe(-1);
-    const hard = setup('hard', 150, fromLip(-1200));
-    hard.race.step(idle);
-    expect(hard.rival.gate).toBe(1);
+  it('below 1, airWill takes a repeatable share of the gates (per rival, gate and lap)', () => {
+    // the roll is a fixed number for each rival, gate and lap, with no Math.random
+    const share = (w: number) => {
+      let n = 0;
+      for (let ri = 0; ri < 6; ri++) for (let gi = 0; gi < 4; gi++) for (let lap = 0; lap < 25; lap++) if (roll(ri, gi, lap) < w) n++;
+      return n / 600;
+    };
+    expect(share(0.3)).toBeCloseTo(0.3, 1);
+    expect(share(0.7)).toBeCloseTo(0.7, 1);
+    expect(roll(2, 1, 3)).toBe(roll(2, 1, 3));
+    // the rival (racer 0) on this gate (0), lap 0: it takes the gate just when the roll is under its airWill
+    const w = roll(0, 0, 0);
+    expect(w).toBeGreaterThan(0.02);
+    expect(w).toBeLessThan(0.98);
+    const keen = setup({ airWill: w + 0.01 }, 150, fromLip(400));
+    keen.race.step(IDLE);
+    expect(keen.rival.gate).toBe(0);
+    const shy = setup({ airWill: w - 0.01 }, 150, fromLip(400));
+    shy.race.step(IDLE);
+    expect(shy.rival.gate).toBe(-1);
   });
 
-  it('never raises a ramp in front of a player who can\'t glide', () => {
-    // the player on the run-up, uncharged: no rival gets the gate
-    const near = setup('hard', 150, fromLip(-250));
-    near.race.step(idle);
+  it('never raises a gate in front of a player who has not opened it', () => {
+    // the player behind on the run-up, its gate not open yet: no rival gets it
+    const near = setup({ airWill: 1 }, 150, fromLip(-250));
+    near.race.step(IDLE);
     expect(near.rival.gate).toBe(-1);
-    // a rival already lined up gives the gate back when the player closes in
-    const { race, rival, player } = setup('hard', 150, fromLip(-1200));
-    race.step(idle);
-    expect(rival.gate).toBe(1);
-    player.car.placeOnRoad(fromLip(-120), 0, 30);
+    // a rival lined up gives the gate back when the player, too slow for it, closes in ahead of it
+    const { race, rival, player } = setup({ airWill: 1 }, 150, fromLip(1200));
+    race.step(IDLE);
+    expect(rival.gate).toBe(0);
+    player.car.placeOnRoad(fromLip(-60), 0, 10);
     player.lastIndex = player.car.index;
-    for (let n = 0; n < 2 / DT; n++) race.step(idle);
+    for (let n = 0; n < 2 / DT && rival.gate >= 0; n++) race.step(IDLE);
     expect(rival.gate).toBe(-1);
     expect(rival.car.glideGate).toBe(null);
-    expect(track.kickRaise[1]).toBeLessThan(0.2);
   });
 
-  it('a rival charges its wing by drifting faster than by waiting', () => {
-    const { race, rival } = setup('normal', 400, fromLip(1200));
+  it('a rival fills its bar only by drifting, as the player does', () => {
+    const { race, rival } = setup({ airWill: 0, boostWill: 0 }, 400, fromLip(1200));
     rival.wing = 0;
-    race.step(idle);
-    const waited = rival.wing;
-    rival.wing = 0;
+    const fill = (race as unknown as { rivalWings(dt: number): void }).rivalWings.bind(race);
+    // waiting, or flying, fills nothing
+    rival.car.drifting = false;
+    rival.car.driftAngle = 0;
+    for (let n = 0; n < 120; n++) fill(DT);
+    expect(rival.wing).toBe(0);
+    // a full slide at speed fills BOOST.fill a second (× the car's boostFill)
     rival.car.drifting = true;
-    rival.car.driftAngle = 0.4;
-    // rivalWings reads the slide the car reports, so call it the way step does
-    (race as unknown as { rivalWings(dt: number): void }).rivalWings(DT);
-    expect(rival.wing).toBeGreaterThan(waited * 5);
+    rival.car.driftAngle = 0.5;
+    rival.car.vx = 0; rival.car.vz = 30;
+    for (let n = 0; n < 120; n++) fill(DT);
+    expect(rival.wing).toBeCloseTo(BOOST.fill * traitsFor(rival.car.def.id).boostFill, 2);
   });
 
-  it('the player\'s glide is reported once, so the banner and the wing sound play', () => {
-    const { race, rival, player } = setup('easy', 2000, fromLip(-150));
+  it('the player\'s glide needs no charge and is reported once, so the banner and the wing sound play', () => {
+    const { race, rival, player } = setup({ airWill: 0 }, 2000, fromLip(-150));
     rival.car.placeOnRoad(fromLip(-600), 0, 0);
     player.car.placeOnRoad(fromLip(-150), gate.side * (gate.latIn + gate.latOut) * 0.5, 32);
-    race.meter = 1;
+    race.meter = 0;
     race.autopilot = new AIDriver(player.car, track, PILOT);
     race.autopilot.useGates = true;
     player.car.holoSolid = false;
-    let starts = 0, ends = 0;
+    let starts = 0, ends = 0, launches = 0;
     for (let n = 0; n < 15 / DT && !ends; n++) {
-      race.step(idle);
+      race.step(IDLE);
       for (const e of race.events) {
         if (e.type === 'glideStart') starts++;
         if (e.type === 'glideEnd') ends++;
+        if (e.type === 'launch' && e.racer === 'player') launches++;
       }
     }
     expect(starts).toBe(1);
+    expect(launches).toBe(1);
     expect(ends).toBe(1);
   });
 });

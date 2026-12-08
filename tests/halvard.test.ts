@@ -139,11 +139,12 @@ describe('Halvard Pass: the gate opens at its own speed', () => {
     expect(r.kicker).toBeGreaterThan(0.85);
   });
 
-  it('a wing filled only 50 m out needs 22 m/s: 21 is too slow, 23 opens it', () => {
-    const slow = runUp('halvard', 120, 21, 50);
+  it('a gate first reached only 50 m out needs 22 m/s: 21 is too slow, 23 opens it', () => {
+    // (gates launch for free now, so a gate decides as soon as the car is on its run-up)
+    const slow = runUp('halvard', 50, 21, 50);
     expect(slow.events).toEqual(['shut: Too slow']);
     expect(slow.open).toBe(false);
-    const quick = runUp('halvard', 120, 23, 50);
+    const quick = runUp('halvard', 50, 23, 50);
     expect(quick.events).toEqual(['open']);
     expect(quick.open).toBe(true);
   });

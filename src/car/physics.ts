@@ -6,7 +6,10 @@ import type { CarDef } from './carDefs';
 import type { CarSetup } from '../core/save';
 import type { DriveInput } from '../core/input';
 import { GLIDE, glideShape, type GroundHit, type Track, type WingGate } from '../world/track';
+import { FLY, type RingPoint } from '../world/placements';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
+import { BOOST, FLIGHT, FLIGHT_LINE } from '../game/boost';
+import { gateRoom, roomAt } from '../game/flight';
 
 export const DT = 1 / 120;
 const G = 9.81;
@@ -30,7 +33,14 @@ export interface VehicleEvents {
   scrape: number; // sliding speed along a wall
   landed: number; // vertical speed of the last landing (m/s), 0 if none this frame
   glideStart: number; // gate index + 1 when a glide starts
-  glideEnd: 0 | 1 | 2 | 3; // 1 clean, 2 rough, 3 rescued
+  glideEnd: 0 | 1 | 2 | 3; // 1 clean (or perfect), 2 rough, 3 rescued
+  /** with glideEnd 1: the landing was perfect */
+  perfect: boolean;
+  /** with glideEnd: seconds in the air and metres flown */
+  air: number;
+  dist: number;
+  /** rings flown through this step */
+  ring: number;
   splash: boolean;
   backfire: boolean;
   shift: number; // +1 up, -1 down
@@ -103,14 +113,35 @@ export class Vehicle {
   lat = 0;
   wheels: WheelState[] = [];
   wetness = 0;
-  boost = 0; // seconds of boost left
+  boost = 0; // seconds of automatic burst left (a clean landing)
+  /** the boost key is burning the bar: set by the race every step */
+  boosting = false;
+  /** boost thrust as a share of the engine's power, and the wing's lift and steer (×): the car's
+   *  traits, set by the race */
   boostPower = 0.35;
+  wingLift = 1;
+  wingSteer = 1;
   // glide
   glideGate: WingGate | null = null;
   glideGateIndex = -1;
   glideTime = 0;
   glideT = 0;
   wingDeploy = 0; // 0..1 visual
+  /** the race's own flight lines (ramp flights): glideGateIndex FLIGHT_LINE + i is flights[i] */
+  flights: WingGate[] = [];
+  /** the route's rings, picked up in flight */
+  rings: RingPoint[] = [];
+  /** 0..1: how far into a dive (brake held in the air) */
+  dive = 0;
+  /** a dive never climbs back: the highest the line may take the car once diving */
+  private diveCap = Infinity;
+  /** speed (horizontal), height and vertical speed at lift-off */
+  private flightV0 = 0;
+  private flightY0 = 0;
+  private flightVy0 = 0;
+  /** rings taken this flight (a bit per ring) and how many */
+  private ringMask = 0;
+  ringCount = 0;
   lastGroundSurface: GroundHit['surface'] = 'asphalt';
   canGlide: (gate: number) => boolean = () => false;
   holoSolid = false; // AI cars: holographic barriers are always solid
@@ -120,7 +151,7 @@ export class Vehicle {
   driftDir = 1;
   private driftCalm = 0;
   dbg = { aF: 0, aR: 0, FyF: 0, FyR: 0, Nf: 0, Nr: 0, FxR: 0, sR: 1 };
-  events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, splash: false, backfire: false, shift: 0 };
+  events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, perfect: false, air: 0, dist: 0, ring: 0, splash: false, backfire: false, shift: 0 };
   assists: VehicleAssists = { tcs: true, stability: true, steerSensitivity: 1 };
   private hit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
   private lastHeave = 0;
@@ -206,6 +237,7 @@ export class Vehicle {
     this.glideGateIndex = -1;
     this.wingDeploy = 0;
     this.boost = 0;
+    this.dive = 0;
     this.index = k;
     this.lat = lat;
     this.gear = speed > 20 ? 3 : 1;
@@ -257,7 +289,8 @@ export class Vehicle {
 
     // ---------- ground under each wheel ----------
     // far from the road (a glide across a hairpin) the local search loses the thread
-    if (this.glideGate || Math.abs(this.lat) > t.halfW[this.index] + t.shoulder + 8) {
+    // (a ramp flight stays over its own road, so the local search keeps it)
+    if ((this.glideGate && this.glideGateIndex < FLIGHT_LINE) || Math.abs(this.lat) > t.halfW[this.index] + t.shoulder + 8) {
       const gi = t.nearestGlobal(this.x, this.z, this.y);
       if (gi >= 0 && gi !== this.index) {
         this.index = gi;
@@ -330,7 +363,7 @@ export class Vehicle {
 
     // ---------- the Driftwing glide ----------
     if (this.glideGate) {
-      lift = this.glideStep(input, lift);
+      lift = this.glideStep(input, lift, groundY);
       u = this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading);
       w = -this.vx * Math.cos(this.heading) + this.vz * Math.sin(this.heading);
     } else {
@@ -376,9 +409,10 @@ export class Vehicle {
       drive = (torqueE * Math.abs(ratio) * 0.92) / wheelR * input.throttle;
       // power limit at low speed so first gear is not silly
       drive = Math.min(drive, (this.power * 1.25) / Math.max(4, Math.abs(u)));
-      if (this.boost > 0) drive += (this.power * this.boostPower) / Math.max(10, Math.abs(u));
       if (reversing) drive = -Math.min(drive, 4500);
     }
+    // boost (the bar, or a landing's burst) pushes through gear changes too
+    if ((this.boosting || (this.boost > 0 && input.throttle > 0)) && contactFrac > 0 && !reversing) drive += (this.power * this.boostPower) / Math.max(10, Math.abs(u));
     // automatic gearbox
     if (!reversing && this.shiftTimer <= 0) {
       if (rpmFrac > 0.94 && this.gear < p.gears.length && !this.airborne) {
@@ -578,22 +612,61 @@ export class Vehicle {
   /** Called by the race when the car leaves an open gate's lip. */
   startGlide(gateIndex: number) {
     const g = this.track.gates[gateIndex];
-    this.glideGate = g;
-    this.glideGateIndex = gateIndex;
-    this.glideTime = 0;
-    this.glideT = 0;
-    this.events.glideStart = gateIndex + 1;
     // keep the direction of travel (a drifting car keeps its slide into the air)
     const sp = Math.max(this.speed, GLIDE.minSpeed + 4);
     const travel = this.speed > 1 ? Math.atan2(this.vx, this.vz) : this.heading;
     this.vx = Math.sin(travel) * sp;
     this.vz = Math.cos(travel) * sp;
     this.vy = Math.max(this.vy, 3.5);
+    this.beginFlight(g, gateIndex);
+    this.events.glideStart = gateIndex + 1;
   }
 
-  private glideStep(input: DriveInput, groundLift: number) {
+  /** Called by the race when the car leaves a ramp fast enough to fly: line i of the race's own
+   *  flights (Vehicle.flights). The car keeps its speed and its climb. */
+  startFlight(i: number) {
+    this.beginFlight(this.flights[i], FLIGHT_LINE + i);
+  }
+
+  private beginFlight(g: WingGate, index: number) {
+    this.glideGate = g;
+    this.glideGateIndex = index;
+    this.glideTime = 0;
+    this.glideT = 0;
+    this.dive = 0;
+    this.diveCap = Infinity;
+    this.flightV0 = Math.hypot(this.vx, this.vz);
+    this.flightY0 = this.y;
+    this.flightVy0 = this.vy;
+    this.ringMask = 0;
+    this.ringCount = 0;
+  }
+
+  /** The height the line asks for at fraction t (clamped to 0..1), eased up or down towards the
+   *  centre of any ring on it (by up to FLY.ringReach, over 0.2 of the line either side). */
+  private lineY(g: WingGate, t: number, ux: number, uz: number) {
+    const tc = clamp(t, 0, 1);
+    let y = lerp(g.start[1], g.target[1], tc) + g.apex * glideShape(tc);
+    for (const r of this.rings) {
+      const px = r.x - g.start[0], pz = r.z - g.start[2];
+      const tr = (px * ux + pz * uz) / g.span;
+      if (tr < 0 || tr > 1 || Math.abs(px * uz - pz * ux) > r.r + 2) continue;
+      const w = 1 - smoothstep(0, 0.2, Math.abs(tc - tr));
+      if (w <= 0) continue;
+      const base = lerp(g.start[1], g.target[1], tr) + g.apex * glideShape(tr);
+      y += w * clamp(r.y - base, -FLY.ringReach, FLY.ringReach);
+    }
+    return y;
+  }
+
+  /** One step of a flight: a wing gate's glide or a ramp flight, each following its line. Steering
+   *  leans off the line within a corridor, braking dives, rings add speed, and the landing pays a
+   *  burst of boost. Returns the vertical force (per unit mass). */
+  private glideStep(input: DriveInput, groundLift: number, groundY: number) {
     const g = this.glideGate!;
     const ev = this.events;
+    const tr = this.track;
+    const ramp = this.glideGateIndex >= FLIGHT_LINE;
     this.glideTime += DT;
     const dx = g.target[0] - g.start[0], dz = g.target[2] - g.start[2];
     const span = g.span;
@@ -602,44 +675,146 @@ export class Vehicle {
     const t = clamp((px * ux + pz * uz) / span, 0, 1.3);
     this.glideT = t;
     const lateral = -(px * uz - pz * ux); // positive = right of the line
-    const sp = Math.max(30, Math.hypot(this.vx, this.vz));
-    // horizontal: steer back towards the line, player can lean a little
-    const desired = g.bearing + clamp(lateral * 0.06, -0.35, 0.35) - input.steer * 0.12;
+    // diving: brake held, eased in and out (gates from t 0.35, ramps from t 0.25)
+    const want = input.brake >= FLIGHT.diveBrake && t >= (ramp ? FLIGHT.rampDiveFrom : FLIGHT.gateDiveFrom);
+    this.dive = clamp(this.dive + (want ? DT / FLIGHT.diveIn : -DT / FLIGHT.diveOut), 0, 1);
+    // the corridor: a gate glide leans at most FLY.gateLean off its line, narrowing to the landing
+    // road from t 0.8; a ramp flight stays over the asphalt, wing and all
+    let off: number, lim: number, sx: number, sz: number;
+    if (ramp) {
+      off = this.lat;
+      lim = Math.max(1.5, tr.halfW[this.index] - FLY.wingHalfSpan);
+      sx = tr.rx[this.index]; sz = tr.rz[this.index];
+    } else {
+      off = lateral;
+      const end = Math.min(FLY.gateLean, Math.max(1.5, tr.halfW[g.land] - FLY.wingHalfSpan));
+      lim = lerp(FLY.gateLean, end, clamp((t - 0.8) / 0.2, 0, 1));
+      sx = -uz; sz = ux;
+    }
+    // horizontal: steer back towards the line; the player leans off it, but never past an edge
+    let steer = input.steer;
+    if ((off >= lim && steer > 0) || (off <= -lim && steer < 0)) steer = 0;
+    const desired = g.bearing + clamp(lateral * FLIGHT.correct, -FLIGHT.correctMax, FLIGHT.correctMax) - steer * FLIGHT.steer * this.wingSteer;
     const err = wrapAngle(desired - this.heading);
     this.yawRate = clamp(-err * 2.2, -0.9, 0.9);
+    // speed: a dive adds some, up to the lift-off speed + 8 and never past max(75, lift-off speed);
+    // a gate glide flies at 30 to 75 m/s, a ramp flight keeps its own
+    let sp = Math.hypot(this.vx, this.vz);
+    const top = Math.max(75, this.flightV0);
+    if (this.dive > 0) sp = Math.max(sp, Math.min(sp + FLIGHT.diveAccel * this.dive * DT, this.flightV0 + FLIGHT.diveExtra, top));
+    const vh = ramp ? sp : clamp(sp, 30, 75);
     // velocity follows the heading (the wing carves the air)
-    const vh = Math.min(sp, 70);
     const cur = Math.atan2(this.vx, this.vz);
     const turned = cur + clamp(wrapAngle(this.heading - cur), -2 * DT, 2 * DT);
     this.vx = Math.sin(turned) * vh;
     this.vz = Math.cos(turned) * vh;
-    // vertical: track the glide profile
-    const tc = Math.min(t, 1);
-    const yLine = lerp(g.start[1], g.target[1], tc);
-    const yDes = yLine + g.apex * glideShape(tc);
+    // at the corridor's edge the car slides along it, keeping its speed (and never moves past the
+    // edge within this step either)
+    const sg = Math.sign(off) || 1;
+    const over = Math.abs(off) - lim;
+    if (over > 0) {
+      this.x -= sx * sg * over;
+      this.z -= sz * sg * over;
+    }
+    const out = (this.vx * sx + this.vz * sz) * sg, room = Math.max(0, -over) / DT;
+    if (out > room) {
+      this.vx -= sx * sg * (out - room);
+      this.vz -= sz * sg * (out - room);
+      const k = vh / (Math.hypot(this.vx, this.vz) || 1);
+      this.vx *= k;
+      this.vz *= k;
+    }
+    // vertical: every flight follows its line's height and slope (a gate's too: the old lift law
+    // couldn't bring a fast glide down by the landing). The line ends 0.2-0.3 m above the road, so
+    // over its last 15 % it eases 0.45 m lower and the wheels come down onto the road.
     const dt2 = 0.002;
-    const slope = ((lerp(g.start[1], g.target[1], Math.min(1, tc + dt2)) + g.apex * glideShape(tc + dt2)) - yDes) / (dt2 * span);
-    const vyDes = slope * vh;
-    const ramp = smoothstep(0.1, 0.7, this.glideTime);
-    let lift = G + (14 * (yDes - this.y) + 5 * (vyDes - this.vy)) * ramp;
-    lift = clamp(lift, G * 0.25, G * 2.4);
-    if (this.glideTime < 0.6) lift = Math.max(lift, G * 0.7);
+    const pull = (tt: number) => 0.45 * clamp((tt - 0.85) / 0.15, 0, 1);
+    let yDes = this.lineY(g, t, ux, uz) - pull(t);
+    let vyDes = ((this.lineY(g, t + dt2, ux, uz) - pull(t + dt2) - yDes) / (dt2 * span)) * vh;
+    // where the road under the car lies lower than the road at the line's end (it falls away past
+    // the landing), the line follows it down: from 0.85 of a ramp flight (always over its road),
+    // and past the end of a gate's line (lines end 0.3 and 0.2 m above their road)
+    const endRoad = g.target[1] - (ramp ? 0.3 : 0.2);
+    yDes -= Math.max(0, endRoad - groundY) * (ramp ? clamp((t - 0.85) / 0.15, 0, 1) : clamp((t - 1) / 0.05, 0, 1));
+    // the lift-off's own arc, blended into the line: a ramp flight takes 0.25 s; a gate glide floats
+    // on its opening wing (0.3 G) and joins the line from 0.1 s to 0.7 s, as the old lift law did
+    const tau = this.glideTime;
+    const fall = ramp ? G : 0.3 * G;
+    const b = ramp ? smoothstep(0, 0.25, tau) : smoothstep(0.1, 0.7, tau);
+    const yB = this.flightY0 + this.flightVy0 * tau - 0.5 * fall * tau * tau, vyB = this.flightVy0 - fall * tau;
+    if (ramp) {
+      // never more than 12 m above the road, and once diving, never climbing back
+      if (yDes > groundY + FLIGHT.maxHeight) { yDes = groundY + FLIGHT.maxHeight; vyDes = Math.min(vyDes, 0); }
+      if (this.dive > 0) this.diveCap = Math.min(this.diveCap, this.y + 0.5);
+      if (yDes > this.diveCap) { yDes = this.diveCap; vyDes = Math.min(vyDes, 0); }
+    } else if (this.dive > 0) {
+      // a speed dive: up to 6 m under the line, never within 3 m of the ground or water across the
+      // corridor (looking ahead, so it climbs back before a cliff), and back on the line before the
+      // landing. The ground right under the car is the last word.
+      const room = gateRoom(tr, g, FLIGHT.gateDiveFloor);
+      const drop = (tt: number) => Math.min(FLIGHT.gateDiveDepth * this.dive * (1 - smoothstep(0.8, 0.95, tt)), roomAt(room, tt));
+      const d0 = drop(t), d1 = drop(t + dt2);
+      vyDes -= ((d1 - d0) / (dt2 * span)) * vh;
+      yDes -= Math.min(d0, Math.max(0, yDes - groundY - FLIGHT.gateDiveFloor));
+    }
+    let vy = lerp(vyB, vyDes, b) + clamp((lerp(yB, yDes, b) - this.y) * 12, -15, 15);
+    if (ramp) {
+      // a fast flight's line comes down steeply, so near the road the sink eases off: every flight
+      // touches down gently
+      const h = Math.max(0, this.y - groundY);
+      vy = Math.max(vy, -(FLIGHT.rampFlare[0] + FLIGHT.rampFlare[1] * h));
+      if (this.dive > 0) {
+        // a real dive: sink fast while high, flaring to a gentle touchdown near the road
+        const sink = clamp(FLIGHT.rampDiveFlare * h, FLIGHT.rampDiveVy[0], Math.max(FLIGHT.rampDiveVy[1], FLIGHT.rampDiveFast * vh, -vyDes));
+        vy = lerp(vy, -sink, this.dive);
+      }
+    }
+    const lift = G + (vy - this.vy) / DT;
     // wing animation
     this.wingDeploy = Math.min(1, this.wingDeploy + DT * 4);
-    // land when the wheels touch after the middle of the line
-    const landed = !this.airborne && t > 0.6 && this.glideTime > 0.6;
-    const late = this.glideTime > span / 30 * 1.6 + 1.5 || t > 1.25;
+    // rings: the car's centre within r of a ring's centre, in its plane, within 2 m along it
+    for (let k = 0; k < this.rings.length && k < 31; k++) {
+      if (this.ringMask & (1 << k)) continue;
+      const rg = this.rings[k];
+      const fx = Math.sin(rg.yaw), fz = Math.cos(rg.yaw);
+      const qx = this.x - rg.x, qy = this.y - rg.y, qz = this.z - rg.z;
+      if (Math.abs(qx * fx + qz * fz) > 2) continue;
+      const side = -qx * fz + qz * fx;
+      if (side * side + qy * qy > rg.r * rg.r) continue;
+      this.ringMask |= 1 << k;
+      this.ringCount++;
+      ev.ring++;
+      const v = Math.hypot(this.vx, this.vz), nv = Math.max(v, Math.min(v + BOOST.ringKick, ramp ? top : 75));
+      this.vx *= nv / (v || 1);
+      this.vz *= nv / (v || 1);
+    }
+    // a gate glide over a gorge or water: wheels in the water, or off the road before the landing,
+    // mean a rescue to the landing
+    let rescue = false;
+    if (!ramp) {
+      for (const wh of this.wheels) {
+        if (!wh.contact) continue;
+        if (wh.surface === 'water' || (wh.surface === 'grass' && t < FLIGHT.landFromGate)) rescue = true;
+      }
+    }
+    // land when the wheels touch past the line's landing fraction
+    const landed = !rescue && !this.airborne && t > (ramp ? FLIGHT.landFromRamp : FLIGHT.landFromGate) && this.glideTime > (ramp ? 0.25 : 0.6);
+    const late = rescue || (ramp ? this.glideTime > FLIGHT.rampMaxTime : this.glideTime > span / 30 * 1.6 + 1.5) || t > 1.25;
     if (landed || late) {
-      const road = this.track.ground(this.x, this.z, g.land, this.hit);
-      const roadHeading = this.track.pointAt(road.index).heading;
+      // (a ramp flight can come down well short of its line's end: look from where the car is)
+      const road = tr.ground(this.x, this.z, ramp ? this.index : g.land, this.hit);
+      const roadHeading = tr.pointAt(road.index).heading;
       const align = Math.abs(wrapAngle(roadHeading - this.heading));
-      const onAsphalt = road.onRoad && Math.abs(road.lat) < this.track.halfW[road.index];
+      const onAsphalt = road.onRoad && Math.abs(road.lat) < tr.halfW[road.index];
+      ev.air = this.glideTime;
+      ev.dist = Math.hypot(this.x - g.start[0], this.z - g.start[2]);
       if (late && !landed) {
         this.rescueTo(g.land);
         ev.glideEnd = 3;
       } else if (onAsphalt && align < 0.35 && this.vy > -9) {
         ev.glideEnd = 1;
-        this.boost = 1.6;
+        ev.perfect = align < 0.12 && this.vy > -5;
+        this.boost = (ev.perfect ? BOOST.landPerfect : BOOST.landClean) + BOOST.perRing * this.ringCount;
         this.vy = Math.max(this.vy, -2);
       } else ev.glideEnd = 2;
       if (ev.glideEnd !== 3) {
@@ -649,6 +824,7 @@ export class Vehicle {
       }
       this.glideGate = null;
       this.glideGateIndex = -1;
+      this.dive = 0;
       return groundLift;
     }
     return lift;
@@ -673,6 +849,8 @@ export class Vehicle {
       for (const wi of near) {
         const wl = t.walls[wi];
         if (wl.gate !== undefined && (t.kickRaise[wl.gate] > 0.5 && !this.holoSolid)) continue;
+        // a car gliding a gate flies over that gate's own barrier (its corridor would pin it there)
+        if (wl.gate !== undefined && this.glideGate && wl.gate === this.glideGateIndex) continue;
         if (wl.land !== undefined && this.glideGate) continue;
         if (wl.gate === undefined && (bottom > wl.y + wl.top || top < wl.y - 0.5)) continue;
         const sx = wl.x2 - wl.x1, sz = wl.z2 - wl.z1;
@@ -716,17 +894,26 @@ export class Vehicle {
 
   clearEvents() {
     const e = this.events;
-    e.impact = 0; e.scrape = 0; e.landed = 0; e.glideStart = 0; e.glideEnd = 0; e.splash = false; e.backfire = false; e.shift = 0;
+    e.impact = 0; e.scrape = 0; e.landed = 0; e.glideStart = 0; e.glideEnd = 0; e.perfect = false; e.air = 0; e.dist = 0; e.ring = 0; e.splash = false; e.backfire = false; e.shift = 0;
   }
 
   /** Compact snapshot for rewind. */
   snapshot(): number[] {
-    return [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime];
+    return [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime,
+      this.boosting ? 1 : 0, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount];
   }
 
   restore(s: number[]) {
-    [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime] = s;
-    this.glideGate = this.glideGateIndex >= 0 ? this.track.gates[this.glideGateIndex] : null;
+    let boosting = 0;
+    [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime,
+      boosting, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount] = s;
+    this.boosting = boosting > 0;
+    // a ramp flight's line is the race's own (FLIGHT_LINE + its place in flights)
+    const gi = this.glideGateIndex;
+    this.glideGate = gi >= FLIGHT_LINE ? this.flights[gi - FLIGHT_LINE] ?? null : gi >= 0 ? this.track.gates[gi] : null;
+    // how far along its line (glideStep keeps this; the HUD and camera read it before the next step)
+    const g = this.glideGate;
+    if (g) this.glideT = clamp(((this.x - g.start[0]) * (g.target[0] - g.start[0]) + (this.z - g.start[2]) * (g.target[2] - g.start[2])) / (g.span * g.span), 0, 1.3);
     this.lastHeave = this.y;
     this.heaveStale = true;
     this.lamp = false;
