@@ -136,7 +136,7 @@ function bankQuads(b: Bank, pos: number[], uv: number[], circus: number[], idx: 
 }
 
 export function extras(_track: Track, ctx: ExtrasContext): CityExtra[] {
-  if (ctx.preset?.name === 'low') return [];
+  if (ctx.preset?.name === 'low' || ctx.preset?.name === 'medium') return []; // High and Ultra only (the lead's draw-call cut)
   const pos: number[] = [], uv: number[] = [], circus: number[] = [], idx: number[] = [];
   for (const b of BANKS) bankQuads(b, pos, uv, circus, idx);
   const geo = new THREE.BufferGeometry();

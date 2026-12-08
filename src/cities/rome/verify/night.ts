@@ -90,13 +90,14 @@ export const CHECKS: Record<string, () => string[]> = {
     }
     return out;
   },
-  'mist: none on Low, one draw on Medium, at the wet dawn and at dusk, gone by day'() {
+  'mist: none on Low or Medium, one draw on High, at the wet dawn and at dusk, gone by day'() {
     const out: string[] = [];
     if (FOG_SCALE !== rome.sky.fogScale) out.push(`mist's FOG_SCALE ${FOG_SCALE} is not the sky's ${rome.sky.fogScale}`);
     const t = tracks()['rome-trionfi'];
     if (mist(t, ctx('low')).length) out.push('mist on Low');
-    const xs = mist(t, ctx('medium'));
-    if (xs.length !== 1 || !(xs[0].object as THREE.Mesh).isMesh) { out.push(`${xs.length} mist extras on Medium`); return out; }
+    if (mist(t, ctx('medium')).length) out.push('mist on Medium');
+    const xs = mist(t, ctx('high'));
+    if (xs.length !== 1 || !(xs[0].object as THREE.Mesh).isMesh) { out.push(`${xs.length} mist extras on High`); return out; }
     const m = xs[0].object as THREE.Mesh, cam = new THREE.PerspectiveCamera();
     const fog0 = weatherFog(atmAt('rome-sampietrini', 0));
     if (Math.abs(fog0 - 0.35) > 0.01) out.push(`fog channel read back as ${fog0.toFixed(3)} (0.35)`);
@@ -127,7 +128,7 @@ export const CHECKS: Record<string, () => string[]> = {
   'allocation: update() reuses its buffers and makes no arrays'() {
     const out: string[] = [];
     const t = tracks()['rome-anello'];
-    const xs: CityExtra[] = [...night(t, ctx('medium')), ...mist(t, ctx('medium'))];
+    const xs: CityExtra[] = [...night(t, ctx('medium')), ...mist(t, ctx('high'))];
     const cam = new THREE.PerspectiveCamera();
     const atms = [atmAt('rome-sampietrini', 0), atmAt('rome-oro', 1), atmAt('rome-carosello', 0.5)];
     const snap = () => xs.map((x) => {

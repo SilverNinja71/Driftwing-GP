@@ -40,19 +40,21 @@ const triangles = (m: THREE.Mesh) => {
 };
 
 export const CHECKS: Record<string, () => string[]> = {
-  'life: none on Low; at most 2 draws and a few thousand triangles on Medium and up'() {
+  'life: none on Low or Medium; at most 2 draws and a few thousand triangles on High and up'() {
     const out: string[] = [];
     for (const [id, t] of Object.entries(tracks())) {
-      const low = life(t, ctx('low'));
-      if (low.length || meshes(low).length) out.push(`${id}: ${low.length} extras on Low`);
-      for (const p of ['medium', 'high', 'ultra'] as const) {
+      for (const q of ['low', 'medium'] as const) {
+        const none = life(t, ctx(q));
+        if (none.length || meshes(none).length) out.push(`${id}: ${none.length} extras on ${q}`);
+      }
+      for (const p of ['high', 'ultra'] as const) {
         const xs = life(t, ctx(p));
         const ms = meshes(xs);
         if (ms.length < 1 || ms.length > 2) out.push(`${id} ${p}: ${ms.length} draws`);
         const tri = ms.reduce((a, m) => a + triangles(m), 0);
-        const cap = p === 'medium' ? 3000 : 6000;
+        const cap = p === 'high' ? 3000 : 6000;
         if (tri > cap) out.push(`${id} ${p}: ${tri} triangles (cap ${cap})`);
-        if (p === 'medium' && tri < 1000) out.push(`${id} medium: only ${tri} triangles, the flocks are missing`);
+        if (p === 'high' && tri < 1000) out.push(`${id} high: only ${tri} triangles, the flocks are missing`);
         for (const x of xs) x.dispose();
       }
     }
@@ -67,7 +69,7 @@ export const CHECKS: Record<string, () => string[]> = {
   },
   'life: update() allocates nothing (same arrays and uniform objects after 100 calls)'() {
     const out: string[] = [];
-    const xs = life(tracks()['rome-anello'], ctx('medium'));
+    const xs = life(tracks()['rome-anello'], ctx('high'));
     const snap = () => meshes(xs).map((m) => {
       const mat = m.material as THREE.ShaderMaterial;
       const g = m.geometry;
@@ -89,7 +91,7 @@ export const CHECKS: Record<string, () => string[]> = {
   },
   'life: starlings only 18.2-19.7 h, day birds only by day, nothing at night'() {
     const out: string[] = [];
-    const xs = life(tracks()['rome-anello'], ctx('medium'));
+    const xs = life(tracks()['rome-anello'], ctx('high'));
     const [murmur, day] = xs.map((x) => x.object);
     const at = (hour: number) => { const a = atmAtHour(hour); for (const x of xs) x.update!(10, a, cam); return [murmur.visible, day.visible]; };
     for (const h of [18.6, 19.0, 19.3]) if (!at(h)[0]) out.push(`no murmuration at ${h} h`);

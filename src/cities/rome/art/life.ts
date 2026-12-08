@@ -303,7 +303,7 @@ function instanced(shape: Float32Array, count: number, attrs: Record<string, [Fl
 
 export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const preset = ctx.preset;
-  if (!preset || preset.name === 'low' || preset.particles <= 0) return [];
+  if (!preset || preset.name === 'low' || preset.name === 'medium' || preset.particles <= 0) return []; // High and Ultra only (the lead's draw-call cut)
   const lay = lifeLayout(track, preset.particles);
 
   // --- the murmuration
