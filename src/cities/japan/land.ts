@@ -199,7 +199,7 @@ export function ground(x: number, z: number, h: number, ny: number, roadDist: nu
     o.veg *= 1 - gravel;
   }
   // rock on steep faces: the precinct's retaining wall and the hill's scarps
-  const rock = smoothstep(1 - ny, 0.25, 0.45);
+  const rock = smoothstep(0.25, 0.45, 1 - ny);
   if (rock > 0) {
     const tone: [number, number, number] = biome === 'precinct' || biome === 'garden' ? STONE : GRANITE;
     mixInto(o, tone, rock * (0.85 + n * 0.15));
