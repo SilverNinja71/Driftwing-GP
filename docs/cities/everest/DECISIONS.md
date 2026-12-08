@@ -104,7 +104,14 @@ another package or the integrator.
   emissive. Both double-sided. Shapes only on the canvas.
 - **The lid** is a world-aligned 6 m grid (4 m on High and Ultra) at natural height + 0.15 m, with the terrain's own
   material (a polygon offset against the rim), over every cell with a cut corner whose road metre is 3253-3662. The
-  portal's rock face is merged into it; the notch before the portal stays open as an ordinary road cut. The mouth's
+  notch before the portal stays open as an ordinary road cut.
+- **The portal's granite** (coordinator's polish): the spur's cliff above and beside the portal (s 3236-3294, 100 m
+  either way), the notch's walls and the face round the bore's opening are a faceted dark-granite skin in the
+  `stairs` zone (material A, three tones, snow on top facets), laid 0.3 m over the higher of the true ground and the
+  terrain mesh's own height for the preset's detail (worked out as `terrainMesh.ts` cuts its cells) and stood 1.2 m
+  out toward the approach, so the terrain's vertically stretched texture never shows. It replaces the terrain-shaded
+  portal face that was merged into the lid. 0 extra draws; about 3.3 k triangles, so the cave's pieces total about
+  24.9 k on Medium. The mouth's
   ice cliff is in the cave zone (`M_ICE`), 1 m out of the mountain at s 3660.
 - **Column 3** stands 22.5 m left (not 22): the road there is 14.9 m wide, and 22 m put it 7.95 m from the corridor.
 - **Hiding the outside** follows 6.7 to the letter. The vault is so wide that a camera on the road always sees one

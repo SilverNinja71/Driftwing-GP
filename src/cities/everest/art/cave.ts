@@ -382,21 +382,123 @@ function buildLid(track: Track, cell: number) {
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
     idx.push(a, c, b, b, c, d);
   }
-  // the portal face: the spur's rock round the bore's 22 x 10 m opening, up to the natural ground
-  const nF = 41; // finer than the shell's rings, so the face's top edge follows the ground
-  const inner = Array.from(shellRing(PORTAL, nF, new Float32Array(nF * 3), track, true));
-  roadFrame(PORTAL, f);
-  // the opening's feet drop a little into the floor
-  inner[1] -= 0.4; inner[inner.length - 2] -= 0.4;
-  const before = pos.length / 3;
-  const at = (u: number) => [f.x + f.rx * u, f.z + f.rz * u];
-  faceRound(inner, f, 30, (u) => { const [x, z] = at(u); return groundHeight(x, z) + 0.3 - f.y; }, () => -2, pos, idx, [-f.tx, 0, -f.tz]);
-  for (let k = before; k < pos.length / 3; k++) {
-    land.ground(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 0, 99, theme, g);
-    col.push(g.r, g.g, g.b);
-    knd.push(g.veg, 1, g.tone);
-  }
   return geo(pos, idx, col, { aKind: [knd, 3] });
+}
+
+// ---------------------------------------------------------------- the portal's rock (LANDMARKS 9.1)
+
+/** The terrain mesh's own height at (x, z) for a preset's terrain detail: the engine's carved chunks
+ *  are 128 m with 32 x detail cells (44 x detail where the land asks for fine ground), each cell split
+ *  along the diagonal whose ends are closest in height (src/world/terrainMesh.ts). */
+function terrainMeshHeight(track: Track, x: number, z: number, detail: number) {
+  const cx = Math.floor(x / 128) * 128, cz = Math.floor(z / 128) * 128;
+  const fine = track.def.land.fine(cx, cz, cx + 128, cz + 128);
+  const segs = Math.max(8, Math.round((fine ? 44 : 32) * detail));
+  const st = 128 / segs;
+  const gi = Math.min(segs - 1, Math.floor((x - cx) / st)), gj = Math.min(segs - 1, Math.floor((z - cz) / st));
+  const x0 = cx + gi * st, z0 = cz + gj * st;
+  const fx = (x - x0) / st, fz = (z - z0) / st;
+  const H = (a: number, b: number) => track.terrainHeight(a, b);
+  const ha = H(x0, z0), hb = H(x0 + st, z0), hd = H(x0, z0 + st), he = H(x0 + st, z0 + st);
+  if (Math.abs(ha - he) < Math.abs(hb - hd)) return fx > fz ? ha + (hb - ha) * fx + (he - hb) * fz : ha + (hd - ha) * fz + (he - hd) * fx;
+  return fx + fz < 1 ? ha + (hb - ha) * fx + (hd - ha) * fz : he + (hd - he) * (1 - fx) + (hb - he) * (1 - fz);
+}
+
+/** a smooth-ish deterministic wobble of a position, -1..1 */
+const wob = (x: number, y: number, z: number) => Math.sin(x * 1.37 + y * 0.71 + z * 0.29) * Math.cos(z * 1.13 - y * 0.47 + x * 0.31);
+
+const GRANITE = ['#4b4743', '#5a5550', '#3e3b38'];
+
+/** Split triangles into faceted parts of three granite tones (flat-shaded, non-indexed). */
+function graniteParts(k: Kit, pos: number[]) {
+  const by: number[][] = [[], [], []];
+  for (let t = 0; t < pos.length; t += 9) {
+    const c = Math.abs(Math.floor((pos[t] + pos[t + 3] + pos[t + 6]) * 0.37 + (pos[t + 1] + pos[t + 4]) * 0.53)) % 3;
+    for (let q = 0; q < 9; q++) by[c].push(pos[t + q]);
+  }
+  for (let c = 0; c < 3; c++) {
+    if (!by[c].length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(by[c], 3));
+    g.computeVertexNormals();
+    k.add(g, GRANITE[c], 'A', { snow: 0.8 });
+  }
+}
+
+/** The portal's dark granite: a faceted face round the bore's opening up to the natural ground, and
+ *  a faceted skin over the road cut's walls on the approach, laid just over the terrain mesh so its
+ *  stretched texture never shows. For the stairs zone (material A). */
+function portalRock(track: Track, detail: number) {
+  const k = new Kit('portalRock');
+  const f = roadFrame(PORTAL, newFrame());
+  // the face: the band round the opening, split twice into four and jittered out of the mountain
+  const nF = 41;
+  const inner = Array.from(shellRing(PORTAL, nF, new Float32Array(nF * 3), track, true));
+  inner[1] -= 0.4; inner[inner.length - 2] -= 0.4;
+  const fp: number[] = [], fi: number[] = [];
+  const at = (u: number) => [f.x + f.rx * u, f.z + f.rz * u];
+  faceRound(inner, f, 34, (u) => { const [x, z] = at(u); return groundHeight(x, z) + 0.4 - f.y; }, () => -2, fp, fi, [-f.tx, 0, -f.tz]);
+  let tris: number[] = [];
+  for (const i of fi) tris.push(fp[i * 3], fp[i * 3 + 1], fp[i * 3 + 2]);
+  for (let level = 0; level < 2; level++) {
+    const out: number[] = [];
+    for (let t = 0; t < tris.length; t += 9) {
+      const A = tris.slice(t, t + 3), B = tris.slice(t + 3, t + 6), C = tris.slice(t + 6, t + 9);
+      const m = (P: number[], Q: number[]) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2, (P[2] + Q[2]) / 2];
+      const ab = m(A, B), bc = m(B, C), ca = m(C, A);
+      out.push(...A, ...ab, ...ca, ...ab, ...B, ...bc, ...ca, ...bc, ...C, ...ab, ...bc, ...ca);
+    }
+    tris = out;
+  }
+  for (let q = 0; q < tris.length; q += 3) {
+    const x = tris[q], y = tris[q + 1], z = tris[q + 2];
+    // out of the mountain only, more away from the opening's rim
+    const away = Math.min(1, Math.max(0, (Math.hypot((x - f.x) * f.rx + (z - f.z) * f.rz, y - f.y - 5) - 13) / 6));
+    const d = (0.35 + 0.45 * wob(x, y, z)) * away + 0.15;
+    tris[q] -= f.tx * d; tris[q + 2] -= f.tz * d;
+    tris[q + 1] += 0.25 * wob(z, x, y) * away;
+  }
+  graniteParts(k, tris);
+  // the spur's cliff either side of the portal (s 3248-3254, 100 m each way), the notch's walls and
+  // the steep ground over the portal: a grid over road
+  // metres and metres across, each point jittered and lifted just over the higher of the true ground
+  // and the terrain mesh, kept where the cliff steps up; the notch round the bore is the face's
+  const ds = 2.25, du = 3, S0 = PORTAL - 18, S1 = PORTAL + 40, U0 = -100, U1 = 95;
+  const g = newFrame();
+  const cut: number[] = [];
+  const rows: { x: number; y: number; z: number; u: number; s: number }[][] = [];
+  for (let s = S0; s <= S1 + 0.01; s += ds) {
+    const row: { x: number; y: number; z: number; u: number; s: number }[] = [];
+    for (let u = U0; u <= U1 + 0.01; u += du) {
+      const ss = s + 0.7 * wob(s, u, 1.7), uu = u + 0.8 * wob(u, s, 0.3);
+      roadFrame(ss, g);
+      const x = g.x + g.rx * uu, z = g.z + g.rz * uu;
+      // over the mountain (past the portal) the lid's natural ground is the top
+      const top = ss >= PORTAL ? groundHeight(x, z) : -Infinity;
+      const y = Math.max(track.terrainHeight(x, z), terrainMeshHeight(track, x, z, detail), top) + 0.3 + 0.25 * wob(x, ss, z);
+      // stood 1.2 m out toward the approach, so the mesh's creases between its cells never poke through
+      // the skin's flatter triangles on the near-vertical cliff
+      row.push({ x: x - g.tx * 1.2, y, z: z - g.tz * 1.2, u: uu, s: ss });
+    }
+    rows.push(row);
+  }
+  for (let r = 0; r + 1 < rows.length; r++) {
+    for (let j = 0; j + 1 < rows[r].length; j++) {
+      const P = [rows[r][j], rows[r][j + 1], rows[r + 1][j], rows[r + 1][j + 1]];
+      const lo = Math.min(...P.map((p) => p.y)), hi = Math.max(...P.map((p) => p.y));
+      if (hi - lo < 2.5) continue; // only the cliff's step
+      if (P.some((p) => Math.abs(p.u) < 12.5 && p.s > PORTAL - 12)) continue; // the bore's opening: the face's
+      const tmp: number[] = [];
+      for (const p of P) tmp.push(p.x, p.y, p.z);
+      const ix: number[] = [];
+      // face the approach (out of the mountain) and up
+      tri(tmp, ix, 0, 2, 1, -f.tx, 0.5, -f.tz);
+      tri(tmp, ix, 1, 2, 3, -f.tx, 0.5, -f.tz);
+      for (const i of ix) cut.push(tmp[i * 3], tmp[i * 3 + 1], tmp[i * 3 + 2]);
+    }
+  }
+  graniteParts(k, cut);
+  return k;
 }
 
 // ---------------------------------------------------------------- formations and ice (6.6, 6.8)
@@ -807,6 +909,8 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const yaw = Math.atan2(-pf.rz, pf.rx); // the frame's +x along the road's right
   const frame = () => portalFrameKit().place(pf.x - pf.tx * 0.9, pf.y, pf.z - pf.tz * 0.9, yaw);
   zone('stairs').add(frame(), frame(), 'A');
+  const rockKit = portalRock(track, ctx.preset.terrainDetail);
+  zone('stairs').add(rockKit, rockKit, 'A');
   for (const side of [-1, 1]) {
     const ax = pf.x + pf.rx * side * 12.7 - pf.tx * 0.9, az = pf.z + pf.rz * side * 12.7 - pf.tz * 0.9;
     const bx = pf.x + pf.rx * side * 24 + pf.tx * 0.5, bz = pf.z + pf.rz * side * 24 + pf.tz * 0.5;
