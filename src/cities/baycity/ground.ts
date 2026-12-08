@@ -93,7 +93,9 @@ export function paintGround(x: number, z: number, h: number, ny: number, _roadDi
   switch (biome) {
     case 'headland': {
       // red chert outcrops on slopes over 0.5; grey greywacke streaks where the cliffs show
-      const k = smoothstep(0.45, 0.55, slope);
+      // (outcrops, not whole hillsides: patchy on the moderate slopes, solid only on the steep ones)
+      const patch = paintNoise.noise(x * 0.03 + 7.1, z * 0.03 - 5.3);
+      const k = smoothstep(0.45, 0.55, slope) * Math.max(smoothstep(0.25, 0.4, patch), smoothstep(0.8, 1.0, slope));
       mixInto(out, L.chert, k);
       out.veg *= 1 - k * 0.8;
       if (n > 0.3) rockCol = L.greywacke;
