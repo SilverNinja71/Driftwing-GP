@@ -391,3 +391,61 @@ P5a (camp: `kits/camp.ts`, `art/camp.ts`).
   so these s values are P7's picks; they are measured in the same run as Everest's.
 - **Changelog:** `CHANGELOG-ENTRY.md` drafted in Japan's voice; finished after M3.
 
+### Phase B (every package merged)
+
+- **Hiding the outside (6.7):** `buildAll` (`art/core.ts`) wraps every zone but `cave`, the flags and every instanced
+  kit but `stalactite` and `stalagmite` so its `update` sets `object.visible = !CAVE_VIEW.hideOutside` first. The cave
+  extra runs first in `art.ts`, so all read the same frame's value. No allocation per frame. Tested in the P7 block.
+- **`plans/m3.json`:** every row now has `autopilot: false` and `pause: true`. The base's pause holds the whole field
+  at the grid. With `s` the car is placed, then drives on for one or two frames before the pause lands (about
+  15-30 m), and it holds still from then on; the row shows the same place in `dist` and `dist-bare`. The Sky Gate
+  row is a fixed camera inside the cave's mouth (road s 3570, 2.5 m up) looking out through the arch at the car, the
+  gate and the summit (a chase camera at s 3700 sat inside the ledge's rock); the Roof Col row is a fixed camera 5 m
+  over the road at s 4160 looking down the col to the finish gantry (the chase camera sat low in the snow).
+- **The share and its cuts (12.1, 12.3).** Measured before the cuts, the Windhorse grid's share was 95 draws (cap
+  90) and the Base Camp grid on High 139 (cap 120). Where it came from (a per-object tally of the frame): the scatter
+  is 57 of the windhorse grid's 95 draws, one per kind per 160 m cell; on High and Ultra SSAO draws every opaque mesh
+  a second time, so each visible Everest draw costs two there. Cuts, in the owners' files:
+  - cuts 1 and 2 (`scenery.ts`, P6): in the pasture's far half (north of z -160, the scatter's cell line nearest the
+    middle of the pasture's z +200 to -560) no rhodo, and the juniper's weight goes to the tussock;
+  - one more in `scenery.ts`: in the far band (>= 150 m from the road) the stones are all snowrocks (the boulder's
+    weight moves to the snowrock), so each far cell draws one stone kind instead of two. Far-off boulders on these
+    slopes wear snow anyway;
+  - cut 6 on High (`art/core.ts`, P4): zones' LOD1 hidden past 1.5 km, as on Medium (`LOD_DIST.high.hide`).
+  - `CUTS` in `scenery.ts` switches the first two rules off for P6's ATMOSPHERE 3.3 count test, whose table predates
+    them (P6's test now compares with them off).
+- **M3 measure** (`plans/m3.json` on `dist` and `dist-bare`, same machine, software WebGL; the numbers are in
+  `shots/m3-measure.json`). Share = `dist` minus `dist-bare`.
+
+  | View | Whole frame | Everest's share | Cap | Japan's matching frame |
+  |---|---|---|---|---|
+  | Windhorse grid, Medium | 355 / 0.81 M | 77 / 132 k | 90 / 250 k | grid 363 / 1.00 M |
+  | Base Camp grid, Medium | 294 / 0.44 M | 59 / 79 k | 90 / 250 k | grid 363 / 1.00 M |
+  | Double Kicker | 176 / 0.52 M | 67 / 80 k | 90 / 250 k | garden 319 / 0.91 M |
+  | Sky Gate (fixed camera) | 137 / 0.36 M | 51 / 90 k | 90 / 250 k | glide 132 / 0.51 M |
+  | Cathedral S | 138 / 0.36 M | 52 / 83 k | 60 / 150 k | tunnel 151 / 0.67 M |
+  | Roof Col finish (fixed camera) | 106 / 0.32 M | 30 / 65 k | 90 / 250 k | finish 167 / 0.66 M |
+  | Yak Bends Drift, 15.2 h | 167 / 0.38 M | 73 / 103 k | 90 / 250 k | dusk 140 / 0.63 M |
+  | Starlight on the Stairs | 166 / 0.47 M | 74 / 88 k | 90 / 250 k | night 142 / 0.41 M |
+  | Base Camp grid, Low | 269 / 0.35 M | 43 / 43 k | 60 / 150 k | |
+  | Base Camp grid, High | 505 / 0.96 M | 119 / 188 k | 120 / 400 k | |
+  | Base Camp grid, Ultra | 517 / 1.13 M | 131 / 196 k | 150 / 550 k | |
+
+  Every share is within its cap (High by one draw). Two whole frames are more than 5 % over Japan's matching frame:
+  Yak Bends Drift (+19 % draws) and Starlight (+17 % draws, +15 % triangles), with shares of 73 and 74 (mostly the
+  scatter's cells and the icefall's seracs), reported to the lead. Japan's views are P7's picks (see phase A).
+- **Drive to racing** (one click on Drive until `racing`, autopilot, Medium, best of 3, software WebGL at about 1-2
+  fps, so it includes the 3 s countdown at that rate): Base Camp Dawn 44.9 s, Windhorse Ascent 54.1 s, Japan's Golden
+  Gates 43.5 s on the same machine. No browser here can show the 15 s target; Everest's base camp matches Japan and the
+  ascent is 1.25 times it (the sprint's longer build). `node scripts/playtest.mjs --quick` passes; `npm run build`'s
+  size checks pass.
+- **The 8 shots** (`shots/`, JPEG q80, 57-101 kB): `basecamp-dawn-grid`, `double-kicker`, `cathedral-s`,
+  `sky-gate-glide`, `roof-col-finish`, `yak-bends-drift`, `starlight-stairs`, `last-light-deadline`, from
+  `plans/p7.json`. The chase-camera shots let the autopilot drive ten frames from a few hundred metres before (so the
+  countdown's GO has gone); the Sky Gate, the Roof Col and Last Light use fixed cameras. Last Light looks west from
+  the col at 19.1 h: the sun sits on the cloud sea at the deadline.
+- **Seen in the shots, for their owners:** in Last Light a pale moon disc hangs about 25 deg up near the setting sun
+  and reads as a second sun (P3, `art/sky.ts` or the engine's moon; E2 is Tier 2). At night the player's car is still
+  a near-black shape on the Stairs after the lead's night-car fix (Everest's night lighting left as it is, as asked).
+
+

@@ -750,7 +750,7 @@ describe('P4 look core and sacred sites', async () => {
     expect(low.kept.length).toBeLessThan(w.kept.length);
     expect(core.LOD_DIST).toEqual({
       low: { lod1: 250, hide: 1000 }, medium: { lod1: 350, hide: 1500 },
-      high: { lod1: 500, hide: 2000 }, ultra: { lod1: 700, hide: 2500 },
+      high: { lod1: 500, hide: 1500 }, ultra: { lod1: 700, hide: 2500 },
     });
   });
 

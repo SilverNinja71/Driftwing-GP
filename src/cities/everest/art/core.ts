@@ -252,7 +252,7 @@ export function mergeParts(parts: Part[], mat: MatId = 'A'): THREE.BufferGeometr
 export const LOD_DIST: Record<QualityName, { lod1: number; hide: number }> = {
   low: { lod1: 250, hide: 1000 },
   medium: { lod1: 350, hide: 1500 },
-  high: { lod1: 500, hide: 2000 },
+  high: { lod1: 500, hide: 1500 },   // hide as Medium: CITY.md 12.3 cut 6, for the High grid's share (P7)
   ultra: { lod1: 700, hide: 2500 },
 };
 

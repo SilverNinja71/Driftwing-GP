@@ -1,7 +1,6 @@
 # Everest: changelog entry
 
-(Draft by P7. The lead merges the section below into CHANGELOG.md under the release's date; P7 finishes it
-after M3, when every package is merged and measured.)
+(By P7, at M3. The lead merges the section below into CHANGELOG.md under the release's date.)
 
 ### The second stop: Chomolungma
 - **The tour climbs to the roof of the world.** The second stop is base camp under Chomolungma, an invented
