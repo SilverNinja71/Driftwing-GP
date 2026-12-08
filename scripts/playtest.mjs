@@ -217,11 +217,14 @@ try {
   const pt = await page.evaluate(() => window.__pt);
   check('audio starts only after the click', !pt.audioBeforeInput, pt);
 
+  // 3 s of race time with the throttle down (counted in race time: a busy machine draws fewer
+  // frames in the same wall time)
+  const t0 = (await state(page)).time;
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(4000);
+  await page.waitForFunction((t) => window.__dw.race.time >= t + 3, t0, { timeout: 120000 });
   let s = await state(page);
   await page.screenshot({ path: path.join(out, '2-driving.png') });
-  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed) });
+  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed), raceS: +(s.time - t0).toFixed(1) });
   const fx = await page.evaluate(() => ({ markPieces: window.__dw.tyreFx.marks.mesh.geometry.drawRange.count / 6, mostPuffs: window.__fxMax }));
   check('the launch leaves skid marks and tyre smoke', fx.markPieces > 0 && fx.mostPuffs > 0, fx);
 
@@ -312,8 +315,9 @@ try {
   await page.screenshot({ path: path.join(out, '3b-photo.png') });
   check('F opens photo mode; the race stands still and the camera moves', ph0.mode === 'photo' && ph0.panel && ph1.time === ph0.time && ph1.yaw !== ph0.yaw && ph1.dist < ph0.dist,
     { mode: ph0.mode, panel: ph0.panel, time: [ph0.time, ph1.time], yaw: [ph0.yaw.toFixed(2), ph1.yaw.toFixed(2)], dist: [ph0.dist.toFixed(1), ph1.dist.toFixed(1)] });
-  const download = page.waitForEvent('download', { timeout: 120000 });
-  await page.click('.btn-save');
+  const download = page.waitForEvent('download', { timeout: 180000 });
+  // (a click waits for drawn frames, and photo mode draws heavy ones: on a busy machine over 30 s)
+  await page.click('.btn-save', { timeout: 180000 });
   const saved = await download;
   const photoFile = path.join(out, 'photo.png');
   await saved.saveAs(photoFile);
