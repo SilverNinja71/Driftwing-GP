@@ -14,6 +14,7 @@ import {
   extras, Halos, HALO_ON, HIT_HIDE, inGallery, lanes, laneCounts, PUFF, Puffs, STEAM_SLOTS, TUMBLE_COUNT, Tumbleweeds,
   tumbleweedGeometry, GLIDE_CLEAR,
 } from '../art/life';
+import { BOOT_HILL, CHURCH_YARD } from '../fixed/town';
 
 const tracks = new Map<string, Track>();
 const track = (id: string) => {
@@ -60,6 +61,19 @@ export const TESTS: [string, () => void][] = [
     }
   }],
 
+  ['no tumbleweed lane comes within 40 m of the church yard or Boot Hill (D34)', () => {
+    for (const id of [SPRINT, LOOP]) for (const l of lanes(id)) {
+      // the lane's swept area: its spawn line carried along dir for len, widened by the weave and a weed
+      for (let u = 0; u <= 1; u += 0.05) for (let v = 0; v <= 1; v += 0.05) {
+        const x = l.a[0] + (l.b[0] - l.a[0]) * u + l.dir[0] * l.len * v;
+        const z = l.a[1] + (l.b[1] - l.a[1]) * u + l.dir[1] * l.len * v;
+        const m = l.weave + 1;
+        const dx = Math.max(CHURCH_YARD.x0 - x, 0, x - CHURCH_YARD.x1), dz = Math.max(CHURCH_YARD.z0 - z, 0, z - CHURCH_YARD.z1);
+        expect(Math.hypot(dx, dz) - m, `${id} ${l.id} by the church yard`).toBeGreaterThan(40);
+        expect(Math.hypot(x - BOOT_HILL.x, z - BOOT_HILL.z) - BOOT_HILL.r - m, `${id} ${l.id} by Boot Hill`).toBeGreaterThan(40);
+      }
+    }
+  }],
   ['Medium is 3 draws at night, 2 by day; Low drops the halos and the devils', () => {
     const night = atmAt(22), day = atmAt(12);
     const cam = camAt(0, 124, 60, 0, 121, 0);
