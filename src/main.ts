@@ -1352,7 +1352,7 @@ class Game {
       this.camLook.set(p.x, p.y + 0.6, p.z);
       this.rig.place(this.camPos, this.camLook, 40);
     } else if (this.mode === 'title') {
-      this.rig.hero(this.clock, root.position, this.track, car.index, this.heroSide());
+      this.rig.hero(this.clock, root.position, this.track, car.index, this.heroSide(), this.titleMark());
     } else if (this.mode === 'results') {
       // the sheet stands at the left on a wide screen: the car is framed in the space on its right
       this.rig.shift = resultsBeside() ? -RESULTS_SHIFT : 0;
@@ -1368,6 +1368,11 @@ class Game {
   }
 
   /** The side of the player's car that's open on the grid: away from the car beside it. */
+  /** The city's far mountain, if it has one: the title shot keeps it clear of the logo. */
+  private titleMark() {
+    return cityOf(this.track.def.city).backdrop ?? null;
+  }
+
   private heroSide() {
     const t = this.track, i = t.idx(this.race.player.car.index), p = this.playerView.root.position;
     return (p.x - t.x[i]) * t.rx[i] + (p.z - t.z[i]) * t.rz[i] < -0.3 ? -1 : 1;
@@ -1708,7 +1713,7 @@ class Game {
     const t0 = performance.now();
     for (let k = 0; k < 16 && performance.now() - t0 < 1500; k++) {
       const a = performance.now();
-      this.rig.hero(this.clock + k * 0.04, this.playerView.root.position, this.track, this.race.player.car.index, this.heroSide());
+      this.rig.hero(this.clock + k * 0.04, this.playerView.root.position, this.track, this.race.player.car.index, this.heroSide(), this.titleMark());
       this.rig.camera.updateMatrixWorld();
       this.world.update(this.clock, this.rig.camera, this.focus);
       this.post.render(1 / 60);
@@ -1729,7 +1734,7 @@ class Game {
     const race = this.race;
     this.world.setTime(this.hourOverride ?? race.hour, race.weather, race.def.sweep);
     for (const v of this.views) v.sync(1, this.world.atm.lights);
-    this.rig.hero(0, this.playerView.root.position, this.track, race.player.car.index, this.heroSide());
+    this.rig.hero(0, this.playerView.root.position, this.track, race.player.car.index, this.heroSide(), this.titleMark());
     this.focus.copy(this.playerView.root.position);
     this.world.update(0, this.rig.camera, this.focus, true);
     this.post.update(this.world.atm);
