@@ -120,3 +120,35 @@ day and night.
 - A city whose scenery shapes differ in attributes (one with uv, one without) falls back to cells.
 - Amazon's `perTree` path can sit beside the batched one: a kit's `perTree` first, else batched where
   multi-draw exists, else cells.
+
+## Cells or batched trees: headless timing
+
+Japan, Medium, 160×90 pixels (where the cost per draw counts most), paused, best of 3 runs of 40
+frames, two passes in opposite orders, software GL (SwiftShader), one browser at a time:
+
+| ms per frame | cells | batched |
+|---|---|---|
+| Start grid | 246, 278, 281 | 291, 295 |
+| Mid-race | 177, 177, 201 | 178, 184 |
+
+Batched is not faster here: about 5% slower at the grid, even mid-race. In WebGL, three.js's
+multi-draw issues one draw per visible tree (its merged, instanced form is WebGPU-only), and ANGLE
+runs multi-draw as a loop on most backends. So the 8 batched calls can be thousands of driver
+draws, against the cells' ~110 instanced ones. Software GL is not a real GPU: see AB-REAL-GPU.md
+for the owner's check on a real one.
+
+**Decision (lead): cells are the default.** Batched draws only with `?scenery=batched` in the
+address (and multi-draw). Note that `renderer.info` (and so `measure.mjs` and
+`frame-breakdown.mjs`) counts a whole multi-draw as one call, however many draws it makes inside:
+the batched path's low call count hides its real cost.
+
+## Reference numbers for cities (cells, the default), Japan, Medium
+
+| Shot | Whole frame | Not cars | Trees (main view) |
+|---|---|---|---|
+| Start grid | 361 calls / 861k | 184 / 715k | 110 / 387k |
+| Mid-race (1500 m) | 158 / 583k | 128 / 558k | 53 / 209k |
+| Title | 193 / 438k | 96 / 349k | 33 / 78k |
+
+With `?scenery=batched` (same build, same run): grid 259 / 758k, mid-race 112 / 518k, title
+165 / 369k. In `frame-breakdown.mjs` a shot's `"scenery": "batched"` field adds the switch.

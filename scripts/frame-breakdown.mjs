@@ -1,7 +1,7 @@
 // Where a frame's draw calls and triangles go: the same shots as measure.mjs, plus a table per pass
 // (main view, sun shadow map, reflection bake, post effects) and per part of the scene.
 //   npm run build && node scripts/frame-breakdown.mjs --plan <plan.json> [--dist dist] [--out breakdown-output]
-// Shots use measure.mjs's fields. Each shot prints its totals and its table, and all are saved to
+// Shots use measure.mjs's fields, plus scenery?: 'cells' | 'batched' (the ?scenery= switch). Each shot prints its totals and its table, and all are saved to
 // <out>/breakdown.json. "cars" groups every car (player, rivals, ghost); the rest are named after
 // the scene's top-level groups (terrain, road, scenery, props...) and, one level down, their parts.
 import http from 'node:http';
@@ -40,7 +40,7 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('GL Driver') && !m.text().includes('ReadPixels')) errors.push(m.text()); });
     page.on('popup', () => errors.push('popup'));
-    const q = `?test&quality=${shot.quality}&maxdt=0.5&event=${shot.event}${shot.autopilot === false ? '' : '&autopilot=1'}`;
+    const q = `?test${shot.scenery ? '&scenery=' + shot.scenery : ''}&quality=${shot.quality}&maxdt=0.5&event=${shot.event}${shot.autopilot === false ? '' : '&autopilot=1'}`;
     await page.goto(origin + '/' + q);
     await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
     await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });

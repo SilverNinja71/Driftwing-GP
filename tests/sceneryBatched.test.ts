@@ -274,3 +274,14 @@ describe('batched scenery', () => {
     expect(v.indexOf('#include <batching_vertex>')).toBeLessThan(v.indexOf('vSway = aSway'));
   });
 });
+
+describe('scenery path from the address', () => {
+  it('draws cells unless ?scenery=batched asks for batches (and multi-draw exists)', async () => {
+    const { sceneryBatched } = await import('../src/world/scenery');
+    expect(sceneryBatched(true, '')).toBe(false);
+    expect(sceneryBatched(true, '?scenery=cells')).toBe(false);
+    expect(sceneryBatched(true, '?quality=high&scenery=batched')).toBe(true);
+    expect(sceneryBatched(false, '?scenery=batched')).toBe(false);
+    expect(sceneryBatched(false, '')).toBe(false);
+  });
+});

@@ -69,6 +69,9 @@ export interface CitySky {
   keys: KeyTint[];
   /** scales the fog density (humid cities > 1) */
   fogScale?: number;
+  /** road lamps' default colour (sRGB hex; default today's amber, about '#ffce95', the road
+   *  shader's linear lamp-pool colour vec3(1.0, 0.62, 0.3)). Read from Stage 2 (W23). */
+  lamp?: string;
 }
 
 /** The big water plane's look: its colour (sRGB hex) and the strength of its ripples (water normal
@@ -103,6 +106,18 @@ export interface SceneryKit {
   scale(kind: string, v: number, far: boolean): number;
   /** how far the base sits below the ground (m) */
   drop(kind: string, scale: number, slope: number, biome: string): number;
+  /** per-kind distance (m, on Medium; scaled by the preset's scenery distance / 650) at which a
+   *  near cell's trees of that kind turn simple, when nearer than the base's switch (default: the
+   *  base's switch for every kind) */
+  lodAt?: Record<string, number>;
+  /** shadow casters further than this (m) from the shadow's focus cast with their simple mesh
+   *  (default: every caster casts its detailed mesh) */
+  shadowLodBeyond?: number;
+  /** the kinds that cast shadows, a subset of `kinds` (default: every kind not in `shadowless`) */
+  casters?: string[];
+  /** draw the scenery tree by tree (src/world/sceneryTrees.ts): one detailed and one simple mesh per
+   *  kind, refilled each frame with the trees in view, each at its own LOD (default: cells) */
+  perTree?: boolean;
   /** the fewest items a route of this city places at full density (default 1000; a town of stone
    *  squares and canals plants fewer); tests/scenery.test.ts holds every route to it */
   minItems?: number;
@@ -191,6 +206,19 @@ export interface CityAudio {
   beds(route: RouteDef): { water: number; trees: number };
 }
 
+/** How the title screen frames the car when this city has the Drive event (CityDef.title).
+ *  Read from Stage 2 (W25). */
+export interface TitleShot {
+  /** the camera's side: +1 the road's right, -1 its left (default: the car's open side, as
+   *  main.ts's heroSide picks it) */
+  side?: 1 | -1;
+  /** how far above the car's root the camera aims (m, default 0.7: camera.ts's HERO_LOOK_UP) */
+  lookUp?: number;
+  /** use this shot only when the Drive event is on this route (default: on every route of
+   *  the city) */
+  route?: string;
+}
+
 export interface CityDef {
   id: string;
   /** 'Japan' (tour screens) */
@@ -199,6 +227,9 @@ export interface CityDef {
   place: string;
   /** the line under the logo on the title */
   tagline: string;
+  /** the title shot when the Drive event is in this city (default: the car's open side, 0.7 m).
+   *  Read from Stage 2 (W25). */
+  title?: TitleShot;
   land: Land;
   routes: Record<string, () => RouteDef>;
   routeOrder: string[];

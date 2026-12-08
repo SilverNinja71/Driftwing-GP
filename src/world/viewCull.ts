@@ -66,9 +66,11 @@ export function viewCull(meshes: THREE.Mesh[], runTris = 192): ViewCull {
           arr.set(c.master.subarray(run.start, run.start + run.count), n);
           n += run.count;
         }
-        c.index.clearUpdateRanges();
-        c.index.addUpdateRange(0, n);
-        c.index.needsUpdate = true;
+        // nothing in view: just draw nothing (a range of length 0 would upload the whole buffer)
+        if (n > 0) {
+          c.index.addUpdateRange(0, n);
+          c.index.needsUpdate = true;
+        }
         c.geo.setDrawRange(0, n);
       }
     },
