@@ -211,8 +211,183 @@ describe('P1 ground, routes and events', () => {
 });
 
 // ---------- P2: the cave and the Sky Gate ----------
-describe('P2 cave and Sky Gate', () => {
-  it.todo('pins the shell, the formations, the cave light and the reveal (CITY.md 6.9)');
+describe('P2 cave and Sky Gate', async () => {
+  // imported here, not at the top, so this block's hunk stays its own
+  const THREE = await import('three');
+  const T = await import('../../src/cities/everest/tunnel');
+  const { caveLight, caveWeights } = await import('../../src/cities/everest/art/light');
+  const { formationLayout, FORMATIONS } = await import('../../src/cities/everest/art/cave');
+  const { caveFixed, CAVE_KINDS } = await import('../../src/cities/everest/kits/cave');
+  const { CHECK_KINDS } = await import('../../src/cities/everest/kit');
+  const { ARCH, TUNNEL } = await import('../../src/cities/everest/places');
+  const { SKY_KEYS } = await import('../../src/cities/everest/sky');
+  const { groundHeight } = await import('../../src/cities/everest/terrain');
+  const { createAtmosphere, evaluate, cityKeys } = await import('../../src/render/tod');
+  const { TvPlanner, buildBlockers } = await import('../../src/game/tvCams');
+  const { cityArt } = await import('../../src/cities/art');
+  const track = T.caveTrack();
+  const roadAt = (s: number) => track.pointAt(Math.round(s / track.ds));
+
+  it('keeps every shell vertex 0.3 m over the carved ground and 1.5 m under the natural ground', () => {
+    const buf = new Float32Array(27 * 3);
+    let low = Infinity, high = Infinity, rings = 0;
+    for (let s = TUNNEL.portal; s <= TUNNEL.mouth; s += 4) {
+      for (const [n, bore] of [[11, true], [27, false]] as const) {
+        if (bore ? s > 3324 : s < 3324) continue;
+        T.shellRing(s, n, buf, track, bore);
+        rings++;
+        for (let i = 0; i < n; i++) {
+          const x = buf[i * 3], y = buf[i * 3 + 1], z = buf[i * 3 + 2];
+          low = Math.min(low, y - track.terrainHeight(x, z));
+          high = Math.min(high, groundHeight(x, z) - y);
+        }
+      }
+    }
+    expect(rings).toBeGreaterThan(100);
+    expect(low).toBeGreaterThanOrEqual(0.3 - 1e-3);
+    expect(high).toBeGreaterThanOrEqual(1.5 - 1e-3);
+  });
+
+  it('sizes the bore, the cathedral and the exit as CITY.md 6.4 says', () => {
+    expect(T.section(3300)).toBe('bore');
+    expect(T.section(3450)).toBe('cathedral');
+    expect(T.section(3640)).toBe('exit');
+    expect(T.shellHalfWidth(3290)).toBeCloseTo(11.2, 1);
+    expect(T.shellHeight(3290)).toBeCloseTo(10.2, 1);
+    for (let s = 3330; s < 3610; s += 10) {
+      expect(T.shellHalfWidth(s)).toBeGreaterThan(29);
+      expect(T.shellHalfWidth(s)).toBeLessThanOrEqual(44);
+      expect(T.shellHeight(s)).toBeGreaterThan(26);
+      expect(T.shellHeight(s)).toBeLessThan(48);
+    }
+    expect(T.shellHeight(TUNNEL.mouth)).toBeCloseTo(ARCH.height, 1);
+    expect(T.shellHalfWidth(3200)).toBe(0);
+  });
+
+  it('is inside the shell on the road from s 3260 to 3655, and outside beyond its ends', () => {
+    for (let s = 3260; s <= 3655; s += 5) {
+      const p = roadAt(s);
+      expect(T.caveDepth(p.x, p.y, p.z), `s ${s}`).toBeGreaterThan(0);
+    }
+    for (const s of [3220, 3700]) {
+      const p = roadAt(s);
+      expect(T.caveDepth(p.x, p.y + 2, p.z)).toBeLessThanOrEqual(0);
+    }
+    const p = roadAt(3450);
+    expect(T.caveDepth(p.x, p.y + 80, p.z)).toBeLessThanOrEqual(0); // over the lid
+  });
+
+  it('hangs the stalactites and stands the stalagmites and columns by the rules (CITY.md 6.6)', () => {
+    const lay = formationLayout(track, 'medium');
+    expect(lay.stalactites.length).toBeGreaterThanOrEqual(FORMATIONS.stalactites.medium * 0.9);
+    expect(lay.stalactites.length).toBeLessThanOrEqual(FORMATIONS.stalactites.medium);
+    const kick = track.gates[1].kickFrom * track.ds;
+    for (const t of lay.stalactites) {
+      const road = roadAt(t.s).y;
+      expect(t.y - t.length - road, `stalactite at s ${t.s.toFixed(0)}`).toBeGreaterThanOrEqual(t.s >= kick - 8 ? 10 : 6.5);
+      // the tip hangs inside the vault (caveDepth leaves out the vault's ±2.2 m bulges)
+      expect(T.caveDepth(t.x, t.y - t.length, t.z)).toBeGreaterThan(-2.2);
+    }
+    expect(lay.stalagmites.length).toBe(FORMATIONS.stalagmites.medium);
+    for (const g of lay.stalagmites) {
+      const i = Math.round(g.s / track.ds);
+      expect(Math.abs(g.u) - g.radius - (track.halfW[i] + track.shoulder)).toBeGreaterThanOrEqual(4);
+      expect(T.caveDepth(g.x, g.y + 0.5, g.z)).toBeGreaterThan(0);
+    }
+    for (const c of FORMATIONS.columns) {
+      const i = Math.round(c.s / track.ds);
+      expect(Math.abs(c.u) - 4 - (track.halfW[i] + track.shoulder)).toBeGreaterThanOrEqual(8);
+    }
+    expect(formationLayout(track, 'low').stalactites.length).toBeLessThanOrEqual(FORMATIONS.stalactites.low);
+  });
+
+  it('keeps every sprint TV camera between s 3254 and 3660 inside the shell', () => {
+    const planner = new TvPlanner(track, buildBlockers([], [], T.tunnelBands(track)));
+    planner.finish();
+    let inside = 0;
+    for (const sp of planner.spots) {
+      if (!sp) continue;
+      const s = sp.at * track.ds;
+      if (s < TUNNEL.portal || s > TUNNEL.mouth) continue;
+      expect(T.caveDepth(sp.x, sp.y, sp.z), `camera at s ${s}`).toBeGreaterThan(0);
+      inside++;
+    }
+    expect(inside).toBeGreaterThan(0);
+  });
+
+  it('holds the Sky Gate arch to check-world as a check-only arch', () => {
+    const [a] = caveFixed(track);
+    expect(a).toMatchObject({ kind: 'sky-gate-arch', x: ARCH.x, z: ARCH.z, y: ARCH.y, rot: ARCH.rot, arch: { half: 20, clear: 16, post: 3 } });
+    expect(CAVE_KINDS).toContain('sky-gate-arch');
+    expect(CHECK_KINDS.has('sky-gate-arch')).toBe(true);
+    expect(caveFixed(new Track(EV_ROUTES['everest-basecamp']()))).toEqual([]);
+  });
+
+  const keys = cityKeys(SKY_KEYS);
+  const COBALT = { t: 0, wet: 0, rain: 0, cloud: 0.15, fog: 0 };
+  const fresh = (hour: number) => { const a = createAtmosphere(); evaluate(a, hour, COBALT, 0, 0.15, keys); return a; };
+  const camAt = (s: number, up = 1.5) => {
+    const c = new THREE.PerspectiveCamera();
+    const p = roadAt(s);
+    c.position.set(p.x, p.y + up, p.z);
+    return c;
+  };
+  const same = (a: ReturnType<typeof createAtmosphere>, b: ReturnType<typeof createAtmosphere>) => JSON.stringify(a) === JSON.stringify(b);
+
+  it('is inert for cities without a light, and outside the cave (E3)', () => {
+    expect(cityArt('japan').light).toBeUndefined();
+    expect(cityArt('everest').light).toBe(caveLight);
+    for (const s of [0, 1500, 3100, 3240, 3800]) {
+      const a = fresh(15.8), b = fresh(15.8);
+      caveLight(a, camAt(s), track);
+      expect(same(a, b), `s ${s}`).toBe(true);
+    }
+    const a = fresh(15.8), b = fresh(15.8);
+    caveLight(a, camAt(500), new Track(EV_ROUTES['everest-basecamp']()));
+    expect(same(a, b)).toBe(true);
+  });
+
+  it('lights the cathedral: sun off, teal haze, brighter exposure', () => {
+    const a = fresh(15.8);
+    caveLight(a, camAt(3420), track);
+    expect(a.sunIntensity).toBeCloseTo(0, 5);
+    expect(a.fogDensity).toBeCloseTo(0.0055, 5);
+    expect(a.exposure).toBeCloseTo(1.12, 5);
+    expect(caveWeights(track, roadAt(3290).x, roadAt(3290).y + 1.5, roadAt(3290).z).bore).toBe(1);
+  });
+
+  it('keeps the reveal unfogged: the outside fog from s 3560 on, and the outside recorded at every s', () => {
+    for (const s of [3560, 3600, 3630, 3656]) {
+      for (const hour of [15.8, 18.6]) {
+        const a = fresh(hour), b = fresh(hour);
+        caveLight(a, camAt(s), track);
+        expect(a.fogColor.equals(b.fogColor), `fog colour at s ${s}`).toBe(true);
+        expect(a.fogDensity, `fog density at s ${s}`).toBe(b.fogDensity);
+      }
+    }
+    for (let s = 3200; s <= 3720; s += 5) {
+      const a = fresh(16), b = fresh(16);
+      caveLight(a, camAt(s), track);
+      const o = T.CAVE_VIEW.outside;
+      expect(o.valid).toBe(true);
+      expect([o.r, o.g, o.b, o.fogDensity, o.sunIntensity]).toEqual([b.fogColor.r, b.fogColor.g, b.fogColor.b, b.fogDensity, b.sunIntensity]);
+    }
+    expect(T.coneAlpha(0)).toBe(0);
+    expect(T.coneAlpha(20)).toBe(0);
+    expect(T.coneAlpha(80)).toBe(1);
+  });
+
+  it('sees an opening from the road, and neither from the far side of the Cathedral S', () => {
+    const o = T.openings();
+    const see = (s: number, u: number) => {
+      const p = track.pointAt(Math.round(s / track.ds), u);
+      return T.lineInside(p.x, p.y + 3, p.z, o.portal.x, o.portal.y, o.portal.z) || T.lineInside(p.x, p.y + 3, p.z, o.mouth.x, o.mouth.y, o.mouth.z);
+    };
+    // the vault is wide enough that the road always sees a door: the outside stays drawn there
+    for (let s = 3260; s <= 3655; s += 15) expect(see(s, 0), `s ${s}`).toBe(true);
+    expect(see(3500, -30)).toBe(false);
+    expect(see(3340, 30)).toBe(false);
+  });
 });
 
 // ---------- P3: massif, sky and weather ----------

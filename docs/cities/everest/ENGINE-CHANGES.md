@@ -26,7 +26,22 @@ for every other city (BUILD-BRIEF section 3; CITY.md 2.3).
 
 ## P2
 
-(No engine changes yet.)
+### E3: `CityArt.light` (a city's light for where the camera is)
+
+- **Files:** `src/cities/artTypes.ts` (one optional member, 4 lines), `src/game/world.ts` (9 lines added, 1 changed).
+- **What:** `CityArt.light?(atm, camera, track)`. `World` keeps the city art's `light` and a `fresh` flag that
+  `setTime` sets after evaluating the atmosphere. At the top of `update`, before the backdrop, the sky and the extras,
+  it calls `light` once if `fresh`, then clears the flag. So photo capture and the benchmark, which call `update`
+  without `setTime`, never apply it twice. Everest's `caveLight` (`art/light.ts`) uses it for the Blue Cathedral's
+  light (CITY.md 6.7).
+- **Why:** inside the cave the sun is switched off, the fog turns teal and the exposure and bloom rise; outside the
+  mouth they fade back as the eye adapts. The sky, the fog and the post effects all read `world.atm`, so the change
+  has to happen to `atm` before they do.
+- **Inert by default:** a city without `light` (Japan) takes exactly the old path: the flag is set and cleared and
+  nothing else runs; `atm` is untouched. The P2 test block checks that `cityArt('japan').light` is undefined and that
+  `caveLight` leaves a freshly evaluated `atm` bit-identical anywhere outside the cave.
+- **Fallback:** remove the `light` line from `src/cities/everest/art.ts`; the cave's emissive ice still carries it
+  (CITY.md 6.7, "Without E3").
 
 ## P3
 

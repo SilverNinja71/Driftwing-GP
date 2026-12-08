@@ -1,1 +1,11 @@
-[]
+[
+  { "name": "p2-portal-approach", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3200, "speed": 25, "pause": true, "frames": 10 },
+  { "name": "p2-cathedral-noon", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3470, "hour": 12.3, "pause": true, "frames": 10,
+    "cam": { "pos": [160, 276.1, -2700], "look": [168.7, 276.1, -2650.8], "fov": 60 } },
+  { "name": "p2-reveal-3560", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3560, "speed": 30, "pause": true, "frames": 10 },
+  { "name": "p2-reveal-3630", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3630, "speed": 30, "pause": true, "frames": 10 },
+  { "name": "p2-reveal-3656", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3656, "speed": 30, "pause": true, "frames": 10 },
+  { "name": "p2-reveal-lastlight-3630", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3630, "speed": 30, "pause": true, "frames": 10 },
+  { "name": "p2-far-rim", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3800, "hour": 18.4, "pause": true, "frames": 10,
+    "cam": { "pos": [200, 296, -3013], "look": [190.5, 296, -2963.9], "fov": 60 } }
+]

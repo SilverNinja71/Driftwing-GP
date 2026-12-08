@@ -30,7 +30,7 @@ export const FORMATIONS = {
   stalactites: { low: 250, medium: 600, high: 900, ultra: 1200 },
   stalagmites: { low: 60, medium: 120, high: 120, ultra: 160 },
   shafts: { low: 0, medium: 4, high: 4, ultra: 6 },
-  columns: [{ s: 3390, u: -24 }, { s: 3475, u: 24 }, { s: 3575, u: -22 }],
+  columns: [{ s: 3390, u: -24 }, { s: 3475, u: 24 }, { s: 3575, u: -22.5 }],
   falls: [{ s: 3440, side: 1 }, { s: 3530, side: -1 }],
   shaftAt: [3360, 3450, 3520, 3590, 3400, 3555],
 } as const;

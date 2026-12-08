@@ -238,14 +238,13 @@ export function shellRing(s: number, pts: number, out: Float32Array, track: Trac
   const sl = shellSlice(asBore ? Math.min(s, BORE_END - 1e-6) : Math.min(MOUTH, Math.max(PORTAL, s)), ringSlice);
   const f = roadFrame(s, ringF);
   const m = pts - 1;
-  const hint = Math.round(s / track.ds);
   for (let i = 0; i <= m; i++) {
     sectionPoint(s, sl, i, m, ringPt);
     const u = ringPt[0], v = ringPt[1];
     const x = f.x + f.rx * u, z = f.z + f.rz * u;
-    const carved = track.terrainHeight(x, z, hint);
+    const carved = track.terrainHeight(x, z); // as the terrain mesh finds it
     const nat = groundHeight(x, z);
-    const y = Math.min(Math.max(f.y - 0.4 + v, carved + 0.3), nat - 1.5);
+    const y = Math.min(Math.max(f.y - 0.4 + v, carved + 0.31), nat - 1.51); // a centimetre spare for float32
     out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
   }
   return out;

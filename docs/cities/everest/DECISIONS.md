@@ -48,7 +48,41 @@ another package or the integrator.
 
 ## P2
 
-(No decisions recorded yet.)
+- **The centreline.** `tunnel.ts` sweeps everything along the built sprint track (`Track`), copied for s 3200-3720.
+  The game hands its own track over (`setCaveTrack`); tests and tools build one on first use (about 0.2 s).
+- **The floor's clamp.** Each side of the shell is limited to the carved floor (`floorHalf(s)`, worked out from
+  `CARVE_ZONES` as `Track.computeCarve` does) minus a margin: 0.3 m in the bore, 4.5 m in the cathedral, easing to
+  1.2 m in the exit passage. The terrain mesh's cells (3.9 m on Medium, 5.8 m on Low, inside `land.fine`) smear the
+  trench's vertical walls inward by up to a cell; the margin keeps the vault's foot clear of that rock. So the
+  cathedral's half-width peaks at 43.5 m, not 47 + 2.2. Between s 3610 and 3620 E5 narrows the floor from 48 to
+  18 m, so the vault funnels into the exit passage there rather than over 50 m.
+- **The exit passage** blends its centre toward the arch's (2 m west of the road) as well as its size, so its last
+  ring meets the arch. The floor's clamp keeps its west side 1.2 m inside the trench (opening -15.6..+17 m).
+- **The clamp test** keeps vertices 0.31 m over the carved ground and 1.51 m under the natural ground (a centimetre
+  spare for float32 positions); the carved height is the engine's own `terrainHeight(x, z)`.
+- **Draws on Medium:** shell 2 (rock with the rope lights merged in; ice), lid 1 + its shadow, shafts 1, glow 1
+  (cone, spill and the kicker under-glow strip in one mesh, the cone faded by `coneAlpha`), cave zone 1 (arch,
+  mouth cliff, columns, falls, stalactites and stalagmites merged: I chose merging over instancing, which saves two
+  draws; the stalactite and stalagmite instanced kinds stay unused). Triangles on Medium about 21.8 k (shell 4.8 k,
+  lid 2 k, zone 14.9 k). The portal frame (108 triangles) goes into P5's stairs zone; its two flag strings into the
+  city's flags.
+- **The cathedral's ice** is its own `MeshStandardMaterial` (vertex colours, the strata canvas as emissive map at
+  1.15), not `M_ICE`, which has no map; the bore is wet rock at roughness 0.4 with the rope lights as a per-vertex
+  emissive. Both double-sided. Shapes only on the canvas.
+- **The lid** is a world-aligned 6 m grid (4 m on High and Ultra) at natural height + 0.15 m, with the terrain's own
+  material (a polygon offset against the rim), over every cell with a cut corner whose road metre is 3253-3662. The
+  portal's rock face is merged into it; the notch before the portal stays open as an ordinary road cut. The mouth's
+  ice cliff is in the cave zone (`M_ICE`), 1 m out of the mountain at s 3660.
+- **Column 3** stands 22.5 m left (not 22): the road there is 14.9 m wide, and 22 m put it 7.95 m from the corridor.
+- **Hiding the outside** follows 6.7 to the letter. The vault is so wide that a camera on the road always sees one
+  doorway (the test pins it), so on the road nothing is hidden; it acts only for cameras off to the side of the S
+  (replays, photo mode). F4 would still be needed for the cave-view draw saving.
+- **Light weights:** `kLight` is also gated by being inside the shell (or on the road within 6 m of the mouth), so a
+  photo camera over the lid gets the outside's light. In the bore the fog is `#10181c` and the hemisphere 0.25.
+  `EV.uCaveGlow = kLight` in the cathedral, 0 in the bore. `fogSun` blends with `fogColor`.
+- **Asks of others.** P4 (`art/core.ts`): zones other than `cave` and the flags' mesh should set
+  `visible = !CAVE_VIEW.hideOutside` in their update (6.7). P3: read `CAVE_VIEW.outside` for the massif, plume and deck.
+  P6 already keeps scatter off the cave floor. My worktree merged `work/everest-p1` (for `buildAll` in `art.ts`).
 
 ## P3
 
