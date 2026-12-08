@@ -79,7 +79,9 @@ const FRAG = /* glsl */ `
   vec3 col = uHzCol * (0.93 + 0.1 * smoothstep(0.0, 2.2, above));
   float cell = floor(vHzB * 25.0);
   float h = hzHash(cell);
-  float on = step(0.62, h) * (1.0 - smoothstep(0.0, 0.25, above)) * step(-0.02, above);
+  // each light its own height above the waterline, so they read as a scattered shore, not a comb
+  float tall = 0.06 + 0.19 * hzHash(cell + 41.0);
+  float on = step(0.62, h) * (1.0 - smoothstep(0.0, tall, above)) * step(-0.02, above);
   col += uHzLight * on * (0.7 + 0.3 * sin(uHzTime * 3.0 + 6.28 * hzHash(cell + 17.0)));
   diffuseColor.rgb = col;
 }`;

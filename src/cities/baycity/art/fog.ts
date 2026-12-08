@@ -27,8 +27,9 @@ export const DECK = {
 } as const;
 /** The bank's outline across the strait (z), soft over 60 m at both sides. */
 const BAND = FOG.band;
-/** The fade near the camera (m): 0 within the first, 1 beyond the second. */
-export const NEAR_FADE = [20, 80] as const;
+/** The fade near the camera (m): 0 within the first, 1 beyond the second (CITY.md 10.3 gives 20-80;
+ *  from the deck, 10-20 m over the bank, 80 left the fog under the car see-through). */
+export const NEAR_FADE = [20, 50] as const;
 /** The sheets' fade near the camera (m). */
 export const SHEET_FADE = [30, 80] as const;
 /** The wind the fog rides (m/s, toward 105 degrees). */
@@ -124,7 +125,7 @@ float fgMask(vec2 xz, float edge) {
 float fgMaskN(vec2 xz, float edge, vec2 drift) {
   vec2 q = xz - drift * 0.5;
   float e = fgNoise(q * 0.0042 + vec2(3.1, 7.7)), e2 = fgNoise(q * 0.012 + 11.0);
-  float m = (1.0 - smoothstep(edge - ${FOG.edgeSoft.toFixed(1)}, edge + ${FOG.edgeSoft.toFixed(1)}, xz.x + 200.0 * e + 70.0 * e2));
+  float m = (1.0 - smoothstep(edge - ${FOG.edgeSoft.toFixed(1)}, edge + ${FOG.edgeSoft.toFixed(1)}, xz.x + 130.0 * e + 50.0 * e2));
   float z0 = ${BAND.z0.toFixed(1)} + 60.0 * e2, z1 = ${BAND.z1.toFixed(1)} - 25.0 - 110.0 * e - 40.0 * e2;
   return m * smoothstep(z0 - ${BAND.soft.toFixed(1)}, z0, xz.y) * (1.0 - smoothstep(z1 - 90.0, z1, xz.y))
        * fgMask(xz, edge);
@@ -196,22 +197,23 @@ const DECK_FRAG = /* glsl */ `
   float wall = 1.0 - smoothstep(0.0, 0.6, bm);
   float wisp = fgNoise(vec2(xz.x + xz.y, y * 2.5) * 0.035 - uFgDrift.x * 0.03) * 0.6 + fgNoise(vec2(xz.x - xz.y, y) * 0.011 + 5.0) * 0.4;
   breakup *= mix(1.0, smoothstep(0.2, 0.75, wisp) * (0.45 + 0.55 * smoothstep(-4.0, 20.0, y)), wall);
-  float a = smoothstep(0.0, 0.4, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (0.55 + 0.45 * n) * breakup
+  float a = smoothstep(0.0, 0.4, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (vFgLayer < 0.5 ? 0.85 + 0.15 * n : 0.55 + 0.45 * n) * breakup
           * (1.0 - smoothstep(y - 12.0, y - 2.0, g))
           * smoothstep(${NEAR_FADE[0].toFixed(1)}, ${NEAR_FADE[1].toFixed(1)}, d) * layerA;
   if (a < 0.004) discard;
   // shading: the billows' slopes against the low sun, crowns lit and hollows in shade
-  vec3 nrm = normalize(vec3(-(rx - r0) * 9.0, 1.0, -(rz - r0) * 9.0));
+  vec3 nrm = normalize(vec3(-(rx - r0) * 14.0, 1.0, -(rz - r0) * 14.0));
   vec3 sun = normalize(uFgSun);
   float sunUp = smoothstep(-0.04, 0.12, sun.y);
   float slope = clamp(0.5 + 3.0 * (dot(nrm, sun) - sun.y * nrm.y), 0.0, 1.0);
   float hi = smoothstep(uFgBank.y - 14.0, uFgBank.y, y);
-  float lt = hi * (mix(0.6, 0.25 + 0.85 * slope, sunUp) + 0.7 * (r0 - 0.45)) + 0.1 * vFgLayer;
+  float lt = hi * (mix(0.6, 0.15 + 0.95 * slope, sunUp) + 0.9 * (r0 - 0.45)) + 0.1 * vFgLayer;
   if (!gl_FrontFacing) lt = 0.18 + 0.12 * hi;   // seen from below
   vec3 col = mix(uFgShade, uFgLit, clamp(lt, 0.0, 1.0));
   // looking toward a low sun the fog glows with its light
   vec3 vd = normalize(vFgWp - cameraPosition);
-  col = mix(col, uFgHaze, 0.45 * sunUp * pow(max(dot(vd, sun), 0.0), 5.0));
+  // looking toward a low sun the billows' sunward slopes glow with its light, their hollows stay in shade
+  col = mix(col, uFgHaze, 0.3 * sunUp * pow(max(dot(vd, sun), 0.0), 5.0) * (0.4 + slope));
   // the deck's lamps on the top
   col += uFgGlow * exp(-abs(xz.x - (${DECK_GLOW.x.toFixed(1)})) / ${DECK_GLOW.fall.toFixed(1)}) * smoothstep(uFgBank.y - 8.0, uFgBank.y, y) * (0.4 + 0.6 * step(1.5, vFgLayer));
   diffuseColor = vec4(col, a);
