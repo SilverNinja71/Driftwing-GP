@@ -103,7 +103,7 @@ export function clockPier(k: Kit, lod: 0 | 1, glow: Glow | null) {
     }
     k.paint(C.stone, STONE); sb(k, X, Y + 43.2, Z, 12.9, 0.8, 12.9);
   }
-  k.paint(C.campanile, STONE); sb(k, X, Y + 44, Z, 13.2, 7.5, 13.2); // the clock stage, 47.2 to 54.7
+  k.paint(C.stone, STONE); sb(k, X, Y + 44, Z, 13.2, 7.5, 13.2); // the clock stage, 47.2 to 54.7
   // four clock faces: an iron rim, a cream dial (emissive at night), bar marks and two hands; no numerals
   const n = lod ? 10 : 24;
   for (const yaw of QUARTER) {
@@ -217,10 +217,18 @@ export function turntable(k: Kit, lod: 0 | 1) {
   }
   const cy = Y + 0.35;
   k.paint(C.plain, GREEN); sb(k, X, cy + 0.45, Z, 2.3, 0.9, 8.3);
-  k.paint(C.tram, CREAM); sb(k, X, cy + 1.35, Z, 2.2, 2.0, 4.0);
+  k.paint(C.plain, CREAM); sb(k, X, cy + 1.35, Z, 2.2, 2.0, 4.0);
   k.paint(C.plain, GREEN); sb(k, X, cy + 3.325, Z, 2.6, 0.25, 8.6);
   if (lod === 0) {
     k.paint(C.plain, CREAM); sb(k, X, cy + 3.575, Z, 1.4, 0.35, 6.6);
+    // the saloon's windows: three dark panes a side, a green belt under them
+    k.paint(C.plain, GLASS, [0.6, 0], 1);
+    for (const sx of [-1, 1]) for (const dz of [-1.25, 0, 1.25]) {
+      const px = X + sx * 1.102, y0 = cy + 2.2, y1 = cy + 3.05, z0 = Z + dz - 0.5, z1 = Z + dz + 0.5;
+      if (sx > 0) k.quad([px, y0, z1], [px, y0, z0], [px, y1, z0], [px, y1, z1]);
+      else k.quad([px, y0, z0], [px, y0, z1], [px, y1, z1], [px, y1, z0]);
+    }
+    k.paint(C.plain, GREEN); sb(k, X, cy + 1.95, Z, 2.24, 0.18, 4.04);
     for (const s of [-1, 1]) {
       k.paint(C.bench, TIMBER); sb(k, X, cy + 1.35, Z + s * 3.1, 2.2, 0.5, 2.1);
       k.paint(C.plain, GREEN);
@@ -281,7 +289,12 @@ export function slipBridge(k: Kit, lod: 0 | 1, track: Track | null, glow: Glow |
         k.paint(C.plain, '#8a1a12'); sb(k, bx, y + 1.2, z + side * SLIP.boom, 0.3, 0.3, 0.3);
         if (glow) glow.halo(bx, y + 1.35, z + side * SLIP.boom, 1.4, AIR_RED);
       }
-      k.paint(C.boom, '#e8e4dc'); sb(k, bx, y + 1.5, z - s * SLIP.boom, 0.18, SLIP.armLen, 0.18);
+      // the arm in red and white bands (L1: one pale bar)
+      const seg = lod ? 1 : 10, len = SLIP.armLen / seg;
+      for (let j = 0; j < seg; j++) {
+        k.paint(C.plain, lod ? '#e8e4dc' : j % 2 ? '#f4f1ea' : '#d23a2c');
+        sb(k, bx, y + 1.5 + j * len, z - s * SLIP.boom, 0.18, len, 0.18);
+      }
     }
   }
   // the operator houses: brick 6 x 5.4 x 6, a white window band, hipped slate roof, top 9.0
