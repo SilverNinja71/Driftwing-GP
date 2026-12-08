@@ -181,6 +181,36 @@ describe('an autopilot race at Lake Kagami', () => {
   }
 });
 
+// a car that crashes or falls in late in a glide comes back after the landing, not back before the
+// gate: early in the shortcut it still steps back to the road before the lip
+describe('respawning in a wing shortcut', () => {
+  for (const [id, eventId] of [['japan-gates', 'japan-golden-gates'], ['japan-lake', 'japan-mirror-dawn']]) {
+    it(`${id}: the first half steps back before the gate, the second half lands just after the landing`, () => {
+      const t = tracks[id];
+      expect(t.gates.length).toBeGreaterThan(0);
+      for (const g of t.gates) {
+        const race = new Race(EVENT_BY_ID[eventId], t);
+        const r = race.addRacer('player', 'You', CAR_BY_ID[playerCar(CARS.map((c) => c.id), 'albatross', EVENT_BY_ID[eventId].classes).id], defaultCarSetup(), '#fff', null, 0);
+        const span = t.forward(g.launch, g.land);
+        const at = (i: number) => { r.lastIndex = t.idx(i); race.respawn(r); return r.lastIndex; };
+        // just past the lip, and a little short of the middle: back on the road before the gate
+        for (const i of [g.launch + 3 + 5, g.launch + 3 + Math.floor(span / 2) - 2]) {
+          const back = at(i);
+          expect(t.inShortcut(back), `${id} from ${i}`).toBe(false);
+          expect(t.delta(back, g.launch), `${id} from ${i}: before the lip`).toBeGreaterThan(0);
+        }
+        // past the middle, at the landing and just after it: the first road sample after the shortcut
+        for (const i of [g.launch + 3 + Math.ceil(span / 2) + 2, g.land + 3, g.land + 3 + 6]) {
+          expect(at(i), `${id} from ${i}`).toBe(t.idx(g.land + 7));
+          expect(t.inShortcut(r.lastIndex)).toBe(false);
+        }
+        // well clear of the shortcut, a respawn is the usual few samples back
+        expect(at(g.land + 40)).toBe(t.idx(g.land + 37));
+      }
+    });
+  }
+});
+
 describe('Diamond Takane', () => {
   it('sets the sun on the summit, seen from the start line, at the deadline', () => {
     const t = new Track(ROUTES['japan-lake']());

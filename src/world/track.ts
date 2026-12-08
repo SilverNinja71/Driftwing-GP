@@ -568,12 +568,17 @@ export class Track {
 
   /** Is sample i inside a glide shortcut (no checkpoints allowed there)? */
   inShortcut(i: number) {
+    return this.shortcutAt(i) !== null;
+  }
+
+  /** The wing gate whose shortcut (its lip less 6 samples to its landing plus 6) holds sample i. */
+  shortcutAt(i: number): WingGate | null {
     for (const g of this.gates) {
       const from = g.launch - 6, to = g.land + 6;
-      if (this.closed && to < from) { if (i >= from || i <= to) return true; }
-      else if (i >= from && i <= to) return true;
+      if (this.closed && to < from) { if (i >= from || i <= to) return g; }
+      else if (i >= from && i <= to) return g;
     }
-    return false;
+    return null;
   }
 
   private computeCheckpoints() {

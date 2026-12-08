@@ -524,9 +524,18 @@ export class Race {
   respawn(r: Racer) {
     const t = this.track;
     let i = t.idx(r.lastIndex - 3);
-    // never respawn inside a glide shortcut
-    let guard = 0;
-    while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
+    // never inside a glide shortcut: in its first half back on the road before the gate, past its
+    // middle (late in a glide, or just landed) on the first sample after the landing, so a car that
+    // comes down late doesn't lose the whole detour the glide skipped
+    const g = t.shortcutAt(i);
+    if (g) {
+      const span = t.forward(g.launch, g.land), past = t.delta(g.launch, i);
+      if (past > span / 2) i = t.idx(g.land + 7);
+      else {
+        let guard = 0;
+        while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
+      }
+    }
     const speed = clamp(r.car.speed * 0.5, 12, 30);
     r.car.placeOnRoad(i, 0, r.finished ? 0 : speed);
     r.lastIndex = i;
