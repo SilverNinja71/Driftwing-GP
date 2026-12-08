@@ -1,0 +1,105 @@
+
+=== Lantern Hill Circuit (lantern) circuit, 358 control points
+  [current pipeline: window 24 m, max grade 0.13]
+  lantern      circuit race  3108 m | min radius  17.9 m (at 2158 m), line  11.1 m | max grade 13.0 % (at 2866 m) | y 5..88, up 83 down 83 | width 11.5..17.5 m | crossings 0 | AI-profile time 78.6 s, avg 142 km/h | corners <30 m: 8
+    crests R<400 m: 2114 m R392 (take-off 223 km/h, AI 80); 2482 m R381 (take-off 220 km/h, AI 59)
+    tight corners (<30 m): 2144 m R17.9, 2158 m R17.9, 2270 m R18.0, 2280 m R17.9, 2288 m R17.9, 2402 m R17.9, 2416 m R17.9, 2472 m R20.1
+  [proposed: window 9 m, max grade 0.2]
+  lantern      circuit race  3108 m | min radius  17.9 m (at 2158 m), line  11.1 m | max grade 20.0 % (at 2638 m) | y 5..88, up 83 down 83 | width 11.5..17.5 m | crossings 0 | AI-profile time 78.6 s, avg 142 km/h | corners <30 m: 8
+    crests R<400 m: 2088 m R372 (take-off 218 km/h, AI 113); 2118 m R264 (take-off 183 km/h, AI 73); 2188 m R388 (take-off 222 km/h, AI 71); 2486 m R163 (take-off 144 km/h, AI 62); 2576 m R66 (take-off 91 km/h, AI 134); 2686 m R90 (take-off 107 km/h, AI 187); 2798 m R183 (take-off 153 km/h, AI 126)
+    tight corners (<30 m): 2144 m R17.9, 2158 m R17.9, 2270 m R18.0, 2280 m R17.9, 2288 m R17.9, 2402 m R17.9, 2416 m R17.9, 2472 m R20.1
+    stretches steeper than 15%: start at 2490 m, 2580 m, 2696 m
+    gates: none
+    bridge samples (y - ground > 7): 330-352 m (22 m), 488-504 m (16 m)
+    marks: waterfront 0 m (40, 5.0, -605); marinaCorner 640 m (-600, 5.0, -605); lagoonRise 766 m (-680, 5.1, -525); lagoonSweep 971 m (-680, 21.3, -321); ridge 1348 m (-440, 50.8, -80); hydrangea 2088 m (300, 88.3, -80); cableDrop 2486 m (300, 56.4, -217); plaza 2814 m (300, 8.9, -545)
+    length 3108 m, race 3108 m, start (40, 5.0, -605), finish (40, 5.0, -605), raceEnd 3106 m, n 1554
+    closest other stretches (plan gap vs corridor need): none within need + 12 m
+    road vs ground off bridges: max fill 5.4 m at 2164 m (350, 84.2, -110), max cut 6.1 m at 1026 m (-674, 26.2, -265)
+    Headland Gully: road corridor (+4 m) clear of the cut
+    the Hollow: road corridor (+4 m) clear of the cut
+
+=== Fogline Run (fogline) sprint, 361 control points
+  [current pipeline: window 24 m, max grade 0.13]
+  fogline      sprint  race  3690 m | min radius  43.3 m (at 312 m), line  38.2 m | max grade 13.0 % (at 2924 m) | y 5..114, up 5 down 115 | width 12.0..15.1 m | crossings 0 | AI-profile time 80.2 s, avg 166 km/h | corners <30 m: 0
+    crests R<400 m: 2580 m R249 (take-off 178 km/h, AI 133); 2736 m R258 (take-off 181 km/h, AI 205); 2890 m R226 (take-off 169 km/h, AI 257)
+    tight corners (<30 m): 
+  [proposed: window 9 m, max grade 0.2]
+  fogline      sprint  race  3690 m | min radius  43.3 m (at 312 m), line  38.2 m | max grade 13.3 % (at 2904 m) | y 5..114, up 5 down 115 | width 12.0..15.1 m | crossings 0 | AI-profile time 80.2 s, avg 166 km/h | corners <30 m: 0
+    crests R<400 m: 8 m R310 (take-off 198 km/h, AI 196); 2580 m R111 (take-off 119 km/h, AI 133); 2740 m R175 (take-off 149 km/h, AI 206); 2890 m R121 (take-off 124 km/h, AI 257)
+    tight corners (<30 m): 
+    gates: span 227 m, apex 10.4 m, dy -19.1 m, lip at 112 m (-1192, 108, -1935), land at 444 m (-1419, 89, -1940), leaves by the left; span 227 m, apex 7.3 m, dy -4.1 m, lip at 2212 m (-1438, 52, -505), land at 2544 m (-1211, 47, -500), leaves by the left
+    bridge samples (y - ground > 7): 894-1898 m (1004 m), 3306-3322 m (16 m), 3458-3480 m (22 m)
+    marks: headland 0 m (-1080, 114.5, -1940); gully 126 m (-1206, 105.8, -1940); bridgeBend 555 m (-1529, 79.7, -1940); bridge 857 m (-1640, 52.4, -1700); bridgeEnd 1897 m (-1640, 52.1, -660); anchorageCorner 1947 m (-1640, 50.4, -610); hollow 2226 m (-1424, 50.3, -500); landing2 2519 m (-1235, 47.8, -500); steps 2559 m (-1195, 46.9, -500); waterfront 3056 m (-712, 5.0, -605)
+    length 3756 m, race 3690 m, start (-1116, 112.4, -1940), finish (-42, 5.0, -605), raceEnd 3756 m, n 2029
+    closest other stretches (plan gap vs corridor need): none within need + 12 m
+    road vs ground off bridges: max fill 6.8 m at 1898 m (-1640, 52.1, -660), max cut 6.7 m at 602 m (-1576, 75.6, -1930)
+    Headland Gully: road corridor (+4 m) reaches cut weight 0.20 at 284 m (-1311, 99.2, -2033)
+    the Hollow: road corridor (+4 m) reaches cut weight 0.00 at 2406 m (-1300, 49.2, -417)
+
+--- race: lantern proposed pipeline, puffin: player 94.1 s P1, top 185 km/h, impacts>3 m/s 0
+    order: You 94.1, Dario DNF 3068, Mags DNF 3062, Celeste DNF 3040, Nyx DNF 3036, Rook DNF 3024
+    events: {"wingFull":1,"position":5,"skill":43,"impact":4,"chainLost":1,"checkpoint":10,"driftZone":4,"chainBanked":7,"finish":1}
+    jumps (player, off the gates): 2576 m: 1.11 s, 36 m, 1.5 m high; 2686 m: 1.33 s, 50 m, 2.2 m high
+
+--- race: lantern proposed pipeline, albatross: player 82.0 s P1, top 267 km/h, impacts>3 m/s 5
+    order: You 82.0, Mags DNF 2940, Dario DNF 2812, Nyx DNF 2712, Rook DNF 2694, Celeste DNF 2600
+    events: {"wingFull":1,"position":4,"skill":33,"impact":9,"chainLost":4,"checkpoint":10,"chainBanked":6,"driftZone":4,"finish":1}
+     impact 12.1 m/s @49.5s s=2190 v=56 lat=8.2 air=false
+     impact 12.6 m/s @56.2s s=2318 v=55 lat=-8.3 air=false
+     impact 3.0 m/s @63.1s s=2454 v=57 lat=9.2 air=false
+     impact 9.5 m/s @65.3s s=2502 v=71 lat=-7.5 air=false
+     impact 6.5 m/s @77.4s s=2914 v=103 lat=7.8 air=false
+    jumps (player, off the gates): 2576 m: 1.47 s, 56 m, 2.7 m high; 2648 m: 0.33 s, 12 m, 0.4 m high; 2686 m: 1.49 s, 64 m, 2.8 m high; 2764 m: 0.28 s, 12 m, 0.3 m high; 2796 m: 0.55 s, 20 m, 0.4 m high
+
+--- race: lantern current pipeline, puffin: player 94.3 s P1, top 184 km/h, impacts>3 m/s 0
+    order: You 94.3, Mags DNF 3088, Celeste DNF 3082, Dario DNF 3080, Nyx DNF 3078, Rook DNF 3050
+    events: {"wingFull":1,"position":6,"skill":64,"impact":4,"chainBanked":9,"checkpoint":10,"driftZone":4,"finish":1}
+    jumps (player, off the gates): none
+
+--- race: lantern current pipeline, albatross: player 81.0 s P1, top 267 km/h, impacts>3 m/s 3
+    order: You 81.0, Mags DNF 2914, Dario DNF 2792, Rook DNF 2666, Celeste DNF 2550, Nyx DNF 2522
+    events: {"wingFull":1,"position":4,"skill":29,"impact":10,"chainLost":4,"checkpoint":10,"chainBanked":6,"driftZone":4,"finish":1}
+     impact 12.1 m/s @49.5s s=2190 v=56 lat=8.3 air=false
+     impact 12.7 m/s @56.2s s=2318 v=54 lat=-8.2 air=false
+     impact 8.6 m/s @65.4s s=2504 v=75 lat=-7.6 air=false
+    jumps (player, off the gates): none
+
+--- race: fogline proposed pipeline, puffin: player 85.5 s P1, top 198 km/h, impacts>3 m/s 0
+    order: You 85.5, Rook DNF 3202, Celeste DNF 2850, Nyx DNF 2810, Mags DNF 2800, Dario DNF 2774
+    events: {"wingFull":1,"gate":4,"position":3,"skill":15,"impact":2,"chainLost":1,"glideStart":2,"glideEnd":2,"checkpoint":11,"driftZone":4,"chainBanked":10,"finish":1}
+     glideStart@6.0s s=110 y=107.7 v=116
+     glideEnd@12.9s s=438 y=89.1 v=116 {"type":"glideEnd","clean":true,"rescued":false}
+     glideStart@54.2s s=2210 y=51.4 v=121
+     glideEnd@60.9s s=2538 y=47.4 v=121 {"type":"glideEnd","clean":true,"rescued":false}
+    jumps (player, off the gates): 2580 m: 0.59 s, 22 m, 0.5 m high; 2744 m: 0.25 s, 10 m, 0.3 m high; 2890 m: 0.92 s, 44 m, 1.1 m high
+
+--- race: fogline proposed pipeline, albatross: player 71.5 s P1, top 287 km/h, impacts>3 m/s 0
+    order: You 71.5, Mags DNF 2810, Dario DNF 2420, Nyx DNF 2396, Rook DNF 2376, Celeste DNF 2342
+    events: {"wingFull":1,"gate":4,"position":6,"skill":14,"impact":3,"chainLost":1,"glideStart":2,"glideEnd":2,"checkpoint":11,"driftZone":4,"chainBanked":6,"finish":1}
+     glideStart@5.0s s=110 y=107.7 v=123
+     glideEnd@11.5s s=436 y=89.2 v=123 {"type":"glideEnd","clean":true,"rescued":false}
+     glideStart@45.4s s=2210 y=51.4 v=122
+     glideEnd@52.0s s=2538 y=47.4 v=122 {"type":"glideEnd","clean":true,"rescued":false}
+    jumps (player, off the gates): 2580 m: 0.77 s, 30 m, 0.8 m high; 2736 m: 0.75 s, 40 m, 0.7 m high; 2872 m: 1.39 s, 82 m, 1.5 m high
+
+--- race: fogline current pipeline, puffin: player 84.5 s P1, top 198 km/h, impacts>3 m/s 0
+    order: You 84.5, Rook DNF 3206, Celeste DNF 2798, Nyx DNF 2768, Dario DNF 2756, Mags DNF 2718
+    events: {"wingFull":1,"gate":4,"position":3,"skill":14,"impact":2,"chainLost":1,"glideStart":2,"glideEnd":2,"checkpoint":11,"driftZone":4,"chainBanked":10,"finish":1}
+     glideStart@6.1s s=110 y=107.8 v=116
+     glideEnd@13.0s s=438 y=89.0 v=116 {"type":"glideEnd","clean":true,"rescued":false}
+     glideStart@54.3s s=2210 y=51.4 v=121
+     glideEnd@60.9s s=2538 y=47.4 v=121 {"type":"glideEnd","clean":true,"rescued":false}
+    jumps (player, off the gates): 2890 m: 0.56 s, 28 m, 0.4 m high
+
+--- race: fogline current pipeline, albatross: player 71.0 s P1, top 287 km/h, impacts>3 m/s 0
+    order: You 71.0, Mags DNF 2768, Dario DNF 2420, Nyx DNF 2372, Rook DNF 2364, Celeste DNF 2346
+    events: {"wingFull":1,"gate":4,"position":6,"skill":13,"impact":3,"chainLost":1,"glideStart":2,"glideEnd":2,"checkpoint":11,"driftZone":4,"chainBanked":6,"finish":1}
+     glideStart@5.1s s=110 y=107.8 v=123
+     glideEnd@11.6s s=438 y=89.1 v=123 {"type":"glideEnd","clean":true,"rescued":false}
+     glideStart@45.5s s=2210 y=51.4 v=122
+     glideEnd@52.1s s=2538 y=47.4 v=122 {"type":"glideEnd","clean":true,"rescued":false}
+    jumps (player, off the gates): 2732 m: 0.77 s, 44 m, 0.6 m high; 2882 m: 1.17 s, 72 m, 1.3 m high
+(node:29545) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+done

@@ -1,0 +1,6 @@
+Fogline ring 0: nearest road s 370 at 55.7 m (bottom 10.9 above it); least clearance over the road beneath it: no road beneath
+Fogline ring 1: nearest road s 2470 at 56.0 m (bottom 3.7 above it); least clearance over the road beneath it: no road beneath
+Fogline ring 2: nearest road s 2924 at 1.0 m (bottom 4.6 above it); least clearance over the road beneath it: 3.6 m at s 2916
+Lantern ring 0: nearest road s 1743 at 56.2 m (bottom 1.8 above it); least clearance over the road beneath it: no road beneath
+Lantern ring 1: nearest road s 234 at 1.0 m (bottom 4.9 above it); least clearance over the road beneath it: 4.9 m at s 226
+Lantern ring 2: nearest road s 2715 at 1.0 m (bottom 4.5 above it); least clearance over the road beneath it: 2.9 m at s 2707

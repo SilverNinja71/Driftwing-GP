@@ -1,0 +1,9 @@
+cut 0 R<40 grade<-0.04 pre 40 | albatross pilot 2.33/lap (at 2295, 2425, 2609, 2295, 2423, 2603, 2295, 2423, 2295, 2423, 2295, 2423, 2295, 2423), each rival 2.23/lap; pilot 2 laps 169.7 s; bends 49, reservoir 21, drop 6, plaza 5
+cut 0 R<40 grade<-0.04 pre 40 | gannet    pilot 0.00/lap, each rival 0.83/lap; pilot 2 laps 179.3 s; reservoir 13, bends 6, plaza 4, drop 2
+   marked 
+cut 2 R<40 grade<-0.04 pre 40 | albatross pilot 0.00/lap, each rival 0.80/lap; pilot 2 laps 169.5 s; reservoir 18, plaza 6
+cut 2 R<40 grade<-0.04 pre 40 | gannet    pilot 0.83/lap (at 3011, 3011, 3011, 3011, 3011), each rival 0.73/lap; pilot 2 laps 179.0 s; reservoir 15, plaza 12
+   marked 344 m: 2189-2285, 2317-2415, 2447-2591
+cut 2 R<70 grade<-0.04 pre 40 | albatross pilot 0.00/lap, each rival 0.43/lap; pilot 2 laps 168.6 s; reservoir 13
+cut 2 R<70 grade<-0.04 pre 40 | gannet    pilot 1.00/lap (at 3011, 3011, 3013, 3017, 3015, 3017), each rival 0.53/lap; pilot 2 laps 178.5 s; plaza 13, reservoir 9
+   marked 566 m: 1514-1620, 2183-2291, 2313-2421, 2441-2593, 2885-2967
