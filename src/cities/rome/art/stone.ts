@@ -423,6 +423,23 @@ varying float vRsCell; varying vec2 vRsRM; varying float vRsGlow;`)
   vec4 rsT = textureGrad(map, rsA, dFdx(rsUv) * 0.25, dFdy(rsUv) * 0.25);
   diffuseColor.rgb *= rsT.rgb;
   rsWin = 1.0 - rsT.a;
+  if (abs(rsC - ${CELLS.window}.0) < 0.5) {
+    // window bays: the pane is drawn here, not read from the atlas, so it stays calm at any
+    // distance: dark glass by day; at night about half the windows glow warm round a soft lamp
+    // spot with a curtain edge (lit or dark per bay, by a hash of the bay and its position)
+    vec2 rsF = fract(rsUv);
+    vec2 rsW = max(fwidth(rsUv) * 1.2, vec2(0.004));
+    float rsPane = smoothstep(0.3125 - rsW.x, 0.3125 + rsW.x, rsF.x) * (1.0 - smoothstep(0.6875 - rsW.x, 0.6875 + rsW.x, rsF.x))
+      * smoothstep(0.195 - rsW.y, 0.195 + rsW.y, rsF.y) * (1.0 - smoothstep(0.805 - rsW.y, 0.805 + rsW.y, rsF.y));
+    rsPane *= 1.0 - max(1.0 - smoothstep(0.008, 0.008 + rsW.x * 2.0, abs(rsF.x - 0.5)), 1.0 - smoothstep(0.008, 0.008 + rsW.y * 2.0, abs(rsF.y - 0.52)));
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.036, 0.04), rsPane);
+    float rsH = fract(sin(dot(vec3(floor(rsUv), floor(vRsGlow * 7.0 + 0.5)), vec3(12.9898, 78.233, 0.7191))) * 43758.5453);
+    float rsH2 = fract(rsH * 7.31 + 0.17);
+    float rsSide = rsH2 > 0.5 ? rsF.x : 1.0 - rsF.x;
+    float rsCurtain = 1.0 - 0.75 * (1.0 - smoothstep(0.36, 0.42 + rsW.x, rsSide));
+    float rsSpot = 1.0 - smoothstep(0.05, 0.32, distance(rsF, vec2(0.42 + 0.16 * rsH2, 0.42)));
+    rsWin = rsPane * step(rsH, 0.5) * rsCurtain * (0.45 + 0.55 * rsSpot);
+  }
   if (vRsRM.x < 0.12) {
     float rsSp = sin(rsUv.x * 6.0 + uTime * 1.7) * sin(rsUv.y * 5.0 - uTime * 1.3) + 0.5 * sin(rsUv.x * 13.0 - uTime * 2.9) * sin(rsUv.y * 11.0 + uTime * 2.2);
     diffuseColor.rgb *= 1.0 + 0.12 * rsSp;

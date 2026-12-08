@@ -101,3 +101,8 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     1.75 / 1.76 µs (1.35x / 1.36x Japan; target 1.5x). The fixes: the river and ridge distances no
     longer allocate, and the ground paint reuses the water distance and the vertex's height for its
     biome instead of working the height out again. No height changed.
+15. **The lead's M3 review.** Window panes are drawn in the shader (dark glass, half of them lit warm
+    at night with a lamp spot and a curtain edge) instead of read from the atlas; the lit/dark hash
+    rounds its inputs, since an interpolated per-instance seed wobbled per pixel and made the panes
+    sparkle like static. The quay's cut banks are grass with ivy, pines on the steeper banks; the
+    arena's piazza is rings of 7 m slabs in two travertine tones, readable from the glide.

@@ -126,7 +126,8 @@ varying float vPzCell; varying vec4 vPzInst;`)
     // the pane, drawn here (not from the atlas) so it stays calm at any distance: dark glass by
     // day; at night 45 % of the windows (by the instance's seed and the bay) glow warm, brighter
     // round a soft lamp spot, with a curtain edge on one side. Edges are anti-aliased.
-    float pzH = fract(sin(dot(vec3(floor(pzUv), vPzInst.a), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    // (the seed is rounded: an interpolated varying wobbles per pixel, and the hash would sparkle)
+    float pzH = fract(sin(dot(vec3(floor(pzUv), floor(vPzInst.a + 0.5)), vec3(12.9898, 78.233, 0.7191))) * 43758.5453);
     float pzH2 = fract(pzH * 7.31 + 0.17);
     vec2 pzF = fract(pzUv);
     vec2 pzW = max(fwidth(pzUv) * 1.2, vec2(0.004));
