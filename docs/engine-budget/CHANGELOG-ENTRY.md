@@ -1,9 +1,10 @@
-### Engine: a lighter frame, same picture
+### Engine: a lighter frame, the same picture up close
 
-- Trees, shrubs and rocks are drawn as a few batched meshes where the browser supports multi-draw
-  (WEBGL_multi_draw), with each tree culled against the view: on Medium, Japan's scenery takes 8
-  draw calls at the start instead of 110. Every tree keeps its shape, colour and level of detail;
-  where multi-draw is missing, the old per-cell meshes draw as before.
+- Trees, shrubs and rocks are drawn tree by tree in every city: each kind is one instanced mesh
+  holding just the trees in view, each tree at its own level of detail, refilled half the kinds per
+  frame. On Medium, Japan's trees take 16 draws at the start instead of 110, and 205k triangles
+  instead of 387k. `?scenery=cells` (the old way) or `?scenery=batched` (multi-draw batches) in the
+  address draws them another way, to compare; the frame-rate box names the way in use.
 - The terrain leaves out the pieces off screen and draws far pieces coarser only where the
   difference stays under half a pixel; the ground next to the road, gorge walls and shorelines
   keep their full detail.
