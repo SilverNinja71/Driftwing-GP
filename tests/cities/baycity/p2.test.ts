@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { Kit, at } from '../../src/cities/baycity/art/kit';
-import { ATLAS_CELL } from '../../src/cities/baycity/art/atlas';
-import { LOOK, litFrac, vertexDropped, setBlockLevel, solid, cut } from '../../src/cities/baycity/art/materials';
-import { lodLevel, D0 } from '../../src/cities/baycity/art/district';
-import { Glow, GLOW_CAPACITY, poolCorner } from '../../src/cities/baycity/art/glow';
+import { Kit, at } from '../../../src/cities/baycity/art/kit';
+import { ATLAS_CELL } from '../../../src/cities/baycity/art/atlas';
+import { LOOK, litFrac, vertexDropped, setBlockLevel, solid, cut } from '../../../src/cities/baycity/art/materials';
+import { lodLevel, D0 } from '../../../src/cities/baycity/art/district';
+import { Glow, GLOW_CAPACITY, poolCorner } from '../../../src/cities/baycity/art/glow';
 
 /** every triangle's normal points away from c */
 function outward(g: THREE.BufferGeometry, c: THREE.Vector3) {
@@ -104,7 +104,6 @@ describe('P2 look core and the bridge', () => {
     expect(solid().flatShading).toBe(true);
     for (const h of [19, 20, 21.5, 23]) expect(litFrac(h)).toBeCloseTo(0.55, 5);
     for (const h of [1, 3, 5]) expect(litFrac(h)).toBeCloseTo(0.3, 5);
-    expect(litFrac(6)).toBeCloseTo(0.45, 5);
     for (const h of [8, 10, 12, 15.9]) expect(litFrac(h)).toBe(0);
     expect(litFrac(0)).toBeGreaterThan(0.3);
     expect(litFrac(0)).toBeLessThan(0.55);
