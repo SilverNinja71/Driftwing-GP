@@ -2,6 +2,20 @@
 
 What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
 
+## 8 December 2026
+
+### Flights and boosts at Lake Kagami
+- **Golden Gates opens with a flight.** Festival planks on Lantern Street throw you into the air about 220 m after the green light (the lantern strings stop short of the flight), with a glowing ring on the flight and two more over the Koi Garden's pond. On Mirror Lake a ring hangs over the mouth of Heron Inlet.
+- **The whole field starts Golden Gates with boost.** The five rivals start with the bar you start with, so they boost early on too: Thousand Gates has few corners tight enough to drift outside the Koi Garden, and their bars used to stay empty.
+- **In the first three career races the rivals take a wing gate together.** The rivals that wait for a slow first try used to queue at the Koi Garden's gate, only one of them flying, so your own glide passed the rest and they finished far behind. Now the whole bunch flies, and the race for the podium stays close to the line.
+- **Tess names each gate as you come up to it**: the shrine terrace on Thousand Gates, Heron Inlet on Mirror Lake. Golden Gates' card and her start line no longer tell you to drift to charge the wing: drifting fills your boost, and the gates are free.
+- **More crowds**: spectators cheer at Thousand Gates' great gate and hump bridge, and at Mirror Lake's north shore inns and hump bridge.
+- **Medal times for the time trials** on Thousand Gates and Mirror Lake, measured with the flights: Gold is 1:03.00 on Thousand Gates and 2:14.50 on Mirror Lake.
+- **Thousand Lanterns' rivals are paced for its road**, the flights included, like every race from the fourth.
+
+### Fixes
+- The time trial's ghost car is lit like the other cars at dusk and at night.
+
 ## 7 December 2026
 
 ### Flying and boosting
@@ -42,7 +56,7 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ### The Solmara Coast is retired
 - The coast's five routes (Corniche Alta, Porto Lume, Gull Point, Greywater Pines and Halvard Pass) and its 18 events have left the game.
-- **Your money, cars, upgrades and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
+- **Your cars and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
 
 ### Fixes
 - Cars are easier to see at night: their paint keeps its shine after dark instead of turning almost black.
