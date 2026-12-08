@@ -1846,6 +1846,8 @@ class Game {
     this.world.road.startLights(replay ? this.replayT : this.mode === 'title' || this.showroom ? -10 : race.state === 'countdown' ? -race.countdown : race.time);
     this.world.update(this.worldClock, this.rig.camera, this.focus, this.forceBake);
     for (const v of this.views) updateCarEnv(v.root, this.world.scene, this.showroom);
+    // the time trial's ghost (its own see-through copies of the car's materials) too
+    if (this.ghost) updateCarEnv(this.ghost.vis.root, this.world.scene, this.showroom);
     this.forceBake = false;
     this.updateEffects();
     const live = this.mode === 'race' || this.mode === 'results';
