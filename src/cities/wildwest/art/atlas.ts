@@ -352,6 +352,8 @@ export interface WwMaterials {
 
 let shared: Omit<WwMaterials, 'release'> | null = null;
 let users = 0;
+/** How many wwMaterials() calls are not yet released (the selftest reads it). */
+export const wwMaterialUsers = () => users;
 
 /** The city's two materials (and the cut-out's shadow material), shared by every zone. */
 export function wwMaterials(_preset: QualityPreset): WwMaterials {
@@ -382,9 +384,16 @@ export function wwMaterials(_preset: QualityPreset): WwMaterials {
       if (released) return;
       released = true;
       if (--users > 0 || shared !== s) return;
-      // free the GPU copies; the objects stay valid and upload again if used later
-      s.arch.dispose(); s.cutout.dispose(); s.cutoutDepth.dispose();
-      texture?.dispose();
+      // The last user is gone. main.ts disposes the old World before it builds the next, so wait a
+      // tick: if the next world takes the materials again, they and the atlas stay (no repaint);
+      // if not, free the GPU copies and drop the 8 MB of atlas bytes and the three materials.
+      setTimeout(() => {
+        if (users !== 0 || shared !== s) return;
+        s.arch.dispose(); s.cutout.dispose(); s.cutoutDepth.dispose();
+        texture?.dispose();
+        shared = null;
+        texture = null;
+      }, 0);
     },
   };
 }

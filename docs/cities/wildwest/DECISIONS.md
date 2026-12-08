@@ -8,6 +8,7 @@ Each package records its own choices in `decisions/<package>.md`; this file list
 - PE's four engine fields (E1, E2, E3, E6′) approved as optional fields, one commit each (`ENGINE-CHANGES.md`).
 - Danger stretches stay walled for now (they wait for the lead's wall-gap/fall engine change and G3's fall trigger and respawn rule, at the gameplay merge). They are marked in `src/cities/wildwest/routes.ts` as `DANGER_SPANS`: the leap's wall gaps (sprint s 2,062–2,108 and 2,406–2,492) and the gully gate's (loop s 936–969 and 1,207–1,261).
 - Tier 1 first, Tier 1b second, Tier 2 only if everything else is done.
+- The shared atlas materials outlive their last `release()` by one tick (M3 review C5): main.ts disposes the old World before it builds the next, so a route change takes them straight back with no repaint; if nothing has taken them when the `setTimeout(0)` fires, the three materials and the atlas texture are disposed and dropped (the 8 MB of bytes go with them).
 
 ## Integrator decisions
 - Packages ran as parallel agents in their own worktrees; wave 2 (P3–P8) branched from a staging merge of P1's early contracts, PE and P2.

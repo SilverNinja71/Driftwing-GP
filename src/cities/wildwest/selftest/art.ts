@@ -5,7 +5,7 @@ import { expect } from 'vitest';
 import type { ExtrasContext } from '../../artTypes';
 import type { Atmosphere } from '../../../render/tod';
 import { PRESETS, PRESET_ORDER } from '../../../render/quality';
-import { ATLAS_H, ATLAS_W, CELL_IDS, CELLS, atlasBuilds, atlasTexture, cellPixels, cellRect, patchShader, wwMaterials } from '../art/atlas';
+import { ATLAS_H, ATLAS_W, CELL_IDS, CELLS, atlasBuilds, atlasTexture, cellPixels, cellRect, patchShader, wwMaterialUsers, wwMaterials } from '../art/atlas';
 import { Model } from '../art/model';
 import { box } from '../art/geo';
 import { HYSTERESIS, NEAR, SHADOW_LAYER, zone, type ZoneSpec } from '../art/zone';
@@ -218,6 +218,24 @@ export function checkDeferZones() {
   expect(x.object.children.length).toBe(0);
 }
 
+/** The last release() keeps the materials for a tick (the next world takes them again, no repaint),
+ *  then drops them and the atlas. */
+export async function checkRelease() {
+  // (plain identity checks: vitest's toBe on these objects deep-compares 8 MB of atlas for its message)
+  const a = wwMaterials(PRESETS.medium);
+  const others = wwMaterialUsers() - 1;
+  a.release();
+  const b = wwMaterials(PRESETS.medium);
+  check(b.arch === a.arch, 'taken again within the tick: the same materials');
+  b.release();
+  await new Promise((r) => setTimeout(r, 10));
+  const c = wwMaterials(PRESETS.medium);
+  // only when nothing else held them (another area's zone left built) are they rebuilt
+  if (others === 0) check(c.arch !== a.arch && c.arch.map !== a.arch.map, 'a tick after the last release: new materials and atlas');
+  else check(c.arch === a.arch, 'still held elsewhere: the same materials');
+  c.release();
+}
+
 /** The shape tests/cities/wildwest.test.ts runs (CITY.md §15.1). */
 export const TESTS: [string, () => void | Promise<void>][] = [
   ['atlas cells', checkCells],
@@ -228,4 +246,5 @@ export const TESTS: [string, () => void | Promise<void>][] = [
   ['shadow copies on the scenery shadow layer', checkShadowLayer],
   ['deferred builds run after the first frame, and cancel', checkDefer],
   ['deferred zones build into one extra', checkDeferZones],
+  ['the last release frees the materials and atlas a tick later', checkRelease],
 ];
