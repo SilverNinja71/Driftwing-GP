@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { Kit, at } from '../../../src/cities/baycity/art/kit';
-import { ATLAS_CELL } from '../../../src/cities/baycity/art/atlas';
+import { ATLAS_CELL, paintCells, TIER1_CELLS, scheduleAtlas, type Paint2D } from '../../../src/cities/baycity/art/atlas';
 import { LOOK, litFrac, vertexDropped, setBlockLevel, solid, cut } from '../../../src/cities/baycity/art/materials';
 import { lodLevel, D0 } from '../../../src/cities/baycity/art/district';
 import { Glow, GLOW_CAPACITY, poolCorner, glowFor, GLOW_BLINK } from '../../../src/cities/baycity/art/glow';
@@ -256,5 +256,33 @@ describe('P2 look core and the bridge', () => {
       expect(g.a[blinks[0] * 4 + 1]).toBeGreaterThan(TOP);
     }
     void glowFor;
+  });
+
+  it('the atlas: every Tier 1 cell painted on a stub canvas, with no text calls', () => {
+    const calls: string[][] = [];
+    let cell = -1;
+    const stub = () => new Proxy({ fillStyle: '', strokeStyle: '', lineWidth: 1 } as Record<string, unknown>, {
+      get(t, k: string) {
+        if (k in t) return t[k];
+        return (...a: number[]) => {
+          if (k === 'translate') cell = Math.round(a[1] / 256) * 8 + Math.round(a[0] / 256);
+          if (cell >= 0) (calls[cell] ??= []).push(k);
+        };
+      },
+      set(t, k: string, v) { t[k] = v; return true; },
+    }) as unknown as Paint2D;
+    const g = stub(), m = stub();
+    paintCells(g, m);
+    const all = calls.flat();
+    expect(all.some((k) => /text/i.test(k))).toBe(false);
+    for (const c of TIER1_CELLS.filter((c) => c !== ATLAS_CELL.plain)) {
+      // more than the clip, the mask clear and a flat fill
+      expect((calls[c] ?? []).filter((k) => /fill|stroke/.test(k)).length, `cell ${c}`).toBeGreaterThan(3);
+    }
+    expect(Object.values(ATLAS_CELL).every((c) => c >= 0 && c < 64)).toBe(true);
+    // no document in Node: scheduling paints nothing and never calls back
+    let got = false;
+    scheduleAtlas(() => { got = true; });
+    expect(got).toBe(false);
   });
 });
