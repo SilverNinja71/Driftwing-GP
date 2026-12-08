@@ -1,5 +1,5 @@
-// Life and light (CITY.md §11.6, §11.8, §11.10; ATMOSPHERE 8.1, 8.2, 8.4, 9.1): three extras,
-// one draw each on Medium.
+// Life and light (CITY.md §11.5-11.10; ATMOSPHERE 7.3, 8.1, 8.2, 8.4-8.6, 9.1): six extras, one draw
+// each on Medium (at most 5 in any view, +1 mist at dawn on the loop).
 //
 //   wildwest-tumbleweeds  one InstancedMesh (6 / 12 / 24 / 32 by preset, 160 triangles each) rolling with
 //                         the wind in LAYOUT 4.7's lanes; the only per-frame buffer work in this file is
@@ -13,6 +13,14 @@
 //                         Puffs within 10 m of a glide line, above it, are culled (the glide is never fogged).
 //   wildwest-halos        one additive instanced draw, a quad per cityLights(track) entry, sized and flickered
 //                         per §8.5; hidden while atm.lights < 0.05 (nothing by day) and not built on Low.
+//   wildwest-motes        (Tier 1b) one premultiplied Points draw: the gorge's cotton, sun motes, moths at the
+//                         nearest lit lamps, embers, the water tower's drips and the tumbleweeds' twig bits.
+//   wildwest-birds        (Tier 1b) one instanced draw of 8-triangle birds flown and flapped in the vertex
+//                         shader: vultures on three thermals, two ravens, the gorge's swallows (bats: Tier 2).
+//   wildwest-mist         (Tier 1b, loop only) six soft sheets in Rattlesnake Gully and over Boot Hill while
+//                         the dawn haze lasts.
+//   The motes and the birds are culled in their shaders out of every glide lane and ramp flight zone
+//   (keepOuts()); per frame they and the mist change only uniforms.
 //
 // Every texture is a DataTexture computed here (no canvas), so the whole file builds in Node tests.
 import * as THREE from 'three';
@@ -25,6 +33,8 @@ import { PLACE } from '../places';
 import { PORTALS } from '../routes';
 import { mailState } from './rail';
 import { hash3, vnoise } from './geo';
+import { GORGE, GULLY } from '../terrain';
+import { rampFlightZones } from '../../../world/placements';
 
 // ---------------------------------------------------------------- shared
 
@@ -892,6 +902,702 @@ export class Halos {
   }
 }
 
+// ---------------------------------------------------------------- keep-outs: the flight zones (Tier 1b)
+
+/** Most keep-out capsules a route can have (shader array size). */
+export const KEEP_MAX = 16;
+/** A keep-out: a horizontal capsule from a to b (half width `half`) over a band from 3 m under the
+ *  line a→b to `top` m over it. The glide lanes and the ramps' flight zones (GAMEPLAY 11.4). */
+export interface Keep { ax: number; ay: number; az: number; bx: number; by: number; bz: number; half: number; top: number }
+/** The glide lane's half width in check-world (8.6 m lane + 4 m). */
+export const GLIDE_KEEP = 12.6;
+
+/** Every glide line (its whole arc) and every ramp flight zone (road + 16 m, the road wide plus 4 m),
+ *  as capsules for the motes' and the birds' shaders to cull against. */
+export function keepOuts(track: Track): Keep[] {
+  const out: Keep[] = [];
+  for (const g of track.gates) {
+    out.push({ ax: g.start[0], ay: g.start[1], az: g.start[2], bx: g.target[0], by: g.target[1], bz: g.target[2], half: GLIDE_KEEP, top: g.apex + 8 });
+  }
+  for (const z of rampFlightZones(track.def)) {
+    const n = Math.max(1, Math.ceil((z.to - z.from) / 30));
+    for (let k = 0; k < n; k++) {
+      const i = track.idx(Math.round((z.from + ((z.to - z.from) * k) / n) / track.ds));
+      const j = track.idx(Math.round((z.from + ((z.to - z.from) * (k + 1)) / n) / track.ds));
+      out.push({ ax: track.x[i], ay: track.y[i], az: track.z[i], bx: track.x[j], by: track.y[j], bz: track.z[j],
+        half: Math.max(track.halfW[i], track.halfW[j]) + 4, top: z.top + 4 });
+    }
+  }
+  return out;
+}
+
+/** The shaders' test, in JS (for the tests): is (x, y, z) inside a keep-out? */
+export function keptOut(keeps: Keep[], x: number, y: number, z: number) {
+  for (const k of keeps) {
+    const dx = k.bx - k.ax, dz = k.bz - k.az;
+    const t = Math.min(1, Math.max(0, ((x - k.ax) * dx + (z - k.az) * dz) / Math.max(dx * dx + dz * dz, 1e-4)));
+    if (Math.hypot(x - k.ax - dx * t, z - k.az - dz * t) < k.half) {
+      const ly = k.ay + (k.by - k.ay) * t;
+      if (y > ly - 3 && y < ly + k.top) return true;
+    }
+  }
+  return false;
+}
+
+const KEEP_GLSL = /* glsl */ `
+uniform vec4 uKeepA[${KEEP_MAX}]; uniform vec4 uKeepB[${KEEP_MAX}];
+bool keptOut(vec3 P) {
+  for (int k = 0; k < ${KEEP_MAX}; k++) {
+    vec4 a = uKeepA[k], b = uKeepB[k];
+    if (a.w <= 0.0) break;
+    vec2 ab = b.xz - a.xz;
+    float t = clamp(dot(P.xz - a.xz, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+    if (length(P.xz - a.xz - ab * t) < a.w) {
+      float y = mix(a.y, b.y, t);
+      if (P.y > y - 3.0 && P.y < y + b.w) return true;
+    }
+  }
+  return false;
+}
+`;
+
+function keepUniforms(keeps: Keep[]) {
+  if (keeps.length > KEEP_MAX) throw new Error(`wildwest life: ${keeps.length} keep-outs, at most ${KEEP_MAX}`);
+  const a = Array.from({ length: KEEP_MAX }, (_, i) => keeps[i] ? new THREE.Vector4(keeps[i].ax, keeps[i].ay, keeps[i].az, keeps[i].half) : new THREE.Vector4(0, 0, 0, 0));
+  const b = Array.from({ length: KEEP_MAX }, (_, i) => keeps[i] ? new THREE.Vector4(keeps[i].bx, keeps[i].by, keeps[i].bz, keeps[i].top) : new THREE.Vector4(0, 0, 0, 0));
+  return { uKeepA: { value: a }, uKeepB: { value: b } };
+}
+
+/** The light a sprite takes from the sky and the sun (as the puffs). */
+function litColour(atm: Atmosphere, out: THREE.Color, sunK = 0.7) {
+  const elev = Math.asin(Math.max(-1, Math.min(1, atm.sunDir.y))) * 180 / Math.PI;
+  const sun = Math.min(1, atm.sunIntensity / 3.6) * smooth(-2, 2, elev);
+  const env = atm.envIntensity, z = atm.zenith, hz = atm.horizon, sc = atm.sunColor;
+  out.setRGB(hz.r * 0.45 * env + z.r * 0.25 * env + sc.r * sunK * sun, hz.g * 0.45 * env + z.g * 0.25 * env + sc.g * sunK * sun,
+    hz.b * 0.45 * env + z.b * 0.25 * env + sc.b * sunK * sun);
+  return elev;
+}
+
+// ---------------------------------------------------------------- motes (§11.7)
+
+/** Mote types, in the shader's aData.x. Twigs come from the tumbleweeds' hit ring. */
+export const MOTE = { cotton: 0, sun: 1, moth: 2, ember: 3, drip: 4, twig: 5 } as const;
+/** The buffers by preset (ATMOSPHERE 8.6; the storm motes are cut, D9, so they never fill). */
+export const MOTE_MAX: Record<QualityName, number> = { low: 300, medium: 550, high: 800, ultra: 1000 };
+export const MOTE_COUNT: Record<QualityName, { cotton: number; sun: number; moth: number; ember: number }> = {
+  low: { cotton: 40, sun: 20, moth: 30, ember: 20 },
+  medium: { cotton: 120, sun: 40, moth: 60, ember: 40 },
+  high: { cotton: 180, sun: 60, moth: 90, ember: 60 },
+  ultra: { cotton: 240, sun: 80, moth: 120, ember: 80 },
+};
+export const MOTHS_PER_LAMP = 6;
+export const TWIGS_PER_HIT = 18;
+const DRIPS = 4;
+/** The lamps moths come to: open flames by the road, not the semaphores, the forge or the church's candles. */
+const MOTH_KINDS: LightKind[] = ['post', 'lantern', 'campfire'];
+
+/** The water tower's spout mouth (art/town.ts: swung north over the track, mouth 7.0 m, lip 0.9 m lower). */
+export function spoutMouth(track: Track): [number, number, number] {
+  const wt = PLACE.waterTower;
+  return [wt.x, track.def.land.height(wt.x, wt.z) + 6.1, wt.z - 11.5];
+}
+
+const MOTE_VERTEX = /* glsl */ `
+attribute vec4 aData; attribute vec4 aExtra;
+uniform float uTime; uniform float uViewH; uniform vec2 uWind;
+uniform vec3 uLit; uniform vec3 uSunDir; uniform float uSunUp; uniform float uSunMotes;
+uniform vec3 uGorge[${GORGE.pts.length}];
+uniform vec4 uMoth[20]; uniform vec4 uHit[${HIT_SLOTS}];
+uniform float uFogD; uniform vec3 uFogCol; uniform float uLights;
+varying vec3 vCol; varying float vA; varying float vKind; varying float vRot;
+${KEEP_GLSL}
+float h1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+vec3 wrapBox(vec3 seed, vec3 drift, vec3 box, vec3 centre, out float edge) {
+  vec3 rel = mod(seed * box + drift - centre + box * 0.5, box) - box * 0.5;
+  vec3 e = abs(rel) / box;
+  edge = 1.0 - smoothstep(0.36, 0.5, max(max(e.x, e.y), e.z));
+  return centre + rel;
+}
+float gorgeDist(vec2 p, out float w) {
+  float best = 1e9; w = 0.0;
+  for (int i = 0; i < ${GORGE.pts.length - 1}; i++) {
+    vec2 a = uGorge[i].xy, b = uGorge[i + 1].xy, ab = b - a;
+    float t = clamp(dot(p - a, ab) / dot(ab, ab), 0.0, 1.0);
+    float d = length(p - a - ab * t);
+    if (d < best) { best = d; w = mix(uGorge[i].z, uGorge[i + 1].z, t); }
+  }
+  return best;
+}
+void main() {
+  float kind = aData.x;
+  vec3 P = position; float S = 0.05; float A = 0.0; vec3 C = vec3(1.0); float back = 0.0; float rot = 0.0;
+  float edge = 1.0;
+  vec2 W = uWind;
+  if (kind < 0.5) {
+    // cottonwood cotton: a box of air round the camera, kept to the gorge
+    vec3 drift = vec3(W.x * 0.6, 0.3, W.y * 0.6) * uTime + vec3(sin(uTime * 0.37 + aData.z * 40.0), sin(uTime * 0.29 + aData.w * 40.0) * 0.6, cos(uTime * 0.31 + aData.z * 23.0)) * 1.5;
+    P = wrapBox(position, drift, vec3(120.0, 40.0, 120.0), cameraPosition - vec3(0.0, 10.0, 0.0), edge);
+    float w; float d = gorgeDist(P.xz, w);
+    A = 0.7 * edge * (1.0 - smoothstep(w, w + 40.0, d)) * smoothstep(80.0, 84.0, P.y);
+    S = 0.24; C = vec3(0.957, 0.941, 0.902) * uLit; back = 4.0;
+  } else if (kind < 1.5) {
+    // sun motes: a few metres round the camera, seen only against a low sun
+    vec3 drift = vec3(W.x * 0.15, 0.05, W.y * 0.15) * uTime + vec3(sin(uTime * 0.7 + aData.z * 30.0), sin(uTime * 0.5 + aData.w * 30.0), cos(uTime * 0.6 + aData.z * 17.0)) * 0.6;
+    P = wrapBox(position, drift, vec3(18.0, 8.0, 18.0), cameraPosition, edge);
+    float bk = max(0.0, dot(normalize(P - cameraPosition), uSunDir));
+    A = 0.6 * edge * uSunMotes * smoothstep(0.6, 0.85, bk);
+    S = 0.05; C = vec3(1.0, 0.941, 0.847) * uLit; back = 2.5;
+  } else if (kind < 2.5) {
+    // moths round the nearest lit lamps
+    vec4 m = uMoth[int(aData.y + 0.5)];
+    float f = 2.0 + 2.0 * aData.z, r = 0.3 + 0.5 * aData.w;
+    P = m.xyz + vec3(sin(uTime * f * 6.2832 * 0.5 + aData.z * 30.0), 0.6 * sin(uTime * f * 6.2832 * 0.37 + aData.w * 20.0), cos(uTime * f * 6.2832 * 0.43 + aData.z * 11.0)) * r;
+    A = 0.4 * m.w;
+    S = 0.06; C = vec3(0.91, 0.863, 0.753) * 1.6;
+  } else if (kind < 3.5) {
+    // embers from the forge and the campfires: rise 1.5-3 m/s for 1.5-3 s
+    float life = 1.5 + 1.5 * aData.z, cyc = life + 0.6 + 2.0 * aData.w;
+    float t = mod(uTime + aData.y * cyc, cyc);
+    if (t < life) {
+      float f = t / life;
+      float up = 1.5 + 1.5 * h1(aData.z * 7.0 + floor((uTime + aData.y * cyc) / cyc));
+      P = position + vec3(W.x * 0.25 * t + sin(t * 5.0 + aData.z * 9.0) * 0.3, up * t, W.y * 0.25 * t + cos(t * 4.0 + aData.w * 9.0) * 0.3);
+      A = (1.0 - f) * min(1.0, t * 8.0) * (0.35 + 0.65 * uLights);
+      C = mix(vec3(1.0, 0.541, 0.227), vec3(1.0, 0.29, 0.102), f) * 2.2;
+    }
+    S = 0.08;
+  } else if (kind < 4.5) {
+    // the water tower's drips
+    float cyc = 1.4 + 0.8 * aData.z;
+    float t = mod(uTime + aData.w * cyc, cyc);
+    float fall = 4.9 * t * t;
+    if (fall < aExtra.x) { P = position + vec3((aData.z - 0.5) * 0.3, -fall, (aData.w - 0.5) * 0.3); A = 0.7; }
+    S = 0.05; C = vec3(0.812, 0.878, 0.878) * uLit;
+  } else {
+    // twig bits from a tumbleweed's hit: thrown out, falling, 1.2 s
+    vec4 e = uHit[int(aData.y + 0.5)];
+    float age = uTime - e.w;
+    if (age >= 0.0 && age < 1.2) {
+      float ang = aData.z * 6.2832, sp = 2.0 + 3.0 * aData.w;
+      vec3 v = vec3(cos(ang) * sp, 2.0 + 2.5 * h1(aData.z * 13.0), sin(ang) * sp);
+      P = e.xyz + v * age + vec3(0.0, -4.9 * age * age, 0.0);
+      P.y = max(P.y, e.y - 0.45);
+      A = 0.9 * (1.0 - smoothstep(0.8, 1.2, age));
+      rot = aData.z * 6.2832 + age * (6.0 + 8.0 * aData.w);
+    }
+    S = 0.3; C = vec3(0.612, 0.498, 0.345) * uLit;
+  }
+  if (keptOut(P)) A = 0.0;
+  float bk = max(0.0, dot(normalize(P - cameraPosition), uSunDir));
+  C *= 1.0 + back * bk * bk * bk * bk * uSunUp;
+  vec4 mv = modelViewMatrix * vec4(P, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float dist = max(-mv.z, 0.01);
+  float px = S * uViewH * 0.5 * projectionMatrix[1][1] / dist;
+  gl_PointSize = max(px, 1.5);
+  A *= min(1.0, (px / 1.5) * (px / 1.5)) * smoothstep(0.3, 1.0, dist);
+  // the scene's exp2 fog: normal motes melt into it, the glowing ones fade
+  float fogK = 1.0 - exp(-uFogD * uFogD * dist * dist);
+  bool glow = kind > 1.5 && kind < 3.5;
+  vCol = glow ? C * (1.0 - fogK) : mix(C, uFogCol, fogK);
+  vA = A; vKind = kind; vRot = rot;
+  if (A <= 0.002) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+}
+`;
+
+const MOTE_FRAGMENT = /* glsl */ `
+varying vec3 vCol; varying float vA; varying float vKind; varying float vRot;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float r = length(c), a;
+  if (vKind < 0.5) a = 0.45 * (1.0 - smoothstep(0.2, 1.0, r)) + 0.55 * (1.0 - smoothstep(0.2, 0.36, r));
+  else if (vKind > 4.5) {
+    float cs = cos(vRot), sn = sin(vRot);
+    vec2 q = vec2(c.x * cs - c.y * sn, c.x * sn + c.y * cs);
+    a = (1.0 - smoothstep(0.08, 0.2, abs(q.y))) * (1.0 - smoothstep(0.75, 1.0, abs(q.x)));
+  } else a = 1.0 - smoothstep(0.15, 1.0, r);
+  a *= vA;
+  if (a < 0.003) discard;
+  bool glow = vKind > 1.5 && vKind < 3.5;
+  // premultiplied: glowing motes add, the rest cover
+  gl_FragColor = vec4(vCol * a, glow ? 0.0 : a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+export class Motes {
+  readonly points: THREE.Points;
+  readonly count: number;
+  readonly counts: Record<keyof typeof MOTE, number>;
+  readonly uniforms: {
+    uTime: { value: number }; uViewH: { value: number }; uWind: { value: THREE.Vector2 };
+    uLit: { value: THREE.Color }; uSunDir: { value: THREE.Vector3 }; uSunUp: { value: number }; uSunMotes: { value: number };
+    uGorge: { value: THREE.Vector3[] }; uMoth: { value: THREE.Vector4[] }; uHit: { value: THREE.Vector4[] };
+    uFogD: { value: number }; uFogCol: { value: THREE.Color }; uLights: { value: number };
+    uKeepA: { value: THREE.Vector4[] }; uKeepB: { value: THREE.Vector4[] };
+  };
+  /** the moth lamps' positions (x, y, z per lamp) */
+  private lamps: Float32Array;
+  private mothSlots: number;
+  private bestD: Float32Array;
+  private bestI: Int32Array;
+  private size = new THREE.Vector2();
+
+  constructor(track: Track, preset: QualityName, hits: HitRing, lights: Light[], keeps: Keep[]) {
+    const id = track.def.id;
+    const c = MOTE_COUNT[preset];
+    const moths = lights.filter((l) => MOTH_KINDS.includes(l.kind));
+    this.lamps = new Float32Array(moths.length * 3);
+    moths.forEach((l, i) => this.lamps.set([l.x, l.y + 0.15, l.z], i * 3));
+    this.mothSlots = Math.min(20, Math.floor(c.moth / MOTHS_PER_LAMP), moths.length);
+    this.bestD = new Float32Array(this.mothSlots);
+    this.bestI = new Int32Array(this.mothSlots);
+    // ember sources: the forge's chimney (as the puffs' smoke) and any campfire
+    const b = PLACE.blacksmith, h = (x: number, z: number) => track.def.land.height(x, z);
+    const fires: [number, number, number][] = [[b.x - 3, h(b.x, b.z) + (b.h ?? 6) + 1.4, b.z - 3]];
+    for (const l of lights) if (l.kind === 'campfire') fires.push([l.x, l.y + 0.3, l.z]);
+    const spout = spoutMouth(track);
+    const spoutFall = spout[1] - h(spout[0], spout[2]) - 0.05;
+
+    const pos: number[] = [], data: number[] = [], extra: number[] = [];
+    const add = (p: [number, number, number], d: [number, number, number, number], e = 0) => { pos.push(...p); data.push(...d); extra.push(e, 0, 0, 0); };
+    let k = 0;
+    const H = (a: number) => hash3(k, a, 0.77);
+    const counts = { cotton: id === SPRINT ? c.cotton : 0, sun: c.sun, moth: this.mothSlots * MOTHS_PER_LAMP, ember: c.ember, drip: DRIPS, twig: HIT_SLOTS * TWIGS_PER_HIT };
+    for (let i = 0; i < counts.cotton; i++, k++) add([H(1), H(2), H(3)], [MOTE.cotton, 0, H(4), H(5)]);
+    for (let i = 0; i < counts.sun; i++, k++) add([H(1), H(2), H(3)], [MOTE.sun, 0, H(4), H(5)]);
+    for (let i = 0; i < counts.moth; i++, k++) add([0, 0, 0], [MOTE.moth, Math.floor(i / MOTHS_PER_LAMP), H(4), H(5)]);
+    for (let i = 0; i < counts.ember; i++, k++) add(fires[i % fires.length], [MOTE.ember, i / counts.ember, H(4), H(5)]);
+    for (let i = 0; i < counts.drip; i++, k++) add(spout, [MOTE.drip, i, H(4), i / DRIPS], spoutFall);
+    for (let s = 0; s < HIT_SLOTS; s++) for (let j = 0; j < TWIGS_PER_HIT; j++, k++) add([0, 0, 0], [MOTE.twig, s, (j + H(6)) / TWIGS_PER_HIT, H(5)]);
+    this.counts = counts;
+    this.count = pos.length / 3;
+    if (this.count > MOTE_MAX[preset]) throw new Error(`wildwest motes: ${this.count} over ${MOTE_MAX[preset]}`);
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('aData', new THREE.Float32BufferAttribute(data, 4));
+    geo.setAttribute('aExtra', new THREE.Float32BufferAttribute(extra, 4));
+    this.uniforms = {
+      uTime: { value: 0 }, uViewH: { value: 720 }, uWind: { value: new THREE.Vector2(WX * WIND_SPEED, WZ * WIND_SPEED) },
+      uLit: { value: new THREE.Color(1, 1, 1) }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunUp: { value: 1 }, uSunMotes: { value: 0 },
+      uGorge: { value: GORGE.pts.map((p, i) => new THREE.Vector3(p[0], p[1], GORGE.w[i])) },
+      uMoth: { value: Array.from({ length: 20 }, () => new THREE.Vector4(0, -1e4, 0, 0)) },
+      uHit: { value: hits.slots },
+      uFogD: { value: 0 }, uFogCol: { value: new THREE.Color() }, uLights: { value: 0 },
+      ...keepUniforms(keeps),
+    };
+    const mat = new THREE.ShaderMaterial({
+      uniforms: this.uniforms as unknown as Record<string, THREE.IUniform>,
+      vertexShader: MOTE_VERTEX, fragmentShader: MOTE_FRAGMENT,
+      transparent: true, depthWrite: false,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+      blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    });
+    this.points = new THREE.Points(geo, mat);
+    this.points.name = 'wildwest-motes';
+    this.points.frustumCulled = false;
+    this.points.renderOrder = 3;
+    this.points.visible = this.count > 0;
+    this.points.onBeforeRender = (renderer) => {
+      renderer.getDrawingBufferSize(this.size);
+      this.uniforms.uViewH.value = this.size.y;
+    };
+  }
+
+  update(time: number, atm: Atmosphere, camera: THREE.Camera) {
+    const u = this.uniforms;
+    u.uTime.value = time;
+    const elev = litColour(atm, u.uLit.value);
+    const sunUp = smooth(-2, 2, elev);
+    u.uSunDir.value.copy(atm.sunDir);
+    u.uSunUp.value = sunUp;
+    // sun motes only while the sun is low (under 20°) and up
+    u.uSunMotes.value = sunUp * (1 - smooth(17, 20, elev));
+    u.uFogD.value = atm.fogDensity;
+    u.uFogCol.value.copy(atm.fogColor);
+    u.uLights.value = atm.lights;
+    // moths: six at each of the nearest lit lamps, once `lights` passes 0.5
+    const on = smooth(0.5, 0.7, atm.lights);
+    const n = this.mothSlots;
+    if (on > 0 && n > 0) {
+      camPos.setFromMatrixPosition(camera.matrixWorld);
+      this.bestD.fill(Infinity);
+      const L = this.lamps;
+      for (let i = 0; i < L.length; i += 3) {
+        const dx = L[i] - camPos.x, dy = L[i + 1] - camPos.y, dz = L[i + 2] - camPos.z;
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d >= this.bestD[n - 1]) continue;
+        let j = n - 1;
+        while (j > 0 && this.bestD[j - 1] > d) { this.bestD[j] = this.bestD[j - 1]; this.bestI[j] = this.bestI[j - 1]; j--; }
+        this.bestD[j] = d; this.bestI[j] = i;
+      }
+      for (let s = 0; s < n; s++) {
+        const i = this.bestI[s];
+        if (this.bestD[s] === Infinity) u.uMoth.value[s].w = 0;
+        else u.uMoth.value[s].set(L[i], L[i + 1], L[i + 2], on * (1 - smooth(60, 90, Math.sqrt(this.bestD[s]))));
+      }
+    } else for (let s = 0; s < n; s++) u.uMoth.value[s].w = 0;
+  }
+
+  dispose() {
+    this.points.geometry.dispose();
+    (this.points.material as THREE.Material).dispose();
+  }
+}
+
+// ---------------------------------------------------------------- birds (§11.9)
+
+/** Bird types, in the shader's iB.x. Bats are Tier 2. */
+export const BIRD = { vulture: 0, raven: 1, swallow: 2 } as const;
+export const BIRD_COUNT: Record<QualityName, { vulture: number; raven: number; swallow: number }> = {
+  low: { vulture: 6, raven: 2, swallow: 0 },
+  medium: { vulture: 10, raven: 2, swallow: 40 },
+  high: { vulture: 14, raven: 2, swallow: 60 },
+  ultra: { vulture: 18, raven: 2, swallow: 80 },
+};
+/** The vultures' three thermals (ATMOSPHERE 8.5): over the Rail Run, the gorge and the Sundown Grade. */
+export const THERMALS: [number, number][] = [[-420, -300], [-1640, -700], [-2500, -760]];
+/** The swallows' four flocks: round the Sundown Trestle and the Narrows' walls (x, y, z). */
+export const FLOCKS: [number, number, number][] = [[-1628, 118, -500], [-1676, 104, -505], [-1632, 122, -690], [-1664, 98, -660]];
+
+/** One bird, 8 triangles, span 1 (x across, z forward, y up): a tent-shaped body and two wings. */
+export function birdGeometry(): THREE.InstancedBufferGeometry {
+  const N = [0, 0, 0.42], T = [0, 0, -0.45], L = [-0.07, 0, 0.04], R = [0.07, 0, 0.04], U = [0, 0.05, 0.02];
+  const wing = (s: number) => {
+    const rf = [0.07 * s, 0, 0.12], rb = [0.07 * s, 0, -0.1], tb = [0.5 * s, 0, -0.06], tf = [0.48 * s, 0, 0.04];
+    return [rf, tb, rb, rf, tf, tb];
+  };
+  const body = [N, L, U, N, U, R, T, U, L, T, R, U];
+  const verts = [...body, ...wing(-1), ...wing(1)];
+  const pos = new Float32Array(verts.length * 3), w = new Float32Array(verts.length);
+  verts.forEach((v, i) => { pos.set(v, i * 3); w[i] = Math.max(0, (Math.abs(v[0]) - 0.07) / 0.43); });
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aWing', new THREE.BufferAttribute(w, 1));
+  return g;
+}
+
+const BIRD_VERTEX = /* glsl */ `
+attribute float aWing; attribute vec4 iA; attribute vec4 iB; attribute vec4 iC;
+uniform float uTime; uniform vec3 uVis; uniform vec3 uLit; uniform vec3 uCol[3];
+uniform float uRavenT; uniform vec3 uRavenFrom;
+varying vec3 vCol;
+${KEEP_GLSL}
+vec3 birdPos(float t) {
+  float type = iB.x;
+  if (type < 0.5) {
+    // a vulture circling its thermal, rising and sinking a little
+    float a = iB.w + iB.z * t;
+    return iA.xyz + vec3(cos(a) * iA.w, 3.0 * sin(0.3 * t + iB.y * 6.0), sin(a) * iA.w);
+  } else if (type < 1.5) {
+    // a raven: off the saloon's roof across Main Street in the countdown, then round the water tower
+    float a0 = iB.w;
+    vec3 q = iA.xyz + vec3(cos(a0) * iA.w, 0.0, sin(a0) * iA.w);
+    float s = t - uRavenT - iB.y * 0.6;
+    float D = length(q - uRavenFrom) / 12.0;
+    if (uRavenT > -1e8 && s < D) {
+      float u = clamp(s / D, 0.0, 1.0);
+      return mix(uRavenFrom, q, u) + vec3(0.0, 6.0 * sin(3.1416 * u), 0.0) + vec3(iB.y * 2.0, 0.0, 0.0);
+    }
+    float a = uRavenT > -1e8 ? a0 + iB.z * (s - D) : a0 + iB.z * t;
+    return iA.xyz + vec3(cos(a) * iA.w, 2.0 * sin(0.5 * t + iB.y * 5.0), sin(a) * iA.w);
+  }
+  // a swallow darting loops round its flock, the flock wandering by the cliff
+  vec3 c = iA.xyz + vec3(8.0 * sin(0.05 * t + iC.x * 6.0), 4.0 * sin(0.07 * t + iC.y * 6.0), 8.0 * cos(0.043 * t + iC.x * 4.0));
+  float r = iA.w, th = iB.w + iB.z * t;
+  vec3 l = vec3(r * cos(th), 0.35 * r * sin(2.0 * th + iC.y * 6.0), 0.8 * r * sin(th));
+  float al = 0.2 * t + iC.z * 6.2832, ca = cos(al), sa = sin(al);
+  return c + vec3(l.x * ca - l.z * sa, l.y, l.x * sa + l.z * ca);
+}
+`;
+
+const BIRD_BEGIN = /* glsl */ `
+  float type = iB.x;
+  vec3 P0 = birdPos(uTime - 0.05), P = birdPos(uTime), P2 = birdPos(uTime + 0.05);
+  vec3 F = P2 - P0;
+  F = length(F) > 1e-4 ? normalize(F) : vec3(0.0, 0.0, 1.0);
+  vec3 Rt = normalize(cross(F, vec3(0.0, 1.0, 0.0)) + vec3(1e-5));
+  vec3 Up = cross(Rt, F);
+  float turn = dot(P2 - 2.0 * P + P0, Rt) * 400.0;
+  // bank into the turn: the inside wing dips
+  float bank = clamp(-turn * 0.08, -0.7, 0.7);
+  float flap = 0.0, dihedral = 0.0, span = iC.w, vis;
+  if (type < 0.5) {
+    // gliding with a slow rocking dihedral; two flaps every 20-40 s
+    float per = 20.0 + 20.0 * iB.y, ph = mod(uTime + iB.y * 40.0, per);
+    flap = ph < 1.4 ? 0.35 * sin(ph * 8.976) : 0.0;
+    dihedral = 0.12;
+    bank += 0.08 * sin(1.3 * uTime + iB.y * 9.0);
+    vis = uVis.x;
+  } else if (type < 1.5) {
+    float g = step(0.35, fract(uTime * 0.25 + iB.y));
+    flap = 0.5 * g * sin(uTime * 25.13 + iB.y * 6.0);
+    dihedral = 0.06;
+    vis = uVis.y;
+  } else {
+    float g = step(0.3, fract(uTime * 0.6 + iC.x));
+    flap = 0.6 * g * sin(uTime * 75.4 + iC.y * 6.0);
+    vis = uVis.z;
+  }
+  if (keptOut(P)) vis = 0.0;
+  float cb = cos(bank), sb = sin(bank);
+  vec3 R2 = Rt * cb + Up * sb, U2 = Up * cb - Rt * sb;
+  vec3 lp = position * span;
+  lp.y += aWing * span * 0.5 * (flap + dihedral);
+  vec3 transformed = vis > 0.01 ? P + R2 * lp.x + U2 * lp.y + F * lp.z : vec3(0.0, -1e4, 0.0);
+  vCol = (type < 0.5 ? uCol[0] : (type < 1.5 ? uCol[1] : uCol[2])) * uLit;
+`;
+
+export class Birds {
+  readonly mesh: THREE.Mesh;
+  readonly count: number;
+  readonly counts: { vulture: number; raven: number; swallow: number };
+  readonly uniforms: {
+    uTime: { value: number }; uVis: { value: THREE.Vector3 }; uLit: { value: THREE.Color }; uCol: { value: THREE.Color[] };
+    uRavenT: { value: number }; uRavenFrom: { value: THREE.Vector3 };
+    uKeepA: { value: THREE.Vector4[] }; uKeepB: { value: THREE.Vector4[] };
+  };
+  /** each bird's anchor (x, y, z, radius) and type, for the tests */
+  readonly anchors: { type: number; x: number; y: number; z: number; r: number }[] = [];
+  private grid: [number, number];
+  private lastTime = -Infinity;
+  private armed = true;
+
+  constructor(track: Track, preset: QualityName, keeps: Keep[]) {
+    const id = track.def.id, land = track.def.land;
+    const c = BIRD_COUNT[preset];
+    this.counts = { vulture: c.vulture, raven: c.raven, swallow: id === SPRINT ? c.swallow : 0 };
+    const A: number[] = [], B: number[] = [], C: number[] = [];
+    let k = 0;
+    const H = (a: number) => hash3(k, a, 0.31);
+    for (let i = 0; i < this.counts.vulture; i++, k++) {
+      const [tx, tz] = THERMALS[i % THERMALS.length];
+      const y = land.height(tx, tz) + 60 + 80 * H(1), r = 40 + 30 * H(2);
+      A.push(tx, y, tz, r); B.push(BIRD.vulture, H(3), 0.24 * (i % THERMALS.length === 1 ? -1 : 1), H(4) * 6.2832); C.push(0, 0, 0, 1.8);
+      this.anchors.push({ type: BIRD.vulture, x: tx, y, z: tz, r });
+    }
+    const wt = PLACE.waterTower, gy = land.height(wt.x, wt.z);
+    for (let i = 0; i < this.counts.raven; i++, k++) {
+      const y = gy + 15 + 10 * H(1), r = 20 + 8 * H(2);
+      A.push(wt.x, y, wt.z, r); B.push(BIRD.raven, i, 0.45, 0.6 + i * 0.5); C.push(0, 0, 0, 1.0);
+      this.anchors.push({ type: BIRD.raven, x: wt.x, y, z: wt.z, r });
+    }
+    for (let i = 0; i < this.counts.swallow; i++, k++) {
+      const [fx, fy, fz] = FLOCKS[i % FLOCKS.length];
+      const r = 6 + 12 * H(1), v = 10 + 4 * H(2);
+      A.push(fx, fy, fz, r); B.push(BIRD.swallow, H(3), (v / r) * (H(5) < 0.5 ? -1 : 1), H(4) * 6.2832); C.push(H(6), H(7), H(8), 0.32);
+      this.anchors.push({ type: BIRD.swallow, x: fx, y: fy, z: fz, r });
+    }
+    this.count = k;
+    const geo = birdGeometry();
+    geo.instanceCount = this.count;
+    geo.setAttribute('iA', new THREE.InstancedBufferAttribute(new Float32Array(A), 4));
+    geo.setAttribute('iB', new THREE.InstancedBufferAttribute(new Float32Array(B), 4));
+    geo.setAttribute('iC', new THREE.InstancedBufferAttribute(new Float32Array(C), 4));
+    const s = PLACE.saloon;
+    this.uniforms = {
+      uTime: { value: 0 }, uVis: { value: new THREE.Vector3() }, uLit: { value: new THREE.Color(1, 1, 1) },
+      uCol: { value: ['#2a2220', '#141214', '#3a3240'].map((x) => new THREE.Color(x)) },
+      uRavenT: { value: -1e9 }, uRavenFrom: { value: new THREE.Vector3(s.x + 4, land.height(s.x, s.z) + (s.h ?? 11) + 0.6, s.z) },
+      ...keepUniforms(keeps),
+    };
+    const si = track.startIndex;
+    this.grid = [track.x[si], track.z[si]];
+    const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.uniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', `#include <common>\n${BIRD_VERTEX}`)
+        .replace('#include <begin_vertex>', BIRD_BEGIN);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vCol;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= vCol;');
+    };
+    mat.customProgramCacheKey = () => 'wildwest-birds';
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.name = 'wildwest-birds';
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = false;
+    this.mesh.visible = false;
+  }
+
+  update(time: number, atm: Atmosphere, camera: THREE.Camera) {
+    const u = this.uniforms;
+    if (time < this.lastTime - 0.5) { u.uRavenT.value = -1e9; this.armed = true; }
+    this.lastTime = time;
+    // the ravens leave the saloon's roof once the camera is on the grid (the countdown)
+    if (this.armed) {
+      camPos.setFromMatrixPosition(camera.matrixWorld);
+      if (Math.hypot(camPos.x - this.grid[0], camPos.z - this.grid[1]) < 40) { u.uRavenT.value = time + 1; this.armed = false; }
+    }
+    u.uTime.value = time;
+    litColour(atm, u.uLit.value, 0.5);
+    // vultures ride the thermals once the sun is strong; the ravens roost at night; swallows 6.0-19.3
+    const h = atm.hour;
+    u.uVis.value.set(
+      this.counts.vulture ? smooth(1.3, 1.7, atm.sunIntensity) : 0,
+      this.counts.raven ? 1 - smooth(0.6, 0.8, atm.lights) : 0,
+      this.counts.swallow ? smooth(5.9, 6.1, h) * (1 - smooth(19.2, 19.4, h)) : 0,
+    );
+    const v = u.uVis.value;
+    this.mesh.visible = this.count > 0 && v.x + v.y + v.z > 0.01;
+  }
+
+  dispose() {
+    this.mesh.geometry.dispose();
+    (this.mesh.material as THREE.Material).dispose();
+  }
+}
+
+// ---------------------------------------------------------------- mist (§11.5)
+
+/** One mist sheet: centre, heading of its length (radians from +x toward +z), size, lift, and whether
+ *  it drapes over the ground (Boot Hill) or lies flat across, following the floor along (the gully). */
+export interface Sheet { x: number; z: number; ang: number; len: number; wid: number; lift: number; drape: boolean }
+
+/** ATMOSPHERE 7.3's six sheets: four along Rattlesnake Gully's floor, two over Boot Hill. */
+export function mistSheets(preset: QualityName): Sheet[] {
+  const pts = GULLY.pts;
+  const at = (d: number) => {
+    let left = d;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az);
+      if (left <= L) return { x: ax + ((bx - ax) * left) / L, z: az + ((bz - az) * left) / L, ang: Math.atan2(bz - az, bx - ax) };
+      left -= L;
+    }
+    const [ax, az] = pts[pts.length - 2], [bx, bz] = pts[pts.length - 1];
+    return { x: bx, z: bz, ang: Math.atan2(bz - az, bx - ax) };
+  };
+  const gully = [35, 75, 115, 155].map((d) => ({ ...at(d), len: 50, wid: 22, lift: 3, drape: false }));
+  const boot = [
+    { x: -50, z: 182, ang: 0.5, len: 40, wid: 30, lift: 1.5, drape: true },
+    { x: -30, z: 200, ang: -0.3, len: 40, wid: 30, lift: 1.5, drape: true },
+  ];
+  return preset === 'low' ? [gully[0], gully[2], boot[0]] : [...gully, ...boot];
+}
+
+/** The mist's opacity (ATMOSPHERE 7.3, CITY.md §11.5): only before 7.5 h, as thick as the dawn haze. */
+export function mistOpacity(atm: Atmosphere) {
+  return 0.35 * smooth(0.0009, 0.0016, atm.fogDensity) * (1 - smooth(7.3, 7.5, atm.hour));
+}
+
+/** A 64² tileable soft noise (alpha), for the mist's drifting body. */
+function mistNoise() {
+  const S = 64, px = new Uint8Array(S * S * 4);
+  const oct = (x: number, y: number, n: number, seed: number) => {
+    const fx = (x / S) * n, fy = (y / S) * n, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+    const g = (a: number, b: number) => hash3(((a % n) + n) % n, ((b % n) + n) % n, seed);
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const a = g(i, j) + (g(i + 1, j) - g(i, j)) * su, b = g(i, j + 1) + (g(i + 1, j + 1) - g(i, j + 1)) * su;
+    return a + (b - a) * sv;
+  };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const n = 0.55 * oct(x, y, 4, 1.3) + 0.3 * oct(x, y, 8, 2.7) + 0.15 * oct(x, y, 16, 4.1);
+    const o = (y * S + x) * 4;
+    px[o] = px[o + 1] = px[o + 2] = 255;
+    px[o + 3] = Math.round(Math.min(1, Math.max(0, (n - 0.2) / 0.6)) * 255);
+  }
+  return dataTexture(S, px, 'avg');
+}
+
+const MIST_VERTEX = /* glsl */ `
+attribute vec2 aQ;
+uniform vec3 uSunDir;
+varying vec2 vQ; varying vec2 vW; varying float vBack;
+`;
+const MIST_FRAGMENT = /* glsl */ `
+uniform sampler2D uNoise; uniform vec2 uDrift; uniform float uOpacity; uniform vec3 uCol; uniform vec3 uSunCol;
+varying vec2 vQ; varying vec2 vW; varying float vBack;
+`;
+
+export class Mist {
+  readonly mesh: THREE.Mesh;
+  readonly sheets: Sheet[];
+  readonly uniforms = {
+    uNoise: { value: null as unknown as THREE.Texture }, uDrift: { value: new THREE.Vector2() }, uOpacity: { value: 0 },
+    uCol: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) },
+  };
+  private tex: THREE.DataTexture;
+  private tint = new THREE.Color('#d8c8d8');
+
+  constructor(track: Track, preset: QualityName) {
+    const land = track.def.land;
+    this.sheets = mistSheets(preset);
+    const NU = 8, NV = 4;
+    const pos: number[] = [], q: number[] = [], idx: number[] = [];
+    for (const s of this.sheets) {
+      const base = pos.length / 3;
+      const fx = Math.cos(s.ang), fz = Math.sin(s.ang), rx = -fz, rz = fx;
+      for (let i = 0; i <= NU; i++) {
+        const a = (i / NU - 0.5) * s.len;
+        // flat sheets lie `lift` over the floor: the lowest ground across the column
+        let floor = Infinity;
+        if (!s.drape) for (let j = 0; j <= NV; j++) {
+          const b = (j / NV - 0.5) * s.wid;
+          floor = Math.min(floor, land.height(s.x + fx * a + rx * b, s.z + fz * a + rz * b));
+        }
+        for (let j = 0; j <= NV; j++) {
+          const b = (j / NV - 0.5) * s.wid;
+          const x = s.x + fx * a + rx * b, z = s.z + fz * a + rz * b;
+          pos.push(x, (s.drape ? land.height(x, z) : floor) + s.lift, z);
+          q.push((i / NU) * 2 - 1, (j / NV) * 2 - 1);
+        }
+      }
+      for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+        const a = base + i * (NV + 1) + j, b = a + NV + 1;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('aQ', new THREE.Float32BufferAttribute(q, 2));
+    geo.setIndex(idx);
+    geo.computeBoundingSphere();
+    this.tex = mistNoise();
+    this.uniforms.uNoise.value = this.tex;
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    mat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, this.uniforms);
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', `#include <common>\n${MIST_VERTEX}`)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vQ = aQ; vW = transformed.xz; vBack = max(0.0, dot(normalize(transformed - cameraPosition), uSunDir));');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>\n${MIST_FRAGMENT}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  float disc = 1.0 - smoothstep(0.35, 1.0, length(vQ));
+  float n = texture2D(uNoise, (vW - uDrift) / 45.0).a;
+  diffuseColor.rgb = uCol + uSunCol * 0.35 * vBack * vBack;
+  diffuseColor.a = uOpacity * disc * (0.45 + 0.75 * n);`);
+    };
+    mat.customProgramCacheKey = () => 'wildwest-mist';
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.name = 'wildwest-mist';
+    this.mesh.renderOrder = 2;
+    this.mesh.visible = false;
+  }
+
+  update(time: number, atm: Atmosphere) {
+    const u = this.uniforms;
+    const o = mistOpacity(atm);
+    u.uOpacity.value = o;
+    this.mesh.visible = o > 0.004;
+    if (!this.mesh.visible) return;
+    // drifting toward 70° at 0.3 m/s
+    u.uDrift.value.set(WX * 0.3 * time, WZ * 0.3 * time);
+    u.uCol.value.copy(atm.fogColor).lerp(this.tint, 0.5);
+    u.uSunCol.value.copy(atm.fogSun);
+    u.uSunDir.value.copy(atm.sunDir);
+  }
+
+  dispose() {
+    this.mesh.geometry.dispose();
+    (this.mesh.material as THREE.Material).dispose();
+    this.tex.dispose();
+  }
+}
+
 // ---------------------------------------------------------------- the extras
 
 export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
@@ -914,10 +1620,21 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
       dispose: () => puffs.dispose(),
     },
   ];
+  const lights = cityLights(track);
   // Low folds the halos into the lamps' emissive: no halo draw
   if (preset !== 'low') {
-    const halos = new Halos(cityLights(track));
+    const halos = new Halos(lights);
     out.push({ object: halos.mesh, update: (time, atm) => halos.update(time, atm), dispose: () => halos.dispose() });
+  }
+  // Tier 1b: the motes and the birds, kept out of every flight; the mist on the loop's dawn
+  const keeps = keepOuts(track);
+  const motes = new Motes(track, preset, hits, lights, keeps);
+  out.push({ object: motes.points, update: (time, atm, camera) => motes.update(time, atm, camera), dispose: () => motes.dispose() });
+  const birds = new Birds(track, preset, keeps);
+  out.push({ object: birds.mesh, update: (time, atm, camera) => birds.update(time, atm, camera), dispose: () => birds.dispose() });
+  if (id === LOOP) {
+    const mist = new Mist(track, preset);
+    out.push({ object: mist.mesh, update: (time, atm) => mist.update(time, atm), dispose: () => mist.dispose() });
   }
   return out;
 }

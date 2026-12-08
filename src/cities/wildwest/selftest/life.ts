@@ -1,6 +1,7 @@
 // The life checks (CITY.md §15.3, §16 P7), run by tests/cities/wildwest.test.ts: draws per preset, what
 // changes per frame, the halos by day and night, the tumbleweeds on Main Street, hits, the scripted
-// crossing and the Mail's steam. Runs in Node (no WebGL, no canvas).
+// crossing and the Mail's steam; Tier 1b's motes, birds and mist, and the flight zones they keep out
+// of. Runs in Node (no WebGL, no canvas).
 import * as THREE from 'three';
 import { expect } from 'vitest';
 import { Track } from '../../../world/track';
@@ -12,8 +13,13 @@ import { ROUTES } from '../routes';
 import { mailState, extras as railExtras } from '../art/rail';
 import {
   extras, Halos, HALO_ON, HIT_HIDE, inGallery, lanes, laneCounts, PUFF, Puffs, STEAM_SLOTS, TUMBLE_COUNT, Tumbleweeds,
-  tumbleweedGeometry, GLIDE_CLEAR,
+  tumbleweedGeometry, GLIDE_CLEAR, keepOuts, keptOut, KEEP_MAX, GLIDE_KEEP, Motes, MOTE_MAX, MOTE_COUNT, MOTHS_PER_LAMP,
+  Birds, BIRD, BIRD_COUNT, birdGeometry, Mist, mistSheets, mistOpacity,
 } from '../art/life';
+import { cityLights } from '../lights';
+import { rampFlightZones } from '../../../world/placements';
+import { DAWN_HAZE, DAWN_YAW } from '../events';
+import { GULLY } from '../terrain';
 import { BOOT_HILL, CHURCH_YARD } from '../fixed/town';
 
 const tracks = new Map<string, Track>();
@@ -24,10 +30,15 @@ const track = (id: string) => {
 const SPRINT = 'wildwest-sundown', LOOP = 'wildwest-goldspur';
 
 const KEYS = cityKeys(SKY.keys);
-function atmAt(hour: number): Atmosphere {
+function atmAt(hour: number, fog = 0, yaw = 0): Atmosphere {
   const a = createAtmosphere();
-  evaluate(a, hour, { t: 0, wet: 0, rain: 0, cloud: 0, fog: 0 }, 0, 0.3, KEYS);
+  evaluate(a, hour, { t: 0, wet: 0, rain: 0, cloud: 0, fog }, yaw, 0.3, KEYS);
   return a;
+}
+/** First Light at race progress p (5.6 -> 6.67 h through DAWN_HAZE). */
+function firstLight(p: number) {
+  const i = p < 0.5 ? 0 : 1, k0 = DAWN_HAZE[i], k1 = DAWN_HAZE[i + 1];
+  return atmAt(5.6 + (6.67 - 5.6) * p, k0.fog + (k1.fog - k0.fog) * (p - k0.t) / (k1.t - k0.t), DAWN_YAW);
 }
 
 function camAt(x: number, y: number, z: number, lx: number, ly: number, lz: number) {
@@ -38,10 +49,10 @@ function camAt(x: number, y: number, z: number, lx: number, ly: number, lz: numb
   return c;
 }
 
-/** Draw calls an extra adds (visible meshes in its object). */
+/** Draw calls an extra adds (visible meshes and points in its object). */
 function draws(x: CityExtra[]) {
   let n = 0;
-  for (const e of x) e.object.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible) n++; });
+  for (const e of x) e.object.traverse((o) => { if (((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints) && o.visible) n++; });
   return n;
 }
 
@@ -74,20 +85,27 @@ export const TESTS: [string, () => void][] = [
       }
     }
   }],
-  ['Medium is 3 draws at night, 2 by day; Low drops the halos and the devils', () => {
-    const night = atmAt(22), day = atmAt(12);
+  ['Medium is at most 5 draws (+1 mist at dawn on the loop); Low drops the halos and the devils', () => {
+    const night = atmAt(22), day = atmAt(12), dusk = atmAt(18.8);
     const cam = camAt(0, 124, 60, 0, 121, 0);
+    const T1 = ['wildwest-tumbleweeds', 'wildwest-puffs', 'wildwest-halos'], T1B = ['wildwest-motes', 'wildwest-birds'];
     for (const id of [SPRINT, LOOP]) {
       const t = track(id);
+      const mist = id === LOOP ? ['wildwest-mist'] : [];
       const med = extras(t, { preset: PRESETS.medium, shadows: true, renderer: null });
-      expect(med.map((e) => e.object.name)).toEqual(['wildwest-tumbleweeds', 'wildwest-puffs', 'wildwest-halos']);
-      for (const e of med) e.update?.(1, night, cam, undefined);
-      expect(draws(med)).toBeLessThanOrEqual(3);
-      for (const e of med) e.update?.(2, day, cam, undefined);
-      expect(draws(med)).toBeLessThanOrEqual(2);
+      expect(med.map((e) => e.object.name)).toEqual([...T1, ...T1B, ...mist]);
+      for (const [time, atm] of [[1, night], [2, day], [3, dusk]] as const) {
+        for (const e of med) e.update?.(time, atm, cam, undefined);
+        expect(draws(med), `${id} at ${atm.hour}`).toBeLessThanOrEqual(5);
+      }
+      for (const e of med) e.update?.(4, day, cam, undefined);
+      expect(draws(med)).toBeLessThanOrEqual(4); // no halos by day
+      // First Light's start: everything at once, plus the mist on the loop
+      for (const e of med) e.update?.(5, firstLight(0), cam, undefined);
+      expect(draws(med)).toBe(id === LOOP ? 6 : 5);
       disposeAll(med);
       const low = extras(t, { preset: PRESETS.low, shadows: true, renderer: null });
-      expect(low.map((e) => e.object.name)).toEqual(['wildwest-tumbleweeds', 'wildwest-puffs']);
+      expect(low.map((e) => e.object.name)).toEqual(['wildwest-tumbleweeds', 'wildwest-puffs', ...T1B, ...mist]);
       const kinds = (low[1].object as THREE.Mesh).geometry.getAttribute('iKind') as THREE.BufferAttribute;
       for (let i = 0; i < kinds.count; i++) expect(kinds.getX(i)).toBeLessThan(PUFF.devilColumn);
       expect((low[0].object as THREE.InstancedMesh).count).toBe(6);
@@ -100,14 +118,15 @@ export const TESTS: [string, () => void][] = [
   }],
 
   ['per frame: only uniforms and at most 32 tumbleweed matrices change', () => {
-    const t = track(SPRINT);
+   for (const id of [SPRINT, LOOP]) {
+    const t = track(id);
     const x = extras(t, { preset: PRESETS.ultra, shadows: true, renderer: null });
     const weeds = x[0].object as THREE.InstancedMesh;
     expect(weeds.count).toBeLessThanOrEqual(32);
     const versions = () => x.slice(1).flatMap((e) => Object.values((e.object as THREE.Mesh).geometry.attributes).map((a) => (a as THREE.BufferAttribute).version));
     const before = versions(), mv = weeds.instanceMatrix.version;
-    const atm = atmAt(19.4), cam = camAt(0, 124, 60, 0, 121, 0), focus = new THREE.Vector3(0, 120.5, 40);
-    for (let f = 0; f < 120; f++) for (const e of x) e.update?.(f / 60, atm, cam, focus);
+    const atm = atmAt(19.4), dawn = firstLight(0), cam = camAt(0, 124, 60, 0, 121, 0), focus = new THREE.Vector3(0, 120.5, 40);
+    for (let f = 0; f < 120; f++) for (const e of x) e.update?.(f / 60, f < 60 ? atm : dawn, cam, focus);
     expect(versions()).toEqual(before);
     expect(weeds.instanceMatrix.version - mv).toBe(120);
     expect(weeds.instanceMatrix.count).toBeLessThanOrEqual(32);
@@ -119,6 +138,7 @@ export const TESTS: [string, () => void][] = [
     const med = extras(t, { preset: PRESETS.medium, shadows: true, renderer: null });
     expect(med[0].object.castShadow).toBe(false);
     disposeAll(med);
+   }
   }],
 
   ['halos: nothing by day, every light at night; the gallery stays lit', () => {
@@ -253,5 +273,162 @@ export const TESTS: [string, () => void][] = [
     p.update(1, atm);
     expect(p.uniforms.uSteam.value.filter((v) => v.w > 1.5).length).toBe(0);
     p.dispose();
+  }],
+
+  // ------------------------------------------------------------ Tier 1b: motes, birds, mist
+
+  ['the keep-outs cover every glide lane and every ramp flight zone', () => {
+    for (const id of [SPRINT, LOOP]) {
+      const t = track(id);
+      const keeps = keepOuts(t);
+      expect(keeps.length).toBeLessThanOrEqual(KEEP_MAX);
+      expect(keeps.length).toBeGreaterThan(t.gates.length);
+      for (const g of t.gates) {
+        const dx = g.target[0] - g.start[0], dz = g.target[2] - g.start[2], L = Math.hypot(dx, dz);
+        for (let u = 0; u <= 1; u += 0.02) for (const lat of [-GLIDE_KEEP + 0.5, -8.6, 0, 8.6, GLIDE_KEEP - 0.5]) {
+          const y = g.start[1] + (g.target[1] - g.start[1]) * u;
+          for (const up of [-2, 0, g.apex * 4 * u * (1 - u), g.apex + 6]) {
+            expect(keptOut(keeps, g.start[0] + dx * u - (dz / L) * lat, y + up, g.start[2] + dz * u + (dx / L) * lat), `${id} glide u ${u}`).toBe(true);
+          }
+        }
+      }
+      for (const z of rampFlightZones(t.def)) {
+        for (let s = z.from; s <= z.to; s += 4) {
+          const i = t.idx(Math.round(s / t.ds));
+          for (const lat of [-t.halfW[i], 0, t.halfW[i]]) for (const up of [0, 6, z.top]) {
+            const p = t.pointAt(i, lat);
+            expect(keptOut(keeps, p.x, t.y[i] + up, p.z), `${id} ramp zone s ${s}`).toBe(true);
+          }
+        }
+      }
+      // and not the whole sky: the town's lamps, the gorge's air and the tower stay clear
+      expect(keptOut(keeps, -1650, 110, -600)).toBe(false);
+      expect(keptOut(keeps, 8, 140, -221)).toBe(false);
+    }
+  }],
+
+  ['motes: one Points draw within 300 / 550 / 800 / 1,000; cotton on the sprint only', () => {
+    const lights = cityLights(track(SPRINT));
+    for (const id of [SPRINT, LOOP]) {
+      const t = track(id);
+      const keeps = keepOuts(t);
+      for (const q of ['low', 'medium', 'high', 'ultra'] as const) {
+        const m = new Motes(t, q, { slots: [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, -1e9)), next: 0 }, id === SPRINT ? lights : cityLights(t), keeps);
+        expect(m.count).toBeLessThanOrEqual(MOTE_MAX[q]);
+        expect(m.counts.cotton).toBe(id === SPRINT ? MOTE_COUNT[q].cotton : 0);
+        expect(m.counts.sun).toBe(MOTE_COUNT[q].sun);
+        expect(m.counts.ember).toBe(MOTE_COUNT[q].ember);
+        expect(m.counts.moth).toBe(MOTE_COUNT[q].moth);
+        expect(m.counts.twig).toBe(72);
+        expect(m.points.isPoints).toBe(true);
+        expect(m.points.material).toBeInstanceOf(THREE.ShaderMaterial);
+        m.dispose();
+      }
+    }
+  }],
+
+  ['moths come to the nearest lit lamps at night, none by day; sun motes only with a low sun', () => {
+    const t = track(LOOP);
+    const m = new Motes(t, 'medium', { slots: [new THREE.Vector4(0, 0, 0, -1e9)], next: 0 }, cityLights(t), keepOuts(t));
+    const cam = camAt(0, 124, 30, 0, 121, 0);
+    m.update(1, atmAt(22), cam);
+    const lit = m.uniforms.uMoth.value.filter((v) => v.w > 0);
+    expect(lit.length).toBe(MOTE_COUNT.medium.moth / MOTHS_PER_LAMP);
+    for (const v of lit) expect(Math.hypot(v.x, v.z - 30)).toBeLessThan(120);
+    m.update(2, atmAt(12), cam);
+    expect(m.uniforms.uMoth.value.every((v) => v.w === 0)).toBe(true);
+    expect(m.uniforms.uSunMotes.value).toBe(0);
+    m.update(3, atmAt(18.8), cam);
+    expect(m.uniforms.uSunMotes.value).toBeGreaterThan(0.9);
+    m.dispose();
+  }],
+
+  ['birds: one 8-triangle instanced draw, counts by preset, no shadows, each by its hours', () => {
+    expect(birdGeometry().getAttribute('position').count / 3).toBe(8);
+    for (const id of [SPRINT, LOOP]) {
+      const t = track(id);
+      for (const q of ['low', 'medium', 'high', 'ultra'] as const) {
+        const b = new Birds(t, q, keepOuts(t));
+        const c = BIRD_COUNT[q];
+        expect(b.count).toBe(c.vulture + c.raven + (id === SPRINT ? c.swallow : 0));
+        expect(b.mesh.castShadow).toBe(false);
+        b.dispose();
+      }
+      const b = new Birds(t, 'medium', keepOuts(t));
+      const cam = camAt(500, 200, 500, 0, 0, 0);
+      b.update(1, atmAt(12), cam);
+      expect(b.mesh.visible).toBe(true);
+      expect(b.uniforms.uVis.value.x).toBe(1); // vultures in the noon sun
+      b.update(2, atmAt(22), cam);
+      expect(b.mesh.visible).toBe(false); // bats are Tier 2: nothing flies at night yet
+      b.update(3, firstLight(0), cam);
+      expect(b.uniforms.uVis.value.x).toBe(0); // no thermals before the sun is up
+      b.dispose();
+    }
+  }],
+
+  ['birds keep out of the flight zones: no thermal, roost or flock reaches a keep-out', () => {
+    for (const id of [SPRINT, LOOP]) {
+      const t = track(id);
+      const keeps = keepOuts(t);
+      const b = new Birds(t, 'ultra', keeps);
+      for (const a of b.anchors) {
+        // the shader's paths: circles (vultures ±3 m, ravens ±2 m), swallows' loops and the flock's wander
+        const reach = a.type === BIRD.swallow ? a.r + 12 : a.r;
+        const dy = a.type === BIRD.swallow ? 0.35 * a.r + 5 : 3.5;
+        for (let k = 0; k < 48; k++) for (const rr of [0, 0.5, 1]) for (const yy of [-dy, 0, dy]) {
+          const ang = (k / 48) * Math.PI * 2;
+          expect(keptOut(keeps, a.x + Math.cos(ang) * reach * rr, a.y + yy, a.z + Math.sin(ang) * reach * rr), `${id} bird ${a.type}`).toBe(false);
+        }
+      }
+      b.dispose();
+    }
+  }],
+
+  ['mist: the loop only, 6 sheets (Low 3), in the gully under the glide and over Boot Hill', () => {
+    expect(extras(track(SPRINT), { preset: PRESETS.medium, shadows: false, renderer: null }).some((e) => e.object.name === 'wildwest-mist')).toBe(false);
+    expect(mistSheets('medium').length).toBe(6);
+    expect(mistSheets('low').length).toBe(3);
+    const t = track(LOOP);
+    const m = new Mist(t, 'medium');
+    const pos = m.mesh.geometry.getAttribute('position') as THREE.BufferAttribute;
+    expect(pos.count).toBe(6 * 45);
+    const gate = t.gates[0];
+    for (let s = 0; s < 6; s++) {
+      const sh = m.sheets[s];
+      if (s < 4) {
+        expect(sh.x).toBeGreaterThan(-300); expect(sh.x).toBeLessThan(-80);
+        expect(sh.z).toBeGreaterThan(120); expect(sh.z).toBeLessThan(320);
+      } else expect(Math.hypot(sh.x + 40, sh.z - 190)).toBeLessThan(20);
+      for (let v = s * 45; v < (s + 1) * 45; v++) {
+        const x = pos.getX(v), y = pos.getY(v), z = pos.getZ(v);
+        const ground = t.def.land.height(x, z);
+        expect(y - ground).toBeGreaterThan(s < 4 ? 1.5 : 1.4);
+        // the gully's well under the glide; all off the road
+        if (s < 4) expect(y).toBeLessThan(Math.min(gate.start[1], gate.target[1]) - 5);
+        const i = t.nearestGlobal(x, z);
+        expect(Math.hypot(t.x[i] - x, t.z[i] - z) - t.halfW[i]).toBeGreaterThan(3);
+      }
+    }
+    // the first sheet starts by the gully's head, where the leader flies over it
+    const g0 = m.sheets[0];
+    expect(Math.hypot(g0.x - GULLY.pts[0][0], g0.z - GULLY.pts[0][1])).toBeLessThan(40);
+    expect(Math.abs(g0.z - gate.start[2])).toBeLessThan(25);
+    m.dispose();
+  }],
+
+  ['mist burns off with the dawn haze, and never shows on a clear morning or later in the day', () => {
+    expect(mistOpacity(firstLight(0))).toBeCloseTo(0.35, 2);
+    expect(mistOpacity(firstLight(0.2))).toBeGreaterThan(0.25);
+    expect(mistOpacity(firstLight(0.55))).toBeLessThan(0.06);
+    expect(mistOpacity(firstLight(0.75))).toBe(0);
+    expect(mistOpacity(atmAt(6))).toBe(0);
+    expect(mistOpacity(atmAt(12, 0.45))).toBe(0);
+    const m = new Mist(track(LOOP), 'low');
+    m.update(1, firstLight(0));
+    expect(m.mesh.visible).toBe(true);
+    m.update(2, firstLight(0.8));
+    expect(m.mesh.visible).toBe(false);
+    m.dispose();
   }],
 ];
