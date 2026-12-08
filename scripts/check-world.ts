@@ -84,7 +84,7 @@ function bruteClearance(track: Track, it: { x: number; z: number; radius: number
   return best;
 }
 
-/** True where the ground lies under water: the sea, or a pond, tarn or river. */
+/** True where the ground lies under water: below the land's sea level, or under a city's standing water. */
 function wet(track: Track, x: number, z: number) {
   const land = track.def.land;
   const h = track.terrainHeight(x, z);

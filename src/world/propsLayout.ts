@@ -134,7 +134,7 @@ function placeBillboards(track: Track, out: PropItem[]) {
           turn += Math.abs(track.curv[a]) * ds;
         }
         if (turn > 0.5) continue;
-        // left (-1) side first on open coast roads: inland, away from the cliff edge
+        // left (-1) side first on open roads: a road along a drop keeps it on its right
         for (const side of [-1, 1] as const) {
           for (const extra of [0.8, 3, 6]) {
             const off = track.halfW[i] + track.shoulder + SCENERY_CLEARANCE + size.radius + extra;

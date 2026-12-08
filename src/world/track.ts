@@ -7,7 +7,7 @@ import { rampAt, type CrowdSite, type RampHit, type RampSite, type RingSite } fr
 import { humpParts, humpProfile, type HumpDef } from './humps';
 
 export type BarrierKind = 'guardrail' | 'stone' | 'concrete' | 'wood' | 'none';
-/** A city's tag for the look of a route ('shrine', 'lake', 'cliff'...); the city's kit reads it. */
+/** A city's tag for the look of a route ('shrine', 'lake'...); the city's kit reads it. */
 export type Theme = string;
 
 export interface RoutePoint {
@@ -57,7 +57,7 @@ export interface RouteDef {
   rings?: RingSite[];
   crowds?: CrowdSite[];
   checkpointSpacing?: number;
-  /** minimum road height above the sea */
+  /** minimum road height above the land's sea level (and its lakes) */
   minY?: number;
   /** zones, in metres along the road, that use a different barrier */
   barrierZones?: { from: number; to: number; kind: BarrierKind }[];
@@ -879,7 +879,7 @@ export class Track {
       return roadY;
     }
     const diff = Math.abs(nat - roadY);
-    // fills drop away steeply (cliff roads keep their cliffs); cuts lean back further
+    // fills drop away steeply (a road along a steep face keeps it); cuts lean back further
     const fade = nat < roadY ? Math.min(3 + diff * 0.3, 16) : Math.min(5 + diff * 0.9, 45);
     const t = smoothstep(edge, edge + fade, dist);
     if (isBridge && nat < roadY) return nat;
@@ -899,7 +899,7 @@ export class Track {
     if (dist <= 0) return roadY;
     const diff = Math.abs(nat - roadY);
     // ahead of the end, an embankment of about 1:1.5 down to the land; beside it the road's own
-    // sides, which fall steeper (keeping the cliffs on cliff roads); round the corners, between the two
+    // sides, which fall steeper (keeping steep faces steep); round the corners, between the two
     const fill = lerp(Math.min(3 + diff * 0.3, 16), Math.min(4 + diff * 2.3, 50), smoothstep(0, 1, ahead / (side + ahead)));
     const fade = nat < roadY ? fill : Math.min(5 + diff * 0.9, 45);
     return lerp(roadY, nat, smoothstep(0, fade, dist));

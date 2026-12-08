@@ -55,7 +55,7 @@ That serves the game at http://localhost:5173 and reloads it when you change the
 | `npm run typecheck` | TypeScript checks for the game, tests and scripts. |
 | `npm run playtest` | Plays the built game in a muted headless browser with the network blocked: first frame, one click to racing, respawn and restart timing, memory leaks, pause, hidden tab, window resizing, an autopilot race to the finish and frame rates per quality preset. Add `-- --quick` to skip the last two. |
 
-Test-only page options (they need `?test`): `quality=low|medium|high|ultra`, `autopilot=1` (the game drives itself) and `maxdt=1` (lets slow software renderers run the race at real speed).
+Test-only page options (they need `?test`): `quality=low|medium|high|ultra`, `event=<id>` (the event the title and the Drive button start, for example `event=japan-mirror-dawn`), `autopilot=1` (the game drives itself) and `maxdt=1` (lets slow software renderers run the race at real speed).
 
 ## Sponsor assets (ElevenLabs, fal.ai, Meshy)
 
