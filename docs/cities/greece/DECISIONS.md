@@ -30,3 +30,8 @@ Choices made while building, where CITY.md left room or had to change. Package n
 | White Noon Drift | PILOT_DRIFT 0.6: 5,610; 1.0: 31,679 (Silver); 1.5: 45,172 (Gold) | kept 6,500 / 13,000 / 21,000 / 34,000 |
 
 The pilot didn't take the Lion Leap in these runs (Japan's pilot skips its gates too), so the circuit targets are generous for a player who flies it. Gold in the drift event is reachable with steady drifting (margin 11k at drift 1.5); Parthenon Sunset's Bronze has a 29 s margin.
+
+## M2 review fixes (city session)
+
+- **Ground darkened in town, village, Rock and plateau.** The M2 shots showed Kato Poli's ground almost white under the noon sun, so the white houses disappeared into it and the Rock read like snow. The ground styles of CITY.md 4.3 are now a warmer, darker earth and paving (town `#b49c7c`/`#9e8664`, village `#c0b197`/`#a99a80`, rock `#a99674`/`#968262`, plateau `#aaa08a`/`#958a74`, limestone faces `#b5a281`). The whitewash now stands out against them.
+- **Floodlight doubled** (0.45 → 0.9 in the material's night term): at 19.6 h the Parthenon barely showed its floodlight.

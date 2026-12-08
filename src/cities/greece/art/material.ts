@@ -48,7 +48,7 @@ export function greekMaterial(): THREE.MeshStandardMaterial {
     if (abs(cellId - ${f(CELL.CHURCH_WINDOW)}) < 0.5 && uLights > 0.5)
       totalEmissiveRadiance += vec3(1.0, 0.745, 0.392) * uLights;
     // the monuments' floodlight
-    totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.694, 0.352) * 0.45 * uLights * vLit.y;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.694, 0.352) * 0.9 * uLights * vLit.y;
     // moonlight keeps the villages legible
     if (abs(cellId - ${f(CELL.WHITEWASH)}) < 0.5 || abs(cellId - ${f(CELL.DOME)}) < 0.5)
       totalEmissiveRadiance += diffuseColor.rgb * 0.05 * uLights;

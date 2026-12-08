@@ -56,18 +56,18 @@ function saturated(hex: string, k: number): RGB {
 
 const SEA_SHALLOW = lin('#62c6bd'), SEA_DEEP = lin('#16456a');
 const SAND_BLACK = lin('#2a2624'), SAND_BLACK_DRY = lin('#3b3633');
-const BEACH = lin('#d9c9a3'), LIMESTONE = lin('#c4b393');
+const BEACH = lin('#d9c9a3'), LIMESTONE = lin('#b5a281');
 // the caldera bands, saturation x 1.6 until Land.rockPaint (R8) exists (CITY.md 4.3 rule 5)
 const PUMICE = saturated('#d8ccb2', 1.6), ASH = saturated('#7b746c', 1.6), TUFF = saturated('#b08a52', 1.6);
 const RUST = saturated('#7a3e2c', 1.6), LAVA = saturated('#4a2f27', 1.6);
 
 const STYLE: Record<GreekBiome, { base: RGB; alt: RGB; mix: number; veg: number }> = {
-  town: { base: lin('#cbbfa8'), alt: lin('#b5a587'), mix: 0.35, veg: 0.25 },
-  village: { base: lin('#d6cfc0'), alt: lin('#bdb3a0'), mix: 0.3, veg: 0.15 },
-  rock: { base: lin('#b9a98c'), alt: lin('#a8977a'), mix: 0.4, veg: 0.35 },
+  town: { base: lin('#b49c7c'), alt: lin('#9e8664'), mix: 0.35, veg: 0.25 },
+  village: { base: lin('#c0b197'), alt: lin('#a99a80'), mix: 0.3, veg: 0.15 },
+  rock: { base: lin('#a99674'), alt: lin('#968262'), mix: 0.4, veg: 0.35 },
   olive: { base: lin('#8f5a3c'), alt: lin('#b89c5a'), mix: 0.55, veg: 0.8 },
   scrub: { base: lin('#b7a46a'), alt: lin('#8c8a5a'), mix: 0.45, veg: 0.9 },
-  plateau: { base: lin('#b9b1a0'), alt: lin('#a39886'), mix: 0.4, veg: 0.5 },
+  plateau: { base: lin('#aaa08a'), alt: lin('#958a74'), mix: 0.4, veg: 0.5 },
   caldera: { base: lin('#7a3e2c'), alt: lin('#5d4438'), mix: 0.5, veg: 0.1 },
   beach: { base: lin('#d9c9a3'), alt: lin('#c9b48a'), mix: 0.3, veg: 0 },
 };
