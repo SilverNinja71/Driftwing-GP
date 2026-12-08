@@ -1855,10 +1855,9 @@ class Game {
   }
 
   private crowdNear() {
-    const t = this.track, p = this.focus;
-    let d = Math.hypot(p.x - t.x[0], p.z - t.z[0]);
-    if (!t.closed) d = Math.min(d, Math.hypot(p.x - t.x[t.raceEnd], p.z - t.z[t.raceEnd]));
-    return 1 - smoothstep(30, 160, d);
+    // the loudest crowd near the camera's car: the start and finish lines, the wing gates, the
+    // ramps and the route's own crowds (src/audio/crowd.ts), so a baked crowd bed follows them too
+    return this.crowd.near(this.focus.x, this.focus.z);
   }
 
   private showFps() {
