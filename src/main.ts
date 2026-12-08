@@ -1674,7 +1674,9 @@ class Game {
     const c = this.renderer.domElement;
     const ms = this.fps > 0 ? 1000 / this.fps : 0;
     const preset = this.preset.name[0].toUpperCase() + this.preset.name.slice(1);
-    return `${Math.round(this.fps)} fps · ${ms.toFixed(1)} ms, slowest ${Math.round(this.fpsWorst)} · ${preset} · ${c.width}×${c.height}`;
+    // the way the trees are drawn (?scenery=, docs/engine-budget/AB-REAL-GPU.md)
+    const trees = this.world?.scenery?.path ?? '';
+    return `${Math.round(this.fps)} fps · ${ms.toFixed(1)} ms, slowest ${Math.round(this.fpsWorst)} · ${preset} · ${c.width}×${c.height}${trees ? ` · trees: ${trees}` : ''}`;
   }
 
   resize() {

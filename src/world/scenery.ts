@@ -60,6 +60,8 @@ export interface SceneryBuild {
   group: THREE.Group;
   /** whether the trees are drawn as batches (SceneryOptions.batched, and the city's shapes allow it) */
   batched?: boolean;
+  /** the way it draws: tree by tree, cells or batches (set by buildScenery) */
+  path?: SceneryPath;
   /** show cells within `maxDist` of the camera (fog hides the rest), draw far-off near cells with the
    *  simple trees, and give the sun's shadow map only the trees inside its box. `frameHeight` is the
    *  height in pixels the frame is drawn at. */
@@ -197,7 +199,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   const casters: SceneryKind[] = shadows ? casterKinds(kit) : [];
   const casterCount = casters.map(() => 0);
   // a kit may draw its scenery tree by tree instead (sceneryTrees.ts)
-  if (opts.perTree ?? kit.perTree) return buildTreeScenery(items, material, shadows, kit, art, geos, SCENERY_SHADOW_LAYER);
+  if (opts.perTree ?? kit.perTree) return { ...buildTreeScenery(items, material, shadows, kit, art, geos, SCENERY_SHADOW_LAYER), path: 'pertree' };
   // bucket into cells: small near the road (good culling), large further out
   const buckets = new Map<string, SceneryItem[]>();
   for (const it of items) {
@@ -572,6 +574,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   return {
     group,
     batched,
+    path: batched ? 'batched' : 'cells',
     update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight, frameHeight = RACE_FRAME) {
       const cp = camera.position;
       // A longer lens or a taller frame than the race camera's (photo mode, replay cameras, big
