@@ -2,6 +2,34 @@
 
 What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
 
+## 8 December 2026
+
+### Lake Kagami, closer to life
+- **Lantern Street is walled by its houses**: the townhouse fronts stand right at the road's edge, with wooden bollards along it and no rail.
+- **The torii tunnel closes in**: the gates stand 2.4 to 3 metres apart, and their posts are the tunnel's walls.
+- **The shrine precinct** is paved in warm grey stone with moss at its edges, inside a vermilion fence, with sacred cedars girdled in straw rope and paper streamers, a water pavilion, a bell tower and racks of prayer plaques.
+- **The pagoda** is dark timber with vermilion posts, wide upturned eaves with lanterns hanging under them, and a tall bronze spire.
+- **The Koi Garden's pond** has coves and a planted island, moss lawns and gravel in patches, and koi circling under its surface.
+- **The trees**: shrine cedars in drooping tiers, leaning red pines with flat pads of needles, cherry blossom in three pinks, and bamboo groves of tall, thin, leaning stems. Inside the grove the light turns a faint green-gold.
+- **The lake shore**: reed beds along the water, boathouses and jetties, and farms with rice paddies and rows of tea.
+- **Mirror Lake lives up to its name**: the water lies deep and still, and the floating torii is reflected in it.
+- **The hump bridge** stands on twin stone arches instead of square pillars, with a vermilion rail and lanterns at its crest, and it rises higher, for a brief float at speed.
+- **The Heron Inlet glide** flies higher and aims at a lit torii over the road just past the landing, with Mount Takane behind it.
+- **Rain falls**: Plum Rain and the Thousand Lanterns shower now show falling rain, not only grey skies (not on Low).
+- **On the title screen, Mount Takane** stands beside the logo instead of behind it.
+- **Golden Gates finishes as the sun touches the horizon**, so the finish is still lit.
+- Paper windows glow a warm amber after dark instead of flat white.
+
+### Driving
+- **Mirror Lake's last bend** is one long curve round the end of Lantern Street, so you can carry your speed into the finish straight without running wide.
+
+### Fixes
+- Glides stay sharp: the colour fringe is faint and only at the edges of the screen.
+- No more shadow stripes across the gates when the sun or the moon is low.
+- Changing route no longer leaves textures behind on the graphics card, so going back and forth between events doesn't slowly fill its memory.
+- Lake Kagami loads faster: its ground and trees are worked out in less time.
+- No pale slab floats in the water under the hump bridge any more.
+
 ## 7 December 2026
 
 ### Flying and boosting
