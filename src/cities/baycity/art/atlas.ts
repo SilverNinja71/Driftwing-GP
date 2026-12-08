@@ -40,7 +40,7 @@ export const CELL_TILE: [number, number][] = (() => {
   set(ATLAS_CELL.rivetPlate, 3, 3); set(ATLAS_CELL.warrenWeb, 7.5, 1); set(ATLAS_CELL.railing, 2.4, 1);
   set(ATLAS_CELL.bracing, 7.5, 1); set(ATLAS_CELL.cableWrap, 2, 2); set(ATLAS_CELL.lampStandard, 1, 4);
   set(ATLAS_CELL.girders, 7.5, 5.5); set(ATLAS_CELL.rustStreaks, 6, 8);
-  set(ATLAS_CELL.facadeA, 7.2, 7.2); set(ATLAS_CELL.facadeB, 6, 7); set(ATLAS_CELL.facadeC, 6, 6.8);
+  set(ATLAS_CELL.facadeA, 14.4, 14.4); set(ATLAS_CELL.facadeB, 12, 14); set(ATLAS_CELL.facadeC, 12, 13.6); // 3.4-3.6 m floors
   set(ATLAS_CELL.facadeD, 7.2, 7.2); set(ATLAS_CELL.pierShed, 8, 8); set(ATLAS_CELL.campanile, 4, 4);
   set(ATLAS_CELL.boatHull, 6, 2); set(ATLAS_CELL.deckPlanks, 3, 3);
   set(ATLAS_CELL.boom, 2, 1); set(ATLAS_CELL.tram, 8, 3); set(ATLAS_CELL.kerb, 2, 0.4);
