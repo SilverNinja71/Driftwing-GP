@@ -172,15 +172,16 @@ describe('P3a landmarks: west, heights and the island', () => {
     expect(landmarkNear(preset, false, 1300)[0]).toBeCloseTo(0.45 * preset.sceneryDistance);
     for (const id of ROUTES) {
       const t = track(id);
-      const before = glowFor(t).count;
+      const before = glowFor(t).count, beamSlots = glowFor(t).beamDef ? 0 : 2 * BEAM.sides;
       const ex = landmarkExtras(t, { shadows: false, preset, renderer: null });
-      expect(ex.map((e) => e.object.name)).toEqual(['bay-district-west', 'bay-district-heights', 'bay-district-island', 'bay-beam']);
+      // the lighthouse's beam rides in the glow batch's draw (beam.ts): no extra of its own
+      expect(ex.map((e) => e.object.name)).toEqual(['bay-district-west', 'bay-district-heights', 'bay-district-island']);
       for (const e of ex.slice(0, 3)) {
         const meshes = e.object.children as THREE.Mesh[];
         for (const m of meshes) expect([solid(), cut()]).toContain(m.material);
         for (const lvl of ['L0', 'L1']) expect(meshes.filter((m) => m.name.includes(`-${lvl}-`)).length).toBeLessThanOrEqual(2);
       }
-      expect(glowFor(t).count - before).toBe(westLights().length + heightsLights().length + islandLights().length);
+      expect(glowFor(t).count - before).toBe(westLights().length + heightsLights().length + islandLights().length + beamSlots);
       for (const e of ex) e.dispose();
     }
   });

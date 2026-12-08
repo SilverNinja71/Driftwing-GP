@@ -1,7 +1,8 @@
 // The lighthouse beam (CITY.md 7.1, Tier 1b): Pelican Island's lamp sweeps two opposite cones over
 // the bay, 3.5 degrees wide and 800 m long, one turn every 10 s, `#fff4d6`, with an opacity of
-// 0.07 · smoothstep(0.15, 0.7, lights) · (1 + 0.6 · cover). One additive draw at dusk and at night,
-// Medium and up; Low keeps only the lamp's 7 m flash halo (island.ts).
+// 0.07 · smoothstep(0.15, 0.7, lights) · (1 + 0.6 · cover). Drawn additively in the glow batch's
+// draw (glow.ts) at dusk and at night, Medium and up; Low keeps only the lamp's 7 m flash halo
+// (island.ts).
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
@@ -10,6 +11,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { FOG } from '../sky';
 import { smoothstep } from './materials';
 import { LIGHTHOUSE } from './island';
+import { glowFor, type BeamState } from './glow';
 
 export const BEAM = { length: 800, halfAngle: (1.75 * Math.PI) / 180, period: 10, sides: 24, colour: '#fff4d6', opacity: 0.07 };
 
@@ -40,45 +42,19 @@ export function beamGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-const VERT = /* glsl */ `
-attribute float aAlong;
-varying float vAlong;
-void main() { vAlong = aAlong; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-`;
-const FRAG = /* glsl */ `
-uniform vec3 uColour;
-uniform float uOpacity;
-varying float vAlong;
-void main() {
-  float a = uOpacity * pow(1.0 - vAlong, 1.4) * smoothstep(0.0, 0.02, vAlong);
-  gl_FragColor = vec4(uColour * a, 1.0);
-}
-`;
+/** The beam's turn (radians about y) at a time. */
+export const beamAngle = (time: number) => -((time % BEAM.period) / BEAM.period) * Math.PI * 2;
 
-/** The beam's extra (none on Low). */
-export function beamExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
+/** The beam (none on Low): it rides in the glow batch's draw (glow.ts), so no extra of its own. */
+export function beamExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   if (ctx.preset.name === 'low') return [];
-  const geo = beamGeometry();
-  const mat = new THREE.ShaderMaterial({
-    name: 'bay-beam',
-    uniforms: { uColour: { value: new THREE.Color(BEAM.colour) }, uOpacity: { value: 0 } },
-    vertexShader: VERT, fragmentShader: FRAG,
-    transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'bay-beam';
-  mesh.position.set(LIGHTHOUSE.x, LIGHTHOUSE.lampY, LIGHTHOUSE.z);
-  mesh.castShadow = false; mesh.receiveShadow = false;
-  mesh.renderOrder = 6;
-  mesh.visible = false;
-  return [{
-    object: mesh,
-    update(time: number, atm: Atmosphere) {
-      const o = beamOpacity(atm.lights, FOG.cover(atm.hour));
-      mat.uniforms.uOpacity.value = o;
-      mesh.visible = o > 0.001;
-      if (mesh.visible) mesh.rotation.y = -((time % BEAM.period) / BEAM.period) * Math.PI * 2;
+  glowFor(track).beam({
+    x: LIGHTHOUSE.x, y: LIGHTHOUSE.lampY, z: LIGHTHOUSE.z,
+    length: BEAM.length, radius: BEAM.length * Math.tan(BEAM.halfAngle), sides: BEAM.sides, colour: BEAM.colour,
+    state(time: number, atm: Atmosphere, out: BeamState) {
+      out.opacity = beamOpacity(atm.lights, FOG.cover(atm.hour));
+      out.angle = beamAngle(time);
     },
-    dispose() { geo.dispose(); mat.dispose(); },
-  }];
+  });
+  return [];
 }
