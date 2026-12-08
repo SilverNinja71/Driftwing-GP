@@ -29,5 +29,5 @@ export const wildwest: CityDef = {
   kit,
   audio: AUDIO,
   credits: [['Sundown Mesas', 'Terrain, roads, Goldspur, the mine and the railway generated from the route data']],
-  // PE: E1 adds terrain: { rockMix: 0.9, bare: '#e8d3ac' } here (and sets ROCK_MIX = 0.9 in land.ts)
+  terrain: { rockMix: 0.9, bare: '#e8d3ac' }, // PE: E1, red walls (D13); ROCK_MIX in land.ts matches
 };
