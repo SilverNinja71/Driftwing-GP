@@ -14,7 +14,7 @@ import { bayHeight } from '../region';
 import { LM, WATERFRONT } from '../places';
 import { Kit, at, arc, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district } from './district';
+import type { DistrictDef } from './district';
 import { glowFor, type Glow } from './glow';
 import { skylineExtras, AIR_RED, AIR_BLINK } from './skyline';
 
@@ -345,17 +345,23 @@ export function waterfrontKit(lod: 0 | 1, track: Track | null, glow: Glow | null
 
 const FAR = 5000;
 
-/** The waterfront district (a hero: L0 within 0.9 D1) and the skyline's. */
-export function waterfrontExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+/** The waterfront district's definition (a hero: L0 within 0.9 D1); its lights go into the
+ *  track's glow batch. landmarkExtras packs it with the other landmark districts. */
+export function waterfrontDef(track: Track): DistrictDef {
   const l0 = waterfrontKit(0, track, glowFor(track)).build();
   const l1 = waterfrontKit(1, track).build();
   const s = l0.boundingSphere ?? new THREE.Sphere();
-  const wf = district({
+  return {
     name: 'waterfront',
     centre: [s.center.x, s.center.y, s.center.z], radius: s.radius,
     lods: [{ solid: l0 }, { solid: l1 }],
     near: (p: QualityPreset) => [0.9 * p.sceneryDistance, FAR],
     shadows: 'near',
-  }, ctx);
-  return [wf, ...skylineExtras(track, ctx)];
+  };
+}
+
+/** The waterfront's district is in landmarkExtras' pack and the skyline's are built there too:
+ *  nothing here. */
+export function waterfrontExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
+  return [];
 }

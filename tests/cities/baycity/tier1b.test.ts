@@ -5,8 +5,11 @@ import * as THREE from 'three';
 import { Track } from '../../../src/world/track';
 import { CITY_BY_ID } from '../../../src/cities';
 import { PRESETS } from '../../../src/render/quality';
-import { bendLines, stepRuns, bendsKit, fenceKit, fenceLines, bendsExtras, BENDS, HEDGE, WALL } from '../../../src/cities/baycity/art/bends';
-import { parkedCars, carShape, carFootprint, carInstances, carReach, parkedExtras, CAR, CAR_COLOURS } from '../../../src/cities/baycity/art/parked';
+import { bendLines, stepRuns, bendsKit, fenceKit, fenceLines, bendsExtras, bendsDefs, BENDS, HEDGE, WALL } from '../../../src/cities/baycity/art/bends';
+import { parkedCars, carShape, carFootprint, carInstances, drawsCars, parkedExtras, CAR, CAR_COLOURS } from '../../../src/cities/baycity/art/parked';
+import { buildFabric } from '../../../src/cities/baycity/art/fabric';
+import { streetBlock, tileOf } from '../../../src/cities/baycity/lots';
+import { LOOK, vertexDropped } from '../../../src/cities/baycity/art/materials';
 import { marinaBoats, boatShape, boatFootprint, floatGap, boatExtras, MARINA_BOATS, BOAT } from '../../../src/cities/baycity/art/boats';
 import { corridors, CRESTS } from '../../../src/cities/baycity/art/corridor';
 import { glideLineDistance, RESERVOIR } from '../../../src/cities/baycity/art/heights';
@@ -72,12 +75,13 @@ describe('Tier 1b: Hydrangea Bends', () => {
     expect(WALL.min).toBe(0.6); expect(WALL.max).toBe(1.4);
   });
 
-  it('is Lantern only: one district at L0 within D0, and nothing on Fogline', () => {
+  it('is Lantern only: two districts at L0 within D0 (landmarkExtras builds them), and nothing on Fogline', () => {
     const fog = build('baycity-fogline'), lan = build('baycity-lantern');
-    expect(bendsExtras(fog, ctx('medium'))).toHaveLength(0);
-    const ex = bendsExtras(lan, ctx('medium'));
-    expect(ex).toHaveLength(2);
-    for (const e of ex) e.dispose();
+    expect(bendsDefs(fog)).toHaveLength(0);
+    const defs = bendsDefs(lan);
+    expect(defs.map((d) => d.name)).toEqual(['bends', 'fences']);
+    for (const d of defs) expect(d.near(PRESETS.medium)).toEqual([160]);
+    expect(bendsExtras(lan, ctx('medium'))).toHaveLength(0);
   });
 });
 
@@ -153,24 +157,36 @@ describe('Tier 1b: parked cars', () => {
     });
   });
 
-  it('draws none on Low, D0 on Medium, further on High, in one InstancedMesh', () => {
-    expect(carReach(PRESETS.low)).toBe(0);
-    expect(carReach(PRESETS.medium)).toBe(160);
-    expect(carReach(PRESETS.high)).toBeGreaterThan(240);
+  it('draws none on Low; on Medium in the fabric\'s L0 tiles, shown while their tile is within D0', () => {
+    expect(drawsCars(PRESETS.low)).toBe(false);
+    expect(drawsCars(PRESETS.medium)).toBe(true);
     const t = build('baycity-lantern');
-    expect(parkedExtras(t, ctx('low'))).toHaveLength(0);
-    const ex = parkedExtras(t, ctx('medium'));
-    expect(ex).toHaveLength(1);
-    const mesh = ex[0].object as THREE.InstancedMesh;
-    expect(mesh.isInstancedMesh).toBe(true);
-    // a camera over the grid by Lantern Hill fills it with the cars within 160 m only
-    const cam = new THREE.PerspectiveCamera();
-    cam.position.set(420, 100, 30); cam.updateMatrixWorld();
-    ex[0].update!(1, {} as never, cam);
-    expect(mesh.count).toBeGreaterThan(5);
-    const near = parkedCars(t).filter((c) => Math.hypot(c.x - 420, c.z - 30) < 160).length;
-    expect(mesh.count).toBeLessThanOrEqual(near);
-    ex[0].dispose();
+    expect(parkedExtras(t, ctx('medium'))).toHaveLength(0);
+    const low = buildFabric(t, ctx('low'));
+    low.step(Infinity);
+    const lowCars = low.meshes().some((m) => [...(m.geometry.getAttribute('aBlock')?.array ?? [])].some((v) => v >= 800 && v < 1440));
+    expect(lowCars).toBe(false);
+    low.dispose();
+    const B = buildFabric(t, ctx('medium'));
+    B.step(Infinity);
+    // a camera over the grid by Lantern Hill: the cars of its tile show, a far tile's don't
+    B.levels(420, 30);
+    const table = LOOK.uBlockLod.value.image.data as Uint8Array;
+    const here = streetBlock(tileOf(420, 30));
+    let shown = 0, far = 0;
+    for (const m of B.meshes()) {
+      const a = m.geometry.getAttribute('aBlock');
+      if (!a) continue;
+      for (let i = 0; i < a.count; i++) {
+        const v = a.getX(i);
+        if (v >> 2 < 200 || v >> 2 >= 360) continue;
+        if (!vertexDropped(v, table) && m.visible) { if (v >> 2 === here) shown++; } else far++;
+      }
+    }
+    // 24 triangles a car
+    expect(shown).toBeGreaterThan(5 * 24);
+    expect(far).toBeGreaterThan(0);
+    B.dispose();
   });
 });
 

@@ -2,16 +2,17 @@
 // 1.8 x 1.5 m (24 triangles), in six muted colours, one per ~25 m of kerb by hash; at 90 degrees to
 // the kerb on streets steeper than 12 %, else parallel. Never on a race road (every corner keeps
 // both routes' corridor + 4 m), never within 60 m of a crest, off the parks, water, landmarks,
-// check entries and lamp posts. No makes, badges or plates. One InstancedMesh holding only the cars
-// within reach of the camera: D0 (L0) on Medium, 0.45 D1 on High and Ultra (L1 too); none on Low.
+// check entries and lamp posts. No makes, badges or plates. Drawn by the fabric (art/fabric.ts: no
+// draw of their own): in the city's batch per 100 m cell, shown within D0 of the camera on Medium
+// and 0.45 D1 above; in the merged meshes in their L0 tiles, while the tile is within D0. None on Low.
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, hex, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
+import { TINT_MARK } from './tinted';
 import { D0 } from './district';
-import { tintedMaterial, TINT_MARK } from './tinted';
 import { corridors, bothRoutes } from './corridor';
 import { GRID, GRID_BOX, bayHeight } from '../region';
 import { isCity, hitsKeepOut, keepOutChecks } from '../lots';
@@ -108,13 +109,19 @@ export function parkedCars(given?: Track): ParkedCar[] {
  *  either side, the lower body and the cabin (glass sides, a roof in the body colour). */
 export function carShape(): THREE.BufferGeometry {
   const k = new Kit();
+  carParts(k, TINT_MARK);
+  return k.build();
+}
+
+/** The car's parts into k (in k's transform), the body and roof painted `tint`. */
+export function carParts(k: Kit, tint: string): void {
   const hw = CAR.width / 2, hl = CAR.length / 2;
   // the skirts (wheels and sills): one dark quad a side
   k.paint(ATLAS_CELL.plain, '#24272a');
   k.quad([hw + 0.01, 0.05, hl - 0.35], [hw + 0.01, 0.05, -hl + 0.35], [hw + 0.01, 0.55, -hl + 0.35], [hw + 0.01, 0.55, hl - 0.35]);
   k.quad([-hw - 0.01, 0.05, -hl + 0.35], [-hw - 0.01, 0.05, hl - 0.35], [-hw - 0.01, 0.55, hl - 0.35], [-hw - 0.01, 0.55, -hl + 0.35]);
   // the lower body, tinted per car
-  k.paint(ATLAS_CELL.plain, TINT_MARK);
+  k.paint(ATLAS_CELL.plain, tint);
   k.box(0, 0.65, 0, CAR.width, 0.7, CAR.length, 0, false);
   // the cabin: a frustum, set back from the bonnet
   const y0 = 1.0, y1 = CAR.height, zb = -1.35, zf = 0.95, tb = -1.15, tf = 0.35, bw = hw - 0.08, tw = hw - 0.22;
@@ -125,10 +132,21 @@ export function carShape(): THREE.BufferGeometry {
   k.quad(B[1], B[0], T[0], T[1]); // rear window
   k.quad(B[2], B[1], T[1], T[2]); // right
   k.quad(B[0], B[3], T[3], T[0]); // left
-  k.paint(ATLAS_CELL.plain, TINT_MARK);
+  k.paint(ATLAS_CELL.plain, tint);
   k.quad(T[3], T[2], T[1], T[0]); // roof
-  return k.build();
 }
+
+/** Draw the cars into k, each on the track's ground in its own colour (merged, for the fabric's
+ *  L0 tiles: art/fabric.ts). */
+export function drawCars(k: Kit, t: Track, cars: ParkedCar[]): void {
+  const { matrices } = carInstances(t, cars);
+  cars.forEach((c, i) => {
+    k.transform(_m2.fromArray(matrices, i * 16));
+    carParts(k, CAR_COLOURS[c.colour]);
+  });
+  k.transform(null);
+}
+const _m2 = new THREE.Matrix4();
 
 const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3();
 
@@ -152,78 +170,23 @@ export function carInstances(t: Track, cars: ParkedCar[]): { matrices: Float32Ar
   return { matrices, tints };
 }
 
-/** How far from the camera cars are drawn (m): none on Low, D0 on Medium, 0.45 D1 above. */
+/** Whether a preset draws the parked cars: not on Low. */
+export function drawsCars(p: ExtrasContext['preset']): boolean {
+  return p.name !== 'low';
+}
+
+/** How far from the camera cars are drawn in the city's batch (m): none on Low, D0 on Medium,
+ *  0.45 D1 above (in the merged meshes' fallback, within the fabric's D0 of their tile). */
 export function carReach(p: ExtrasContext['preset']): number {
   if (p.name === 'low') return 0;
   if (p.name === 'medium') return D0.medium;
   return Math.max(D0[p.name], 0.45 * p.sceneryDistance);
 }
 
-const CB = 100;
-const _cam = new THREE.Vector3();
+/** The cells (m) the batch's cars are grouped in, each shown while within carReach. */
+export const CAR_CELL = 100;
 
-/** The parked cars' extra: one InstancedMesh, refilled every 0.25 s with the cars in reach. */
-export function parkedExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
-  const reach = carReach(ctx.preset);
-  if (reach <= 0) return [];
-  const cars = parkedCars(track);
-  if (!cars.length) return [];
-  const { matrices, tints } = carInstances(track, cars);
-  const ys = new Float32Array(cars.length);
-  for (let i = 0; i < cars.length; i++) ys[i] = matrices[i * 16 + 13];
-  // 100 m buckets of car indices
-  const buckets = new Map<number, number[]>();
-  cars.forEach((c, i) => {
-    const kk = (Math.floor(c.x / CB) + 100) * 1000 + Math.floor(c.z / CB) + 100;
-    let b = buckets.get(kk);
-    if (!b) buckets.set(kk, (b = []));
-    b.push(i);
-  });
-  const geo = carShape();
-  const tintAttr = new THREE.InstancedBufferAttribute(new Float32Array(cars.length * 3), 3);
-  tintAttr.setUsage(THREE.DynamicDrawUsage);
-  geo.setAttribute('aTint', tintAttr);
-  const mat = tintedMaterial('solid', 'parked');
-  const mesh = new THREE.InstancedMesh(geo, mat, cars.length);
-  mesh.name = 'bay-parked-cars';
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.count = 0;
-  mesh.frustumCulled = false;
-  mesh.castShadow = false;
-  mesh.receiveShadow = ctx.shadows;
-  mesh.visible = false;
-  const im = mesh.instanceMatrix.array as Float32Array, ta = tintAttr.array as Float32Array;
-  const span = Math.ceil(reach / CB);
-  let next = 0, lx = Infinity, lz = Infinity;
-  return [{
-    object: mesh,
-    update(time: number, _atm, camera: THREE.Camera) {
-      if (time < next) return;
-      next = time + 0.25;
-      camera.getWorldPosition(_cam);
-      if (Math.abs(_cam.x - lx) < 4 && Math.abs(_cam.z - lz) < 4) return;
-      lx = _cam.x; lz = _cam.z;
-      const bx = Math.floor(_cam.x / CB), bz = Math.floor(_cam.z / CB), r2 = reach * reach;
-      let n = 0;
-      for (let i = -span; i <= span; i++) for (let j = -span; j <= span; j++) {
-        const b = buckets.get((bx + i + 100) * 1000 + bz + j + 100);
-        if (!b) continue;
-        for (const ci of b) {
-          const c = cars[ci], dx = c.x - _cam.x, dy = ys[ci] - _cam.y, dz = c.z - _cam.z;
-          if (dx * dx + dy * dy + dz * dz > r2) continue;
-          for (let q = 0; q < 16; q++) im[n * 16 + q] = matrices[ci * 16 + q];
-          ta[n * 3] = tints[ci * 3]; ta[n * 3 + 1] = tints[ci * 3 + 1]; ta[n * 3 + 2] = tints[ci * 3 + 2];
-          n++;
-        }
-      }
-      mesh.count = n;
-      mesh.visible = n > 0;
-      if (n > 0) {
-        mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
-        tintAttr.clearUpdateRanges(); tintAttr.addUpdateRange(0, n * 3); tintAttr.needsUpdate = true;
-      }
-    },
-    setShadows(on: boolean) { mesh.receiveShadow = on; },
-    dispose() { geo.dispose(); mat.dispose(); },
-  }];
+/** The parked cars are drawn in the fabric's L0 tiles (art/fabric.ts, CITY.md 12.5): nothing here. */
+export function parkedExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
+  return [];
 }

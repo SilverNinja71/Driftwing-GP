@@ -8,7 +8,7 @@ import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, at, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district } from './district';
+import { district, type DistrictDef } from './district';
 import { glowFor } from './glow';
 
 export const ROW_FACADE_Z = -93.7;
@@ -190,17 +190,23 @@ export function paintedRowKits(ground: (x: number, z: number) => number) {
   return { houses, l0, l1, porch };
 }
 
-/** Painted Row's district (Lantern only) and its porch lamps' halos. */
-export function paintedRowExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+/** Painted Row's district definition (Lantern only) and its porch
+ *  lamps' halos. */
+export function paintedRowDefs(track: Track): DistrictDef[] {
   if (track.def.id !== 'baycity-lantern') return [];
   const { l0, l1, porch } = paintedRowKits((x, z) => track.terrainHeight(x, z));
   const glow = glowFor(track);
   for (const [x, y, z] of porch) glow.halo(x, y, z, 0.8, '#ffd6a0');
   const cy = porch[3][1] + 5;
-  return [district({
+  return [{
     name: 'painted-row', centre: [18.5, cy, -103], radius: 50,
     lods: [{ solid: l0.build() }, { solid: l1.build() }],
     near: (p) => [0.9 * p.sceneryDistance, 4000],
     shadows: 'near',
-  }, ctx)];
+  }];
+}
+
+/** Painted Row's district and its porch lamps' halos (landmarkExtras adds it). */
+export function paintedRowExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+  return paintedRowDefs(track).map((d) => district(d, ctx));
 }

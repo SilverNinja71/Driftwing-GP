@@ -15,13 +15,17 @@ import type { QualityPreset } from '../../../render/quality';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district, type DistrictExtra } from './district';
+import { district, packDistricts, canBatch, type DistrictDef, type DistrictExtra } from './district';
 import { glowFor } from './glow';
 import { LM } from '../places';
 import { bayHeight } from '../region';
 import { heightsParts, heightsLights } from './heights';
 import { islandParts, islandLights } from './island';
 import { beamExtras } from './beam';
+import { waterfrontDef } from './waterfront';
+import { skylineDefs } from './skyline';
+import { paintedRowDefs } from './paintedRow';
+import { bendsDefs } from './bends';
 
 // ---------------------------------------------------------------- shared helpers
 
@@ -246,6 +250,21 @@ export function landmarkNear(p: QualityPreset, hero: boolean, far: number): numb
   return [(hero ? 0.9 : 0.45) * p.sceneryDistance, Math.max(p.sceneryDistance, far)];
 }
 
+/** A landmark district's definition: L0 and L1 from `build`, its bounding sphere from L0. */
+export function landmarkDef(name: string, build: (lod: 0 | 1) => Parts, hero: boolean, far: number, shadows: 'near' | 'never'): DistrictDef {
+  const lods = ([0, 1] as const).map((l) => {
+    const p = build(l);
+    return { solid: p.solid.triangles ? p.solid.build() : undefined, cut: p.cut.triangles ? p.cut.build() : undefined };
+  });
+  const box = new THREE.Box3();
+  for (const g of [lods[0].solid, lods[0].cut]) if (g) box.union(g.boundingBox!);
+  const s = box.getBoundingSphere(new THREE.Sphere());
+  return {
+    name, centre: [s.center.x, s.center.y, s.center.z], radius: s.radius, lods, shadows,
+    near: (q: QualityPreset) => landmarkNear(q, hero, far),
+  };
+}
+
 /** A landmark district: L0 and L1 from `build`, its bounding sphere from L0. */
 export function landmarkDistrict(name: string, build: (lod: 0 | 1) => Parts, hero: boolean, far: number, shadows: 'near' | 'never', ctx: ExtrasContext): DistrictExtra {
   const lods = ([0, 1] as const).map((l) => {
@@ -267,14 +286,27 @@ export function addLights(track: Track, lights: Light[]): void {
   for (const l of lights) g.halo(l.x, l.y, l.z, l.size, l.colour, l.blink);
 }
 
-/** P3a's districts for a route (west, heights and the island), their lights and the lighthouse
- *  beam (Medium and up). */
+/** The city's landmark districts for a route, their lights, and the lighthouse beam (Medium and
+ *  up). In the city's batch (multi-draw) every one's solid parts are packed (each culled and
+ *  levelled on its own); without it west, heights and the waterfront (seen together from the
+ *  waterfront) are packed into one mesh (CITY.md 12.5; each keeps its own levels) and the island,
+ *  the skyline, Painted Row and on Lantern the Bends, each seen from fewer places, stay districts of
+ *  their own. Cut parts (the island's, the mast, the fences) are always districts of their own. */
 export function landmarkExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   addLights(track, [...westLights(), ...heightsLights(), ...islandLights()]);
+  const defs: DistrictDef[] = [
+    landmarkDef('west', westParts, false, 1300, 'near'),
+    landmarkDef('heights', heightsParts, false, 1300, 'near'),
+    waterfrontDef(track),
+  ];
+  const rest: DistrictDef[] = [
+    landmarkDef('island', islandParts, true, 2400, 'never'),
+    ...skylineDefs(track), ...bendsDefs(track), ...paintedRowDefs(track),
+  ];
+  if (canBatch(ctx)) return [...packDistricts('landmarks', [...defs, ...rest], ctx), ...beamExtras(track, ctx)];
   return [
-    landmarkDistrict('west', westParts, false, 1300, 'near', ctx),
-    landmarkDistrict('heights', heightsParts, false, 1300, 'near', ctx),
-    landmarkDistrict('island', islandParts, true, 2400, 'never', ctx),
+    ...packDistricts('landmarks', defs, ctx),
+    ...rest.map((d) => district(d, ctx)),
     ...beamExtras(track, ctx),
   ];
 }

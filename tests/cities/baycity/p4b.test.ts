@@ -12,9 +12,10 @@ import { LAMP_ZONES } from '../../../src/cities/baycity/routes';
 import { gapSightDistance } from '../../../src/cities/baycity/places';
 import { crowdSpots } from '../../../src/cities/baycity/crowds';
 import { Kit } from '../../../src/cities/baycity/art/kit';
-import { lampShape, palmShape, buildProps } from '../../../src/cities/baycity/art/props';
-import { poolPose, roadSurface, cableRails, RAILS, streetExtras } from '../../../src/cities/baycity/art/streets';
-import { paintedRowKits, rowHouses, ROW_FACADE_Z } from '../../../src/cities/baycity/art/paintedRow';
+import { lampShape, palmShape, buildProps, drawProps } from '../../../src/cities/baycity/art/props';
+import { SHADOW_ONLY_LAYER } from '../../../src/cities/baycity/art/district';
+import { poolPose, roadSurface, cableRails, RAILS, streetExtras, streetKits, propShadowKits, furnitureExtra } from '../../../src/cities/baycity/art/streets';
+import { paintedRowKits, paintedRowExtras, rowHouses, ROW_FACADE_Z } from '../../../src/cities/baycity/art/paintedRow';
 import { poolCorner, glowFor, resetGlow } from '../../../src/cities/baycity/art/glow';
 
 const city = CITY_BY_ID.baycity;
@@ -101,7 +102,7 @@ describe('P4b streets, lamps, palms and Painted Row', () => {
     }
   });
 
-  it('draws posts of 40-70 triangles and palms of about 160, merged per 400 m cell, and no check kinds', () => {
+  it('draws posts of 40-70 triangles and palms of about 160, in the street furniture\'s cells, and no check kinds', () => {
     for (const k of ['lamp-globe', 'lamp-hillcrest', 'lamp-seawall']) {
       const kit = new Kit(); lampShape(kit, k);
       expect(kit.triangles).toBeGreaterThanOrEqual(40);
@@ -112,12 +113,40 @@ describe('P4b streets, lamps, palms and Painted Row', () => {
     expect(pk.triangles).toBeLessThan(180);
     const t = build('baycity-lantern');
     const items = placeProps(t);
+    // the engine's props build draws nothing: streetExtras draws them
     const pb = buildProps(items, true);
-    const cells = new Set(items.filter((p) => p.kind === 'palm' || p.kind.startsWith('lamp-')).map((p) => `${Math.floor(p.x / 400)},${Math.floor(p.z / 400)}`));
-    expect(pb.group.children.length).toBe(cells.size);
-    const checks = buildProps(items.filter((p) => p.kind === 'painted-row' || p.kind === 'crowd-stand'), true);
-    expect(checks.group.children.length).toBe(0);
-    pb.dispose(); checks.dispose();
+    expect(pb.group.children.length).toBe(0);
+    pb.dispose();
+    const drawn = items.filter((p) => p.kind === 'palm' || p.kind.startsWith('lamp-'));
+    const k = new Kit();
+    expect(drawProps(items, () => k)).toBe(drawn.length);
+    const checks = new Kit();
+    expect(drawProps(items.filter((p) => p.kind === 'painted-row' || p.kind === 'crowd-stand'), () => checks)).toBe(0);
+    expect(checks.triangles).toBe(0);
+    // two main cells (the hills east of x 0, the rest), the shadow copies in the 400 m cells
+    const kits = streetKits(t, items);
+    expect([...kits.keys()].sort()).toEqual(['city', 'hills']);
+    let main = 0;
+    for (const kk of kits.values()) main += kk.triangles;
+    expect(main).toBeGreaterThan(k.triangles);
+    const shadows = propShadowKits(items);
+    expect(shadows.size).toBe(new Set(drawn.map((p) => `${Math.floor(p.x / 400)},${Math.floor(p.z / 400)}`)).size);
+    let sh = 0;
+    for (const kk of shadows.values()) sh += kk.triangles;
+    expect(sh).toBe(k.triangles);
+  });
+
+  it('draws the furniture in two meshes with no shadow, the props\' shadows from shadow-only copies', () => {
+    const t = build('baycity-lantern');
+    const ex = furnitureExtra(t, { shadows: true, preset: PRESETS.medium, renderer: null });
+    const ms = ex.object.children as THREE.Mesh[];
+    const main = ms.filter((m) => m.layers.mask === 1), copies = ms.filter((m) => m.layers.mask !== 1);
+    expect(main.length).toBe(2);
+    for (const m of main) expect(m.castShadow).toBe(false);
+    for (const m of copies) { expect(m.castShadow).toBe(true); expect(m.layers.mask).toBe(1 << SHADOW_ONLY_LAYER); }
+    ex.setShadows!(false);
+    for (const m of copies) expect(m.visible).toBe(false);
+    ex.dispose!();
   });
 
   it('lays each lamp pool on the road plane, within 1 cm', () => {
@@ -190,17 +219,17 @@ describe('P4b streets, lamps, palms and Painted Row', () => {
     g1.dispose();
   });
 
-  it('streetExtras adds districts and every lamp light, Painted Row on Lantern only', () => {
+  it('streetExtras adds the furniture and every lamp light; Painted Row (landmarkExtras) on Lantern only', () => {
     const ctx = { shadows: false, preset: PRESETS.medium, renderer: null };
     for (const id of IDS) {
       const t = build(id);
       resetGlow(t);
       const ex = streetExtras(t, ctx);
       const heads = lampPosts(t).reduce((n, p) => n + LAMP_HEADS[p.kind].length, 0);
-      const porch = id === 'baycity-lantern' ? 7 : 0;
-      expect(glowFor(t).count).toBe(heads + lampPosts(t).length + porch);
-      expect(ex.some((e) => e.object.name === 'bay-district-painted-row')).toBe(id === 'baycity-lantern');
+      expect(glowFor(t).count).toBe(heads + lampPosts(t).length);
+      expect(ex.map((e) => e.object.name)).toEqual(['bay-streets']);
       for (const e of ex) e.dispose?.();
+      expect(paintedRowExtras(t, ctx).some((e) => e.object.name === 'bay-district-painted-row')).toBe(id === 'baycity-lantern');
     }
   });
 });

@@ -1,7 +1,7 @@
-// The bay city's props (CITY.md sections 8.3 and 8.5): the lamp posts and the Canary date palms,
-// merged per 400 m cell (as Japan's are) in `bay-solid`. Check-only kinds (checks.ts) draw nothing:
-// the city's districts draw those. The lamps' halos and road pools are added by streetExtras
-// (art/streets.ts), which has the track.
+// The bay city's props (CITY.md sections 8.3 and 8.5): the lamp posts and the Canary date palms in
+// `bay-solid`. streetExtras (art/streets.ts) draws them with the street dress, in a few large cells
+// (CITY.md 12.5), with their halos and road pools; the engine's buildProps draws nothing. Check-only
+// kinds (checks.ts) draw nothing: the city's districts draw those.
 
 import * as THREE from 'three';
 import type { PropItem } from '../../../world/propsLayout';
@@ -9,9 +9,7 @@ import type { PropsBuild } from '../../../world/meshKit';
 import { CHECK_KINDS } from '../checks';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { solid } from './materials';
 
-const CELL = 400;
 const IRON = '#2c3a36', SEAWALL_IRON = '#1f2a33';
 
 /** A double cone ("ball") of radius r centred at (x, y, z). */
@@ -85,40 +83,36 @@ export function drawProp(k: Kit, kind: string, variant: number): boolean {
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 
-/** The lamp posts and palms of a route, merged per 400 m cell. */
-export function buildProps(items: PropItem[], shadows: boolean): PropsBuild {
-  const group = new THREE.Group();
-  group.name = 'props';
-  const cells = new Map<string, Kit>();
+/** Whether buildProps' props draw this kind (the lamp posts and the palms). */
+export function drawsKind(kind: string): boolean {
+  return !CHECK_KINDS.has(kind) && (kind === 'palm' || kind.startsWith('lamp-'));
+}
+
+/** Draw the lamp posts and palms of `items` into the kits `kitAt` picks (by the prop's place). */
+export function drawProps(items: PropItem[], kitAt: (x: number, z: number) => Kit): number {
+  let n = 0;
   for (const it of items) {
-    if (CHECK_KINDS.has(it.kind) || !(it.kind === 'palm' || it.kind.startsWith('lamp-'))) continue;
-    const ck = `${Math.floor(it.x / CELL)},${Math.floor(it.z / CELL)}`;
-    let kit = cells.get(ck);
-    if (!kit) cells.set(ck, (kit = new Kit()));
+    if (!drawsKind(it.kind)) continue;
+    const kit = kitAt(it.x, it.z);
     const sc = it.scale ?? 1;
     kit.transform(_m.compose(_p.set(it.x, it.y, it.z), _q.setFromAxisAngle(_up, it.rot), _s.set(sc, sc, sc)));
     drawProp(kit, it.kind, it.variant);
-  }
-  const material = solid();
-  const meshes: THREE.Mesh[] = [];
-  for (const [ck, kit] of cells) {
     kit.transform(null);
-    const mesh = new THREE.Mesh(kit.build(), material);
-    mesh.name = `props-${ck}`;
-    mesh.castShadow = shadows;
-    mesh.receiveShadow = true;
-    mesh.matrixAutoUpdate = false;
-    group.add(mesh);
-    meshes.push(mesh);
+    n++;
   }
+  return n;
+}
+
+/** The engine's props build: empty. The lamp posts and palms are drawn with the street dress, in
+ *  a few large cells, by streetExtras (art/streets.ts, CITY.md 12.5), which has the track. */
+export function buildProps(_items: PropItem[], _shadows: boolean): PropsBuild {
+  const group = new THREE.Group();
+  group.name = 'props';
   return {
     group,
     update() {},
-    setShadows(on) { for (const m of meshes) m.castShadow = on; },
+    setShadows() {},
     loadBaked: () => Promise.resolve(),
-    dispose() {
-      for (const m of meshes) m.geometry.dispose();
-      group.clear();
-    },
+    dispose() { group.clear(); },
   };
 }

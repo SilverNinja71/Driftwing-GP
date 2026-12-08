@@ -1,19 +1,29 @@
-// The bay city's streets (CITY.md sections 8.3, 8.4 and 8.6): the lamps' halos and road pools
-// (the posts themselves are props, drawn by buildProps), the Cable Drop's rails, granite kerbs and
-// cast-iron bollards on every `none` barrier zone, and Painted Row (Lantern). The street dress is
-// near detail: districts per 400 m cell, shown only within D0 of the camera.
+// The bay city's streets (CITY.md sections 8.3, 8.4 and 8.6): the lamp posts and palms (props.ts
+// draws their shapes), the lamps' halos and road pools, the Cable Drop's rails, and granite kerbs
+// and cast-iron bollards on every `none` barrier zone (Painted Row is in landmarkExtras now). The
+// street furniture (posts, palms, rails, kerbs, bollards) is merged in two cells, always on (CITY.md
+// 12.5: the Lantern grid drew it in seven, now two; the hilltop one), casting no shadow of its own:
+// the posts' and palms' shadows come from copies of them alone, in the 400 m cells they were drawn
+// in before, that only the sun's shadow camera draws. Rails, kerbs and bollards cast none, as before.
 
 import * as THREE from 'three';
 import type { Track, GroundHit } from '../../../world/track';
+import type { PropItem } from '../../../world/propsLayout';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district, D0 } from './district';
 import { glowFor } from './glow';
+import { solid } from './materials';
+import { drawProps } from './props';
+import { placeProps } from '../../../world/propsLayout';
+import { SHADOW_ONLY_LAYER, cityBatch, type CityBatch } from './district';
 import { lampPosts, LAMP_HEADS, headWorld, wetAt, onDressedSpan, sampleAt } from '../lamps';
-import { paintedRowExtras } from './paintedRow';
 
-const CELL = 400;
+/** The street furniture's two main cells: the hills north of z -400 and east of x 0 (Lantern's
+ *  hilltop, where the view takes in little else of it), and everything else (the waterfront, the
+ *  west, the viewpoint). */
+export const FURNITURE_CELL = { northOf: -400, eastOf: 0 };
+export const furnitureKey = (x: number, z: number) => (z >= FURNITURE_CELL.northOf && x >= FURNITURE_CELL.eastOf ? 'hills' : 'city');
 export const LAMP_HALO = '#ffc48a';
 /** The Cable Drop's rails: Lantern s 2,590-2,918, then across the plaza to the turntable. */
 export const RAILS = { from: 2590, to: 2899, turntable: [300, -632] as [number, number], turntableR: 6, tracks: [-2.3, 2.3], gauge: 1.07, rail: 0.07, slot: 0.03, lift: 0.03 };
@@ -150,15 +160,23 @@ export function kerbsAndBollards(t: Track, kitAt: (x: number, z: number) => Kit)
   return bollards;
 }
 
-/** The street dress of a route as kits per 400 m cell. */
-export function streetKits(t: Track): Map<string, Kit> {
+/** Kits by key, made on first use. */
+function kitCells(keyOf: (x: number, z: number) => string) {
   const cells = new Map<string, Kit>();
   const kitAt = (x: number, z: number) => {
-    const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    const key = keyOf(x, z);
     let k = cells.get(key);
     if (!k) cells.set(key, (k = new Kit()));
     return k;
   };
+  return { cells, kitAt };
+}
+
+/** The street furniture of a route as kits per furniture cell: the rails, kerbs and bollards,
+ *  and the lamp posts and palms of `props` (placeProps' items). */
+export function streetKits(t: Track, props: PropItem[] = [], keyOf: (x: number, z: number) => string = furnitureKey): Map<string, Kit> {
+  const { cells, kitAt } = kitCells(keyOf);
+  drawProps(props, kitAt);
   if (t.def.id === 'baycity-lantern') {
     const i = sampleAt(t, (RAILS.from + RAILS.to) / 2);
     cableRails(t, kitAt(t.x[i], t.z[i]));
@@ -167,19 +185,88 @@ export function streetKits(t: Track): Map<string, Kit> {
   return cells;
 }
 
+/** The cells of the posts' and palms' shadow-only copies: 400 m, as their meshes' were. */
+export const PROP_SHADOW_CELL = 400;
+
+/** The posts' and palms' shadow-only copies, per PROP_SHADOW_CELL cell. */
+export function propShadowKits(props: PropItem[]): Map<string, Kit> {
+  const { cells, kitAt } = kitCells(cell400);
+  drawProps(props, kitAt);
+  return cells;
+}
+
+const cell400 = (x: number, z: number) => `${Math.floor(x / PROP_SHADOW_CELL)},${Math.floor(z / PROP_SHADOW_CELL)}`;
+
+/** The street furniture in the city's batch (with WEBGL_multi_draw): per 400 m cell an instance
+ *  of everything (drawn in the main pass) and one of the posts and palms alone (in the shadow
+ *  pass), each culled on its own. */
+function furnitureBatched(track: Track, props: PropItem[], ctx: ExtrasContext, batch: CityBatch, owner: boolean): CityExtra {
+  const main: number[] = [], cast: number[] = [];
+  for (const k of streetKits(track, props, cell400).values()) if (k.triangles) main.push(batch.add(k.build()));
+  for (const k of propShadowKits(props).values()) if (k.triangles) cast.push(batch.add(k.build()));
+  let shadows = ctx.shadows;
+  const show = (forShadow: boolean) => {
+    for (const id of main) batch.mesh.setVisibleAt(id, !forShadow);
+    for (const id of cast) batch.mesh.setVisibleAt(id, forShadow && shadows);
+  };
+  batch.clients.push(show);
+  show(false);
+  const group = new THREE.Group();
+  group.name = 'bay-streets';
+  if (owner) group.add(batch.mesh);
+  return {
+    object: group,
+    setShadows(on: boolean) { shadows = on; if (owner) batch.setShadows(on); },
+    dispose() { if (owner) batch.mesh.dispose(); },
+  };
+}
+
+/** The street furniture's extra: its main meshes and the props' shadow copies (in the city's
+ *  batch where the renderer has multi-draw). */
+export function furnitureExtra(track: Track, ctx: ExtrasContext): CityExtra {
+  const props = placeProps(track);
+  const cb = cityBatch(ctx);
+  if (cb) return furnitureBatched(track, props, ctx, cb.batch, cb.owner);
+  const group = new THREE.Group();
+  group.name = 'bay-streets';
+  const geos: THREE.BufferGeometry[] = [];
+  const casters: THREE.Mesh[] = [];
+  const mesh = (k: Kit, name: string) => {
+    const g = k.build();
+    g.deleteAttribute('aWide'); // only bay-cut reads it
+    geos.push(g);
+    const m = new THREE.Mesh(g, solid());
+    m.name = name;
+    m.matrixAutoUpdate = false;
+    group.add(m);
+    return m;
+  };
+  for (const [key, k] of streetKits(track, props)) {
+    if (k.triangles === 0) continue;
+    const m = mesh(k, `streets-${key}`);
+    m.castShadow = false;
+    m.receiveShadow = ctx.shadows;
+  }
+  for (const [key, k] of propShadowKits(props)) {
+    if (k.triangles === 0) continue;
+    const m = mesh(k, `props-${key}-shadow`);
+    m.layers.set(SHADOW_ONLY_LAYER);
+    m.castShadow = true;
+    m.visible = ctx.shadows;
+    casters.push(m);
+  }
+  return {
+    object: group,
+    setShadows(on: boolean) {
+      for (const m of group.children as THREE.Mesh[]) if (!casters.includes(m)) m.receiveShadow = on;
+      for (const m of casters) m.visible = on;
+    },
+    dispose() { for (const g of geos) g.dispose(); },
+  };
+}
+
 export function streetExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   if (!track.def.id.startsWith('baycity-')) return [];
   addLampLights(track);
-  const out: CityExtra[] = [];
-  for (const [key, k] of streetKits(track)) {
-    if (k.triangles === 0) continue;
-    const g = k.build();
-    const s = g.boundingSphere ?? new THREE.Sphere();
-    out.push(district({
-      name: `streets-${key}`, centre: [s.center.x, s.center.y, s.center.z], radius: s.radius,
-      lods: [{ solid: g }], near: (p) => [D0[p.name]], shadows: 'never',
-    }, ctx));
-  }
-  out.push(...paintedRowExtras(track, ctx));
-  return out;
+  return [furnitureExtra(track, ctx)];
 }
