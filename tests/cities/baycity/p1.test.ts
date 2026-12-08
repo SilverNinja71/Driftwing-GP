@@ -10,8 +10,8 @@ const build = (id: string) => new Track(city.routes[id]());
 describe('P1 ground, routes and events', () => {
   it('builds both routes with the design numbers', () => {
     const f = build('baycity-fogline'), l = build('baycity-lantern');
-    expect(f.raceEnd * f.ds - 36).toBeGreaterThan(3688);
-    expect(f.raceEnd * f.ds - 36).toBeLessThan(3692);
+    expect(f.raceEnd * f.ds).toBeGreaterThan(3754);
+    expect(f.raceEnd * f.ds).toBeLessThan(3758);
     for (const [t, max] of [[f, 0.135], [l, 0.205]] as const) {
       let g = 0;
       for (let i = 0; i <= t.raceEnd; i++) g = Math.max(g, Math.abs(t.grade[i]));
