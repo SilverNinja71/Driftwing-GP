@@ -19,3 +19,4 @@ Each package records its own choices in `decisions/<package>.md`; this file list
 - From the road before the lip the rim hides the Mail whatever its timing; it enters the frame as the glide starts (AI-pilot test: 33–72 m ahead). Its schedule is unchanged.
 - Lead (M2): the 1.3 s Drive-to-racing gap is accepted; shared shader precompile is the lead's at integration.
 - Tier 1b budget: the telegraph wires (one LineSegments) draw on High and Ultra only, so the Medium grid stays within a few calls of Japan's (267 vs 261 before this cut).
+- Stage 0 (lead, 8 Dec): `fall: { hold: 1 }` on both routes; `rivals: { gap: 3 }` on both wing gates (G1); no barrier zone sets `open` (sprint 'none' zones 0–205, 780–1050, 2062–2210, 2312–2700, 3700–4006 and the run-off; loop 0–140, 1460–1636 all stay walled).

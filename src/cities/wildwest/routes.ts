@@ -175,7 +175,8 @@ export function sundownRun(): RouteDef {
       { from: 2312, to: 2700, kind: 'none' }, // the west rim and the arch
       { from: 3700, to: 4006, kind: 'none' }, // the Sundown Flats: marker posts only
     ],
-    wingGates: [{ launch: [E_LEG + R_TURN + 4, LEAP_Z], land: [-1785, LEAP_Z] }],
+    wingGates: [{ launch: [E_LEG + R_TURN + 4, LEAP_Z], land: [-1785, LEAP_Z], rivals: { gap: 3 } }], // G1: rivals may take the gate 3 s apart
+    fall: { hold: 1 }, // Stage 0: a car must stay low 1 s before it counts as fallen
     checkpointSpacing: 330, minY: 100, bridgeAbove: 9, // no startWing (D37)
     driftZones: [{ from: PROSPECTORS_BENDS.from, to: PROSPECTORS_BENDS.to, name: "Prospector's Bends" }],
     runoff: { stopAt: 480, barrier: 'none', legs: [
@@ -221,7 +222,8 @@ export function goldspurLoop(): RouteDef {
       { from: 830, to: 1250, kind: 'stone' }, // round Rattlesnake Gully's head
       { from: 1460, to: 1636, kind: 'none' }, // Church Corner's green and Main Street
     ],
-    wingGates: [{ launch: [-262, 216], land: [-102, 216] }],
+    wingGates: [{ launch: [-262, 216], land: [-102, 216], rivals: { gap: 3 } }], // G1
+    fall: { hold: 1 },
     checkpointSpacing: 280, minY: 100,
     driftZones: [{ from: HILLSIDE_BENDS.from, to: HILLSIDE_BENDS.to, name: 'Hillside Bends' }],
   };
