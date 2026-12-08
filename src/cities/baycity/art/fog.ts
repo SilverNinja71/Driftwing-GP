@@ -19,7 +19,8 @@ import { FOG } from '../sky';
 import { bayHeight } from '../region';
 import { smoothstep } from '../../../core/math';
 
-/** The deck's grid: three layers at top - 8, top - 4 and top, alpha 0.5 / 0.7 / 0.9. */
+/** The deck's grid: three layers at top - 8, top - 4 and top, alpha 0.5 / 0.7 / 0.9 (the bottom
+ *  layer rises to 1 in the bank's core, so the sea's glints never show through). */
 export const DECK = {
   x0: -3000, x1: -700, z0: -1860, z1: -760, nx: 48, nz: 20,
   layers: [-8, -4, 0] as const,
@@ -197,7 +198,10 @@ const DECK_FRAG = /* glsl */ `
   float wall = 1.0 - smoothstep(0.0, 0.6, bm);
   float wisp = fgNoise(vec2(xz.x + xz.y, y * 2.5) * 0.035 - uFgDrift.x * 0.03) * 0.6 + fgNoise(vec2(xz.x - xz.y, y) * 0.011 + 5.0) * 0.4;
   breakup *= mix(1.0, smoothstep(0.2, 0.75, wisp) * (0.45 + 0.55 * smoothstep(-4.0, 20.0, y)), wall);
-  float a = smoothstep(0.0, 0.4, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (vFgLayer < 0.5 ? 0.85 + 0.15 * n : 0.55 + 0.45 * n) * breakup
+  // the bottom layer closes up in the bank's core: the sea's sun glints never shine through it
+  float core = vFgLayer < 0.5 ? smoothstep(0.55, 0.9, bm) : 0.0;
+  layerA = mix(layerA, 1.0, core);
+  float a = smoothstep(0.0, 0.4, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (vFgLayer < 0.5 ? mix(0.85 + 0.15 * n, 1.0, core) : 0.55 + 0.45 * n) * breakup
           * (1.0 - smoothstep(y - 12.0, y - 2.0, g))
           * smoothstep(${NEAR_FADE[0].toFixed(1)}, ${NEAR_FADE[1].toFixed(1)}, d) * layerA;
   if (a < 0.004) discard;
