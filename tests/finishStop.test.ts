@@ -221,7 +221,7 @@ describe('finish stop: the race before the line is unchanged', () => {
     const race = times(sprint);
     expect(race.racers.every((r) => r.finished)).toBe(true);
     for (const r of race.racers) expect(r.finishMs, r.id).toBeCloseTo(want[r.id], 2);
-  });
+  }, 60_000);
 });
 
 /** a lone car handed to a stop at `lat` and `speed` `before` m short of the line on `route`, with

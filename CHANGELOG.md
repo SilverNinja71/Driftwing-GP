@@ -6,7 +6,16 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ### Flying and boosting
 
-- (Package A: replace this line with your entries.)
+- **Boost.** Hold Left Shift (B or RB on a controller) to boost: about 14 % more top speed, a wider view, flames from the exhausts and a roar from the engine. A full bar lasts about 2.5 s. The flames push the car itself, so a boost off the line or out of a hairpin pulls hard too, not only on the straights.
+- **The bar burns only while the boost pushes.** Holding the key in the air, in reverse or through a landing's free burst leaves the bar alone.
+- **Drifting fills the bar, and only drifting.** About 5 s of a full drift fills it from empty. The bar sits bottom left with your boost key on it and says Ready, Boosting, Flying or Drift to fill.
+- **Ramps.** Hit a kicker flat out and the wing opens by itself: the car flies up to about 90 m. In the air, steer left or right to pick your landing spot (about 4 m either way), and hold the brake to dive and land sooner. A car crossing a ramp slowly makes a short, low hop instead of a floaty flight, and a ramp only throws cars driving down the road, never one going the wrong way.
+- **Wing gates no longer need a charged wing.** Come in fast and straight and the wing opens. Diving in a glide drops you up to 6 m below the line, never closer than 3 m to the ground or the water, and saves up to about half a second. Over the last 60 m of the road the gate lands on, a dive comes right down and lands up to about 40 m sooner. Rewinding to before a gate keeps it open.
+- **No knocks in the air.** Cars that meet in flight, or in the moment after landing, slide apart sideways instead of bouncing off each other, so nobody loses speed or a clean landing to a car beside them.
+- **Landings pay.** A clean landing fires a 1.5 s burst of boost and a perfect one 2 s, plus a quarter of a second for every glowing ring you flew through. Each ring also gives you a kick of speed.
+- **The rivals use all of it.** They boost out of corners and down the straights, fly every ramp and glide the wing gates, and replays show every car's flames and flights. Their boost now really counts: it gains each of them about half a second a race.
+- **The first race teaches it in one-line hints:** boost at the green light, the first ramp, each wing gate, and drifting once a boost has emptied the bar. A ramp or a gate's hint always shows first and goes away at its lip, the flight's hint goes when you land, and a long hint never pops up just before a ramp or a gate.
+- **The boost bar and the flight controls show the keys you set**, and switch to the controller's buttons (and back) the moment you pick one up mid-race.
 
 ### Career, cars and modes
 

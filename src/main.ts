@@ -32,6 +32,7 @@ import { localBox, cropRect, photoPixelRatio, photoFileName, type CarBox } from 
 import { RIVAL_BY_ID, rivalCar, playerCar } from './game/roster';
 import { TitleScreen } from './ui/title';
 import { Hud } from './ui/hud';
+import { TipQueue } from './ui/tipQueue';
 import { ResultsScreen, PauseMenu, type ResultData, type ResultRow } from './ui/results';
 import { CareerPage } from './ui/career';
 import { GaragePage } from './ui/garage';
@@ -44,6 +45,9 @@ import { Director, REPLAY_CAMS, type Subject } from './game/director';
 import { TvPlanner, buildBlockers, type BandLike } from './game/tvCams';
 import { FLAG, emptySample, type CarSample } from './game/replay';
 import { ReplayAudioCar } from './game/replayAudio';
+import { PlacementsView } from './render/placementsView';
+import { BoostFx } from './render/boostFx';
+import { BOOST } from './game/boost';
 import { sweepHour, sweepWeather } from './render/tod';
 import { TyreFx, type FxCar, type FxWheel } from './render/tyreFx';
 import { money } from './ui/menu';
@@ -186,6 +190,17 @@ class Game {
   private autopilot = params.get('autopilot') === '1';
   private lastCount = 4;
   private halfTipShown = false;
+  /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
+  private tips: TipQueue;
+  /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
+  private keysPad = false;
+  /** this race's flight cues, once each: the first ramp, the first launch, the empty bar */
+  private flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
+  /** the route's kickers and rings (loadRoute) */
+  private placementsView: PlacementsView | null = null;
+  /** every car's boost flames: one object, added to each new world's scene like tyreFx */
+  private boostFx = new BoostFx();
+  private ringSeen: boolean[] = [];
   fps = 0;
   private fpsAcc = 0;
   private fpsFrames = 0;
@@ -223,6 +238,10 @@ class Game {
     this.showFps();
     this.hud = new Hud(this.ui);
     this.hud.units = s.units;
+    this.tips = new TipQueue(this.hud, (k) => !!this.save.data.progress.tips[k], (k) => {
+      this.save.data.progress.tips[k] = true;
+      this.save.save();
+    });
     this.audio.setVolumes(s);
     this.radio = new Radio(
       (who, text, secs, speaker) => { if (this.save.data.settings.subtitles) this.hud.say(who, text, secs, assetUrl('art', `portrait_${speaker}`)); },
@@ -352,6 +371,7 @@ class Game {
       this.ghostKey = '';
       this.post.dispose();
       this.world.dispose();
+      this.placementsView?.dispose();
     }
     this.routeId = route;
     this.planner = null;
@@ -359,6 +379,9 @@ class Game {
     this.crowd.setTrack(this.track);
     this.world = new World(this.renderer, this.track, this.preset);
     this.world.scene.add(this.tyreFx.group);
+    // the route's kickers and rings, and the boost flames (?noPlacements, a test flag, hides all three)
+    this.placementsView = TEST && params.has('noPlacements') ? null : new PlacementsView(this.track, this.preset);
+    if (this.placementsView) this.world.scene.add(this.placementsView.group, this.boostFx.group);
     this.post = new PostFX(this.renderer, this.world.scene, this.rig.camera, this.preset);
     this.forceBake = true;
   }
@@ -505,7 +528,21 @@ class Game {
     } else this.blendT = 1;
     this.rig.snap(car, this.playerView.root);
     this.radio.say('start', this.clock, { force: true });
-    this.tip('drift', `Hold ${this.hint('handbrake')} through corners to <b>drift</b>. Drifting charges your <b>Driftwing</b>.`, 6.5);
+    // no tip carries over from the last race: the start's tips come from flightTips()
+    this.tips.clear();
+    this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
+    this.ringSeen.length = 0;
+    this.refreshKeys();
+  }
+
+  /** The HUD's key labels (the boost bar, the flight strip): the controls in use, keyboard or
+   *  controller. Called at the start, on a key change in Settings, and when the player switches
+   *  between keyboard and controller (checked every frame). */
+  private refreshKeys() {
+    const keys = this.save.data.settings.keys, pad = this.input.usingPad;
+    const label = (a: Action) => (pad ? PAD_LABELS[a] : keyName(keys[a][0] ?? ''));
+    this.hud.keys = { boost: label('wing'), left: label('left'), right: pad ? '' : label('right'), dive: label('brake') };
+    this.keysPad = pad;
   }
 
   /** Enter: a fresh start in well under half a second (no loading, views reused). */
@@ -620,7 +657,10 @@ class Game {
       case 'tcs': case 'stability': case 'steerSensitivity':
         this.race.player.car.assists = { tcs: s.tcs, stability: s.stability, steerSensitivity: s.steerSensitivity };
         break;
-      case 'keys': this.input.keys = structuredClone(s.keys); break;
+      case 'keys':
+        this.input.keys = structuredClone(s.keys);
+        this.refreshKeys();
+        break;
       default: break;
     }
     this.save.touchSettings();
@@ -698,12 +738,63 @@ class Game {
     else if (this.mode === 'paused') this.resume();
   }
 
-  private tip(key: string, html: string, seconds = 5) {
-    const tips = this.save.data.progress.tips;
-    if (tips[key]) return;
-    tips[key] = true;
-    this.hud.showTip(html, seconds);
-    this.save.save();
+  /** A tip, once per save, through the queue (src/ui/tipQueue.ts): shown only while racing, one
+   *  at a time. A `first` tip (the ramp, a wing gate, the flight) takes the screen. A tip whose
+   *  moment has passed (`expired`; by default 20 s after it was queued) is dropped, or taken off
+   *  the screen; it is marked seen when it shows. */
+  private tip(key: string, html: string, seconds = 5, opts: { first?: boolean; expired?: () => boolean } = {}) {
+    const queuedAt = this.clock;
+    this.tips.add({ key, html, seconds, first: !!opts.first, expired: opts.expired ?? (() => this.clock - queuedAt > 20) }, this.clock);
+    this.pumpTips();
+  }
+
+  /** Every frame while racing: the queue's next tip once the line is free, and none of the long
+   *  ones just before a ramp or a wing gate (seconds of travel to the nearest lip). */
+  private pumpTips() {
+    if (this.mode !== 'race') return;
+    const race = this.race, d = Math.min(race.rampAhead(), race.gateDistance());
+    this.tips.pump(this.clock, d / Math.max(10, race.player.car.speed));
+  }
+
+  /** The first race's hints and the radio's flight calls (A8): boost at the green, the first
+   *  ramp, each wing gate, and drifting once a boost has emptied the bar. */
+  private flightTips(dt: number) {
+    const race = this.race, p = race.player, car = p.car, now = this.clock;
+    if (this.mode !== 'race' || race.state !== 'racing' || p.finished) return;
+    if (!this.halfTipShown && race.time >= 0.5) {
+      this.halfTipShown = true;
+      if (race.meter >= BOOST.minStart) this.tip('boost1', `Hold ${this.hint('wing')} to <b>boost</b>`, 3.5, { expired: () => this.race.time > 10.5 });
+    }
+    if (!this.flightCue.ramp) {
+      const d = race.rampAhead();
+      if (d <= 150) {
+        this.flightCue.ramp = true;
+        this.radio.say('rampAhead', now, { cooldown: 30 });
+        const lip = p.progress + d;
+        this.tip('ramp1', 'Ramp ahead: stay flat out, the wing opens itself', 3, { first: true, expired: () => this.race.player.progress >= lip });
+      }
+    }
+    const g = race.gateDistance();
+    if (g <= 250) {
+      const lip = Math.round(p.progress + g);
+      if (Math.abs(lip - this.flightCue.gateAt) > 20) {
+        this.flightCue.gateAt = lip;
+        this.radio.say('gateAhead', now, { cooldown: 30 });
+        this.tip('gate2', 'Wing gate ahead: fast and straight to fly the shortcut', 3, { first: true, expired: () => this.race.player.progress >= lip });
+      }
+    }
+    if (this.flightCue.empty) {
+      if (!car.airborne && !car.glideGate) this.flightCue.ground += dt;
+      if (this.flightCue.ground >= 2) {
+        this.flightCue.empty = false;
+        this.tip('drift2', `Hold ${this.hint('handbrake')} through corners to <b>drift</b>: drifting fills your boost`, 5);
+      }
+    }
+  }
+
+  /** The steering keys for a tip: both arrows on a keyboard, the stick on a controller. */
+  private steerHint() {
+    return this.input.usingPad ? this.hint('left') : `${this.hint('left')}/${this.hint('right')}`;
   }
 
   // ---------- results ----------
@@ -782,20 +873,42 @@ class Game {
     this.crowd.onEvent(e, race);
     const now = this.clock;
     switch (e.type) {
-      case 'wingFull':
-        // the line and the tip send the player to a gate, so only while one is still ahead
-        if (race.gateAhead()) {
-          this.radio.say('wingFull', now, { cooldown: 30 });
-          this.tip('gate', 'Wing charged! Drive onto a ramp with a <b>cyan wing gate</b>, fast and straight, to glide the shortcut.', 6);
-        }
-        break;
       case 'gate':
-        if (!e.open && e.reason && e.reason !== 'Wing not charged') this.radio.say('gateRefused', now, { cooldown: 25 });
+        if (!e.open && e.reason) this.radio.say('gateRefused', now, { cooldown: 25 });
         break;
-      case 'glideEnd':
-        this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean });
+      case 'glideEnd': {
+        // the vehicle's events still hold this step's landing
+        const perfect = e.clean && race.player.car.events.perfect;
+        if (!(perfect && this.radio.say('landPerfect', now, { cooldown: 8, force: true }))) this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean });
         this.rig.bump(e.clean ? 0.25 : 0.6);
         break;
+      }
+      case 'launch':
+        if (e.racer !== race.player.id) {
+          // a rival taking off within 120 m of the player has something to say about it
+          const r = race.racers.find((q) => q.id === e.racer), c = race.player.car;
+          if (r && Math.hypot(r.car.x - c.x, r.car.z - c.z) < 120) this.radio.say(`flight_${r.id}`, now, { cooldown: 40 });
+          break;
+        }
+        if (!this.flightCue.launch) {
+          this.flightCue.launch = true;
+          this.radio.say('launch', now, { cooldown: 20 });
+        }
+        this.tip('fly1', `${this.steerHint()} steer · hold ${this.hint('brake')} to <b>dive</b>`, 2.5, { first: true, expired: () => !this.race.player.car.glideGate });
+        break;
+      case 'boostOff':
+        // the bar ran dry: once back on the ground for 2 s, say how to fill it (drift2)
+        if (race.meter <= 0 && !this.save.data.progress.tips.drift2) { this.flightCue.empty = true; this.flightCue.ground = 0; }
+        break;
+      case 'boostFull':
+        this.radio.say('boostFull', now, { cooldown: 30 });
+        break;
+      case 'ring': {
+        const r = race.racers.find((q) => q.id === e.racer);
+        if (r) this.placementsView?.flash(r.car.x, r.car.y, r.car.z);
+        if (e.racer === race.player.id) this.radio.say('ring', now, { cooldown: 15 });
+        break;
+      }
       case 'position': {
         if (e.to === 1) this.radio.say('lead', now, { cooldown: 20 });
         else if (e.from === 1) this.radio.say('lostLead', now, { cooldown: 20 });
@@ -1321,10 +1434,8 @@ class Game {
       const n = Math.ceil(race.countdown - 0.2);
       if (n !== this.lastCount) { this.lastCount = n; this.audio.beep(n <= 0); }
     }
-    if (!this.halfTipShown && race.meter >= 0.5) {
-      this.halfTipShown = true;
-      this.tip('boost', `Half a wing: press ${this.hint('wing')} for a <b>boost</b>, or keep drifting to fill it for a wing gate.`, 5);
-    }
+    this.flightTips(dt);
+    this.pumpTips();
   }
 
   private updateCamera(dt: number) {
@@ -1428,9 +1539,10 @@ class Game {
       return;
     }
     const racing = this.mode === 'race' || this.mode === 'results';
-    const blur = racing && s.motionBlur ? smoothstep(30, 85, car.speed) * 0.45 + (car.boost > 0 ? 0.25 : 0) + (car.glideGate ? 0.2 : 0) : 0;
+    const boosting = car.boosting || car.boost > 0;
+    const blur = racing && s.motionBlur ? smoothstep(30, 85, car.speed) * 0.45 + (boosting ? 0.25 : 0) + (car.glideGate ? 0.2 : 0) : 0;
     st.speedBlur = lerp(st.speedBlur, Math.min(1, blur), 0.1);
-    const ca = racing ? (car.boost > 0 ? 0.7 : 0) + (car.glideGate ? 0.5 : 0) : 0;
+    const ca = racing ? (boosting ? 0.7 : 0) + (car.glideGate ? 0.5 : 0) : 0;
     st.aberration = lerp(st.aberration, ca, 0.08);
     st.filter = this.race.rewinding ? 3 : 0;
   }
@@ -1449,6 +1561,7 @@ class Game {
     if (this.padNav.update(dt, scope ? this.input.gamepad() : null, scope, () => this.padBack())) this.input.usingPad = true;
     if (this.mode === 'title') this.title.setPad(this.input.usingPad);
     else if (this.mode === 'paused') this.pauseMenu.setPad(this.input.usingPad);
+    if (this.input.usingPad !== this.keysPad) this.refreshKeys();
     // a replay's world (water, waves and anything else that moves) runs at the replay's speed, and stops with it
     this.replayStep = this.mode === 'replay' ? this.advanceReplay(dt) : 0;
     if (this.mode === 'replay') this.worldClock += this.replayStep;
@@ -1567,6 +1680,7 @@ class Game {
 
   /** Move the smoke and sparks on; in a replay, puff them from the tape. */
   private updateTyreFx(dt: number, replay: boolean) {
+    this.flightFx(dt, replay);
     const fx = this.tyreFx, race = this.race, atm = this.world.atm;
     // daylight on the smoke: the sun's colour, plus the sky's
     const light = this.fxLight.copy(atm.sunColor).multiplyScalar(Math.min(1, atm.sunIntensity / 3.6) * 0.8)
@@ -1593,6 +1707,32 @@ class Game {
     if (race.rewinding) fx.clearAir();
     const live = (this.mode === 'race' || this.mode === 'results') && race.state !== 'countdown' && !race.rewinding;
     fx.update(live ? dt : 0, light, race.time);
+  }
+
+  /** Boost flames on every boosting car (from the tape in a replay), and the rings' glow and
+   *  pick-up flashes. The views are posed for this frame already. */
+  private flightFx(dt: number, replay: boolean) {
+    const view = this.placementsView;
+    if (!view) return;
+    const race = this.race, fx = this.boostFx;
+    const live = (this.mode === 'race' || this.mode === 'results') && race.state !== 'countdown' && !race.rewinding;
+    const step = replay ? (this.mode === 'replay' ? this.replayStep : 0) : live ? dt : 0;
+    fx.begin();
+    for (let k = 0; k < this.views.length; k++) {
+      const v = this.views[k];
+      let on: boolean;
+      if (replay) {
+        const s = this.replaySamples[k];
+        on = (s.flags & FLAG.BOOST) !== 0;
+        // the tape marks the frame a car went through a ring
+        const ring = (s.flags & FLAG.RING) !== 0;
+        if (ring && !this.ringSeen[k] && step > 0) view.flash(s.x, s.y, s.z);
+        this.ringSeen[k] = ring;
+      } else on = v.car.boosting || v.car.boost > 0;
+      if (on && v.root.visible && !this.showroom) fx.add(v.root, v.vis.exhaustPos, v.vis.tailLightPos, k, this.worldClock);
+    }
+    fx.end();
+    view.update(step);
   }
 
   private fxCar(k: number) {
