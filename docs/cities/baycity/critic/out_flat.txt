@@ -1,0 +1,18 @@
+
+core share 1: steepest fall on the bends' cores 11.4 %, on the legs 9.9 %; lap 3212.9 m
+  albatross width 11.5: hard hits per lap: pilot 2.0, each rival 2.23; pilot 2 laps 171.8 s; reservoir road 20, hairpins 47, Drop+plaza 12
+  gannet    width 11.5: hard hits per lap: pilot 0.0, each rival 1.33; pilot 2 laps 181.5 s; reservoir road 15, hairpins 14, Drop+plaza 8, elsewhere 3
+  albatross width 12.5: hard hits per lap: pilot 1.8, each rival 1.60; pilot 2 laps 171.0 s; reservoir road 16, hairpins 34, Drop+plaza 9
+  gannet    width 12.5: hard hits per lap: pilot 0.2, each rival 1.13; pilot 2 laps 180.6 s; reservoir road 6, hairpins 10, Drop+plaza 11, elsewhere 8
+
+core share 0.4: steepest fall on the bends' cores 9.3 %, on the legs 13.7 %; lap 3212.9 m
+  albatross width 11.5: hard hits per lap: pilot 2.5, each rival 1.50; pilot 2 laps 171.9 s; reservoir road 19, hairpins 34, Drop+plaza 7
+  gannet    width 11.5: hard hits per lap: pilot 0.2, each rival 1.23; pilot 2 laps 181.3 s; reservoir road 16, hairpins 10, Drop+plaza 10, elsewhere 2
+  albatross width 12.5: hard hits per lap: pilot 1.8, each rival 1.23; pilot 2 laps 170.4 s; reservoir road 13, hairpins 25, Drop+plaza 10
+  gannet    width 12.5: hard hits per lap: pilot 0.2, each rival 0.87; pilot 2 laps 180.9 s; reservoir road 8, hairpins 6, elsewhere 6, Drop+plaza 7
+
+core share 0.15: steepest fall on the bends' cores 9.1 %, on the legs 16.6 %; lap 3212.9 m
+  albatross width 11.5: hard hits per lap: pilot 2.5, each rival 1.77; pilot 2 laps 172.3 s; reservoir road 20, hairpins 36, Drop+plaza 11, elsewhere 1
+  gannet    width 11.5: hard hits per lap: pilot 0.0, each rival 1.20; pilot 2 laps 181.9 s; reservoir road 16, hairpins 5, Drop+plaza 10, elsewhere 5
+  albatross width 12.5: hard hits per lap: pilot 2.3, each rival 1.43; pilot 2 laps 170.3 s; reservoir road 14, hairpins 31, Drop+plaza 11, elsewhere 1
+  gannet    width 12.5: hard hits per lap: pilot 0.5, each rival 0.90; pilot 2 laps 180.7 s; reservoir road 10, hairpins 3, elsewhere 8, Drop+plaza 9

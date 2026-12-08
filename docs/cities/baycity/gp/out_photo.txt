@@ -1,0 +1,64 @@
+P1 Through the Eye (Lantern line): camera (47, 7.6, -605), ground 4.4; nearest road: fogline 3 m (s 3814), lantern 3 m (s 3207); facing 277.6 deg
+    south oculus: 1702 m, bearing 278 (rel -0), 4.6 deg up
+    north tower top: 1924 m, bearing 299 (rel 21), 4.3 deg up
+    lighthouse top: 877 m, bearing 13 (rel 95), 3.3 deg up
+    sun (Through the Eye, 18.75 h): 4.6 deg up at 278 (rel 0)
+P2 Headland viewpoint terrace: camera (-1100, 119.8, -1959), ground 118.1; nearest road: fogline 20 m (s 20), lantern 1443 m (s 668); facing 235 deg
+    north tower top: 690 m, bearing 232 (rel -3), 2.7 deg up
+    south tower top: 1251 m, bearing 206 (rel -29), 1.5 deg up
+    Brick Fort: 1324 m, bearing 204 (rel -31), -4.2 deg up
+    sun (Above the Fog, 17.8 h): 16.9 deg up at 252 (rel 17)
+P3 Gully glide (paused at the ring; camera 35 m from the car): camera (-1281, 104.0, -1963), ground 78.8; nearest road: fogline 34 m (s 184), lantern 1514 m (s 676); facing 220 deg
+    north tower top: 562 m, bearing 220 (rel -0), 4.9 deg up
+    south tower top: 1189 m, bearing 198 (rel -22), 2.3 deg up
+    sun (Above the Fog, 17.85 h): 16.3 deg up at 253 (rel 33)
+P4 North portal, on the deck: camera (-1646, 55.3, -1560), ground -7.6; nearest road: fogline 6 m (s 998), lantern 1392 m (s 704); facing 180 deg
+    north tower top: 31 m, bearing 169 (rel -11), 72.5 deg up
+    south tower top: 730 m, bearing 180 (rel -0), 7.6 deg up
+    lighthouse top: 1889 m, bearing 93 (rel -87), 0.1 deg up
+    sun (Above the Fog, 18.1 h): 13.1 deg up at 256 (rel 76)
+P5 Under the cable, mid-span: camera (-1652, 57.4, -1200), ground -40.0; nearest road: fogline 12 m (s 1358), lantern 1171 m (s 720); facing 300 deg
+    north tower top: 330 m, bearing 2 (rel 62), 16.0 deg up
+    mid-span cable low: 23 m, bearing 149 (rel -151), 24.4 deg up
+    south tower top: 370 m, bearing 178 (rel -122), 14.4 deg up
+    sun (Above the Fog, 18.12 h): 12.9 deg up at 256 (rel -44)
+P6 Anchorage Corner, looking back: camera (-1600, 50.7, -590), ground 49.0; nearest road: fogline 37 m (s 1978), lantern 923 m (s 760); facing 330 deg
+    south tower top: 243 m, bearing 351 (rel 21), 22.6 deg up
+    north tower top: 941 m, bearing 358 (rel 28), 6.2 deg up
+    Brick Fort: 165 m, bearing 346 (rel 16), -9.5 deg up
+    sun (Above the Fog, 18.3 h): 10.5 deg up at 259 (rel -71)
+P7 Fort Hill Steps, bottom crossing: camera (-845, 14.1, -590), ground 13.5; nearest road: fogline 9 m (s 2922), lantern 174 m (s 746); facing 300 deg
+    lighthouse top: 1391 m, bearing 51 (rel 111), 1.8 deg up
+    south tower top: 830 m, bearing 287 (rel -13), 9.4 deg up
+    sun (Above the Fog, 18.6 h): 6.6 deg up at 263 (rel -37)
+P8 The Leap, operator house: camera (-282, 8.0, -622), ground 5.0; nearest road: fogline 17 m (s 3486), lantern 17 m (s 322); facing 150 deg
+    campanile top: 413 m, bearing 85 (rel -65), 7.9 deg up
+    lighthouse top: 987 m, bearing 32 (rel -118), 2.9 deg up
+    sun (Above the Fog, 18.85 h): 3.3 deg up at 267 (rel 117)
+P9 Painted Row, over the park: camera (30, 88.0, -52), ground 67.0; nearest road: fogline 559 m (s 3798), lantern 35 m (s 1925); facing 0 deg
+    lighthouse top: 1424 m, bearing 8 (rel 8), -1.2 deg up
+    north tower top: 2230 m, bearing 312 (rel -48), 1.6 deg up
+    south tower top: 1842 m, bearing 295 (rel -65), 2.0 deg up
+    sun (Through the Eye, 18 h): 14.4 deg up at 267 (rel -93)
+P10 Hydrangea Bends, from the lantern garden: camera (300, 94.3, -60), ground 88.3; nearest road: fogline 552 m (s 4056), lantern 21 m (s 2193); facing 0 deg
+    lighthouse top: 1401 m, bearing 358 (rel -2), -1.5 deg up
+    campanile top: 619 m, bearing 344 (rel -16), -2.7 deg up
+    Tower Hill lookout: 442 m, bearing 52 (rel 52), 3.4 deg up
+    sun (Marine Layer, 6.6 h): 5.3 deg up at 76 (rel 76)
+P11 The Cable Drop, first crossing: camera (306, 44.6, -298), ground 44.0; nearest road: fogline 310 m (s 4056), lantern 6 m (s 2671); facing 0 deg
+    lighthouse top: 1164 m, bearing 357 (rel -3), 0.7 deg up
+    campanile top: 398 m, bearing 334 (rel -26), 3.0 deg up
+    north tower top: 2303 m, bearing 302 (rel -58), 2.7 deg up
+    sun (Lamplighter, 19.3 h): -2.7 deg up at 273 (rel -87)
+P12 By the turntable, looking up the Drop: camera (285, 6.5, -615), ground 4.8; nearest road: fogline 10 m (s 4052), lantern 23 m (s 2979); facing 178 deg
+    lantern: 595 m, bearing 179 (rel 1), 9.2 deg up
+    mast top: 2078 m, bearing 198 (rel 20), 10.0 deg up
+    sun (Lamplighter, 19.6 h): -6.6 deg up at 277 (rel 99)
+P13 The Rotunda at dawn: camera (-666, 15.0, -455), ground 13.8; nearest road: fogline 150 m (s 3102), lantern 15 m (s 836); facing 76 deg
+    Rotunda dome: 63 m, bearing 76 (rel 0), 29.8 deg up
+    north tower top: 1451 m, bearing 318 (rel -118), 5.4 deg up
+    sun (Marine Layer, 6.4 h): 2.7 deg up at 73 (rel -3)
+P14 Under the deck, the Brick Fort: camera (-1622, 10.7, -742), ground 9.0; nearest road: fogline 46 m (s 1816), lantern 965 m (s 748); facing 320 deg
+    south tower top: 90 m, bearing 348 (rel 28), 57.6 deg up
+    Brick Fort: 20 m, bearing 294 (rel -26), 32.0 deg up
+    sun (Squall, 16 h): 37.3 deg up at 227 (rel -93)

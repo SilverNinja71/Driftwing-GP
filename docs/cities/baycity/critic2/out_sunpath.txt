@@ -1,0 +1,9 @@
+race 0.0 s, hour 18.000: sun 14.41 deg up at bearing 277.6 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 45.0 s, hour 18.167: sun 12.26 deg up at bearing 280.0 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 90.0 s, hour 18.334: sun 10.10 deg up at bearing 282.3 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 135.0 s, hour 18.501: sun 7.92 deg up at bearing 284.6 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 168.0 s, hour 18.623: sun 6.31 deg up at bearing 286.3 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 180.0 s, hour 18.667: sun 5.72 deg up at bearing 286.9 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 194.5 s, hour 18.721: sun 5.01 deg up at bearing 287.7 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+race 216.0 s, hour 18.801: sun 3.96 deg up at bearing 288.8 (south tower 277.6 / top 4.91 deg, north tower 298.7 / top 4.35 deg, cable 1.94 deg at 288.8)
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.

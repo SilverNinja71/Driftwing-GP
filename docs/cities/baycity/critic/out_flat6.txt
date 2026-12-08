@@ -1,0 +1,13 @@
+
+core share 1: steepest fall on the bends' cores 11.4 %, on the legs 9.9 %; lap 3212.9 m
+  albatross width 11.5: hard hits per lap: pilot 2.0, each rival 2.17; pilot 2 laps 171.5 s; reservoir road 34, hairpins 98, Drop+plaza 22
+  gannet    width 11.5: hard hits per lap: pilot 0.0, each rival 1.18; pilot 2 laps 181.3 s; reservoir road 27, hairpins 20, Drop+plaza 15, elsewhere 9
+  albatross width 12.5: hard hits per lap: pilot 2.1, each rival 1.43; pilot 2 laps 173.4 s; reservoir road 32, hairpins 63, Drop+plaza 15, elsewhere 1
+  gannet    width 12.5: hard hits per lap: pilot 0.2, each rival 0.93; pilot 2 laps 180.3 s; reservoir road 10, hairpins 14, Drop+plaza 22, elsewhere 12
+
+core share 0.4: steepest fall on the bends' cores 9.3 %, on the legs 13.7 %; lap 3212.9 m
+  albatross width 11.5: hard hits per lap: pilot 2.8, each rival 1.50; pilot 2 laps 171.8 s; reservoir road 32, hairpins 75, Drop+plaza 16
+  gannet    width 11.5: hard hits per lap: pilot 0.1, each rival 1.00; pilot 2 laps 181.3 s; reservoir road 26, hairpins 12, Drop+plaza 18, elsewhere 5
+  albatross width 12.5: hard hits per lap: pilot 1.8, each rival 1.10; pilot 2 laps 173.0 s; reservoir road 26, hairpins 49, Drop+plaza 13
+  gannet    width 12.5: hard hits per lap: pilot 0.2, each rival 0.85; pilot 2 laps 181.0 s; reservoir road 15, hairpins 10, elsewhere 12, Drop+plaza 16
+done

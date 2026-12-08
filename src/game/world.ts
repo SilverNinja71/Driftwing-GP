@@ -8,7 +8,7 @@ import { createAtmosphere, evaluate, cityKeys, type Atmosphere, type Key, type S
 import { Backdrop } from '../render/backdrop';
 import { buildTerrain, createTerrainMaterial, worldUniforms, type TerrainBuild } from '../world/terrainMesh';
 import { buildRoad, type RoadBuild } from '../world/roadMesh';
-import { buildScenery, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
+import { buildScenery, sceneryBatched, sceneryForced, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
 import { placeScenery, type SceneryItem } from '../world/sceneryLayout';
 import { placeProps, type PropItem } from '../world/propsLayout';
 import type { PropsBuild } from '../world/meshKit';
@@ -97,7 +97,10 @@ export class World {
   private makeScenery(p: QualityPreset) {
     this.sceneryDensity = p.scenery;
     this.sceneryItems = placeScenery(this.track, Math.min(1, p.scenery), this.props);
-    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city);
+    // a kit's perTree, else one instanced draw per cell and kind; ?scenery=cells|batched overrides
+    // (batched draws a few multi-draw batches)
+    const batched = sceneryBatched(this.renderer.extensions.has('WEBGL_multi_draw'));
+    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched, forced: sceneryForced() });
     this.scene.add(s.group);
     return s;
   }
@@ -140,6 +143,9 @@ export class World {
     this.water.setRipple(lerp(w.wind, w.calm, still));
     // the frame's height in pixels: a photo is drawn bigger than the screen, and shows trees bigger
     this.scenery.update(camera, this.sceneryDistance, this.sky.sun, this.renderer.getDrawingBufferSize(this.frame).y);
+    // the terrain leaves out the chunks off screen and draws far ones coarser where no pixel shows it
+    this.terrain.update?.(camera, this.frame.y);
+    this.road.update?.(camera);
     this.propsBuild.update(time, a.lights);
     for (const x of this.extras) x.update?.(time, a, camera);
     this.fog.color.copy(a.fogColor);
