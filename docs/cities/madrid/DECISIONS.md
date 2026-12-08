@@ -50,3 +50,37 @@ Choices made while building, in plain language. Package agents write their own n
   when the gameplay branch merges.
 - **Not testable yet:** R1's landing impacts and airtime need ramps that lift cars, which arrive with the gameplay
   branch; the placements follow the contract and pass its validators.
+
+## Budget trim (8 December 2026)
+
+Goal: Madrid's Medium grid view at or under Japan's. The totals swing by 20-40 calls between runs (mostly the
+cars in view), so the trim was judged by Madrid's own share of a profiled frame (every `renderBufferDirect`
+attributed to its object), and the totals by medians of three runs. Engine parts (terrain, road, cars, the
+shadow pass itself) are untouched.
+
+- **Landmark LOD0 out to 845 m on Medium** (half way from the LOD0 edge to the LOD1 edge, `NO_LOD1_SPAN`), not to
+  the LOD1 edge (1,300 m): with no LOD1 built, LOD0 drew every district in full at a kilometre (D7's riverside at
+  the grid, D4/D5/D7 from the stadium crane), where its detail is a pixel or less. LOD2 beyond; High 1,105 m.
+- **Fabric near tiles within 0.45 x the scenery distance** (292 m on Medium, was 390): the 800 m tiles switch whole,
+  so at 390 m a 450-building tile a third of a kilometre away drew its full roofs and cornices.
+- **Sparse fabric tiles fold into the nearest full tile** (`MIN_TILE` 100 buildings): the city's thin edges (1, 16,
+  25, 41 and 83 buildings) cost a near and a far draw each; 13 tiles are 8 now, about 4 calls fewer in most views.
+- **Shadows only from casters in reach of the sun's shadow box** (`art/shadowReach.ts`, the engine scenery's own
+  method): the box is 120 m across on Medium, but the fabric's per-tile shadow shells (4-5 calls), the props'
+  lamps, tribunas and boulevard trees (city-wide instanced meshes, ~26 k triangles) and the churches' merged mesh
+  all drew into the shadow map every frame. Now one fabric shadow copy and one copy per props caster hold just the
+  instances in reach (rebuilt when the box moves 16 m past the gathering), and the churches cast only while one is in
+  reach. Shadows near the car are the same.
+- **Props drawn within the scenery distance** (650 m on Medium, like the scenery's trees): each instanced family
+  is gathered to the instances near the camera, again every 60 m. The engine updates props without the camera, so
+  the districts extra writes it to `art/view.ts` and the props read it a frame later (they draw everything until it
+  is known).
+- **Fountain jets drawn only within the scenery distance:** the one merged draw now covers just the run of sites
+  near the camera (`setDrawRange`), and hides when none is; the 0.1-0.2 m tubes are sub-pixel beyond.
+- **Ponds hidden beyond 2 x the scenery distance** (1,300 m): both sit in hollows behind blocks.
+- Not cut: the terrain's fine chunks round the rail cutting (the biggest single item at the grid, ~560 k
+  triangles in 45 calls, but the engine's mesh), the trees the engine scatters, the horizon ring, night glows.
+- **Result** (Medium, medians of three runs on one build; Madrid's own share from the profiled frame): grid
+  266 calls / 1.09 M triangles before, 267 / 0.98 M after, with Japan's grid at 265 / 1.04 M on the same build
+  (base build: 269 / 1.03 M). Madrid's share at the grid 51 calls / 264 k -> 40 / 154 k; mid-race (s 2000)
+  147 / 0.77 M -> 141 / 0.70 M; the stadium crane 209 / 1.03 M -> 198 / 0.92 M. The rest of the swing is the cars.
