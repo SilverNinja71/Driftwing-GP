@@ -2,13 +2,20 @@
 // driven by an AI stand-in of a chosen standard (tests/careerFixture.ts), over several seeds. It
 // reports placings and finishing gaps in races 1–3 (the band and the podium guard) and from race 4
 // (no band, the harder fixed pace), and the same route's first race against the race-4 field.
-// Calibration: the pilot's race-4 margin (best rival's time over the pilot's, less 1) should sit
-// around 2–4 %; adjust TIER_START in src/game/rivalPace.ts when it doesn't.
+// Calibration: the pilot's margin in each race from race 4 (best rival's time over the pilot's, less
+// 1) should be about 2–4 %. --fit races the pilot alone from race 4 at a row of paces and prints the
+// RACE_PACE table (src/game/rivalPace.ts) with, for each race, the quickest pace at which the
+// pilot's smallest margin is still 1.5 %: it then beats even a rival that glides every gate it does.
+// (A rival that glides a gate the others miss gains seconds, so a race's margins can sit far apart
+// and don't move smoothly with the pace: hence the row, not a formula.) Paste the table, then run
+// the full sim to see the other drivers lose most of these races. About 10 minutes for races 4–12.
 //
 //   npx tsx scripts/career-sim.ts [--seeds 4] [--races 1-6] [--drivers pilot,avg,weak,awful] [--difficulty normal]
+//   npx tsx scripts/career-sim.ts --fit [--seeds 4] [--races 4-12]
 
 import { careerRun, proxies, type RunResult } from '../tests/careerFixture';
 import { careerRaces } from '../src/game/careerRules';
+import { RACE_PACE } from '../src/game/rivalPace';
 import type { Race } from '../src/game/race';
 
 const args = process.argv.slice(2);
@@ -51,6 +58,30 @@ function run(label: string, k: number, careerIndex: number) {
 }
 
 const t0 = performance.now();
+if (args.includes('--fit')) {
+  const AIM = 0.015, ROW = [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06];
+  const table: Record<string, number> = { ...RACE_PACE };
+  console.log(`career-sim --fit: the pilot, ${seeds.length} seeds (${seeds.join(', ')}), ${difficulty}; the quickest pace with every margin at least ${(AIM * 100).toFixed(1)} %\n`);
+  for (let k = Math.max(3, from - 1); k < Math.min(to, races.length); k++) {
+    const def = races[k], was = RACE_PACE[def.id];
+    const tried: { f: number; least: number }[] = [];
+    for (const f of ROW) {
+      RACE_PACE[def.id] = f;
+      const m = seeds.map((seed) => sum(careerRun(def, P.pilot, { careerIndex: k, seed, gates: true, difficulty })).margin);
+      tried.push({ f, least: Math.min(...m) });
+      console.log(`  race ${k + 1} ${def.id.padEnd(22)} pace ${f.toFixed(2)}: margins ${m.map((x) => (x * 100).toFixed(1)).join(', ')} %`);
+      // quicker than the first pace that fails isn't trusted, even if it happens to pass
+      if (tried.some((x) => x.least >= AIM) && tried[tried.length - 1].least < AIM) break;
+    }
+    if (was === undefined) delete RACE_PACE[def.id]; else RACE_PACE[def.id] = was;
+    const ok = tried.filter((x) => x.least >= AIM);
+    table[def.id] = (ok.length ? ok[ok.length - 1] : tried.reduce((a, b) => (b.least > a.least ? b : a))).f;
+    console.log(`  race ${k + 1}: ${table[def.id]}${ok.length ? '' : ' (no pace tried gives every seed the margin: the best of them)'}`);
+  }
+  console.log(`\nexport const RACE_PACE: Record<string, number> = {\n${Object.entries(table).map(([id, f]) => `  '${id}': ${f},`).join('\n')}\n};`);
+  console.log(`\n${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  process.exit(0);
+}
 console.log(`career-sim: ${seeds.length} seeds (${seeds.join(', ')}), ${difficulty}; gap = the player's time behind the winner (negative: ahead of second)\n`);
 for (let k = from - 1; k < Math.min(to, races.length); k++) {
   console.log(`race ${k + 1} (${races[k].id}, ${races[k].laps} lap${races[k].laps === 1 ? '' : 's'}):`);

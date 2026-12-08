@@ -37,18 +37,26 @@ describe('career race 4 on', () => {
     }
   });
 
-  it('a strong driver wins every time, and an average one loses more often than not', () => {
-    // (a rival that glides a gate gains several seconds, and whether one does depends on the race, so
-    // the average driver's results are counted, not each one demanded)
-    const def = careerRaces()[0];
-    for (const seed of [7, 11, 18]) {
-      const r = careerRun(def, P.pilot, { careerIndex: 3, seed, gates: true });
-      const best = Math.min(...r.race.racers.filter((o) => o.ai && o.finished).map((o) => o.finishMs));
-      expect(r.position, `pilot, seed ${seed}`).toBe(1);
-      expect(best / r.times.player - 1, `pilot, seed ${seed}: margin`).toBeGreaterThanOrEqual(0.01);
-    }
+  // Each race is paced for its own route (RACE_PACE, fitted with scripts/career-sim.ts --fit): a
+  // strong driver wins it by a clear margin, and an average one loses most of them. (A rival that
+  // glides a gate gains several seconds, and whether one does depends on the race, so the average
+  // driver's results are counted, not each one demanded.)
+  const races = [3, 4, 9], seeds = [7, 18];
+  for (const k of races) {
+    it(`race ${k + 1}: a strong driver wins on every seed by at least 1 %`, () => {
+      const def = careerRaces()[k];
+      for (const seed of seeds) {
+        const r = careerRun(def, P.pilot, { careerIndex: k, seed, gates: true });
+        const best = Math.min(...r.race.racers.filter((o) => o.ai && o.finished).map((o) => o.finishMs));
+        expect(r.position, `${def.id}, seed ${seed}`).toBe(1);
+        expect(best / r.times.player - 1, `${def.id}, seed ${seed}: margin`).toBeGreaterThanOrEqual(0.01);
+      }
+    }, SLOW);
+  }
+
+  it('an average driver loses most of those races', () => {
     let lost = 0;
-    for (const seed of [7, 11, 18, 25, 32]) if (careerRun(def, P.avg, { careerIndex: 3, seed, gates: true }).position > 1) lost++;
-    expect(lost, 'average driver: races lost of 5').toBeGreaterThanOrEqual(3);
-  }, SLOW);
+    for (const k of races) for (const seed of seeds) if (careerRun(careerRaces()[k], P.avg, { careerIndex: k, seed, gates: true }).position > 1) lost++;
+    expect(lost, `average driver: races lost of ${races.length * seeds.length}`).toBeGreaterThan(races.length * seeds.length / 2);
+  }, 3 * SLOW);
 });

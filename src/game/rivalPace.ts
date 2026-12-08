@@ -29,8 +29,23 @@ export const DIFFICULTY = { easy: 0.97, normal: 1, hard: 1.02 } as const;
 
 /** Career race 4 on: the rivals' effective pace (after skill), rising by race to a ceiling. */
 export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
-/** the perfect run's rivals, as a share of the tier */
-export const DEMO_TIER = 0.97;
+/** Career race 4 on, by event: a factor on the tier's pace for that route. One tier suits one road
+ *  and not the next (gates, ramps and corners favour the player or the rivals), so each race is
+ *  fitted on its own route with scripts/career-sim.ts --fit: the quickest pace at which the test
+ *  pilot still wins every seed by 1.5 % or more. A rival that glides a gate gains seconds, so the
+ *  fit hangs on the gates and flights: fit again whenever they change. An event not listed races
+ *  at the tier: fit it when it joins the career. */
+export const RACE_PACE: Record<string, number> = {
+  'greywater-storm': 0.96,
+  'coast-cup-final': 1.04,
+  'harbour-squall': 0.98,
+  'moonlit-corniche': 1,
+  'halvard-first-light': 0.96,
+  'storm-cape': 0.98,
+  'golden-pines': 0.96,
+  'lanterns': 0.98,
+  'driftwing-gp': 1,
+};
 /** a finished rival's cool-down pace */
 const COOL_PACE = 0.7;
 
@@ -206,7 +221,7 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
     bandAndGuard(race, r, k, diff);
   } else {
     steady(ai);
-    const eff = tierPace(k >= 0 ? k + 1 : 4) * diff * (k < 0 ? race.def.pace ?? 1 : 1) * (race.demo ? DEMO_TIER : 1);
+    const eff = tierPace(k >= 0 ? k + 1 : 4) * diff * (k < 0 ? race.def.pace ?? 1 : RACE_PACE[race.def.id] ?? 1);
     ai.pace = eff / lerp(0.8, 0.975, ai.style.skill);
   }
   markRival(r.car, ai.style.aggression, ai.style.line, tune.hold || guardYield, guardPark);
