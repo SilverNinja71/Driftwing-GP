@@ -16,7 +16,7 @@ import { paintedRowExtras } from './paintedRow';
 const CELL = 400;
 export const LAMP_HALO = '#ffc48a';
 /** The Cable Drop's rails: Lantern s 2,590-2,918, then across the plaza to the turntable. */
-export const RAILS = { from: 2590, to: 2918, turntable: [300, -632] as [number, number], turntableR: 6, tracks: [-2.3, 2.3], gauge: 1.07, rail: 0.07, slot: 0.03, lift: 0.03 };
+export const RAILS = { from: 2590, to: 2899, turntable: [300, -632] as [number, number], turntableR: 6, tracks: [-2.3, 2.3], gauge: 1.07, rail: 0.07, slot: 0.03, lift: 0.03 };
 export const BOLLARD = { spacing: 6, w: 0.25, h: 0.9, colour: '#2f3438' };
 export const KERB = { w: 0.3, h: 0.15, colour: '#a8a49c' };
 

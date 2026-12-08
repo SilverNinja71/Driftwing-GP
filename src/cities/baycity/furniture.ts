@@ -21,7 +21,7 @@ export const FURNITURE_SIZES: Record<string, { radius: number; height: number }>
 /** The palm rows by route: race-distance spans. */
 export const PALM_ROWS: Record<string, { from: number; to: number }[]> = {
   'baycity-fogline': [{ from: 3056, to: 3440 }, { from: 3640, to: 3790 }],
-  'baycity-lantern': [{ from: 0, to: 170 }, { from: 2950, to: 3213 }],
+  'baycity-lantern': [{ from: 0, to: 170 }, { from: 2950, to: 3205 }],
 };
 
 export interface PalmProp extends FixedProp { kind: 'palm'; y: number; scale: number }

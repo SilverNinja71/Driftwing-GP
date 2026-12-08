@@ -226,7 +226,7 @@ const hb = LM.hotelB;
 const HOTEL_C = [hb.x - 14, hb.y + hb.h - 3, hb.z - 8] as const;
 // the plaza's blade: Lantern s 2,950, 15 m left of the centreline (5.5 m past the corridor), the
 // blade across the road's line so both directions see it
-const PLAZA = { x: 291.54 - 0.8598 * 15, z: -575.63 + 0.5106 * 15, ux: 0.8598, uz: -0.5106 };
+const PLAZA = { x: 284.15 - 0.797 * 15, z: -573.71 + 0.604 * 15, ux: 0.797, uz: -0.604 };
 // Ridge Street's blade: the north-west corner of the crossing at x 180 (the street runs along
 // z -80); at road level (the terraced street stands above the ground here)
 export const RIDGE_BLADE = { x: 171, z: -95, y: 78.1 };

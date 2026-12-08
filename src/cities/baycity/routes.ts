@@ -65,7 +65,7 @@ export const LAMP_ZONES: Record<string, { from: number; to: number; spacing: num
     { from: 0, to: 310, spacing: 30, colour: '#ffc48a', post: 'seawall' },
     { from: 500, to: 1460, spacing: 36, colour: '#ffc48a', post: 'seawall', postFrom: { s: 805, post: 'hillcrest' } },
     { from: 1830, to: 2590, spacing: 25, colour: '#ffc48a', post: 'globe' },
-    { from: 2590, to: 3213, spacing: 30, colour: '#ffc48a', post: 'hillcrest', postFrom: { s: 2918, post: 'seawall' } },
+    { from: 2590, to: 3205, spacing: 30, colour: '#ffc48a', post: 'hillcrest', postFrom: { s: 2918, post: 'seawall' } },
   ],
 };
 
@@ -111,7 +111,7 @@ export const lantern = (): RouteDef => ({
   theme: 'hills', closed: true, points: LANTERN_POINTS,
   width: 11.5, shoulder: 2.6, barrier: 'concrete', checkpointSpacing: 310, minY: 4.5,
   maxGrade: 0.2, heightWindow: 9,
-  downhillCut: 2, // the reservoir road, the Bends, the plaza corner
+  downhillCut: 2, // the reservoir road and the Bends (the plaza corner, R ~79, is too open to be marked)
   dressedSpans: [
     { from: 329, to: 351, dress: 'slip-bascule' },
     { from: 487, to: 503, dress: 'canal-bascule' },
