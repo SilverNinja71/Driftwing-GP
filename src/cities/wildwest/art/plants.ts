@@ -28,7 +28,7 @@ const COL = {
   bark: C('#cdc4ad'), leaf: C('#74924f'),
 };
 /** The boulders' strata (§10.2), and the mottle's mean, which the instance colour is measured from. */
-const STRATA = [C('#a8482c'), C('#c4552d'), C('#de8c63')];
+const STRATA = [C('#98553a'), C('#ad6440'), C('#cf9670')]; // the earthy strata of land.ts
 const ROCK_MEAN = new THREE.Color(0, 0, 0);
 for (const [c, w] of [[COL.rockA, 0.42], [COL.rockB, 0.3], [COL.rockC, 0.18], [COL.rockD, 0.1]] as [THREE.Color, number][]) ROCK_MEAN.add(c.clone().multiplyScalar(w));
 const LEAF_A = C('#7d9a5c'), LEAF_B = C('#6b8a4c');
@@ -239,7 +239,7 @@ export function sceneryGeometry(kind: string, lod: number): THREE.BufferGeometry
 export function sceneryColour(kind: string, t: number, out: THREE.Color): void {
   switch (kind) {
     case 'boulder': {
-      // the strata #a8482c -> #c4552d -> #de8c63, measured against the mottle's mean
+      // the strata #98553a -> #ad6440 -> #cf9670, measured against the mottle's mean
       const u = t * 2, a = STRATA[Math.min(1, Math.floor(u))], b = STRATA[Math.min(2, Math.floor(u) + 1)];
       out.copy(a).lerp(b, Math.min(1, u - Math.floor(u)));
       out.setRGB(out.r / ROCK_MEAN.r, out.g / ROCK_MEAN.g, out.b / ROCK_MEAN.b);

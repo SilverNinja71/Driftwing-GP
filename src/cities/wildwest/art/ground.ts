@@ -287,7 +287,7 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
 }
 
 /** The strata by world height (§5.2): band tops and colours (sRGB). */
-const STRATA: [number, string][] = [[100, '#7d3b2a'], [150, '#a8482c'], [170, '#e9c89a'], [200, '#c4552d'], [215, '#de8c63'], [1e9, '#ecd9b0']];
+const STRATA: [number, string][] = [[100, '#74412f'], [150, '#98553a'], [170, '#e9c89a'], [200, '#ad6440'], [215, '#cf9670'], [1e9, '#e8d7b2']];
 
 export function skirtMaterial(): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
