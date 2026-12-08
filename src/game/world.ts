@@ -78,7 +78,7 @@ export class World {
       const b = this.backdrop;
       this.sky.addToEnv(b.envCopy, () => b.refreshEnv());
     }
-    this.terrainMaterial = createTerrainMaterial();
+    this.terrainMaterial = createTerrainMaterial(this.city.terrain);
     this.terrain = buildTerrain(track, this.terrainMaterial, preset.terrainDetail);
     scene.add(this.terrain.group);
     this.road = buildRoad(track);

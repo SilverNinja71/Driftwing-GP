@@ -203,6 +203,9 @@ export interface CityDef {
   sky: CitySky;
   water: CityWater;
   backdrop?: BackdropDef;
+  /** the terrain shader's look: how much of its own colour steep rock keeps (default 0.45) and the
+   *  bare patches' colour (sRGB hex; default today's grey-brown) */
+  terrain?: { rockMix?: number; bare?: string };
   kit: CityKit;
   audio: CityAudio;
   /** the credits screen's line for this place */
