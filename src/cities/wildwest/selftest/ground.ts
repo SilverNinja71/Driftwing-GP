@@ -11,7 +11,9 @@ import { Track } from '../../../world/track';
 import { corridorDistance } from '../../../world/sceneryLayout';
 import { ROUTES } from '../routes';
 import { HORIZON_RIDGE, MESAS, GORGE, gorgeAt, naturalHeight } from '../terrain';
-import { ring, ringGeometry, skirts, skirtGeometry, riverGeometry, rimPoint } from '../art/ground';
+import { ring, ringGeometry, skirts, skirtGeometry, riverGeometry, rimPoint, portalHeadwalls, playaGlowGeometry, glowStrength, GLOW } from '../art/ground';
+import { PORTAL, PORTAL_TOP, frameAt } from '../fixed/mine';
+import { PLAYA } from '../terrain';
 import { postcard } from '../art/postcard';
 
 const ctx = (name: 'low' | 'medium' | 'high' | 'ultra'): ExtrasContext => ({ shadows: true, preset: PRESETS[name], renderer: null });
@@ -96,6 +98,37 @@ export const TESTS: [string, () => void][] = [
       expect(naturalHeight(ix, iz)).toBeGreaterThan(m.top - 4);
       expect(naturalHeight(ox, oz)).toBeLessThan(m.top - 2);
     }
+  }],
+  ['the tunnel\'s rock headwalls (fix1): small, clear of the road under the lagging\'s top, only on the sprint', () => {
+    const t = sprint();
+    const g = portalHeadwalls(t), p = g.getAttribute('position');
+    expect(p.count / 3).toBeGreaterThan(200);
+    expect(p.count / 3).toBeLessThanOrEqual(1200);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      if (corridorDistance(t, x, z) > 1) continue;
+      // over the road it is only the face above each portal's lagging
+      const k = PORTAL.at.findIndex((s) => Math.hypot(frameAt(t, s).x - x, frameAt(t, s).z - z) < 20);
+      expect(k).toBeGreaterThanOrEqual(0);
+      expect(y - frameAt(t, PORTAL.at[k]).y).toBeGreaterThan(PORTAL_TOP[k] - 0.5);
+    }
+    // the loop has no tunnel: its skirts carry no headwalls
+    const loop = new Track(ROUTES['wildwest-goldspur']());
+    expect(tris(skirts(loop, ctx('medium')).mesh.geometry)).toBe(skirtGeometry(loop).getAttribute('position').count / 3);
+  }],
+  ['the dry lake\'s glow sheet (fix1): on the playa, under the road, faded out by the road and off at noon and night', () => {
+    const t = sprint();
+    const g = playaGlowGeometry(t), p = g.getAttribute('position'), c = g.getAttribute('color');
+    expect(g.index!.count / 3).toBeLessThanOrEqual(9000);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      expect(((x - PLAYA.x) / PLAYA.rx) ** 2 + ((z - PLAYA.z) / PLAYA.rz) ** 2).toBeLessThan(1.3);
+      expect(p.getY(i) - t.terrainHeight(x, z)).toBeCloseTo(GLOW.lift, 5);
+      if (corridorDistance(t, x, z) < GLOW.roadIn) expect(c.getW(i)).toBe(0);
+    }
+    expect(glowStrength(4.2)).toBe(0);
+    expect(glowStrength(0.2)).toBe(0);
+    expect(glowStrength(2)).toBe(1);
   }],
   ['the river\'s ribbon lies in the gorge, flat, facing up', () => {
     const g = riverGeometry();

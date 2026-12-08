@@ -91,10 +91,11 @@ export function tunnelPortal(top: number, lod = 0) {
     m.add(box(0.9, 0.6, 1.0, s * legX, legTop + 0.1, 0), 'R1', T); // corbel
   }
   m.add(box(capX * 2 + 0.8, 0.9, 0.9, 0, capY + 0.45, 0), 'R1', T);
-  // the lagging above the cap, kept under the cliff's top, and beside the legs out into the cut's walls
+  // the lagging above the cap, kept under the cliff's top, and beside the legs out into the cut's walls: lighter
+  // plank boards (R3), so the face in the low sun's shade reads as timber, not a black slab (fix1)
   const lagBottom = capY + 0.5, lagH = Math.max(1, top - lagBottom);
-  m.add(box(legX * 2 + 1.2, lagH, 0.25, 0, lagBottom + lagH / 2, 0.5), 'R22', T);
-  for (const s of [-1, 1]) m.add(box(3.2, legTop + 1.4, 0.25, s * (legX + 2.0), (legTop + 1.4) / 2 - 0.5, 0.5), 'R22', T);
+  m.add(box(legX * 2 + 1.2, lagH, 0.25, 0, lagBottom + lagH / 2, 0.5), 'R3', T);
+  for (const s of [-1, 1]) m.add(box(3.2, legTop + 1.4, 0.25, s * (legX + 2.0), (legTop + 1.4) / 2 - 0.5, 0.5), 'R3', T);
   // the collar's boulders, two or three to a leg
   const rocks = lod === 0 ? [[2.0, 0.8, 0.8, 2.4, 1.6, 2.0], [3.6, 0.6, 1.8, 1.6, 1.2, 1.5], [1.5, 2.4, 1.4, 1.3, 1.0, 1.2]] : [[2.0, 0.8, 0.8, 2.4, 1.6, 2.0]];
   for (const s of [-1, 1]) for (const [dx, y, z, sx, sy, sz] of rocks) {
@@ -263,7 +264,7 @@ export function tunnelModel(track: Track) {
   const m = new Model('tunnel');
   const set = tunnelSet();
   for (const s of SET_S) m.addModel(set, roadMatrix(track, s, 1));
-  // the shell, every 8 m from portal to portal: lagging walls (R22 inside, R23 behind) on the posts' outer
+  // the shell, every 8 m from portal to portal: lagging walls (R22 inside, R1 weathered boards behind) on the posts' outer
   // faces from below the road up to the caps, and three ceiling facets just above the caps
   const W = SET.half + 0.25, wallTop = SET.capUnder + 0.45, peak = 8.7, flat = 6.5;
   const prof: [number, number][] = [[-W, -1.5], [-W, wallTop], [-flat, peak], [flat, peak], [W, wallTop], [W, -1.5]];
@@ -288,7 +289,7 @@ export function tunnelModel(track: Track) {
     return g;
   };
   m.add(geo(pos), 'R22', { tile: [2, 2] });
-  m.add(geo(back), 'R23', { tile: [4, 4] });
+  m.add(geo(back), 'R1', { tile: [4, 4] }); // the roof's outside: weathered boards, seen from the hill
   // the lanterns, on the posts at 5.2 m, both sides, every 24 m
   for (const s of LANTERN_S) {
     const f = frameAt(track, s);
