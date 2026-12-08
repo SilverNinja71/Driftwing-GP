@@ -8,10 +8,10 @@ import type { ExtrasContext, PostcardScene } from '../../artTypes';
 import type { Atmosphere } from '../../../render/tod';
 import { PRESETS } from '../../../render/quality';
 import { Track } from '../../../world/track';
-import { corridorDistance } from '../../../world/sceneryLayout';
+import { corridorDistance, glideDistance } from '../../../world/sceneryLayout';
 import { ROUTES } from '../routes';
 import { HORIZON_RIDGE, MESAS, GORGE, gorgeAt, naturalHeight } from '../terrain';
-import { ring, ringGeometry, skirts, skirtGeometry, riverGeometry, rimPoint, portalHeadwalls, playaGlowGeometry, glowStrength, GLOW } from '../art/ground';
+import { ring, ringGeometry, skirts, skirtGeometry, riverGeometry, rimPoint, portalHeadwalls, gorgeWalls, playaGlowGeometry, glowStrength, GLOW, GW } from '../art/ground';
 import { PORTAL, PORTAL_TOP, frameAt } from '../fixed/mine';
 import { PLAYA } from '../terrain';
 import { postcard } from '../art/postcard';
@@ -64,11 +64,13 @@ export const TESTS: [string, () => void][] = [
       expect(Math.abs(p.getY(k * 8 * 3 + 2) - h)).toBeLessThan(Math.max(30, (h - 60) * 0.12) + 8);
     }
   }],
-  ['the cliff skirts build without WebGL: one mesh, at most 7k triangles, red strata by height', () => {
+  ['the cliff skirts build without WebGL: one mesh, at most 11k triangles (16k with the sprint\'s headwalls and gorge walls), red strata by height', () => {
     const t = sprint();
+    expect(tris(skirtGeometry(t))).toBeGreaterThan(1500);
+    expect(tris(skirtGeometry(t))).toBeLessThanOrEqual(11000);
     const s = skirts(t, ctx('medium'));
-    expect(tris(s.mesh.geometry)).toBeGreaterThan(1500);
-    expect(tris(s.mesh.geometry)).toBeLessThanOrEqual(7000);
+    expect(tris(s.mesh.geometry)).toBe(tris(skirtGeometry(t)) + tris(portalHeadwalls(t)) + tris(gorgeWalls(t)));
+    expect(tris(s.mesh.geometry)).toBeLessThanOrEqual(16000);
     expect(s.mesh.castShadow).toBe(true);
     s.setShadows!(false);
     expect(s.mesh.castShadow).toBe(false);
@@ -116,16 +118,53 @@ export const TESTS: [string, () => void][] = [
     const loop = new Track(ROUTES['wildwest-goldspur']());
     expect(tris(skirts(loop, ctx('medium')).mesh.geometry)).toBe(skirtGeometry(loop).getAttribute('position').count / 3);
   }],
-  ['the dry lake\'s glow sheet (fix1): on the playa, under the road, faded out by the road and off at noon and night', () => {
+  ['the gorge\'s strata walls (L7): inside the gorge, facing into it, clear of the road, the glide and the railway', () => {
+    const t = sprint();
+    const g = gorgeWalls(t), p = g.getAttribute('position'), nor = g.getAttribute('normal');
+    expect(p.count / 3).toBeGreaterThan(1000);
+    expect(p.count / 3).toBeLessThanOrEqual(7000);
+    let into = 0, faces = 0;
+    for (let i = 0; i < p.count; i += 3) {
+      const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+      const q = gorgeAt(x, z);
+      expect(q).not.toBeNull();
+      expect(q!.d).toBeLessThan(q!.w * 1.12); // the cap reaches back to 1.03 x the wall's half width (the walls wander)
+      expect(corridorDistance(t, x, z)).toBeGreaterThanOrEqual(GW.road - 6);
+      expect(glideDistance(t, x, z)).toBeGreaterThanOrEqual(GW.road - 6);
+      if (Math.abs(nor.getY(i)) > 0.7) continue; // the cap
+      // the face looks into the gorge: 5 m along its normal the ground is lower than 5 m behind it
+      faces++;
+      if (naturalHeight(x + nor.getX(i) * 5, z + nor.getZ(i) * 5) < naturalHeight(x - nor.getX(i) * 5, z - nor.getZ(i) * 5)) into++;
+    }
+    expect(into / faces).toBeGreaterThan(0.95);
+  }],
+  ['the dry lake\'s glow sheet (fix1, L6): on the playa, on the ground, faded out by the road and the railway\'s fill, off at noon and night', () => {
     const t = sprint();
     const g = playaGlowGeometry(t), p = g.getAttribute('position'), c = g.getAttribute('color');
-    expect(g.index!.count / 3).toBeLessThanOrEqual(9000);
+    expect(g.index!.count / 3).toBeLessThanOrEqual(13000); // L6: the railway's cells split too (was 9,000)
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i);
       expect(((x - PLAYA.x) / PLAYA.rx) ** 2 + ((z - PLAYA.z) / PLAYA.rz) ** 2).toBeLessThan(1.3);
       expect(p.getY(i) - t.terrainHeight(x, z)).toBeCloseTo(GLOW.lift, 5);
       if (corridorDistance(t, x, z) < GLOW.roadIn) expect(c.getW(i)).toBe(0);
     }
+    // L6: wherever it shows, the sheet lies on the ground: every triangle's edge midpoints and centre
+    // at most 0.5 m over the carved ground (no pale ramp floating over the railway's fill), and no more
+    // than 1 m under it (where it sags into the edge of the railway's shallow cutting, hidden by the ground)
+    const I = g.index!, w = [[0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [1 / 3, 1 / 3, 1 / 3]];
+    let worst = 0, sunk = 0;
+    for (let k = 0; k < I.count; k += 3) {
+      const v = [I.getX(k), I.getX(k + 1), I.getX(k + 2)];
+      for (const [a, b, d] of w) {
+        const mix = (f: (i: number) => number) => a * f(v[0]) + b * f(v[1]) + d * f(v[2]);
+        if (mix((i) => c.getW(i)) <= 0.02) continue;
+        const x = mix((i) => p.getX(i)), z = mix((i) => p.getZ(i));
+        const e = mix((i) => p.getY(i)) - GLOW.lift - t.terrainHeight(x, z);
+        worst = Math.max(worst, e); sunk = Math.min(sunk, e);
+      }
+    }
+    expect(worst).toBeLessThan(0.5);
+    expect(sunk).toBeGreaterThan(-1);
     expect(glowStrength(4.2)).toBe(0);
     expect(glowStrength(0.2)).toBe(0);
     expect(glowStrength(2)).toBe(1);

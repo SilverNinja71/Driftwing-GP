@@ -1,15 +1,15 @@
 // Sundown Mesas' scenery kit (CITY.md §10, ATMOSPHERE 3): six kinds (scrub, saguaro, prickly pear,
 // yucca, talus boulders and cottonwoods by the river), planted by ATMOSPHERE 3.3's zoned plan: a belt
 // of sage within about 60 m of the road, cactus stands where the road turns toward the sun, boulders
-// on talus and the cottonwoods in the gorge. Beyond 150 m only the stand cacti, talus boulders and the
-// gorge's trees grow. No hoodoos (D14): the engine's own stretch (0.85-1.2) is the only one.
+// on talus, the cottonwoods in the gorge and sparse boulders and scrub within 300 m of its rims (L7).
+// Beyond 150 m only the stand cacti, talus boulders, the rims' sparse cover and the gorge's trees grow. No hoodoos (D14): the engine's own stretch (0.85-1.2) is the only one.
 //
 // `pick` isn't told how far the item stands from the road, so the city keeps its own road-distance
 // grid (§10.3): both routes' points, densified to <= 10 m, spread over a 10 m grid, built on the first
 // call. It is the distance to the nearer road of the two. Pure TS (no three.js).
 
 import type { SceneryKit } from '../types';
-import { railDist } from './terrain';
+import { railDist, polyDist, GORGE } from './terrain';
 import { sundownRun, goldspurLoop } from './routes';
 
 export const SCENERY_KINDS = ['scrub', 'cactus', 'pear', 'yucca', 'boulder', 'cottonwood'];
@@ -101,24 +101,48 @@ export function roadDist(x: number, z: number): number {
   return f.d[iz * f.nx + ix];
 }
 
+// ---------------------------------------------------------------- the gorge's rims (L7)
+
+const RIM_REACH = 300;
+const GORGE_BOX = (() => {
+  const xs = GORGE.pts.map((p) => p[0]), zs = GORGE.pts.map((p) => p[1]), pad = 80 + RIM_REACH;
+  return { x0: Math.min(...xs) - pad, x1: Math.max(...xs) + pad, z0: Math.min(...zs) - pad, z1: Math.max(...zs) + pad };
+})();
+
+/** Distance (m) from (x, z) out past Sundown Gorge's rim (its half width at the nearest point, without
+ *  the walls' wander), Infinity well away from it; negative inside the gorge. */
+export function gorgeRimDist(x: number, z: number): number {
+  const b = GORGE_BOX;
+  if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return Infinity;
+  const q = polyDist(GORGE.pts, x, z);
+  return q.d - (GORGE.w[q.seg] + (GORGE.w[q.seg + 1] - GORGE.w[q.seg]) * q.t);
+}
+
 // ---------------------------------------------------------------- the densities (ATMOSPHERE 3.3)
 
 /** The near band's cell (6.5 m) and the far band's (14 m), in hectares. */
 const NEAR_HA = 42.25e-4, FAR_HA = 196e-4;
 const fade = (d: number, a: number, b: number) => Math.min(1, Math.max(0, (b - d) / (b - a)));
 
-/** What grows here, per hectare at density 1, in pick order. */
-export function perHa(biome: string, far: boolean, rd: number, slope: number, st: boolean): [string, number][] {
+/** Sparse boulders and scrub within ~300 m of the gorge's rims (L7), per hectare at density 1:
+ *  [near band, far band], full to 150 m from the rim, gone by 300 m. None in the far band: two more
+ *  kinds in its 400 m cells cost Medium 4 scenery calls at p95 (36, over ATMOSPHERE 3.4's 33). */
+const RIM_PER_HA = { boulder: [4, 0], scrub: [4, 0] };
+
+/** What grows here, per hectare at density 1, in pick order (`rim`: gorgeRimDist). */
+export function perHa(biome: string, far: boolean, rd: number, slope: number, st: boolean, rim = Infinity): [string, number][] {
   switch (biome) {
-    case 'desert': case 'bench': case 'bank': case 'townrim':
-      if (far) return [['cactus', st ? 4 : 0]];
+    case 'desert': case 'bench': case 'bank': case 'townrim': {
+      const k = biome === 'desert' || biome === 'bench' ? fade(rim, 150, RIM_REACH) : 0, b = far ? 1 : 0;
+      if (far) return [['cactus', st ? 4 : 0], ['boulder', RIM_PER_HA.boulder[b] * k], ['scrub', RIM_PER_HA.scrub[b] * k]];
       return [
-        ['scrub', (biome === 'townrim' ? 30 : 55) * fade(rd, 55, 75)],
+        ['scrub', (biome === 'townrim' ? 30 : 55) * fade(rd, 55, 75) + RIM_PER_HA.scrub[b] * k],
         ['pear', biome === 'desert' && st ? 25 * fade(rd, 40, 50) : 0],
         ['yucca', biome === 'bench' && st ? 8 * fade(rd, 90, 110) : 0],
         ['cactus', biome !== 'townrim' && st ? 12 : 0],
-        ['boulder', slope > 0.25 ? 10 : 0],
+        ['boulder', (slope > 0.25 ? 10 : 0) + RIM_PER_HA.boulder[b] * k],
       ];
+    }
     case 'slickrock':
       if (slope > 0.75) return far ? [] : [['boulder', 4]];
       return far ? [['boulder', 8]] : [['boulder', 22], ['scrub', 14 * fade(rd, 55, 75)], ['cactus', st ? 1.5 : 0]];
@@ -138,7 +162,7 @@ export function pick(biome: string, x: number, z: number, _h: number, slope: num
   const far = rd >= 150;
   const cellHa = far ? FAR_HA : NEAR_HA;
   let acc = 0;
-  for (const [kind, n] of perHa(biome, far, rd, slope, inStand(x, z))) {
+  for (const [kind, n] of perHa(biome, far, rd, slope, inStand(x, z), gorgeRimDist(x, z))) {
     acc += n * cellHa;
     if (r < acc) return kind;
   }

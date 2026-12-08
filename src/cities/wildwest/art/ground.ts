@@ -22,8 +22,8 @@ import type { Atmosphere } from '../../../render/tod';
 import { Water } from '../../../render/water';
 import { Simplex } from '../../../core/rng';
 import { sunSideGLSL } from '../../../render/shaderChunks';
-import { corridorDistance } from '../../../world/sceneryLayout';
-import { GORGE, MESAS, HORIZON_RIDGE, PLAYA, naturalHeight, railDist, type Mesa } from '../terrain';
+import { corridorDistance, glideDistance } from '../../../world/sceneryLayout';
+import { GORGE, MESAS, HORIZON_RIDGE, PLAYA, gorgeAt, naturalHeight, railDist, type Mesa } from '../terrain';
 import { WATERS } from '../land';
 import { deferBuild } from './defer';
 import { presetIndex } from './zone';
@@ -229,10 +229,11 @@ export function ring(ctx: ExtrasContext): RingExtra {
  *  the playa (ATMOSPHERE 4.3's mirage mesh, on a 50 m grid, 10 m by the road, so it can fade out there) lays the
  *  clay's colour in the low sun's light over it: a pale cream lake bed glowing warm. Its strength
  *  follows the sun: full from sunI 2.9 down to 1.2, gone by noon light (3.8) and at night. 1 draw. */
-export const GLOW = { cell: 50, fine: 10, lift: 0.05, clay: '#ecd6b2', gain: 0.95, alpha: 0.62, roadIn: 5, roadOut: 14 };
+export const GLOW = { cell: 50, fine: 10, lift: 0.05, clay: '#ecd6b2', gain: 0.95, alpha: 0.62, roadIn: 5, roadOut: 14, rail: 40, flat: 0.25, levelIn: 0.3, levelOut: 1.2, bedIn: 10, bedOut: 20 };
 
-/** The glow sheet: a 50 m grid over PLAYA's ellipse (10 m within a cell of the road), its alpha fading at
- *  the rim (ell 0.75-1) and toward the road (corridor distance 5-14 m), each vertex GLOW.lift over the carved ground (the road stands
+/** The glow sheet: a 50 m grid over PLAYA's ellipse (10 m within a cell of the road, and within 40 m of
+ *  the railway where the ground is not flat), its alpha fading at the rim (ell 0.75-1), toward the road (corridor distance 5-14 m)
+ *  and where the ground within a lattice step rises 0.5-2 m over the lake bed (the railway's fill), each vertex GLOW.lift over the carved ground (the road stands
  *  0.25 m over the ground it carves, so the road hides the sheet). RGBA vertex colours: white, alpha. */
 export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
   const P = PLAYA, U = GLOW.fine, K = Math.round(GLOW.cell / U); // vertices on a U-metre lattice; K units a cell
@@ -246,8 +247,17 @@ export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
     const x = P.x - P.rx + i * U, z = P.z - P.rz + j * U;
     const rim = 1 - THREE.MathUtils.smoothstep(ell(x, z), 0.75, 1);
     const road = THREE.MathUtils.smoothstep(corridorDistance(track, x, z), GLOW.roadIn, GLOW.roadOut);
-    pos.push(x, track.terrainHeight(x, z) + GLOW.lift, z);
-    col.push(1, 1, 1, rim * road);
+    const h = track.terrainHeight(x, z);
+    // off the lake bed's level (the railway's fill, a bank) the sheet would only be a pale ramp (L6): it
+    // fades out by the highest ground on the lattice round the vertex, so a triangle reaching up a bank
+    // is clear at both ends
+    let hi = h;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (a || b) hi = Math.max(hi, track.terrainHeight(x + a * U, z + b * U));
+    const level = (1 - THREE.MathUtils.smoothstep(hi, P.y + GLOW.levelIn, P.y + GLOW.levelOut))
+      // and off the railway's bed and ditches, which are not lake clay
+      * THREE.MathUtils.smoothstep(railDist(x, z), GLOW.bedIn, GLOW.bedOut);
+    pos.push(x, h + GLOW.lift, z);
+    col.push(1, 1, 1, rim * road * level);
     vid.set(key, pos.length / 3 - 1);
     return pos.length / 3 - 1;
   };
@@ -255,12 +265,25 @@ export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
     const a = vert(i, j), b = vert(i + n, j), c = vert(i + n, j + n), d = vert(i, j + n);
     idx.push(a, d, b, b, d, c); // counter-clockwise from above
   };
+  // a cell is flat when the ground on its U-metre lattice stays within GLOW.flat of its two triangles
+  const flat = (i: number, j: number) => {
+    const h = (a: number, b: number) => track.terrainHeight(P.x - P.rx + (i + a) * U, P.z - P.rz + (j + b) * U);
+    const h00 = h(0, 0), h10 = h(K, 0), h01 = h(0, K), h11 = h(K, K);
+    for (let b = 0; b <= K; b++) for (let a = 0; a <= K; a++) {
+      const u = a / K, v = b / K;
+      // the quad's diagonal runs from (K, 0) to (0, K): which triangle the point is in
+      const plane = u + v <= 1 ? h00 + (h10 - h00) * u + (h01 - h00) * v : h11 + (h01 - h11) * (1 - u) + (h10 - h11) * (1 - v);
+      if (Math.abs(h(a, b) - plane) > GLOW.flat) return false;
+    }
+    return true;
+  };
   for (let j = 0; j < nz; j += K) for (let i = 0; i < nx; i += K) {
     const x = P.x - P.rx + (i + K / 2) * U, z = P.z - P.rz + (j + K / 2) * U;
     if (ell(x, z) > 1.08) continue;
-    // cells by the road are split into U-metre quads, so the fade to the road is short and no big
-    // triangle spans the road (its corners' heights would lift it over the road's surface)
-    if (corridorDistance(track, x, z) < GLOW.cell) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) quad(i + a, j + b, 1);
+    // cells by the road, and those by the railway that are not flat, are split into U-metre quads, so the
+    // fade to the road is short and no big triangle spans the road or the railway's fill (its corners' heights would lift it over
+    // the ground between them: a cream ramp floating over the flats)
+    if (corridorDistance(track, x, z) < GLOW.cell || (railDist(x, z) < GLOW.rail && !flat(i, j))) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) quad(i + a, j + b, 1);
     else quad(i, j, K);
   }
   const g = new THREE.BufferGeometry();
@@ -330,10 +353,18 @@ export function rimPoint(m: Mesa, th: number, outM: number): [number, number] {
   return at((lo + hi) / 2);
 }
 
-/** Every mesa's skirt, merged: a quad per segment, with outward normals. Segments where the route's
- *  corridor, the railway or higher ground meets the wall are left out. */
+/** The band tops the wall steps in at (m): a ledge row 0.5-1.5 m back from the face below (L2). */
+const SKIRT_LEDGES = [170, 200];
+/** A wall's end column by a road or rail cut sinks to this fraction of its height over the foot (L2). */
+const SKIRT_TAPER = 0.35;
+
+/** Every mesa's skirt, merged: per segment a column of quads from below the cliff's foot to the cap,
+ *  stepping in at the 170 and 200 band tops, with smooth normals. Segments where the route's corridor,
+ *  the railway or higher ground meets the wall are left out; a wall's last column by a road or rail cut
+ *  slopes down to it. `aFoot` is the mesa's cliff foot and `aCap` its top, for the shader's talus and
+ *  varnish. Non-indexed. */
 export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [];
+  const parts: THREE.BufferGeometry[] = [];
   // the route's box, padded: only segments inside it can be near the road
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   if (track) for (let i = 0; i < track.n; i++) {
@@ -348,8 +379,10 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
     const rim: [number, number][] = [];
     for (let k = 0; k < N; k++) rim.push(rimPoint(m, (k / N) * Math.PI * 2, outW));
     const top = m.top + 0.3, foot = m.top - m.cliff - 10;
-    // each segment's outward normal; the vertices take the mean of the two segments they join (fix2:
-    // flat per-segment normals lit the wall as a row of planks, barcoded under a low sun or the moon)
+    // rows: the foot, a ledge at each band top well inside the wall, the cap
+    const rows = [foot, ...SKIRT_LEDGES.filter((y) => y > foot + 4 && y < top - 4), top];
+    const R = rows.length;
+    // each segment's outward normal (the vertex grid's own normals are worked out from its faces)
     const sn: [number, number][] = rim.map(([ax, az], k) => {
       const [bx, bz] = rim[(k + 1) % N];
       let nx = bz - az, nz = -(bx - ax);
@@ -358,59 +391,112 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
       if (nx * ((ax + bx) / 2 - m.x) + nz * ((az + bz) / 2 - m.z) < 0) { nx = -nx; nz = -nz; } // away from the mesa
       return [nx, nz];
     });
-    const vn = sn.map(([nx, nz], k) => {
-      const [px, pz] = sn[(k + N - 1) % N];
-      const l = Math.hypot(nx + px, nz + pz) || 1;
-      return [(nx + px) / l, (nz + pz) / l];
-    });
-    for (let k = 0; k < N; k++) {
-      const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N];
+    // 0 kept, 1 cut by the road or the railway, 2 buried in other high ground
+    const cut = rim.map(([ax, az], k) => {
+      const [bx, bz] = rim[(k + 1) % N];
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      const ex = bx - ax, ez = bz - az;
       const [nx, nz] = sn[k];
-      if (nearRoad(mx, mz)) continue;
-      if (railDist(mx, mz) < SKIRT_RAIL) continue;
-      if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) continue; // inside other high ground
-      const quad: [number, number, number][] = [[ax, foot, az], [bx, foot, bz], [bx, top, bz], [ax, top, az]];
-      // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
-      const tri = -ez * nx + ex * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-      const qn = [vn[k], vn[(k + 1) % N], vn[(k + 1) % N], vn[k]];
-      for (const t of tri) { pos.push(...quad[t]); nor.push(qn[t][0], 0, qn[t][1]); }
+      if (nearRoad(mx, mz) || railDist(mx, mz) < SKIRT_RAIL) return 1;
+      if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) return 2; // inside other high ground
+      return 0;
+    });
+    if (cut.every((c) => c !== 0)) continue;
+    const pos = new Float32Array(N * R * 3), nor = new Float32Array(N * R * 3), foots = new Float32Array(N * R).fill(m.top - m.cliff), caps = new Float32Array(N * R).fill(m.top);
+    for (let k = 0; k < N; k++) {
+      const [x, z] = rim[k];
+      // the vertex's outward direction: the mean of its two segments' (fix2: no planks)
+      const [ax, az] = sn[(k + N - 1) % N], [bx, bz] = sn[k];
+      const l = Math.hypot(ax + bx, az + bz) || 1, nx = (ax + bx) / l, nz = (az + bz) / l;
+      // a wall's end by a road or rail cut slopes down into it instead of ending in a sheer board
+      const end = (cut[k] === 0) !== (cut[(k + N - 1) % N] === 0) && (cut[k] === 1 || cut[(k + N - 1) % N] === 1);
+      const ys: number[] = [], ins: number[] = [];
+      for (let r = 0; r < R; r++) {
+        let y = rows[r], inset = 0;
+        if (r === R - 1) y += 0.5 * nB.noise(x * 0.11, z * 0.11 + 5.3); // a ragged top edge
+        else if (r > 0) inset = 1 + 0.5 * nB.noise(x * 0.03 + r * 7.1, z * 0.03);
+        if (end) y = foot + (y - foot) * SKIRT_TAPER;
+        ys.push(y); ins.push(inset);
+        const v = (k * R + r) * 3;
+        pos[v] = x - nx * inset; pos[v + 1] = y; pos[v + 2] = z - nz * inset;
+      }
+      // the normal: out along the outline, tipped up where the wall leans back (the mean of the spans it joins)
+      for (let r = 0; r < R; r++) {
+        const lean = (q: number) => (ins[q + 1] - ins[q]) / Math.max(1, ys[q + 1] - ys[q]);
+        const ny = r === 0 ? lean(0) : r === R - 1 ? lean(R - 2) : (lean(r - 1) + lean(r)) / 2;
+        const nl = Math.hypot(1, ny), v = (k * R + r) * 3;
+        nor[v] = nx / nl; nor[v + 1] = ny / nl; nor[v + 2] = nz / nl;
+      }
     }
+    const idx: number[] = [];
+    for (let k = 0; k < N; k++) {
+      if (cut[k] !== 0) continue;
+      const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N], [nx, nz] = sn[k];
+      // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
+      const ccw = -(bz - az) * nx + (bx - ax) * nz > 0;
+      const k1 = (k + 1) % N;
+      for (let r = 0; r + 1 < R; r++) {
+        const a = k * R + r, b = k1 * R + r, c = k1 * R + r + 1, d = k * R + r + 1;
+        if (ccw) idx.push(a, b, c, a, c, d); else idx.push(a, c, b, a, d, c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aFoot', new THREE.BufferAttribute(foots, 1));
+    g.setAttribute('aCap', new THREE.BufferAttribute(caps, 1));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    parts.push(g.toNonIndexed());
+    g.dispose();
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const g = parts.length ? mergeGeometries(parts, false) : new THREE.BufferGeometry();
+  for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return g;
 }
 
-/** Last Chance Tunnel's rock headwalls (fix1): the engine carves the road through the Reef as an open
- *  cut, so each portal stood free in it with sky over its lagging. A ragged rock face just behind the
- *  portal's plane (across ±HW.half m) fills the cut from the lagging's top up to a brow or to the hill it
- *  was carved from (at most HW.rise m over the lagging), down to the cut's walls at the sides, with a top
- *  running HW.depth m back into the hill and a back face: the portal reads as set into a rock face.
- *  Painted by the skirts' strata shader (no extra draw). */
+/** Last Chance Tunnel's rock headwalls (fix1, L8): the engine carves the road through the Reef as an
+ *  open cut, so each portal stood free in it with sky over its lagging. A ragged rock face just behind the
+ *  portal's plane (across ±HW.half m) fills the cut from the lagging's top up to the hill it was carved
+ *  from (its natural height, so the crest runs on into the cut's walls), with about ±HW.crest/2 m of low crest
+ *  noise and shelves where the crest crosses a band top; over the last HW.taper m of each end it slopes
+ *  down into the cut's walls. A top runs HW.depth m back into the hill, then a back face: the portal
+ *  reads as set into the hillside. Painted by the skirts' strata shader (no extra draw); its lowest 5 m
+ *  over the cut's ground, and anything under HW.foot, fade to the talus, so the cream band never
+ *  rings the lagging. */
 /** The face's rows: [height fraction from the foot to the crest, how far it bulges out (× the column's bulge)]. */
 const FACE_ROWS: [number, number][] = [[0, 0], [0.3, 1], [0.65, 0.75], [1, 0.4]];
 
-export const HW = { half: 34, col: 2, behind: 0.9, brow: 2.6, fall: 0.85, depth: 9, opening: 13.8, rise: 20 };
+export const HW = { half: 34, col: 2, behind: 0.9, brow: 2.6, fall: 0.85, depth: 9, opening: 13.8, crest: 10, taper: 14, foot: 167 };
+/** The band tops the headwall's crest shelves at (m). */
+const HW_SHELVES = [170, 200, 215];
+
+/** The headwall's crest at a column: the hill's natural height with low noise, flattened onto a band
+ *  top just over it (a shelf), and sloped down to the cut's ground over the last HW.taper m of each end. */
+export function headwallCrest(nat: number, ground: number, al: number, noise: number) {
+  let c = nat - 0.5 + HW.crest * noise;
+  for (const b of HW_SHELVES) { const d = c - b; if (d > 0 && d < 4) c = b + d * 0.4; }
+  const k = THREE.MathUtils.smoothstep(HW.half - al, 0, HW.taper);
+  return ground + (c - ground) * k;
+}
 
 export function portalHeadwalls(track: Track): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [];
+  const pos: number[] = [], nor: number[] = [], feet: number[] = [], caps: number[] = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const tri = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3) => {
+  // a column's shader attributes: [talus foot, cap]
+  type Attr = [number, number];
+  const tri = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3, ap: Attr, aq: Attr, ar: Attr) => {
     a.subVectors(q, p); b.subVectors(r, p); c.crossVectors(a, b);
     if (c.lengthSq() < 1e-8) return;
     c.normalize();
     pos.push(p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z);
     for (let k = 0; k < 3; k++) nor.push(c.x, c.y, c.z);
+    feet.push(ap[0], aq[0], ar[0]); caps.push(ap[1], aq[1], ar[1]);
   };
-  // wind a quad so its normal faces `want` (out of the hill, up, or into it)
-  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, q1: THREE.Vector3, q0: THREE.Vector3, want: THREE.Vector3) => {
+  // wind a quad (p0, q0 on column A; p1, q1 on column B) so its normal faces `want` (out of the hill, up, or into it)
+  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, q1: THREE.Vector3, q0: THREE.Vector3, want: THREE.Vector3, A: Attr, B: Attr) => {
     a.subVectors(p1, p0); b.subVectors(q0, p0); c.crossVectors(a, b);
-    if (c.dot(want) >= 0) { tri(p0, p1, q1); tri(p0, q1, q0); } else { tri(p0, q1, p1); tri(p0, q0, q1); }
+    if (c.dot(want) >= 0) { tri(p0, p1, q1, A, B, B); tri(p0, q1, q0, A, B, A); } else { tri(p0, q1, p1, A, B, B); tri(p0, q0, q1, A, A, B); }
   };
   PORTAL.at.forEach((s, k) => {
     const f = frameAt(track, s);
@@ -420,7 +506,7 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
     const top0 = f.y + PORTAL_TOP[k];
     const cols = Math.round((2 * HW.half) / HW.col);
     const P = (l: number, d: number, y: number) => new THREE.Vector3(f.x + lx * l + ix * d, y, f.z + lz * l + iz * d);
-    const rows: { buried: boolean; face: THREE.Vector3[]; back: THREE.Vector3; backFoot: THREE.Vector3 }[] = [];
+    const rows: { buried: boolean; face: THREE.Vector3[]; back: THREE.Vector3; backFoot: THREE.Vector3; attr: Attr }[] = [];
     for (let j = 0; j <= cols; j++) {
       const l = -HW.half + j * HW.col, al = Math.abs(l);
       const edge = j === 0 || j === cols;
@@ -428,9 +514,9 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
       const ground = track.terrainHeight(fx, fz);
       const brow = top0 + HW.brow - Math.max(0, al - HW.opening) * HW.fall;
       const n = fbm3(l * 0.21 + s, k * 7.1, 0.3);
-      // up to the hill the cut was carved from (capped), so the face closes the cut's notch like a real headwall
-      const hill = Math.min(naturalHeight(fx, fz) - 0.5, top0 + HW.rise);
-      let crest = Math.max(ground + 0.6, brow + n * 1.4, hill + n * 0.8);
+      // up to the hill the cut was carved from, so the face closes the cut's notch like a real headwall
+      const hill = headwallCrest(naturalHeight(fx, fz), ground, al, fbm3(l * 0.045 + s * 0.01, 11 + k * 3.7, 0.9, 2));
+      let crest = Math.max(ground + 0.6, hill + n * 0.8, al < HW.half - HW.taper ? brow + n * 1.4 : -Infinity);
       // where it would stand less than 1.5 m proud of the cut's wall, bury the column: a low shelf of rock
       // on the slope reads as a slab (and keeps off the railway's notch, and meets the walls at the ends)
       const buried = edge || railDist(fx, fz) < 8 || (al >= HW.opening && crest < ground + 1.5);
@@ -456,26 +542,145 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
         buried, face,
         back: P(l, HW.behind + HW.depth, backTop),
         backFoot: P(l, HW.behind + HW.depth, al < HW.opening ? top0 - 0.4 : backGround - 2.5),
+        attr: [Math.max(ground, HW.foot), crest],
       });
     }
     const out = new THREE.Vector3(-ix, 0, -iz), up = new THREE.Vector3(0, 1, 0), inn = new THREE.Vector3(ix, 0, iz);
     for (let j = 0; j < cols; j++) {
       const A = rows[j], B = rows[j + 1];
       if (A.buried && B.buried) continue;
-      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], out);
+      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], out, A.attr, B.attr);
       const ca = A.face[A.face.length - 1], cb = B.face[B.face.length - 1];
-      quad(ca, cb, B.back, A.back, up);
-      quad(A.back, B.back, B.backFoot, A.backFoot, inn);
+      quad(ca, cb, B.back, A.back, up, A.attr, B.attr);
+      quad(A.back, B.back, B.backFoot, A.backFoot, inn, A.attr, B.attr);
     }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  // the skirts' shader attributes: the talus under the cream band's top, streaks from the crest
+  g.setAttribute('aFoot', new THREE.Float32BufferAttribute(feet, 1));
+  g.setAttribute('aCap', new THREE.Float32BufferAttribute(caps, 1));
+  return g;
+}
+
+/** Sundown Gorge's strata walls (L7): the terrain's gorge is a smooth curve from the rim to the river,
+ *  so its walls read as orange curtains. A wall at GW.at × the gorge's half width (wander included) on
+ *  each side, from just under the rim down into the slope, stepping in at the 100, 150 and 200 band tops,
+ *  with a cap back to the rim, painted by the skirts' strata shader (merged into wildwest-skirts: no
+ *  new draw). Cut within GW.road m of the road and the glide (the lip, the landing, the Narrows), of
+ *  the railway, and GW.end m from the gorge's ends; a wall's end column by a cut slopes down. */
+export const GW = { step: 8, at: 0.9, back: 1.03, road: 30, rail: 14, end: 40, bury: 3, min: 10, spike: 6, run: 6 };
+const GORGE_LEDGES = [100, 150, 200];
+
+export function gorgeWalls(track: Track): THREE.BufferGeometry {
+  const P = GORGE.pts;
+  const segLen = P.slice(1).map(([x, z], i) => Math.hypot(x - P[i][0], z - P[i][1]));
+  const total = segLen.reduce((a, b) => a + b, 0);
+  /** the centre line at arclength s */
+  const at = (s: number): [number, number] => {
+    s = Math.max(0, Math.min(total, s));
+    for (let i = 0; i < segLen.length; i++) {
+      if (s <= segLen[i] || i === segLen.length - 1) {
+        const t = Math.min(1, s / segLen[i]);
+        return [P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t];
+      }
+      s -= segLen[i];
+    }
+    return P[P.length - 1];
+  };
+  const pos: number[] = [], nor: number[] = [], feet: number[] = [], caps: number[] = [];
+  const v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), cr = new THREE.Vector3();
+  const push = (p: THREE.Vector3, n: THREE.Vector3, foot: number, cap: number) => {
+    pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); feet.push(foot); caps.push(cap);
+  };
+  type Col = { face: THREE.Vector3[]; n: THREE.Vector3[]; back: THREE.Vector3; foot: number; cap: number; keep: boolean };
+  // a quad between columns A and B, rows ra/rb, wound so its face normal agrees with `want`
+  const quad = (a0: THREE.Vector3, b0: THREE.Vector3, b1: THREE.Vector3, a1: THREE.Vector3,
+    na0: THREE.Vector3, nb0: THREE.Vector3, nb1: THREE.Vector3, na1: THREE.Vector3, want: THREE.Vector3, A: Col, B: Col) => {
+    v0.subVectors(b0, a0); v1.subVectors(a1, a0); cr.crossVectors(v0, v1);
+    const t: [THREE.Vector3, THREE.Vector3, Col][] = [[a0, na0, A], [b0, nb0, B], [b1, nb1, B], [a1, na1, A]];
+    const order = cr.dot(want) >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+    for (const k of order) push(t[k][0], t[k][1], t[k][2].foot, t[k][2].cap);
+  };
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const side of [-1, 1]) {
+    // first the line: the wall's foot and the rim behind it, every GW.step m
+    const line: { px: number; pz: number; qx: number; qz: number; ox: number; oz: number; rim: number; ground: number }[] = [];
+    for (let s = GW.end; s <= total - GW.end; s += GW.step) {
+      const [cx, cz] = at(s), [ax, az] = at(s - GW.step), [bx, bz] = at(s + GW.step);
+      const tl = Math.hypot(bx - ax, bz - az) || 1, tx = (bx - ax) / tl, tz = (bz - az) / tl;
+      const ox = -tz * side, oz = tx * side; // out of the gorge, toward this side's rim
+      let w = gorgeAt(cx, cz)?.w ?? 50;
+      for (let k = 0; k < 2; k++) w = gorgeAt(cx + ox * GW.at * w, cz + oz * GW.at * w)?.w ?? w;
+      const px = cx + ox * GW.at * w, pz = cz + oz * GW.at * w;
+      const qx = cx + ox * GW.back * w, qz = cz + oz * GW.back * w;
+      line.push({ px, pz, qx, qz, ox, oz, rim: naturalHeight(qx, qz), ground: naturalHeight(px, pz) });
+    }
+    const cols: Col[] = line.map(({ px, pz, qx, qz, ox, oz, rim, ground }, k) => {
+      // the top follows the lowest rim within two columns, so a talus cone or a mesa's cliff at the rim
+      // does not pull it up into a spike; where the rim stands well over that, there is no wall
+      let low = rim;
+      for (let j = Math.max(0, k - 2); j <= Math.min(line.length - 1, k + 2); j++) low = Math.min(low, line[j].rim);
+      const top = low - 1 + 0.4 * nB.noise(px * 0.09, pz * 0.09 + 2.1);
+      const foot = ground - GW.bury;
+      const keep = top - ground > GW.min && rim - low < GW.spike && corridorDistance(track, px, pz) >= GW.road
+        && glideDistance(track, px, pz) >= GW.road && railDist(px, pz) >= GW.rail;
+      // the rows: the foot, one per band top (where it lies inside the wall, set back 0.5-1.5 m; else a
+      // plain row part of the way up), the top. The same rows in every column, so they line up
+      const L = GORGE_LEDGES.length;
+      const rows = [foot, ...GORGE_LEDGES.map((y, i) => (y > foot + 4 && y < top - 4 ? y : foot + ((top - foot) * (i + 1)) / (L + 1))), top];
+      const ins = rows.map((y, r) => (r > 0 && r < rows.length - 1 && y === GORGE_LEDGES[r - 1] ? 1 + 0.5 * nB.noise(px * 0.03 + r * 5.3, pz * 0.03) : 0));
+      // a plain row can land above a ledge row: keep them in height order
+      const order = rows.map((_, r) => r).sort((a, b) => rows[a] - rows[b]);
+      rows.splice(0, rows.length, ...order.map((r) => rows[r]));
+      ins.splice(0, ins.length, ...order.map((r) => ins[r]));
+      const face = rows.map((y, r) => new THREE.Vector3(px + ox * ins[r], y, pz + oz * ins[r]));
+      const n = rows.map((_, r) => {
+        const lean = (q: number) => (ins[q + 1] - ins[q]) / Math.max(1, rows[q + 1] - rows[q]);
+        const ny = r === 0 ? lean(0) : r === rows.length - 1 ? lean(rows.length - 2) : (lean(r - 1) + lean(r)) / 2;
+        return new THREE.Vector3(-ox, ny, -oz).normalize();
+      });
+      return { face, n, back: new THREE.Vector3(qx, Math.min(rim - 0.3, top + 3), qz), foot: ground, cap: top, keep };
+    });
+    // no stubs: a run of fewer than GW.run columns between cuts would stand alone on the slope
+    for (let k = 0; k < cols.length;) {
+      if (!cols[k].keep) { k++; continue; }
+      let e = k;
+      while (e < cols.length && cols[e].keep) e++;
+      if (e - k < GW.run) for (let j = k; j < e; j++) cols[j].keep = false;
+      k = e;
+    }
+    // a wall's end column slopes down into the cut
+    cols.forEach((c, k) => {
+      const end = c.keep && (!cols[k - 1]?.keep || !cols[k + 1]?.keep);
+      if (!end) return;
+      const f0 = c.face[0].y;
+      for (const p of c.face) p.y = f0 + (p.y - f0) * SKIRT_TAPER;
+      c.back.y = Math.min(c.back.y, c.face[c.face.length - 1].y);
+    });
+    for (let k = 0; k + 1 < cols.length; k++) {
+      const A = cols[k], B = cols[k + 1];
+      if (!A.keep || !B.keep) continue;
+      const want = new THREE.Vector3(A.n[0].x + B.n[0].x, 0, A.n[0].z + B.n[0].z); // into the gorge
+      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], A.n[r], B.n[r], B.n[r + 1], A.n[r + 1], want, A, B);
+      const ta = A.face[A.face.length - 1], tb = B.face[B.face.length - 1];
+      quad(ta, tb, B.back, A.back, up, up, up, up, up, A, B);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aFoot', new THREE.Float32BufferAttribute(feet, 1));
+  g.setAttribute('aCap', new THREE.Float32BufferAttribute(caps, 1));
   return g;
 }
 
 /** The strata by world height (§5.2): band tops and colours (sRGB). */
 const STRATA: [number, string][] = [[100, '#74412f'], [150, '#98553a'], [170, '#e9c89a'], [200, '#ad6440'], [215, '#cf9670'], [1e9, '#e8d7b2']];
+
+/** The skirts' talus colour at the cliff's foot (sRGB): a darker, dustier red than the lowest band. */
+const SKIRT_TALUS = '#6e4231';
 
 export function skirtMaterial(): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
@@ -483,31 +688,44 @@ export function skirtMaterial(): THREE.MeshStandardMaterial {
     uStrata: { value: STRATA.map(([, c]) => new THREE.Color(c)) },
     uTops: { value: STRATA.slice(0, 5).map(([t]) => t) },
     uVarnish: { value: new THREE.Color('#4a2e24') },
+    uTalus: { value: new THREE.Color(SKIRT_TALUS) },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nattribute float aFoot; attribute float aCap;\nvarying vec3 vWPos; varying float vFoot; varying float vCap;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vFoot = aFoot; vCap = aCap;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform vec3 uStrata[6]; uniform float uTops[5]; uniform vec3 uVarnish;
-varying vec3 vWPos;
+uniform vec3 uStrata[6]; uniform float uTops[5]; uniform vec3 uVarnish; uniform vec3 uTalus;
+varying vec3 vWPos; varying float vFoot; varying float vCap;
 float wwHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wwNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wwHash(i), wwHash(i + vec2(1.0, 0.0)), f.x), mix(wwHash(i + vec2(0.0, 1.0)), wwHash(i + vec2(1.0, 1.0)), f.x), f.y);
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-  float wwAlong = vWPos.x + vWPos.z;
-  // band edges wander +-1.5 m; the top 1.2 m of each band is 10 % darker
-  float wwY = vWPos.y + (wwNoise(vec2(wwAlong * 0.02, 0.5)) - 0.5) * 3.0;
-  vec3 wwC = uStrata[5]; float wwTop = 1e9;
-  for (int i = 4; i >= 0; i--) if (wwY < uTops[i]) { wwC = uStrata[i]; wwTop = uTops[i]; }
-  wwC *= 1.0 - 0.1 * step(wwTop - 1.2, wwY);
-  // desert varnish: dark vertical streaks at a third; a little mottle
-  wwC = mix(wwC, uVarnish, 0.33 * smoothstep(0.62, 0.9, wwNoise(vec2(wwAlong * 0.35, vWPos.y * 0.012))));
-  wwC *= 0.9 + 0.2 * wwNoise(vec2(wwAlong * 0.11, vWPos.y * 0.11));
+  vec2 wwXZ = vWPos.xz;
+  // band edges wander +-2.5 m on the ground plan (two octaves), so a wall runs through them whichever way it faces
+  float wwY = vWPos.y + (wwNoise(wwXZ * 0.02) - 0.5) * 3.4 + (wwNoise(wwXZ * 0.08 + 31.0) - 0.5) * 1.6;
+  // each band blends into the next over ~1.8 m; its top 1.2 m darkens toward the ledge
+  vec3 wwC = uStrata[0]; float wwLedge = 0.0;
+  for (int i = 0; i < 5; i++) {
+    wwC = mix(wwC, uStrata[i + 1], smoothstep(uTops[i] - 0.9, uTops[i] + 0.9, wwY));
+    wwLedge = max(wwLedge, smoothstep(uTops[i] - 1.4, uTops[i] - 0.1, wwY) * (1.0 - smoothstep(uTops[i] - 0.1, uTops[i] + 0.8, wwY)));
+  }
+  wwC *= 1.0 - 0.1 * wwLedge;
+  // desert varnish: streaks hanging from the cap and the 215 and 170 edges, fading over 18 m; two widths
+  float wwV = smoothstep(0.55, 0.75, 0.62 * wwNoise(wwXZ * 0.35 + 913.0) + 0.38 * wwNoise(wwXZ * 0.9 + 71.0));
+  float wwHang = 0.0;
+  float wwB = vCap - vWPos.y; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwB = 215.0 - wwY; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwB = 170.0 - wwY; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwC = mix(wwC, uVarnish, 0.4 * wwV * wwHang);
+  // a little mottle
+  wwC *= 0.9 + 0.2 * wwNoise(vec2(wwXZ.x * 0.11 + vWPos.y * 0.07, wwXZ.y * 0.11 - vWPos.y * 0.07));
+  // the foot: the lowest ~5 m over the cliff's foot fades into the talus
+  wwC = mix(wwC, uTalus, 0.85 * (1.0 - smoothstep(vFoot, vFoot + 5.0, vWPos.y + (wwNoise(wwXZ * 0.05 + 3.0) - 0.5) * 2.0)));
   diffuseColor.rgb = wwC;`);
   };
   return mat;
@@ -516,9 +734,9 @@ float wwNoise(vec2 p) {
 export function skirts(track: Track | null, ctx: ExtrasContext): CityExtra & { mesh: THREE.Mesh } {
   let geo = skirtGeometry(track);
   if (track && isSprint(track)) {
-    // the tunnel's headwalls share the skirts' strata (one draw)
-    const hw = portalHeadwalls(track), merged = mergeGeometries([geo, hw], false);
-    geo.dispose(); hw.dispose();
+    // the tunnel's headwalls and the gorge's walls share the skirts' strata (one draw)
+    const hw = portalHeadwalls(track), gw = gorgeWalls(track), merged = mergeGeometries([geo, hw, gw], false);
+    geo.dispose(); hw.dispose(); gw.dispose();
     geo = merged;
     geo.computeBoundingSphere();
   }

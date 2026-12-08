@@ -10,7 +10,7 @@ import { placeProps } from '../../../world/propsLayout';
 import { hash2 } from '../../../core/rng';
 import { ROUTES } from '../routes';
 import { railDist } from '../terrain';
-import { scenery, pick, roadDist, SCENERY_KINDS } from '../scenery';
+import { scenery, pick, roadDist, perHa, gorgeRimDist, SCENERY_KINDS } from '../scenery';
 import { sceneryGeometry, sceneryColour, heroModels, heroYaw, HERO_ARMS } from '../art/plants';
 import { heroes, fixed, HERO_KIND } from '../fixed/plants';
 import { PROP_SIZE } from '../props';
@@ -132,6 +132,18 @@ export const TESTS: [string, () => void][] = [
     }
     const kinds = new Set(items('wildwest-sundown').map((it) => it.kind));
     for (const k of SCENERY_KINDS) expect(kinds.has(k), k).toBe(true);
+  }],
+  ['sparse boulders and scrub by the gorge\'s rims (L7), none past 300 m', () => {
+    const get = (rim: number, kind: string) => perHa('bench', false, 200, 0, false, rim).find(([k]) => k === kind)?.[1] ?? 0;
+    expect(get(60, 'boulder')).toBeGreaterThan(0);
+    expect(get(60, 'scrub')).toBeGreaterThan(0);
+    expect(get(320, 'boulder')).toBe(0);
+    expect(get(320, 'scrub')).toBe(0);
+    expect(gorgeRimDist(-1650, -600)).toBeLessThan(0);
+    expect(gorgeRimDist(-1450, -600)).toBeGreaterThan(100);
+    expect(gorgeRimDist(0, 0)).toBe(Infinity);
+    const near = items('wildwest-sundown').filter((it) => it.kind === 'boulder' && gorgeRimDist(it.x, it.z) > 0 && gorgeRimDist(it.x, it.z) < 300);
+    expect(near.length).toBeGreaterThan(30);
   }],
   ['nothing grows within 8 m of the railway', () => {
     for (const id of Object.keys(EXPECTED)) for (const it of items(id)) expect(railDist(it.x, it.z), `${id} ${it.kind}`).toBeGreaterThanOrEqual(8);
