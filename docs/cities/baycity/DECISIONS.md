@@ -77,3 +77,13 @@ Choices made while building, so the lead can check or reverse them.
 - **Plaza corner:** see "Plaza corner" above (R 79 m; the lap is 3,205 m).
 - **Crowds (Tier 1b):** 574 figures on Fogline and 616 on Lantern, one draw. Groups beyond 150 m draw half their
   figures (the start and finish area peaked at 440 figures otherwise).
+- **Neon blades** share the hero neon's draw (night.ts draws both); Tier 1b's blades: 49 on each route.
+- **M3 measure (Medium, same run as Japan, base fb43499):** every shot's city share is within CITY.md 12.3
+  (worst 47 draws at the night Drop, 208 k triangles at Painted Row and the Drop). Totals: Fogline grid 268 calls /
+  372 k, Lantern grid 278 / 493 k, Japan grid 261 / 750 k; mid-race Fogline 169 / 426 k, Lantern 218 / 393 k,
+  Japan 130 / 554 k. Our triangles are about half Japan's, but the calls run 7–17 over at the grids: our base
+  (engine) is 245 and 236 there, and the share is spread over many single draws (fog deck and sheets, neon,
+  crowd, boats, glow, fabric pieces, props cells), none of which can go without losing a part of the look. The
+  mid-race gap is mostly cars: our mid-race frames hold 4 rivals in view, Japan's 1 (about 15 calls each).
+- **High:** hilltop-high's share is 65 draws / 364 k (target 58 / 320 k); left for the lead's call (CITY.md 12.5
+  cuts would apply to High only).

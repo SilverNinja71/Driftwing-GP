@@ -21,7 +21,6 @@ import { boatExtras } from './art/boats';
 import { wispExtras } from './art/wisps';
 import { leafExtras } from './art/leaves';
 import { sprayExtras } from './art/spray';
-import { bladeExtras } from './art/blades';
 import { postcard } from './postcard';
 import { ART_OFF } from './trees';
 
@@ -48,7 +47,6 @@ export const art: CityArt = {
       ...wispExtras(track, ctx),
       ...leafExtras(track, ctx),
       ...sprayExtras(track, ctx),
-      ...bladeExtras(track, ctx),
     ];
   },
 };

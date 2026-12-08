@@ -8,6 +8,7 @@
 // a 12 x 6 m roof sign or a 0.6 x 2.4 m blade shows round tubes of one width when stretched back.
 
 import * as THREE from 'three';
+import { bladeQuads, bladeSigns } from './blades';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { LM } from '../places';
@@ -371,8 +372,9 @@ void main() {
 
 /** The neon: one mesh, one draw, the same for either route (each sign is seen from one route or
  *  the other, and all of them cost a few hundred triangles). */
-export function nightExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
-  const geo = signGeometry(signQuads());
+export function nightExtras(track: Track, _ctx: ExtrasContext): CityExtra[] {
+  // the hero signs and the houses' blades share one draw
+  const geo = signGeometry([...signQuads(), ...bladeQuads(bladeSigns(track))]);
   const tex = neonTexture();
   const mat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: null }, uNight: { value: 0 }, uSteam: { value: 1 } }]),
