@@ -9,7 +9,8 @@
 //     starts career event 0;
 //   - the crowd's green-light cheer is built in the page, with Web Audio running;
 //   - race 1 lost (the autopilot held back, with two losses already on the record): a podium all
-//     the same, "Race again" in place of "Next event", and the perfect run offered;
+//     the same, "Try again" in place of "Next event" (and no Restart), the perfect run offered, and
+//     where to ease the rivals off;
 //   - the perfect run: its overlay counts up, Escape cancels it back to the results, it plays as
 //     "Perfect run" and wins, Escape skips it, and after its end it returns by itself;
 //   - race 1 won: "Next event", a car won, and the next event open on the Career page;
@@ -155,6 +156,8 @@ async function raceToResults(page, label) {
       title: document.querySelector('.overlay.results h1')?.textContent ?? '',
       note: document.querySelector('.overlay.results .champion')?.textContent ?? '',
       primary: document.querySelector('.overlay.results .actions .btn.primary')?.textContent ?? '',
+      restart: [...document.querySelectorAll('.overlay.results .actions .btn')].some((b) => b.textContent === 'Restart'),
+      need: document.querySelector('.overlay.results .need:not(.hidden)')?.textContent ?? '',
       demo: !!document.querySelector('.overlay.results .demo-offer:not(.hidden) .btn-demo'),
     };
   });
@@ -214,7 +217,8 @@ try {
   await shot(page, '02-race1-lost-podium.png');
   const losses = await page.evaluate((id) => window.__dw.save.data.progress.events[id].losses, ids.first);
   check('race 1 held back still ends on the podium, but not first', lost.position >= 2 && lost.position <= 3, { position: lost.position, gapS: lost.gapS });
-  check('a loss: "Race again" instead of "Next event"', lost.primary === 'Race again', lost.primary);
+  check('a loss: "Try again" instead of "Next event", and no separate Restart', lost.primary === 'Try again' && !lost.restart, { primary: lost.primary, restart: lost.restart });
+  check('the third loss says where to ease the rivals off', /Settings → Driving → Rivals: Relaxed/.test(lost.need), lost.need);
   check(`the ${ids.demoAfter}rd loss offers the perfect run`, losses === ids.demoAfter && lost.demo, { losses, offered: lost.demo });
   const fin = (await page.evaluate(() => window.__cheers)).filter((c) => c.racer === 'player' && (c.kind === 'finish' || c.kind === 'win'));
   check('the crowd cheers the finish (not as a win)', fin.length > 0 && fin.every((c) => c.kind === 'finish'), fin);
@@ -256,7 +260,7 @@ try {
   check('after its end the perfect run returns to the results by itself', ended.mode === 'results' && ended.name !== 'Perfect run', ended);
 
   // ---------- 4. race 1 won ----------
-  await button(page, '.overlay.results .actions', 'Restart').click();
+  await page.locator('.overlay.results .actions .btn.primary').click();
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
   const won = await raceToResults(page, 'race 1, full pace');
   await shot(page, '05-race1-won.png');
@@ -350,7 +354,7 @@ try {
     await p4.click('.btn-drive');
     const held = await raceToResults(p4, 'race 4, held back to 72 %');
     await shot(p4, '10-race4-held-back.png');
-    await button(p4, '.overlay.results .actions', 'Restart').click();
+    await p4.locator('.overlay.results .actions .btn.primary').click();
     await p4.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
     const full = await raceToResults(p4, 'race 4, full pace');
     await shot(p4, '11-race4-full-pace.png');
@@ -379,7 +383,7 @@ try {
   const first = await raceToResults(tt, 'time trial, first run');
   const saved = await tt.evaluate((id) => !!window.__dw.save.loadGhost(id), ids.trial);
   check('the first run sets a best and keeps its ghost', first.title === 'New best' && saved, { title: first.title, saved });
-  await button(tt, '.overlay.results .actions', 'Restart').click();
+  await tt.locator('.overlay.results .actions .btn.primary').click();
   await tt.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
   // a touch slower than the ghost, so it pulls ahead into view
   await holdBack(tt, 0.95);

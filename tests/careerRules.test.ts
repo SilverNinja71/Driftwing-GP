@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  RELAX_HINT,
   careerEvents, careerRaces, careerRaceIndex, wonEvent, careerOpen, careerDrive, careerNext, careerLockNote,
   carsEarned, grantEarnedCars, demoOffered, addLoss, isWin, careerWins, UNLOCK_ORDER, unlockEventFor, DEMO_AFTER,
   skipOffered, passEvent, passedEvent, verdict, finishRadio, unlockPlan, type Outcome,
@@ -238,6 +239,9 @@ describe('the verdict after a run', () => {
     expect(finishRadio({ ...o, position: 5, medal: 0 }, false)).toBe('careerRetry');
     expect(verdict({ ...o, career: false }).need).toBe('');
     expect(verdict({ ...o, position: 1, medal: 3 }).title).toBe('Victory');
+    // stuck on it (main.ts: three losses, the rivals not already on Relaxed): where to ease them off
+    expect(verdict({ ...o, stuck: true }).need).toBe(`Only a win opens the next event · ${RELAX_HINT}`);
+    expect(RELAX_HINT).toContain('Settings → Driving → Rivals: Relaxed');
   });
 });
 

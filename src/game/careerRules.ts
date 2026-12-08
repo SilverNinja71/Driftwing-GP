@@ -200,7 +200,12 @@ export interface Outcome {
   toGo: number;
   /** a career event not won before this run: only a win moves on */
   career: boolean;
+  /** lost DEMO_AFTER times or more with the rivals not on Relaxed: the results say where that is */
+  stuck?: boolean;
 }
+
+/** Where to ease the rivals off, for a player stuck on a race. */
+export const RELAX_HINT = 'Too quick? Settings → Driving → Rivals: Relaxed';
 
 export interface Verdict {
   won: boolean;
@@ -220,7 +225,7 @@ export function verdict(o: Outcome): Verdict {
   switch (o.type) {
     case 'sprint':
     case 'circuit':
-      return { won, title: `P${o.position}`, need: o.career ? 'Only a win opens the next event' : '' };
+      return { won, title: `P${o.position}`, need: o.career ? `Only a win opens the next event${o.stuck ? ` · ${RELAX_HINT}` : ''}` : '' };
     case 'sunset':
       return o.sunsetHit
         ? { won, title: 'The sun has set', need: `${fmtPoints(o.toGo)} m short of the line at sunset` }

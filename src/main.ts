@@ -39,7 +39,7 @@ import { CreditsPage } from './ui/credits';
 import { playerAssists } from './core/input';
 import {
   addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
-  finishRadio, passEvent, skipOffered, verdict, type Outcome,
+  finishRadio, passEvent, skipOffered, verdict, DEMO_AFTER, type Outcome,
 } from './game/careerRules';
 import { rivalsFor } from './game/roster';
 import { addGrid, demoRunner, demoSeed, DEMO_LINGER, type DemoRunner } from './game/demo';
@@ -837,6 +837,8 @@ class Game {
       type: race.def.type, targets: race.def.targets, position: p.position, medal: race.medal(), finishMs: p.finishMs,
       score: race.score, sunsetHit: race.sunsetHit, toGo: Math.max(0, Math.round(race.totalLength - p.progress)),
       career: !!this.careerResult?.fresh,
+      stuck: !!this.careerResult?.fresh && this.save.data.settings.difficulty !== 'easy'
+        && (this.save.data.progress.events[this.eventId]?.losses ?? 0) >= DEMO_AFTER,
     };
   }
 
