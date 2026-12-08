@@ -43,7 +43,7 @@ export function greekMaterial(): THREE.MeshStandardMaterial {
     float cellId = floor(vCell + 0.5);
     // lit windows, one by one as the night deepens
     if (abs(cellId - ${f(CELL.WINDOW)}) < 0.5 && vLit.x >= 0.0 && vLit.x < uLights * 0.55)
-      totalEmissiveRadiance += vec3(1.0, 0.552, 0.188) * 1.6 * uLights;
+      totalEmissiveRadiance += vec3(1.0, 0.552, 0.188) * 2.2 * uLights;
     // church windows glow once it is properly dark
     if (abs(cellId - ${f(CELL.CHURCH_WINDOW)}) < 0.5 && uLights > 0.5)
       totalEmissiveRadiance += vec3(1.0, 0.745, 0.392) * uLights;

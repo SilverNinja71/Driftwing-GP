@@ -52,3 +52,9 @@ Greece's own share = `scenery` + `props` + every `greece-*` extra, with their sh
 
 - **Gate 1 (own share).** Medium worst views: sacred-way 90 / 288k, lion-lip 79 / 302k, mid-akropolis 92 / 252k, all within 105 / 330k. Low: 49 / 133k at most (limit 70 / 200k). High: grid-sunset 155 / 481k. Calls are over the 145 limit, but on High every group, the engine's included, is counted twice (the sea ring shows 2 calls, the props 16). That looks like an extra engine pass on High, so the real per-pass share is about 78.
 - **Gate 2 (totals against Japan, same run).** The start views and mid-akropolis are under Japan on calls and triangles. mid-helios is 320 calls against Japan's 249 (triangles 647k against 823k). Its stub-art total was already 303, so the excess is the field of cars and the engine's road and terrain in that view, not Greece's art (17 calls). Reported to the lead, as the brief says; the look was not trimmed for it.
+
+## M3 (city session)
+
+- **Window glow raised** from 1.6 to 2.2 × `#ffc47a` (CITY.md 3.1): at 19.6 h the lit windows were too faint to read at a distance.
+- **Three more radio lines:** the circuit's drift zone, and wins for Skala at Dawn and Helios Run. The two `gateAhead` lines stay in `PENDING_RADIO`, because the base's plain radio keys still have no `gateAhead` (`tests/radio.test.ts`).
+- **P8 specs** check the medal targets' order, the assembled cup, the radio lines, and the committed shots (at most 8 JPEGs, each at most 300 kB).
