@@ -46,7 +46,7 @@ export class Hud {
   private wingState: HTMLDivElement;
   private boostKey: HTMLElement;
   private flightStrip: HTMLDivElement;
-  /** the bound keys' labels (set by the game when a race starts) */
+  /** the bound keys' labels, or the controller's buttons (set by the game: refreshKeys in main.ts) */
   keys = { boost: 'Shift', left: '←', right: '→', dive: 'S' };
   private chain: HTMLDivElement;
   private chainPts: HTMLSpanElement;

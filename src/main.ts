@@ -190,6 +190,8 @@ class Game {
   private halfTipShown = false;
   /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
   private tips: TipQueue;
+  /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
+  private keysPad = false;
   /** this race's flight cues, once each: the first ramp, the first launch, the empty bar */
   private flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
   /** the route's kickers and rings (loadRoute) */
@@ -528,9 +530,17 @@ class Game {
     this.tips.clear();
     this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
     this.ringSeen.length = 0;
+    this.refreshKeys();
+  }
+
+  /** The HUD's key labels (the boost bar, the flight strip): the controls in use, keyboard or
+   *  controller. Called at the start, on a key change in Settings, and when the player switches
+   *  between keyboard and controller (checked every frame). */
+  private refreshKeys() {
     const keys = this.save.data.settings.keys, pad = this.input.usingPad;
     const label = (a: Action) => (pad ? PAD_LABELS[a] : keyName(keys[a][0] ?? ''));
     this.hud.keys = { boost: label('wing'), left: label('left'), right: pad ? '' : label('right'), dive: label('brake') };
+    this.keysPad = pad;
   }
 
   /** Enter: a fresh start in well under half a second (no loading, views reused). */
@@ -645,7 +655,10 @@ class Game {
       case 'tcs': case 'stability': case 'steerSensitivity':
         this.race.player.car.assists = { tcs: s.tcs, stability: s.stability, steerSensitivity: s.steerSensitivity };
         break;
-      case 'keys': this.input.keys = structuredClone(s.keys); break;
+      case 'keys':
+        this.input.keys = structuredClone(s.keys);
+        this.refreshKeys();
+        break;
       default: break;
     }
     this.save.touchSettings();
@@ -1545,6 +1558,7 @@ class Game {
     if (this.padNav.update(dt, scope ? this.input.gamepad() : null, scope, () => this.padBack())) this.input.usingPad = true;
     if (this.mode === 'title') this.title.setPad(this.input.usingPad);
     else if (this.mode === 'paused') this.pauseMenu.setPad(this.input.usingPad);
+    if (this.input.usingPad !== this.keysPad) this.refreshKeys();
     // a replay's world (waves, lighthouse, windmills) runs at the replay's speed, and stops with it
     this.replayStep = this.mode === 'replay' ? this.advanceReplay(dt) : 0;
     if (this.mode === 'replay') this.worldClock += this.replayStep;
