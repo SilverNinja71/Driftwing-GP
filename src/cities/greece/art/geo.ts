@@ -112,6 +112,17 @@ export class Baker {
     this.push3(a, b, c, _n, o);
   }
 
+  /** Bakes one triangle with its own vertex normals (a, b, c in the order given; the caller winds it). */
+  triN(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, na: THREE.Vector3, nb: THREE.Vector3, nc: THREE.Vector3, colour: string | THREE.Color, o: BakeOpts = {}): void {
+    _n.crossVectors(_e1.subVectors(b, a), _e2.subVectors(c, a));
+    if (_n.lengthSq() < 1e-14) return;
+    _n.normalize();
+    if (o.noBottom && _n.y < -0.99) return;
+    _c.set(colour);
+    this.nor.push(na.x, na.y, na.z, nb.x, nb.y, nb.z, nc.x, nc.y, nc.z);
+    this.push3(a, b, c, _n, o);
+  }
+
   private push3(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, n: THREE.Vector3, o: BakeOpts) {
     const s = 1 / (o.uvScale ?? 2);
     const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
