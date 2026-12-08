@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CarDef, Station } from './carDefs';
 import type { CarSetup } from '../core/save';
 import { canvasTexture, getTextures } from '../render/textures';
+import { PartSkeleton, SHADOW_LAYER, SPARE_LAYER, bake, proxyDepthMaterial, reachSphere, skinnedStandIn, type Piece } from './carMerge';
 
 export interface WheelVisual {
   pivot: THREE.Group; // steers
@@ -15,6 +16,11 @@ export interface WheelVisual {
   front: boolean;
   left: boolean;
 }
+
+/** How the car is drawn (CarVisual.setMerge): 0 as built, every part a draw of its own; 1 with one
+ *  shadow draw for the whole car and one draw for its lamps and trim decals; 2 with the plain parts,
+ *  wheels and brake calipers in one draw as well. */
+export type MergeLevel = 0 | 1 | 2;
 
 export interface CarVisual {
   def: CarDef;
@@ -39,6 +45,13 @@ export interface CarVisual {
   setSetup(setup: CarSetup, number?: number): void;
   setDeploy(t: number): void;
   setLights(night: number, braking: boolean): void;
+  /** Draw the car in fewer calls with the same picture (MergeLevel). Level 1 drew every frame
+   *  tried bit for bit as level 0, on every preset. Level 2's wheels and calipers ride bones, so
+   *  they can land a rounding step away from their own draws: now and then a few pixels move by one
+   *  level in 255, and SSAO turns the step in depth into speckles, so it is for presets without
+   *  SSAO. Ghosts keep 0: their see-through parts blend in the order they are drawn, which merged
+   *  draws would change. */
+  setMerge(level: MergeLevel): void;
   dispose(): void;
 }
 
@@ -168,9 +181,13 @@ const PLAIN = {
   rubber: { color: 0x141416, roughness: 0.82, metalness: 0 },
   rim: { color: 0x2a2c30, roughness: 0.28, metalness: 0.9 },
   disc: { color: 0x55585e, roughness: 0.42, metalness: 0.9 },
+  /** the brake calipers, in the accent colour (setSetup writes it). Only the merged draw of
+   *  level 2 reads this texel; the calipers' own meshes have a material of their own. */
+  caliper: { color: 0xd9342b, roughness: 0.4, metalness: 0.2 },
 };
 type Plain = keyof typeof PLAIN;
 const PLAIN_LOOKS = Object.keys(PLAIN) as Plain[];
+const CALIPER = PLAIN_LOOKS.indexOf('caliper');
 
 /** The plain looks' material. Each look is a texel of two tiny float textures, its colour in one
  *  and its roughness (G) and metalness (B) in the other, which the material's own colour,
@@ -191,6 +208,22 @@ function plainMaterial() {
   const rm = texture((k) => [0, PLAIN[k].roughness, PLAIN[k].metalness, 1]);
   const material = new THREE.MeshStandardMaterial({ map, roughnessMap: rm, metalnessMap: rm, roughness: 1, metalness: 1 });
   return { material, textures: [map, rm] };
+}
+
+/** Float texels, one per look, sampled at their centres as in plainMaterial. */
+function texels(n: number) {
+  const t = new THREE.DataTexture(new Float32Array(n * 4), n, 1, THREE.RGBAFormat, THREE.FloatType);
+  t.magFilter = t.minFilter = THREE.NearestFilter;
+  return t;
+}
+
+/** Writes a texel's colour (alpha 1), marking the texture for upload only if it changed. */
+function setTexel(t: THREE.DataTexture, i: number, r: number, g: number, b: number) {
+  const data = t.image.data as Float32Array, k = i * 4;
+  r = Math.fround(r); g = Math.fround(g); b = Math.fround(b);
+  if (data[k] === r && data[k + 1] === g && data[k + 2] === b && data[k + 3] === 1) return;
+  data[k] = r; data[k + 1] = g; data[k + 2] = b; data[k + 3] = 1;
+  t.needsUpdate = true;
 }
 
 /** Puts every uv of a part on its plain look's texel. */
@@ -232,8 +265,10 @@ interface CarPart {
 
 /** One mesh per material out of a car's fixed parts (parts in a plain look take the plain
  *  material). Each part keeps its triangles and the attributes its material reads, and the ones
- *  that cast shadows go first so the shadow pass can leave the others out (castFirst). */
+ *  that cast shadows go first so the shadow pass can leave the others out (castFirst). Returns each
+ *  material's mesh, with how many of its indices cast. */
 function mergeParts(parts: CarPart[], plain: THREE.Material, into: THREE.Object3D) {
+  const meshes = new Map<THREE.Material, { mesh: THREE.Mesh; cast: number }>();
   const byMaterial = new Map<THREE.Material, CarPart[]>();
   for (const p of parts) {
     const m = typeof p.look === 'string' ? plain : p.look;
@@ -258,7 +293,9 @@ function mergeParts(parts: CarPart[], plain: THREE.Material, into: THREE.Object3
     if (cast === mesh.geometry.index!.count) mesh.castShadow = true;
     else if (cast > 0) castFirst(mesh, cast);
     into.add(mesh);
+    meshes.set(material, { mesh, cast });
   }
+  return meshes;
 }
 
 function paintLivery(g: CanvasRenderingContext2D, W: number, H: number, setup: CarSetup, num: number, intakeU: number | null) {
@@ -580,7 +617,14 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   const trim = new THREE.MeshStandardMaterial(PLAIN.trim);
   // made where the chrome, rubber and rim materials were, so opaque draws still sort in their order
   const plain = plainMaterial();
-  const caliperMat = new THREE.MeshStandardMaterial({ color: 0xd9342b, roughness: 0.4, metalness: 0.2 });
+  const caliperMat = new THREE.MeshStandardMaterial(PLAIN.caliper);
+  // The lamps and trim decals in one draw (setMerge): each a texel, as in the plain material, with a
+  // third texture for their glow. Made just before the lamps' materials, so it draws where they did.
+  const decalColour = texels(3), decalRM = texels(3), decalGlow = texels(3);
+  const decalMat = new THREE.MeshStandardMaterial({
+    map: decalColour, roughnessMap: decalRM, metalnessMap: decalRM, emissiveMap: decalGlow,
+    roughness: 1, metalness: 1, emissive: 0xffffff, emissiveIntensity: 1,
+  });
   const headMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 0.6, roughness: 0.2 });
   const tailMat = new THREE.MeshStandardMaterial({ color: 0x400404, emissive: 0xff1a12, emissiveIntensity: 0.8, roughness: 0.3 });
   const carbon = new THREE.MeshPhysicalMaterial({ color: 0x101216, roughness: 0.42, metalness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.12, envMapIntensity: 0.6 });
@@ -593,8 +637,23 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   const grilleMat = decal(new THREE.MeshStandardMaterial({ map: getGrilleTexture(), roughness: 0.5, metalness: 0.35 }));
   decal(headMat);
   decal(tailMat);
+  decal(decalMat);
   const mirrorGlass = new THREE.MeshStandardMaterial({ color: 0x9aa4b0, roughness: 0.05, metalness: 1, envMapIntensity: 1.2 });
-  const materials: THREE.Material[] = [paint, glass, trim, plain.material, caliperMat, headMat, tailMat, carbon, wingGlow, trimDecal, grilleMat, mirrorGlass];
+  // the shadow draw's own material: three.js draws it with proxyDepthMaterial, back faces as for
+  // every caster with a front-sided material
+  const shadowMat = new THREE.MeshBasicMaterial();
+  const materials: THREE.Material[] = [paint, glass, trim, plain.material, caliperMat, decalMat, headMat, tailMat, carbon, wingGlow, trimDecal, grilleMat, mirrorGlass, shadowMat];
+  /** The decal draw's texels, from the looks it stands in for; the glow as three.js hands it to the
+   *  shader as a material's emissive: the colour times the intensity, in double precision. */
+  const decalLooks = [headMat, tailMat, trimDecal];
+  const syncDecals = () => {
+    for (let i = 0; i < decalLooks.length; i++) {
+      const m = decalLooks[i], e = m.emissive, k = m.emissiveIntensity;
+      setTexel(decalColour, i, m.color.r, m.color.g, m.color.b);
+      setTexel(decalRM, i, 0, m.roughness, m.metalness);
+      setTexel(decalGlow, i, e.r * k, e.g * k, e.b * k);
+    }
+  };
 
   const bodyMesh = new THREE.Mesh(bodyGeo, [paint, glass, trim]);
   bodyMesh.name = 'body';
@@ -917,11 +976,12 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       add(t, 'trim');
     }
   }
-  mergeParts(parts, plain.material, body);
+  const merged = mergeParts(parts, plain.material, body);
 
   // wheels
   const wg = wheelGeometries(def, setup.wheels);
   const wheels: WheelVisual[] = [];
+  const wheelMeshes: THREE.Mesh[] = [], mirrors: THREE.Group[] = [], calipers: THREE.Mesh[] = [];
   for (const [front, az] of [[true, def.axleF], [false, def.axleR]] as const) {
     for (const left of [true, false]) {
       const pivot = new THREE.Group();
@@ -940,6 +1000,9 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       pivot.add(mirror);
       root.add(pivot);
       wheels.push({ pivot, spin, radius: def.wheelR, front, left });
+      wheelMeshes.push(wheel);
+      mirrors.push(mirror);
+      calipers.push(cal);
     }
   }
 
@@ -979,9 +1042,54 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     pivot.add(holder);
     pivot.visible = false;
     body.add(pivot);
-    return { pivot, tip };
+    return { pivot, tip, holder, panel };
   };
   const wl = makeWing(1), wr = makeWing(-1);
+
+  // Fewer draws (setMerge): stand-ins laid in the body's frame as the car is now, wheels straight
+  // and the Driftwing at full size (setDeploy folds it at the end), riding bones on the groups that
+  // move the parts they draw for. The parts they stand in for stay, set aside when they're on.
+  root.updateMatrixWorld(true);
+  const SPIN = 1, MIRROR = 5, WING = 9;
+  const skeleton = new PartSkeleton([body, ...wheels.map((w) => w.spin), ...mirrors, wl.holder, wr.holder], body, root);
+  // Suspension moves a wheel by its compression, which the physics keeps within -0.14..0.2 m: the
+  // stand-ins' bounds allow more.
+  const TRAVEL = 0.35;
+  // the shadow: everything that casts one, positions only, on the layer only the sun's shadow sees
+  const shadowPieces: Piece[] = [{ mesh: bodyMesh, bone: 0 }];
+  for (const { mesh, cast } of merged.values()) if (cast > 0) shadowPieces.push({ mesh, bone: 0, count: cast });
+  wheelMeshes.forEach((mesh, k) => shadowPieces.push({ mesh, bone: SPIN + k, count: wg.wheelCasts }));
+  shadowPieces.push({ mesh: wl.panel, bone: WING }, { mesh: wr.panel, bone: WING + 1 });
+  const shadow = skinnedStandIn(bake(shadowPieces, skeleton, { skin: true }), shadowMat, skeleton, reachSphere(shadowPieces, skeleton, TRAVEL));
+  shadow.name = 'shadow';
+  shadow.layers.set(SHADOW_LAYER);
+  shadow.castShadow = true;
+  shadow.customDepthMaterial = proxyDepthMaterial();
+  body.add(shadow);
+  // the lamps and trim decals, in the order they drew in (their materials' order)
+  const decalPieces: Piece[] = [];
+  decalLooks.forEach((m, i) => {
+    const part = merged.get(m);
+    if (part) decalPieces.push({ mesh: part.mesh, bone: 0, uv: [(i + 0.5) / decalLooks.length, 0.5] });
+  });
+  const decals = new THREE.Mesh(bake(decalPieces, skeleton, { normal: true, uv: true }), decalMat);
+  decals.name = 'decals';
+  decals.userData.standIn = true;
+  decals.visible = false;
+  // whatever set the lamps' looks, the texels follow before each draw
+  decals.onBeforeRender = () => syncDecals();
+  body.add(decals);
+  // the plain parts, then the wheels, then the calipers on their texel (the order they drew in)
+  const plainPieces: Piece[] = [];
+  const plainParts = merged.get(plain.material);
+  if (plainParts) plainPieces.push({ mesh: plainParts.mesh, bone: 0 });
+  wheelMeshes.forEach((mesh, k) => plainPieces.push({ mesh, bone: SPIN + k }));
+  const caliperUV = [(CALIPER + 0.5) / PLAIN_LOOKS.length, 0.5] as const;
+  calipers.forEach((mesh, k) => plainPieces.push({ mesh, bone: MIRROR + k, uv: caliperUV }));
+  const plainDraw = skinnedStandIn(bake(plainPieces, skeleton, { normal: true, uv: true, skin: true }), plain.material, skeleton, reachSphere(plainPieces, skeleton, TRAVEL));
+  plainDraw.name = 'plain';
+  body.add(plainDraw);
+  let mergeLevel: MergeLevel = 0;
 
   const contactMat = new THREE.MeshBasicMaterial({
     map: getContactTexture(), color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false,
@@ -1015,7 +1123,8 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       paint.normalScale.setScalar(fin === 'metallic' || fin === 'pearl' ? 0.14 : 0.0);
       paint.iridescence = fin === 'pearl' ? 0.7 : 0;
       paint.iridescenceIOR = 1.6;
-      caliperMat.color.set(s.accent === '#15171b' ? '#d9342b' : s.accent);
+      const cc = caliperMat.color.set(s.accent === '#15171b' ? '#d9342b' : s.accent);
+      setTexel(plain.textures[0], CALIPER, cc.r, cc.g, cc.b);
     },
     setDeploy(t: number) {
       const k = THREE.MathUtils.smoothstep(t, 0, 1);
@@ -1028,16 +1137,28 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     setLights(night: number, braking: boolean) {
       headMat.emissiveIntensity = 0.5 + night * 5;
       tailMat.emissiveIntensity = (0.6 + night * 2.2) * (braking ? 3.2 : 1);
+      syncDecals();
+    },
+    setMerge(level: MergeLevel) {
+      if (level === mergeLevel) return;
+      mergeLevel = level;
+      for (const p of shadowPieces) p.mesh.castShadow = level === 0;
+      shadow.visible = decals.visible = level >= 1;
+      for (const p of decalPieces) p.mesh.layers.set(level >= 1 ? SPARE_LAYER : 0);
+      plainDraw.visible = level >= 2;
+      for (const p of plainPieces) p.mesh.layers.set(level >= 2 ? SPARE_LAYER : 0);
     },
     dispose() {
       root.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
       materials.forEach((m) => m.dispose());
-      plain.textures.forEach((t) => t.dispose());
+      [...plain.textures, decalColour, decalRM, decalGlow].forEach((t) => t.dispose());
+      skeleton.dispose();
       livery.dispose();
       flake.dispose();
     },
   };
   visual.setSetup(setup, number);
   visual.setDeploy(0);
+  syncDecals();
   return visual;
 }

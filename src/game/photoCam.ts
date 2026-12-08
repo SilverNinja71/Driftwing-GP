@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { clamp } from '../core/math';
+import { isStandIn } from '../car/carMerge';
 
 /** how far from the car the point the camera looks at may wander (m) */
 export const PHOTO_REACH = 40;
@@ -128,7 +129,9 @@ export interface CarBox {
   toWorld: THREE.Matrix4;
 }
 
-/** The box around every visible mesh of an object, in the object's own frame. */
+/** The box around every visible mesh of an object, in the object's own frame. A car's merged
+ *  draws don't count: the parts they draw for are still there, set aside on a layer of their own,
+ *  and measure the car as they are now. */
 export function localBox(root: THREE.Object3D): CarBox {
   root.updateMatrixWorld(true);
   const toWorld = root.matrixWorld.clone();
@@ -138,7 +141,7 @@ export function localBox(root: THREE.Object3D): CarBox {
   const m = new THREE.Matrix4();
   root.traverseVisible((o) => {
     const mesh = o as THREE.Mesh;
-    if (!mesh.isMesh || !mesh.geometry) return;
+    if (!mesh.isMesh || !mesh.geometry || isStandIn(mesh)) return;
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
     b.copy(mesh.geometry.boundingBox!).applyMatrix4(m.multiplyMatrices(toLocal, mesh.matrixWorld));
     box.union(b);
