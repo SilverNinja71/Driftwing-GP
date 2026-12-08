@@ -89,8 +89,10 @@ describe('career races 1–3: a podium for every player', () => {
     });
   }, SLOW);
 
-  it('with the player away from the keyboard from 60 s, every rival still finishes within 5 minutes', () => {
-    const r = careerRun(races[0], P.avg, { careerIndex: 0, seed: 11, afkAt: 60, maxS: 300, gates: true });
+  it('with the player away from the keyboard from 20 s, every rival still finishes within 5 minutes', () => {
+    // (early in the race: a short first race, as Golden Gates is, can be almost over at 60 s, and a
+    // player who stops then coasts over the line)
+    const r = careerRun(races[0], P.avg, { careerIndex: 0, seed: 11, afkAt: 20, maxS: 300, gates: true });
     for (const o of r.race.racers) if (o.ai) expect(o.finished, o.id).toBe(true);
     expect(r.race.player.finished).toBe(false);
   }, SLOW);

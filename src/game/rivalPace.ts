@@ -36,15 +36,9 @@ export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
  *  fit hangs on the gates and flights: fit again whenever they change. An event not listed races
  *  at the tier: fit it when it joins the career. */
 export const RACE_PACE: Record<string, number> = {
-  'greywater-storm': 0.96,
-  'coast-cup-final': 1.04,
-  'harbour-squall': 0.98,
-  'moonlit-corniche': 1,
-  'halvard-first-light': 0.96,
-  'storm-cape': 0.98,
-  'golden-pines': 0.96,
-  'lanterns': 0.98,
-  'driftwing-gp': 1,
+  // the pilot wins every seed by 6.1–7.1 % at 1.04, and loses every seed at 1.06 (Lake Kagami is
+  // the tour's only city so far: fit each city's races as they join the career)
+  'japan-lanterns': 1.04,
 };
 /** a finished rival's cool-down pace */
 const COOL_PACE = 0.7;

@@ -3,9 +3,6 @@
 // route or the cars change; a route missing here falls back to its speed profile.
 
 export const TT_TARGETS: Record<string, [number, number, number, number]> = {
-  corniche: [128000, 115500, 106500, 99500],
-  gull: [146500, 132000, 122000, 113500],
-  porto: [94500, 85000, 78500, 73000],
-  greywater: [126000, 113500, 105000, 98000],
-  halvard: [105500, 95000, 87500, 81500],
+  'japan-gates': [76000, 68500, 63000, 59000],
+  'japan-lake': [161500, 145500, 134500, 125500],
 };
