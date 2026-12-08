@@ -89,5 +89,16 @@ None: the glacier and the furniture use only the built API and P4's look core.
 
 ## P7
 
-(No engine changes yet.)
+None. Summary of what Everest changes in the engine, all optional fields with inert defaults, each in its own
+commit and section above:
+
+| # | Owner | Files | Default |
+|---|---|---|---|
+| E3 `CityArt.light` | P2 | `src/cities/artTypes.ts`, `src/game/world.ts` | absent: nothing called, `atm` untouched |
+| E5 `RouteDef.carveZones` | P1 | `src/world/track.ts` | absent: the carve is bit for bit the old one |
+| E14 `CityKit.gantry` | P4 | `src/cities/types.ts`, `src/world/gantry.ts` | absent: 5.8 m |
+| E16 `SceneryKit.pick`'s `roadDist` | P6 | `src/cities/types.ts`, `src/world/sceneryLayout.ts` | the extra argument is ignored |
+
+The share measurement's bare build (`VITE_EVEREST_BARE=1`, CITY.md 12.1) lives in Everest's own `art.ts` and
+`scenery.ts`, not in the engine. Not taken (Tier 2, CITY.md 12.4): E1, E2, E4, E6-E13, E15.
 

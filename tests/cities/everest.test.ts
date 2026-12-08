@@ -1273,6 +1273,38 @@ describe('P7 assembly', () => {
     for (const f of files) expect(/fillText|strokeText/.test(code(f)), f).toBe(false);
   });
 
+  it('hides the zones, flags and kits outside the cave while the cave hides the outside (CITY.md 6.7)', async () => {
+    const ctx2d = new Proxy({} as Record<string, unknown>, {
+      get: (o, k) => (k === 'fillText' || k === 'strokeText' ? () => { throw new Error('lettering'); } : k in o ? o[k as string] : () => undefined),
+      set: (o, k, v) => { o[k as string] = v; return true; },
+    });
+    viP3.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ctx2d }) });
+    const { CAVE_VIEW } = await import('../../src/cities/everest/tunnel');
+    try {
+      const { campExtras } = await import('../../src/cities/everest/art/camp');
+      const { flagsExtras } = await import('../../src/cities/everest/art/flags');
+      const { buildAll } = await import('../../src/cities/everest/art/core');
+      const ctx = { shadows: false, preset: PRESETS_P3.medium, renderer: null };
+      const t = new Track(EV_ROUTES['everest-basecamp']());
+      campExtras(t, ctx);
+      flagsExtras(t, ctx);
+      const extras = buildAll(t, ctx);
+      expect(extras.length).toBeGreaterThan(2);
+      const cam = new (await import('three')).PerspectiveCamera();
+      const frame = (hide: boolean) => {
+        CAVE_VIEW.hideOutside = hide;
+        for (const ex of extras) ex.update?.(0, {} as never, cam);
+        return extras.map((ex) => ex.object.visible);
+      };
+      expect(frame(true).every((v) => !v)).toBe(true);
+      expect(frame(false).every((v) => v)).toBe(true);
+      for (const ex of extras) ex.dispose();
+    } finally {
+      CAVE_VIEW.hideOutside = false;
+      viP3.unstubAllGlobals();
+    }
+  });
+
   it('keeps check-only and instanced kinds apart, and every fixed prop in one of them', () => {
     for (const k of INSTANCED_PROP_KINDS) expect(CHECK_KINDS.has(k), k).toBe(false);
     const known = new Set([...CHECK_KINDS, ...INSTANCED_PROP_KINDS]);

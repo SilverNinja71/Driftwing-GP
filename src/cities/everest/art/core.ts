@@ -16,6 +16,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import type { QualityName } from '../../../core/save';
 import { CELL, atlasCell, type CellName } from './atlas';
 import { M_CLOTH, M_HIMAL, M_ICE } from './materials';
+import { CAVE_VIEW } from '../tunnel';
 
 const PI = Math.PI;
 
@@ -629,6 +630,21 @@ function buildZone(id: ZoneId, entries: ZoneEntry[], ctx: ExtrasContext): CityEx
 
 // ---------------------------------------------------------------- buildAll
 
+/** Instanced kinds that live inside the cave: they stay drawn while the outside is hidden. */
+const CAVE_INSTANCED: ReadonlySet<InstancedKind> = new Set<InstancedKind>(['stalactite', 'stalagmite']);
+
+/** The extra, hidden while the camera is deep in the cave and sees neither opening (CITY.md 6.7):
+ *  the cave extra writes CAVE_VIEW.hideOutside earlier in the same frame. No allocation per frame. */
+function hiddenInCave(ex: CityExtra): CityExtra {
+  const inner = ex.update;
+  const obj = ex.object;
+  ex.update = (time, atm, camera) => {
+    obj.visible = !CAVE_VIEW.hideOutside;
+    if (inner) inner(time, atm, camera);
+  };
+  return ex;
+}
+
 /** Turn everything registered (zones, flag strings, instanced kits) into CityExtras, then clear the
  *  registries. art.ts calls it after every package's `xxxExtras`. Materials are shared for the life
  *  of the page and are not disposed. */
@@ -639,15 +655,15 @@ export function buildAll(track: Track, ctx: ExtrasContext): CityExtra[] {
       const entries = zoneEntries.get(id);
       if (!entries?.length) continue;
       const ex = buildZone(id, entries, ctx);
-      if (ex) out.push(ex);
+      if (ex) out.push(id === 'cave' ? ex : hiddenInCave(ex));
     }
     const flags = buildFlags(flagStringsFor(flagStrings, ctx.preset.name, track), cloths);
-    if (flags) out.push(flags);
+    if (flags) out.push(hiddenInCave(flags));
     for (const [kind, items] of instancedItems) {
       const def = instancedDefs.get(kind);
       if (!def || !items.length) continue;
       const ex = buildInstanced(kind, def, items, ctx);
-      if (ex) out.push(ex);
+      if (ex) out.push(CAVE_INSTANCED.has(kind) ? ex : hiddenInCave(ex));
     }
   } finally {
     resetRegistries();
