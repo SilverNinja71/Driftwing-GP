@@ -1,0 +1,48 @@
+table design, p from road, pilot skill 1: finish 90.4 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.2 s: target 170, train 154 (-16 m), 18.0 m/s
+    p 870 at 26.2 s: target 720, train 572 (-148 m), 36.0 m/s
+    p 1500 at 43.6 s: target 1267, train 1197 (-69 m), 36.0 m/s
+    p 2080 at 56.1 s: target 1770, train 1646 (-124 m), 36.0 m/s
+table design, p from glide-line, pilot skill 1: finish 90.4 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.2 s: target 170, train 154 (-16 m), 18.5 m/s
+    p 870 at 26.2 s: target 720, train 576 (-144 m), 36.0 m/s
+    p 1500 at 43.6 s: target 1267, train 1202 (-65 m), 36.0 m/s
+    p 2080 at 56.1 s: target 1770, train 1651 (-119 m), 36.0 m/s
+table ahead, p from road, pilot skill 1: finish 90.5 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.2 s: target 170, train 153 (-17 m), 18.1 m/s
+    p 870 at 26.2 s: target 720, train 573 (-147 m), 36.0 m/s
+    p 1500 at 43.7 s: target 1283, train 1206 (-78 m), 36.0 m/s
+    p 2080 at 56.2 s: target 1815, train 1655 (-160 m), 36.0 m/s
+table ahead, p from glide-line, pilot skill 1: finish 90.5 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.4 s: target 170, train 155 (-15 m), 16.9 m/s
+    p 870 at 26.4 s: target 720, train 564 (-156 m), 36.0 m/s
+    p 1500 at 43.7 s: target 1283, train 1189 (-94 m), 36.0 m/s
+    p 2080 at 56.2 s: target 1815, train 1639 (-176 m), 36.0 m/s
+table design, p from road, pilot skill 0.7: finish 93.4 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.7 s: target 170, train 158 (-12 m), 16.1 m/s
+    p 870 at 27.3 s: target 720, train 578 (-142 m), 36.0 m/s
+    p 1500 at 45.4 s: target 1267, train 1228 (-38 m), 34.8 m/s
+    p 2080 at 58.1 s: target 1770, train 1664 (-106 m), 36.0 m/s
+    glide +0.0 s: p 2080, loco -151° (half fov 53° / 45°), tail -167°, loco ahead -65 m, train 36.0 m/s
+    glide +0.5 s: p 2094, loco -143° (half fov 53° / 45°), tail -161°, loco ahead -60 m, train 36.0 m/s
+table design, p from glide-line, pilot skill 0.7: finish 93.1 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.3 s: target 170, train 155 (-15 m), 17.9 m/s
+    p 870 at 26.9 s: target 720, train 591 (-129 m), 36.0 m/s
+    p 1500 at 45.0 s: target 1267, train 1237 (-29 m), 32.2 m/s
+    p 2080 at 57.7 s: target 1770, train 1659 (-111 m), 36.0 m/s
+    glide +0.0 s: p 2080, loco -153° (half fov 53° / 45°), tail -168°, loco ahead -71 m, train 36.0 m/s
+    glide +0.5 s: p 2108, loco -145° (half fov 53° / 45°), tail -161°, loco ahead -65 m, train 36.0 m/s
+table ahead, p from road, pilot skill 0.7: finish 93.2 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.4 s: target 170, train 155 (-15 m), 16.8 m/s
+    p 870 at 27.1 s: target 720, train 585 (-135 m), 36.0 m/s
+    p 1500 at 45.1 s: target 1283, train 1236 (-47 m), 36.0 m/s
+    glide +0.0 s: p 2078, loco -138° (half fov 53° / 45°), tail -164°, loco ahead -44 m, train 36.0 m/s
+    p 2080 at 57.9 s: target 1815, train 1685 (-130 m), 36.0 m/s
+    glide +0.5 s: p 2094, loco -130° (half fov 53° / 45°), tail -157°, loco ahead -38 m, train 36.0 m/s
+table ahead, p from glide-line, pilot skill 0.7: finish 93.2 s; loco in frame 0.0 s (16:9) / 0.0 s (4:3) of a 6.8 s glide
+    p 300 at 12.5 s: target 170, train 156 (-14 m), 16.8 m/s
+    p 870 at 27.1 s: target 720, train 584 (-136 m), 36.0 m/s
+    p 1500 at 45.2 s: target 1283, train 1236 (-48 m), 36.0 m/s
+    glide +0.0 s: p 2078, loco -138° (half fov 53° / 45°), tail -164°, loco ahead -44 m, train 36.0 m/s
+    p 2080 at 57.9 s: target 1815, train 1685 (-130 m), 36.0 m/s
+    glide +0.5 s: p 2108, loco -130° (half fov 53° / 45°), tail -157°, loco ahead -38 m, train 36.0 m/s

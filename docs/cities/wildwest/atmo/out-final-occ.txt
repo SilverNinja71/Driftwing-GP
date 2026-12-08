@@ -1,0 +1,6 @@
+sundown (density 1): 1810 items: scrub 1328, cactus 155, yucca 40, boulder 138, cottonwood 95, pear 54; by biome bench 728, talus 113, desert 792, cliff 5, riparian 110, bank 14, townrim 14, badlands 34
+goldspur (density 1): 495 items: cactus 89, boulder 115, scrub 269, pear 22; by biome desert 351, talus 42, townrim 29, badlands 73
+Low    sundown kept 815, goldspur kept 224; calls median 8 p95 19 max 21 (sundown s425); tris median 4.3k p95 9.7k max 12.2k (sundown s550); shadow casters p95 5 max 9
+Medium sundown kept 1342, goldspur kept 372; calls median 14 p95 33 max 36 (sundown s2825); tris median 10.6k p95 22.1k max 24.7k (sundown s500); shadow casters p95 8 max 15
+High   sundown kept 1810, goldspur kept 495; calls median 16 p95 39 max 43 (sundown s2625); tris median 15.4k p95 33.5k max 37.8k (sundown s500); shadow casters p95 12 max 17
+Ultra  sundown kept 1810, goldspur kept 495; calls median 18 p95 45 max 49 (sundown s500); tris median 16.0k p95 38.5k max 43.4k (sundown s500); shadow casters p95 12 max 17

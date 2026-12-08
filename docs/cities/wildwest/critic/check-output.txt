@@ -1,0 +1,36 @@
+
+== wildwest-sundown: length 4006 m, n 2314, raceEnd s 4006, start s 36, finish s 3976
+{"id":"wildwest-sundown","name":"Sundown Run","closed":false,"lengthM":4006,"width":13,"minRadiusCentre":13.6,"minRadiusAtM":2202,"minRadiusLine":7.6,"maxGradePct":9.2,"maxGradeAtM":1186,"elevMin":104,"elevMax":158.5,"climbM":51,"bridgeM":70,"radiusUnder20m":14,"radius20to35m":154,"radius35to60m":80,"radius60to120m":376,"corners":16,"cornerList":[{"at":200,"r":28,"turnDeg":-84,"vmin":57},{"at":790,"r":18,"turnDeg":44,"vmin":49},{"at":818,"r":38,"turnDeg":36,"vmin":60},{"at":1058,"r":86,"turnDeg":-14,"vmin":123},{"at":1094,"r":71,"turnDeg":-63,"vmin":105},{"at":1232,"r":115,"turnDeg":-4,"vmin":142},{"at":1262,"r":64,"turnDeg":83,"vmin":105},{"at":1422,"r":99,"turnDeg":-7,"vmin":135},{"at":1460,"r":64,"turnDeg":-60,"vmin":100},{"at":1590,"r":144,"turnDeg":-2,"vmin":145},{"at":2082,"r":23,"turnDeg":88,"vmin":50},{"at":2186,"r":14,"turnDeg":-85,"vmin":32},{"at":2294,"r":25,"turnDeg":-89,"vmin":54},{"at":2392,"r":24,"turnDeg":87,"vmin":51},{"at":2838,"r":130,"turnDeg":-6,"vmin":168},{"at":3424,"r":126,"turnDeg":-12,"vmin":135}],"aiAvgKmh":167,"aiLapSecEst":86,"gates":[{"span":230,"apex":9.4,"dy":-9.6}],"crossings":[],"closestApproachM":113.8,"closestAt":[2128,2278]}
+  gate 0: lip s 2080 land s 2484 span 230.0 apex 9.4 side -1 minSpeed 24 lip y 159.4 target y 149.8 bearing 268.6 AI speed at lip 79 km/h
+  validateRamps: []
+  validateRings: []
+  flight zones: [{"from":301,"to":421,"top":12},{"from":907,"to":1027,"top":12},{"from":2945,"to":3065,"top":12}]
+  rings: [{"x":-131.7,"y":129.3,"z":-157.7},{"x":-610.6,"y":126.3,"z":-323.1},{"x":-1650.1,"y":164.3,"z":-556.8},{"x":-2280.8,"y":144,"z":-591.4}]
+  ramp 0 s 316: lip (-96.6, 121.5, -159.4) AI speed 125 km/h
+  ramp 1 s 922: lip (-606.7, 116.8, -288.3) AI speed 140 km/h
+  ramp 2 s 2960: lip (-2248.6, 138.1, -605.1) AI speed 196 km/h
+  rampSpots (default kicker lips): [[244,556],[840,942],[1634,1846],[2560,2596],[2680,2702],[2908,3034],[3228,3256],[3468,3550],[3580,3726]]
+
+== wildwest-goldspur: length 1635 m, n 817, raceEnd s 1633, start s 0, finish s 0
+{"id":"wildwest-goldspur","name":"Goldspur Loop","closed":true,"lengthM":1635,"width":13,"minRadiusCentre":25.6,"minRadiusAtM":1121,"minRadiusLine":24.6,"maxGradePct":2.8,"maxGradeAtM":930,"elevMin":117.3,"elevMax":120.1,"climbM":4,"bridgeM":0,"radiusUnder20m":0,"radius20to35m":102,"radius35to60m":274,"radius60to120m":222,"corners":13,"cornerList":[{"at":164,"r":28,"turnDeg":-83,"vmin":57},{"at":482,"r":32,"turnDeg":-82,"vmin":62},{"at":840,"r":28,"turnDeg":-84,"vmin":64},{"at":934,"r":26,"turnDeg":-71,"vmin":61},{"at":1021,"r":79,"turnDeg":11,"vmin":102},{"at":1043,"r":26,"turnDeg":137,"vmin":57},{"at":1195,"r":36,"turnDeg":-67,"vmin":65},{"at":1255,"r":51,"turnDeg":20,"vmin":93},{"at":1329,"r":67,"turnDeg":-22,"vmin":113},{"at":1383,"r":35,"turnDeg":-83,"vmin":65},{"at":1453,"r":73,"turnDeg":-36,"vmin":95},{"at":1537,"r":112,"turnDeg":-5,"vmin":130},{"at":1559,"r":58,"turnDeg":43,"vmin":89}],"aiAvgKmh":113,"aiLapSecEst":52,"gates":[{"span":159,"apex":7.5,"dy":-0.3}],"crossings":[],"closestApproachM":86.4,"closestAt":[1017,1167]}
+  gate 0: lip s 954.5023441036824 land s 1252.6592608153148 span 158.8 apex 7.5 side 1 minSpeed 24 lip y 120.5 target y 120.3 bearing 90.1 AI speed at lip 72 km/h
+  validateRamps: []
+  validateRings: []
+  flight zones: [{"from":265,"to":385,"top":12},{"from":595,"to":715,"top":12}]
+  rings: [{"x":-131.8,"y":129.3,"z":-157.7},{"x":-343.8,"y":128,"z":-24.1},{"x":-189.4,"y":127.7,"z":215.8}]
+  ramp 0 s 280: lip (-96.7, 121.5, -159.4) AI speed 125 km/h
+  ramp 1 s 610: lip (-342.1, 120.3, -59.1) AI speed 131 km/h
+  rampSpots (default kicker lips): [[208.10952575845485,324.1706074314393],[532.2801331898942,668.351746185807]]
+
+== japan-gates: length 3018 m, n 1835, raceEnd s 3018, start s 36, finish s 2988
+{"id":"japan-gates","name":"Thousand Gates","closed":false,"lengthM":3018,"width":12.5,"minRadiusCentre":11.5,"minRadiusAtM":1732,"minRadiusLine":4.6,"maxGradePct":9.5,"maxGradeAtM":2206,"elevMin":2.5,"elevMax":28,"climbM":30,"bridgeM":30,"radiusUnder20m":32,"radius20to35m":16,"radius35to60m":78,"radius60to120m":324,"corners":15,"cornerList":[{"at":458,"r":114,"turnDeg":-6,"vmin":186},{"at":514,"r":94,"turnDeg":11,"vmin":137},{"at":578,"r":66,"turnDeg":27,"vmin":110},{"at":656,"r":68,"turnDeg":-23,"vmin":111},{"at":752,"r":93,"turnDeg":-11,"vmin":152},{"at":806,"r":72,"turnDeg":24,"vmin":112},{"at":882,"r":96,"turnDeg":-8,"vmin":146},{"at":928,"r":79,"turnDeg":-46,"vmin":103},{"at":1692,"r":100,"turnDeg":-5,"vmin":91},{"at":1714,"r":11,"turnDeg":98,"vmin":25},{"at":1762,"r":55,"turnDeg":-15,"vmin":70},{"at":1806,"r":49,"turnDeg":-136,"vmin":80},{"at":2018,"r":51,"turnDeg":-16,"vmin":85},{"at":2046,"r":12,"turnDeg":98,"vmin":26},{"at":2104,"r":125,"turnDeg":-3,"vmin":81}],"aiAvgKmh":194,"aiLapSecEst":56,"gates":[{"span":199,"apex":11.9,"dy":-13.5}],"crossings":[],"closestApproachM":113.6,"closestAt":[2000,2150]}
+  gate 0: lip s 1718 land s 2090 span 198.5 apex 11.9 side -1 minSpeed 24 lip y 29.5 target y 16.0 bearing 178.1 AI speed at lip 62 km/h
+  validateRamps: []
+  validateRings: []
+  flight zones: [{"from":241,"to":361,"top":12}]
+  rings: [{"x":-528.7,"y":21.6,"z":-44}]
+  ramp 0 s 256: lip (-529.8, 12.5, -79.0) AI speed 288 km/h
+
+== japan-lake: length 2770 m, n 1384, raceEnd s 2768, start s 0, finish s 0
+{"id":"japan-lake","name":"Mirror Lake","closed":true,"lengthM":2770,"width":13,"minRadiusCentre":9.5,"minRadiusAtM":532,"minRadiusLine":2.7,"maxGradePct":10.1,"maxGradeAtM":2537,"elevMin":2.5,"elevMax":15.4,"climbM":24,"bridgeM":30,"radiusUnder20m":30,"radius20to35m":48,"radius35to60m":116,"radius60to120m":402,"corners":14,"cornerList":[{"at":388,"r":125,"turnDeg":8,"vmin":176},{"at":458,"r":140,"turnDeg":-3,"vmin":127},{"at":504,"r":51,"turnDeg":12,"vmin":58},{"at":520,"r":9,"turnDeg":-97,"vmin":19},{"at":566,"r":52,"turnDeg":172,"vmin":77},{"at":820,"r":10,"turnDeg":-97,"vmin":22},{"at":858,"r":80,"turnDeg":5,"vmin":58},{"at":893,"r":66,"turnDeg":24,"vmin":93},{"at":995,"r":130,"turnDeg":6,"vmin":140},{"at":1419,"r":54,"turnDeg":53,"vmin":87},{"at":2111,"r":58,"turnDeg":49,"vmin":90},{"at":2411,"r":65,"turnDeg":-33,"vmin":102},{"at":2495,"r":73,"turnDeg":22,"vmin":137},{"at":2645,"r":29,"turnDeg":130,"vmin":58}],"aiAvgKmh":155,"aiLapSecEst":64,"gates":[{"span":196,"apex":7.8,"dy":-0.9}],"crossings":[],"closestApproachM":91.6,"closestAt":[2613,2764]}
+  gate 0: lip s 518.2930117401062 land s 860.4864673677438 span 195.9 apex 7.8 side 1 minSpeed 24 lip y 3.6 target y 2.7 bearing 181.9 AI speed at lip 53 km/h
