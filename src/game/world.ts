@@ -97,7 +97,9 @@ export class World {
   private makeScenery(p: QualityPreset) {
     this.sceneryDensity = p.scenery;
     this.sceneryItems = placeScenery(this.track, Math.min(1, p.scenery), this.props);
-    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city);
+    // a few batched draws instead of one per cell and kind, where the GPU can draw many in one call
+    const batched = this.renderer.extensions.has('WEBGL_multi_draw');
+    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched });
     this.scene.add(s.group);
     return s;
   }
@@ -140,6 +142,9 @@ export class World {
     this.water.setRipple(lerp(w.wind, w.calm, still));
     // the frame's height in pixels: a photo is drawn bigger than the screen, and shows trees bigger
     this.scenery.update(camera, this.sceneryDistance, this.sky.sun, this.renderer.getDrawingBufferSize(this.frame).y);
+    // the terrain leaves out the chunks off screen and draws far ones coarser where no pixel shows it
+    this.terrain.update?.(camera, this.frame.y);
+    this.road.update?.(camera);
     this.propsBuild.update(time, a.lights);
     for (const x of this.extras) x.update?.(time, a, camera);
     this.fog.color.copy(a.fogColor);
