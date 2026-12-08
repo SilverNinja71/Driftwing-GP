@@ -11,6 +11,12 @@ import { SUNSET_GAP, MARINE_LAYER, SQUALL, clear } from '../../../src/cities/bay
 import { CHAMPIONSHIPS, CUP_ORDER, EVENTS } from '../../../src/cities/baycity/events';
 import { RADIO, RADIO_PENDING } from '../../../src/cities/baycity/radio';
 import { checkProps } from '../../../src/cities/baycity/checks';
+import { weatherLabel } from '../../../src/game/career';
+import { Race } from '../../../src/game/race';
+import { AIDriver, PILOT } from '../../../src/game/ai';
+import { CARS, CAR_BY_ID } from '../../../src/car/carDefs';
+import { playerCar } from '../../../src/game/roster';
+import { DT } from '../../../src/car/physics';
 import type { FixedProp } from '../../../src/cities/types';
 
 const city = CITY_BY_ID.baycity;
@@ -361,6 +367,7 @@ describe('P1 ground, routes and events', () => {
     expect(EVENTS[4].sweep.weather).toEqual(clear(0.25));
     expect(MARINE_LAYER.map((k) => [k.t, k.fog])).toEqual([[0, 0.45], [0.55, 0.25], [1, 0.1]]);
     expect(SQUALL.map((k) => [k.t, k.rain])).toEqual([[0, 0.1], [0.18, 0.6], [0.5, 0.45], [0.72, 0.08], [1, 0.03]]);
+    expect(EVENTS.map(weatherLabel)).toEqual(['Clear', 'Low cloud', 'Showers', 'Clear', 'Clear']);
     // the drift zones' names
     const zones = (d: RouteDef) => d.driftZones!.map((z) => z.name);
     expect(zones(fog.def)).toEqual(['Fogline Bend', 'Anchorage Corner']);
@@ -380,4 +387,32 @@ describe('P1 ground, routes and events', () => {
     for (const key of [...Object.keys(RADIO), ...Object.keys(RADIO_PENDING)]) expect(/_baycity(-[a-z-]+)?$/.test(key), key).toBe(true);
     expect(city.radio).toBe(RADIO);
   });
+
+  it('targets: races pay a par, the medals run in order, and the sunset pilot beats the sun inside gold', () => {
+    for (const e of EVENTS) {
+      if (e.type === 'sprint' || e.type === 'circuit') {
+        expect(e.targets.slice(0, 3), e.id).toEqual([0, 0, 0]);
+        expect(e.targets[3], e.id).toBeGreaterThan(0);
+      } else if (e.type === 'drift') {
+        for (let k = 1; k < 4; k++) expect(e.targets[k], `${e.id} ${k}`).toBeGreaterThan(e.targets[k - 1]);
+      } else {
+        for (let k = 1; k < 4; k++) expect(e.targets[k], `${e.id} ${k}`).toBeLessThan(e.targets[k - 1]);
+      }
+    }
+    // the sunset, timed as scripts/time-events.ts times it (GATES=1 PILOT_DRIFT=0.6): the pilot
+    // finishes between Zenith and gold, so bronze (= the deadline) has room for a player
+    const def = EVENTS[3];
+    const race = new Race({ ...def, targets: [1e9, 1e9, 1e9, 1e9] }, lan);
+    const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
+    const player = race.addRacer('player', 'You', CAR_BY_ID[car], undefined, '#ffffff', null, 0);
+    race.autopilot = new AIDriver(player.car, lan, { ...PILOT, drift: 0.6 });
+    race.autopilot.useGates = true;
+    player.car.holoSolid = false;
+    player.car.driftEnabled = true;
+    const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
+    for (let n = 0; n < 400 / DT && !player.finished; n++) race.step(idle);
+    expect(player.finished).toBe(true);
+    expect(player.finishMs, 'the pilot under gold').toBeLessThan(def.targets[2]);
+    expect(player.finishMs, 'the pilot over Zenith').toBeGreaterThan(def.targets[3]);
+  }, 20_000);
 });
