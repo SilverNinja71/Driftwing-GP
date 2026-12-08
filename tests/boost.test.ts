@@ -9,12 +9,15 @@ import { CAR_BY_ID } from '../src/car/carDefs';
 import { defaultCarSetup } from '../src/core/save';
 import { mulberry32 } from '../src/core/rng';
 import type { DriveInput } from '../src/core/input';
-import { FLAT_OUT, IDLE, SPRINT, placeAt, soloRace, straightRoute } from './flightFixtures';
+import { wrapAngle } from '../src/core/math';
+import { FLAT_OUT, IDLE, SPRINT, loopRoute, placeAt, soloRace, straightRoute } from './flightFixtures';
 
 // The boost bar (A1): only drifting fills it, the boost key burns it, and it adds about 13 % to the
 // starter's top speed. On fixture roads, so the tests hold for every city.
 
 const road = new Track(straightRoute({ length: 3000 }));
+// a round circuit 80 m across the bend, for real drifts
+const loop = new Track(loopRoute(80));
 const BOOSTING: DriveInput = { ...FLAT_OUT, wing: true };
 const realRandom = Math.random;
 beforeEach(() => { Math.random = mulberry32(5); });
@@ -27,24 +30,38 @@ function onRoad(s = 300, v = 32, t = road) {
   return r;
 }
 
-/** Hold the car in a full slide after every physics step (the race then sees a drift), while
- *  the returned switch is on. */
-function holdDrift(car: Racer['car'], angle = 0.5) {
-  const slide = { on: true };
-  const step = car.step.bind(car);
-  car.step = (inp: DriveInput) => {
-    step(inp);
-    if (slide.on) { car.drifting = true; car.driftAngle = angle; }
+/** A driver for the loop: a real handbrake drift. Full throttle up to `speed` (a light one
+ *  above it), steering into the bend and back to the road's centre, and the handbrake pulled for
+ *  0.35 s whenever the car isn't sliding (with `handbrake` false it drives the bend on grip).
+ *  Returns the controls for the next step; `boost` holds the boost key. */
+function drifter(car: Racer['car'], speed = 28, handbrake = true) {
+  let pull = 0;
+  const d = (boost = false): DriveInput => {
+    const t = car.track;
+    const bend = wrapAngle(t.pointAt(t.idx(car.index + 5)).heading - t.pointAt(car.index).heading) > 0 ? 1 : -1;
+    if (handbrake && !car.drifting && car.speed > speed * 0.6 && pull <= 0) pull = 0.35;
+    pull -= DT;
+    return {
+      ...IDLE, throttle: car.speed < speed ? 1 : 0.35, wing: boost,
+      steer: Math.max(-1, Math.min(1, -bend * (handbrake ? 0.6 : 0.3) + car.lat * 0.15)), handbrake: pull > 0,
+    };
   };
-  return slide;
+  return d;
 }
 
-/** Run the race for `seconds`, gathering its events. */
-function run(race: Race, input: DriveInput, seconds: number, each?: () => void) {
+/** The starter on the loop at speed v, already racing, and its drift driver. */
+function onLoop(v = 22, speed = 28, handbrake = true) {
+  const r = soloRace(loop, STARTER_CAR);
+  placeAt(r.race, r.player, 100, v);
+  return { ...r, drive: drifter(r.car, speed, handbrake) };
+}
+
+/** Run the race for `seconds` on fixed controls (or a driver's), gathering its events. */
+function run(race: Race, input: DriveInput | (() => DriveInput), seconds: number, each?: () => void) {
   const events: RaceEvent[] = [];
   for (let n = 0; n < Math.round(seconds / DT); n++) {
     each?.();
-    race.step(input);
+    race.step(typeof input === 'function' ? input() : input);
     events.push(...race.events);
   }
   return events;
@@ -54,33 +71,42 @@ const count = (events: RaceEvent[], type: RaceEvent['type']) => events.filter((e
 const skills = (events: RaceEvent[]) => events.flatMap((e) => (e.type === 'skill' ? [e.kind] : []));
 
 describe('filling the bar', () => {
-  it('a held drift fills BOOST.fill a second × the car\'s boostFill', () => {
-    const { race, car } = onRoad();
-    holdDrift(car);
+  it('a real handbrake drift round a bend fills BOOST.fill a second × the car\'s boostFill', () => {
+    const { race, car, drive } = onLoop();
     const want = BOOST.fill * traitsFor(car.def.id).boostFill;
-    run(race, FLAT_OUT, 1);
-    expect(race.meter).toBeGreaterThan(want * 0.9);
-    expect(race.meter).toBeLessThan(want * 1.1);
-    run(race, FLAT_OUT, 1);
-    expect(race.meter).toBeGreaterThan(2 * want * 0.9);
-    expect(race.meter).toBeLessThan(2 * want * 1.1);
+    // the flick and the slide settling in
+    run(race, drive, 2);
+    expect(car.drifting).toBe(true);
+    const m0 = race.meter;
+    let angle = Infinity;
+    run(race, drive, 2, () => {
+      expect(car.drifting).toBe(true);
+      expect(Math.abs(car.lat)).toBeLessThan(loop.halfW[car.index]);
+      angle = Math.min(angle, car.driftAngle);
+    });
+    expect(angle).toBeGreaterThan(BOOST.driftAngle[1]);
     expect(car.speed).toBeGreaterThan(BOOST.driftSpeed[1]);
+    expect(race.meter - m0).toBeGreaterThan(2 * want * 0.9);
+    expect(race.meter - m0).toBeLessThan(2 * want * 1.1);
   });
 
-  it('a shallow or slow slide fills little or nothing, and the bar stops at 1', () => {
-    const shallow = onRoad();
-    holdDrift(shallow.car, BOOST.driftAngle[0]);
-    run(shallow.race, FLAT_OUT, 1);
-    expect(shallow.race.meter).toBe(0);
-    const slow = onRoad(300, 8);
-    holdDrift(slow.car);
-    run(slow.race, IDLE, 1);
-    expect(slow.car.speed).toBeLessThan(BOOST.driftSpeed[0]);
+  it('the bend on grip, or a slide under 12 m/s, fills nothing, and the bar stops at 1', () => {
+    const grip = onLoop(22, 22, false);
+    run(grip.race, grip.drive, 4, () => expect(grip.car.drifting).toBe(false));
+    expect(grip.car.speed).toBeGreaterThan(BOOST.driftSpeed[0]);
+    expect(grip.race.meter).toBe(0);
+    const slow = onLoop(9, 9);
+    let slid = 0;
+    run(slow.race, slow.drive, 3, () => {
+      expect(slow.car.speed).toBeLessThan(BOOST.driftSpeed[0]);
+      slid = Math.max(slid, Math.abs(slow.car.slip));
+    });
+    // a slide that would fill the bar at speed
+    expect(slid).toBeGreaterThan(0.3);
     expect(slow.race.meter).toBe(0);
-    const full = onRoad();
-    holdDrift(full.car);
+    const full = onLoop();
     full.race.meter = 0.95;
-    run(full.race, FLAT_OUT, 1);
+    run(full.race, full.drive, 3);
     expect(full.race.meter).toBe(1);
   });
 
@@ -249,23 +275,32 @@ describe('boost events', () => {
     events = run(race, FLAT_OUT, 0.1);
     expect(count(events, 'boostOff')).toBe(1);
 
-    // filling: boostFull once at 1, and again only after the bar has dropped below 0.95
-    const slide = holdDrift(car);
-    events = run(race, FLAT_OUT, 6);
-    expect(race.meter).toBe(1);
+    void car;
+
+    // filling with a real drift: boostFull once at 1, and again only after the bar has dropped
+    // below 0.95 (burning while still drifting: the bar falls by BOOST.burn - fill a second)
+    const d = onLoop();
+    events = run(d.race, d.drive, 9);
+    expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(1);
-    events = run(race, FLAT_OUT, 1);
+    events = run(d.race, d.drive, 1);
     expect(count(events, 'boostFull')).toBe(0);
-    const burnTo = (seconds: number) => { slide.on = false; const e = run(race, BOOSTING, seconds); slide.on = true; return e; };
-    events = burnTo(0.1); // to 0.96: not re-armed
-    expect(race.meter).toBeCloseTo(0.96, 6);
-    events.push(...run(race, FLAT_OUT, 1));
-    expect(race.meter).toBe(1);
+    const net = BOOST.burn - BOOST.fill * traitsFor(d.car.def.id).boostFill;
+    const burnTo = (to: number) => {
+      const e = run(d.race, () => d.drive(true), (1 - to) / net);
+      expect(d.car.drifting).toBe(true);
+      return e;
+    };
+    events = burnTo(0.96); // not re-armed
+    expect(d.race.meter).toBeGreaterThan(0.95);
+    expect(d.race.meter).toBeLessThan(0.97);
+    events.push(...run(d.race, d.drive, 1));
+    expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(0);
-    events = burnTo(0.25); // to 0.9: re-armed
-    expect(race.meter).toBeCloseTo(0.9, 6);
-    events.push(...run(race, FLAT_OUT, 1));
-    expect(race.meter).toBe(1);
+    events = burnTo(0.9); // re-armed
+    expect(d.race.meter).toBeLessThan(0.95);
+    events.push(...run(d.race, d.drive, 1));
+    expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(1);
   });
 });
