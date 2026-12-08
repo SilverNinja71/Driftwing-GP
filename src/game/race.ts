@@ -125,6 +125,9 @@ const CHAIN_TIME = 3.2;
 /** Seconds after a flight ends in which a car still only nudges others sideways (cars land side
  *  by side off the same ramp). */
 const SOFT_LANDING = 0.3;
+/** Seconds after a flight ends in which a respawn in a wing gate's shortcut counts the car as
+ *  landed (it comes back after the landing, not before the gate). */
+const LANDED_S = 2;
 
 /** A held rival standing short of the line: the finish stop's resting brake, which pins a stopped
  *  car (a brake over 0.5 that slow selects reverse in physics.ts, and drove held rivals backwards). */
@@ -655,9 +658,19 @@ export class Race {
   respawn(r: Racer) {
     const t = this.track;
     let i = t.idx(r.lastIndex - 3);
-    // never respawn inside a glide shortcut
-    let guard = 0;
-    while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
+    // never inside a glide shortcut. In its first half: back on the road before the gate. Past
+    // its middle (late in a glide), or just down from a flight past the lip: on the first road
+    // sample after the shortcut, so a car that comes down late keeps the detour the glide skipped
+    const g = t.shortcutAt(i);
+    if (g) {
+      const span = t.forward(g.launch, g.land), past = t.delta(g.launch, i);
+      const landed = !r.car.glideGate && r.car.sinceFlight < LANDED_S && past > 0;
+      if (past > span / 2 || landed) i = t.idx(g.land + 7);
+      else {
+        let guard = 0;
+        while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
+      }
+    }
     const speed = clamp(r.car.speed * 0.5, 12, 30);
     r.car.placeOnRoad(i, 0, r.finished ? 0 : speed);
     r.lastIndex = i;
