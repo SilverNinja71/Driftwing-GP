@@ -52,8 +52,8 @@ export const MAT_TABLE: [number, number, number, number, number, number, number,
   /* gilt         */ [0.25, 1, 0, 0, 1, 0, 0, 0.05],
   /* slate        */ [0.6, 0.15, 0.25, 0, 1, 0, 0, 0.25],
   /* zinc         */ [0.5, 0.6, 0.1, 0.3, 1, 0, 0, 0.15],
-  /* glass office */ [0.08, 0.9, 0, 0.6, 0, 0, 0, 0],
-  /* glass bronze */ [0.08, 0.9, 0, 0.5, 1, 0, 0, 0],
+  /* glass office */ [0.08, 0.9, 0, 0.36, 0, 0, 0, 0],
+  /* glass bronze */ [0.08, 0.9, 0, 0.36, 1, 0, 0, 0],
   /* pitch        */ [0.95, 0, 0.2, 0, 1, 0, 0, 0.1],
   /* seats        */ [0.6, 0, 0.1, 0, 1, 0, 0, 0.2],
   /* paving       */ [0.85, 0, 0.35, 0, 1, 0, 0, 0.4],
@@ -165,7 +165,7 @@ roughnessFactor = mix(roughnessFactor, 0.08, mWin);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 // windows: a hashed share of the bays light at night; warm homes, cool offices
 float mLit = step(1.0 - uLights * vMA.w, mHash(floor(mG) + vec2(vSeed * 0.731, vSeed * 1.37)));
-totalEmissiveRadiance += mWin * mLit * uLights * mix(vec3(0.62, 0.78, 1.0), vec3(1.0, 0.72, 0.38), vMB.x) * 1.6;
+totalEmissiveRadiance += mWin * mLit * uLights * mix(vec3(0.62, 0.78, 1.0) * 0.8, vec3(1.0, 0.72, 0.38) * 1.6, vMB.x);
 // floodlit monuments: an uplight that fades with the height above the piece's base
 totalEmissiveRadiance += uLights * vMB.y * diffuseColor.rgb * smoothstep(vMB.z, 0.0, vUvM.y) * step(0.001, vMB.z);`);
   };

@@ -184,7 +184,9 @@ const FIG_CELLS = [CELL_D.STANDING_0, CELL_D.STANDING_2, CELL_D.STANDING_5, CELL
 const FIG_SEEDS = [0, 66, 130, 196];
 function crowd(k: MadridKit) {
   FIG_CELLS.forEach((cell, variant) => k.add('crowd', card(FIG_W, FIG_H), CROWD.FIGURES, cell, undefined, { tile: [FIG_W, FIG_H], seed: FIG_SEEDS[variant], variant }));
-  k.add('crowd', card(0.9, 2.3), CROWD.STATIC, CELL_D.BANNER_WING, at(0, 5.4, 0), { tile: [0.9, 2.3], variant: 4 });
+  // the pennants' flags (variants 4-7): four GP designs in turn, so no row reads as one plain colour
+  [CELL_D.BANNER_WING, CELL_D.BANNER_CHEVRONS, CELL_D.BANNER_CHEQUER, CELL_D.BANNER_STRIPES].forEach((cell, i) =>
+    k.add('crowd', card(0.9, 2.3), CROWD.STATIC, cell, at(0, 5.4, 0), { tile: [0.9, 2.3], variant: 4 + i }));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -249,7 +251,7 @@ function instancesOf(it: PropItem, out: Inst[]) {
     case 'bollard': out.push({ fam: 'posts', m: frame(it), kind: 1 }); break;
     case 'pennant':
       out.push({ fam: 'posts', m: frame(it), kind: 2 });
-      out.push({ fam: 'crowd', m: frame(it, 0.04), kind: 4, colour: FLAGS[h(1) % FLAGS.length] });
+      out.push({ fam: 'crowd', m: frame(it, 0.04), kind: 4 + (h(2) % 4), colour: FLAGS[h(1) % FLAGS.length] });
       break;
     case 'bench': out.push({ fam: 'furniture', m: frame(it), kind: 2 }); break;
     case 'bin': out.push({ fam: 'furniture', m: frame(it), kind: 0 }); break;
