@@ -21,6 +21,7 @@ import { LM } from '../places';
 import { bayHeight } from '../region';
 import { heightsParts, heightsLights } from './heights';
 import { islandParts, islandLights } from './island';
+import { beamExtras } from './beam';
 
 // ---------------------------------------------------------------- shared helpers
 
@@ -259,12 +260,14 @@ export function addLights(track: Track, lights: Light[]): void {
   for (const l of lights) g.halo(l.x, l.y, l.z, l.size, l.colour, l.blink);
 }
 
-/** P3a's districts for a route (west, heights and the island) and their lights. */
+/** P3a's districts for a route (west, heights and the island), their lights and the lighthouse
+ *  beam (Medium and up). */
 export function landmarkExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   addLights(track, [...westLights(), ...heightsLights(), ...islandLights()]);
   return [
     landmarkDistrict('west', westParts, false, 1300, 'near', ctx),
     landmarkDistrict('heights', heightsParts, false, 1300, 'near', ctx),
     landmarkDistrict('island', islandParts, true, 2400, 'never', ctx),
+    ...beamExtras(track, ctx),
   ];
 }

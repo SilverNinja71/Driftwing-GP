@@ -11,6 +11,7 @@ import { heightsParts, heightsLights, copingSegments, glideLineDistance, RESERVO
 import { islandParts, islandLights, LIGHTHOUSE } from '../../../src/cities/baycity/art/island';
 import { glowFor } from '../../../src/cities/baycity/art/glow';
 import { solid, cut } from '../../../src/cities/baycity/art/materials';
+import { beamGeometry, beamOpacity, BEAM } from '../../../src/cities/baycity/art/beam';
 
 const city = CITY_BY_ID.baycity;
 const tracks = new Map<string, Track>();
@@ -173,8 +174,8 @@ describe('P3a landmarks: west, heights and the island', () => {
       const t = track(id);
       const before = glowFor(t).count;
       const ex = landmarkExtras(t, { shadows: false, preset, renderer: null });
-      expect(ex.map((e) => e.object.name)).toEqual(['bay-district-west', 'bay-district-heights', 'bay-district-island']);
-      for (const e of ex) {
+      expect(ex.map((e) => e.object.name)).toEqual(['bay-district-west', 'bay-district-heights', 'bay-district-island', 'bay-beam']);
+      for (const e of ex.slice(0, 3)) {
         const meshes = e.object.children as THREE.Mesh[];
         for (const m of meshes) expect([solid(), cut()]).toContain(m.material);
         for (const lvl of ['L0', 'L1']) expect(meshes.filter((m) => m.name.includes(`-${lvl}-`)).length).toBeLessThanOrEqual(2);
@@ -182,5 +183,17 @@ describe('P3a landmarks: west, heights and the island', () => {
       expect(glowFor(t).count - before).toBe(westLights().length + heightsLights().length + islandLights().length);
       for (const e of ex) e.dispose();
     }
+  });
+
+  it('sweeps the beam: two 800 m cones, 48 triangles, dark by day, none on Low', () => {
+    const g = beamGeometry();
+    expect(g.index!.count / 3).toBe(48);
+    g.computeBoundingBox();
+    expect(g.boundingBox!.max.x).toBeCloseTo(BEAM.length, 3);
+    expect(g.boundingBox!.min.x).toBeCloseTo(-BEAM.length, 3);
+    expect(beamOpacity(0, 0)).toBe(0);
+    expect(beamOpacity(1, 0)).toBeCloseTo(0.07);
+    expect(beamOpacity(1, 1)).toBeCloseTo(0.07 * 1.6);
+    expect(landmarkExtras(track('baycity-lantern'), { shadows: false, preset: PRESETS.low, renderer: null }).map((e) => e.object.name)).not.toContain('bay-beam');
   });
 });
