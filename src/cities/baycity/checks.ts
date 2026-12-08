@@ -47,7 +47,7 @@ export function checkProps(t: Track): FixedProp[] {
   const out: FixedProp[] = [];
   const fog = t.def.id === 'baycity-fogline';
   if (fog) {
-    for (const z of [-1530, -830]) out.push(P('bridge-portal', -1640, z, { y: roadTop(t, -1640, z), arch: { half: 17, post: 3, clear: 14 } }));
+    for (const z of [-1530, -830]) out.push(P('bridge-portal', -1640, z, { y: roadTop(t, -1640, z), water: true, arch: { half: 17, post: 3, clear: 14 } }));
     for (const z of [-1700, -660]) out.push(P('anchorage', -1640, z, { y: roadTop(t, -1640, z), arch: { half: 16.3, post: 3.7, clear: 7.0 } }));
     for (const x of [-1112, -1100, -1088]) out.push(P('viewpoint', x, -1959));
   }
