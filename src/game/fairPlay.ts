@@ -5,7 +5,8 @@
 // It keeps to its racing line until it has closed in, then pulls out on a side with room where the
 // player's line goes next, and keeps to it until it is past (or backs off and goes round the other
 // side). It drops back rather than squeeze alongside, gets out of the way when it is held back near
-// the line, and never slows because the player is behind it (no brake tests). With the race's fair
+// the line, pulls over to the roadside where it waits for the player (the podium guard), and never
+// slows because the player is behind it (no brake tests). With the race's fair
 // contact (the player's mass counts ×3 and their car isn't turned), it can't spin the player out.
 
 import type { Vehicle } from '../car/physics';
@@ -25,6 +26,8 @@ interface RivalMark {
   line: number;
   /** held back near the line (the podium guard): it makes room for a player close behind */
   held: boolean;
+  /** about to wait for the player at the roadside (the podium guard): it moves over to the edge */
+  park: boolean;
   /** the side a held rival is making room on (+1 towards rx, −1 away, 0 not yet chosen) */
   side: number;
   /** the side it is going round the player on (+1 towards rx, −1 away, 0 not passing) */
@@ -36,10 +39,10 @@ interface RivalMark {
 const marks = new WeakMap<Vehicle, RivalMark>();
 
 /** tuneRival tells fairTraffic about the rival driving this car. */
-export function markRival(car: Vehicle, aggression: number, line: number, held: boolean) {
+export function markRival(car: Vehicle, aggression: number, line: number, held: boolean, park = false) {
   const m = marks.get(car);
-  if (m) { m.aggression = aggression; m.line = line; m.held = held; }
-  else marks.set(car, { aggression, line, held, side: 0, pass: 0, shut: false });
+  if (m) { m.aggression = aggression; m.line = line; m.held = held; m.park = park; }
+  else marks.set(car, { aggression, line, held, park, side: 0, pass: 0, shut: false });
 }
 
 /** the player ahead in this lane: forward and sideways windows (m) */
@@ -83,12 +86,19 @@ export function fairTraffic(me: Vehicle, player: Vehicle | null, others: Vehicle
   out.lane = lane;
   out.vt = vt;
   if (!player || player === me) return out;
+  const mark = marks.get(me);
+  if (mark?.park) {
+    // pulling over to wait: to the edge it is nearer, kept until it moves on
+    if (!mark.side) mark.side = me.lat >= 0 ? 1 : -1;
+    const t = me.track, i = me.index;
+    out.lane = mark.side * t.halfW[i] - t.lineOff[i] * lerp(0.55, 1, mark.line);
+    return out;
+  }
   const ox = player.x - me.x, oz = player.z - me.z;
   if (ox * ox + oz * oz > 60 * 60 || Math.abs(player.y - me.y) > 4) return out;
   const t = me.track, i = me.index, pi = player.index;
   // (another part of the route that passes close by)
   if (Math.abs(t.delta(i, pi)) * t.ds > 60) return out;
-  const mark = marks.get(me);
   // its lane is added to its racing line: where that line runs here, and where the player is
   const w = lerp(0.55, 1, mark?.line ?? 1);
   const base = t.lineOff[i] * w, baseP = t.lineOff[pi] * w;

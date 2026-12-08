@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { careerRun, proxies, trackFor, placeOnOpenRoute } from './careerFixture';
 import { careerRaces } from '../src/game/careerRules';
-import { isGuarded } from '../src/game/rivalPace';
+import { FINISH_GAPS, WAIT_MIN, isGuarded } from '../src/game/rivalPace';
 import { Race, type Racer } from '../src/game/race';
 import { AIDriver } from '../src/game/ai';
 import { DT } from '../src/car/physics';
@@ -162,4 +162,47 @@ describe('the hold is fair', () => {
       }
     }
   }, SLOW);
+});
+
+describe('the podium guard looks like a race', () => {
+  /** A career race with the pilot held to `slow`: its result, and every rival that stood still
+   *  (under 2 m/s) for more than half a second after the start, with the least distance (m) it then
+   *  was from the line. */
+  function watch(k: number, slow: number, seed: number) {
+    const stood = new Map<string, { id: string; s: number; at: number }>();
+    const res = careerRun(races[k], P.pilot, {
+      careerIndex: k, seed, slow, gates: true,
+      onStep: (race) => {
+        if (race.state !== 'racing' || race.time < 10) return;
+        for (const r of race.racers) {
+          if (!r.ai || r.finished || r.car.speed >= 2) continue;
+          const o = stood.get(r.id) ?? { id: r.id, s: 0, at: Infinity };
+          o.s += DT;
+          o.at = Math.min(o.at, race.totalLength - r.progress);
+          stood.set(r.id, o);
+        }
+      },
+    });
+    return { res, stands: [...stood.values()].filter((o) => o.s > 0.5) };
+  }
+
+  it('a slow player: no rival stops, and the three behind finish about 1.5, 3 and 4.5 s after them', () => {
+    const { res, stands } = watch(0, 0.72, 7);
+    expect(res.position).toBe(3);
+    expect(stands).toEqual([]);
+    const you = res.times.player;
+    const behind = Object.values(res.times).filter((ms) => ms > you).map((ms) => (ms - you) / 1000).sort((a, b) => a - b);
+    expect(behind.length).toBe(FINISH_GAPS.length);
+    FINISH_GAPS.forEach((gap, i) => expect(Math.abs(behind[i] - gap), `${i + 1}: +${behind[i].toFixed(2)} s`).toBeLessThan(0.6));
+  }, 4 * SLOW);
+
+  it('a very slow player: a rival waits only out of view of the line, and the leaders stay within reach', () => {
+    races.forEach((_, k) => {
+      const { res, stands } = watch(k, 0.55, 7);
+      expect(res.position, `race ${k + 1}`).toBeLessThanOrEqual(3);
+      for (const o of stands) expect(o.at, `race ${k + 1}: ${o.id} stood ${o.s.toFixed(1)} s`).toBeGreaterThanOrEqual(WAIT_MIN - 10);
+      const winner = Math.min(...Object.values(res.times).filter((ms) => ms > 0));
+      expect((res.times.player - winner) / res.times.player, `race ${k + 1}: the winner's lead`).toBeLessThan(0.15);
+    });
+  }, 4 * SLOW);
 });
