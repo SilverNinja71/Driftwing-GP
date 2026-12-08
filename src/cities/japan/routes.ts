@@ -52,6 +52,8 @@ export function thousandGates(): RouteDef {
       { from: 2318, to: 2990, kind: 'stone' },
     ],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
+    // the hump bridge stands on its own stone arches (art.ts), not the road's pillars
+    dressedSpans: [{ from: 2600, to: 2680, dress: 'arches' }],
     // every 300 m, but none at the great gate's reveal (1536 m) or in the frame of the Koi Garden's
     // landing (2104 and 2136 m)
     checkpointsAt: [336, 636, 936, 1236, 1600, 2250, 2470, 2740],
@@ -91,6 +93,7 @@ export function mirrorLake(): RouteDef {
     points, width: 13, barrier: 'wood', wingGates: [{ ...inlet.gate, minApex: 16 }], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
     // no rail down Lantern Street (the house fronts and bollards line it)
     barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }, { from: 2781, to: 2820, kind: 'none' }],
+    dressedSpans: [{ from: 1725, to: 1810, dress: 'arches' }],
   };
 }
 

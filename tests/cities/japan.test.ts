@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { DIAMOND } from '../../src/cities/japan/events';
-import { SUMMIT, POND, pondD } from '../../src/cities/japan/land';
-import { koi, lakeMirror } from '../../src/cities/japan/lakeArt';
+import { SUMMIT, AXIS_X, CHANNEL, POND, pondD } from '../../src/cities/japan/land';
+import { humpArches, koi, lakeMirror } from '../../src/cities/japan/lakeArt';
 import { japan } from '../../src/cities/japan';
 import { createAtmosphere, sunDirection } from '../../src/render/tod';
 import { Track } from '../../src/world/track';
@@ -154,6 +154,20 @@ describe('Lake Kagami\'s roads', () => {
         }
       }
       expect(worst, `closest approach between ${at}`).toBeGreaterThan(0);
+    });
+
+    it(`${id}: the hump bridge stands on its arches, with no road pillars under it`, () => {
+      const dressed = t.def.dressedSpans ?? [];
+      let spans = 0;
+      for (let i = 0; i < t.n; i++) {
+        if (!t.bridge[i] || Math.abs(t.x[i] - AXIS_X) > 20 || t.z[i] < CHANNEL.z0 - 10 || t.z[i] > CHANNEL.z1 + 10) continue;
+        spans++;
+        expect(dressed.some((d) => d.dress === 'arches' && i * t.ds >= d.from && i * t.ds <= d.to), `${id} bridge sample ${i} undressed`).toBe(true);
+      }
+      expect(spans).toBeGreaterThan(5);
+      const arches = humpArches(t);
+      expect(arches).not.toBeNull();
+      arches!.dispose();
     });
   }
 });

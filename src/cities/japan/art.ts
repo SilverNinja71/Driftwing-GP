@@ -1,5 +1,6 @@
 // Lake Kagami's art: its trees, the shrine, the gates, the town, the koi pond's water and its koi,
-// the bamboo grove's haze, the floating gate's reflection, the rain and the postcards.
+// the bamboo grove's haze, the floating gate's reflection, the hump bridge's arches, the rain and
+// the postcards.
 
 import * as THREE from 'three';
 import type { CityArt, CityExtra } from '../artTypes';
@@ -8,7 +9,7 @@ import { buildProps } from './props';
 import { Water } from '../../render/water';
 import { WATERS } from './land';
 import { postcard } from './postcard';
-import { koi, groveHaze, lakeMirror } from './lakeArt';
+import { koi, groveHaze, lakeMirror, humpArches } from './lakeArt';
 import { Rain } from '../../render/rain';
 
 /** The koi pond: the lake's water on an ellipse round its lobes, wide enough for their coves (the
@@ -37,6 +38,8 @@ export const art: CityArt = {
   extras(track, ctx) {
     const water = pond();
     const out: CityExtra[] = [{ object: water.mesh, dispose: () => water.dispose() }, koi(), groveHaze(), lakeMirror()];
+    const arches = humpArches(track);
+    if (arches) out.push(arches);
     // the plum rain and the lanterns' shower, seen falling (not on Low)
     if (ctx.preset.name !== 'low') {
       const rain = new Rain();

@@ -1,12 +1,14 @@
 // Lake Kagami's extras: koi circling under the pond's surface, the green-gold haze inside the
 // bamboo grove, the floating gate's reflection in Mirror Lake (the water's own reflection of the
-// sky already holds the mountain, but a gate 30 m off is too near for it).
+// sky already holds the mountain, but a gate 30 m off is too near for it) and the hump bridge's
+// stone arches.
 
 import * as THREE from 'three';
 import type { Atmosphere } from '../../render/tod';
 import type { CityExtra } from '../artTypes';
 import { smoothstep } from '../../core/math';
-import { BAMBOO, POND } from './land';
+import type { Track } from '../../world/track';
+import { AXIS_X, BAMBOO, CHANNEL, POND } from './land';
 import { floatingTorii, TORII } from './kit';
 import { propGeometry } from './props';
 
@@ -175,6 +177,139 @@ export function lakeMirror(): CityExtra {
       // ripples break a reflection up: it shows fully only on still water
       u.uOpacity.value = 0.85 * (1 - 0.6 * a.rain);
     },
+    dispose() {
+      geo.dispose();
+      material.dispose();
+    },
+  };
+}
+
+/** Where the hump bridge's arches stand: two openings either side of a pier in the middle of the
+ *  boat channel (m along z), springing just above the water. */
+export const ARCHES = { pier: 1.5, spring: 0.25, crown: 3.2, foot: -2.5 };
+
+/** The hump bridge's twin stone arches over the boat channel (a "spectacles" bridge, doubled by
+ *  the still water): stone faces flush with the road's stone parapet, a string course under it, a
+ *  ring of voussoirs round each arch, the vault under the road and a pier between the two. The
+ *  road draws no pillars there (the routes' dressedSpans). Built from the road's own edge heights;
+ *  null if the route doesn't cross the channel. One draw. */
+export function humpArches(t: Track): CityExtra | null {
+  // the road's edge heights over the channel, west and east of the causeway's axis
+  const rows: { z: number; w: number; out: number; west: number; east: number }[] = [];
+  const end = t.closed ? t.n : t.raceEnd + 1;
+  for (let i = 0; i < end; i++) {
+    if (Math.abs(t.x[i] - AXIS_X) > 3 || t.z[i] < CHANNEL.z0 - 26 || t.z[i] > CHANNEL.z1 + 26) continue;
+    const w = t.halfW[i] + t.shoulder;
+    const a = t.pointAt(i, w), b = t.pointAt(i, -w);
+    // the stone parapet stands 0.35-1.0 m beyond the shoulder (its profile in roadMesh), its
+    // foot 0.4 m under the road: the face stands flush with its outside
+    const out = t.barrierAt(i) === 'stone' ? t.wallOffset(i) + 0.62 : w + 0.06;
+    rows.push({ z: t.z[i], w, out, west: a.x < b.x ? a.y : b.y, east: a.x < b.x ? b.y : a.y });
+  }
+  if (rows.length < 8) return null;
+  rows.sort((p, q) => p.z - q.z);
+  const W = Math.max(...rows.map((r) => r.out));
+  // the face rises to just under the parapet's foot (or the road's edge with no parapet)
+  const under = rows.every((r) => r.out > r.w + 0.5) ? 0.38 : 0.06;
+  const inner = Math.min(...rows.map((r) => r.w)) - 0.02;
+  const z0 = rows[0].z, z1 = rows[rows.length - 1].z;
+  const edge = (side: 'west' | 'east', z: number) => {
+    let k = 0;
+    while (k < rows.length - 2 && rows[k + 1].z < z) k++;
+    const p = rows[k], q = rows[k + 1];
+    const f = Math.min(1, Math.max(0, (z - p.z) / (q.z - p.z)));
+    return p[side] + (q[side] - p[side]) * f;
+  };
+  // the two openings: from the water's edge at each bank to the pier in the middle
+  const mid = (CHANNEL.z0 + CHANNEL.z1) / 2;
+  const open: [number, number][] = [[CHANNEL.z0 + 0.5, mid - ARCHES.pier], [mid + ARCHES.pier, CHANNEL.z1 - 0.5]];
+  const arc = (o: [number, number]) => {
+    const half = (o[1] - o[0]) / 2, rise = ARCHES.crown - ARCHES.spring;
+    const R = (half * half + rise * rise) / (2 * rise);
+    return { c: (o[0] + o[1]) / 2, half, R, cy: ARCHES.crown - R };
+  };
+  const arcs = open.map(arc);
+  const archY = (a: (typeof arcs)[number], z: number) => a.cy + Math.sqrt(Math.max(0, a.R * a.R - (z - a.c) ** 2));
+  // the face in stretches: solid down to the foot, then over each opening down to its arch
+  const stretches: { from: number; to: number; bottom: (z: number) => number }[] = [];
+  let at = z0;
+  for (const a of arcs) {
+    stretches.push({ from: at, to: a.c - a.half, bottom: () => ARCHES.foot });
+    stretches.push({ from: a.c - a.half, to: a.c + a.half, bottom: (z) => archY(a, z) });
+    at = a.c + a.half;
+  }
+  stretches.push({ from: at, to: z1, bottom: () => ARCHES.foot });
+  const pos: number[] = [], col: number[] = [];
+  const FACE = new THREE.Color('#8e887b'), WETC = new THREE.Color('#5a554c'), VAULT = new THREE.Color('#58534b');
+  const RING = [new THREE.Color('#a59f90'), new THREE.Color('#978f80')], KEY = new THREE.Color('#b4ac99');
+  const c = new THREE.Color();
+  const quad = (a: number[], b: number[], d: number[], e: number[], ca: THREE.Color, cb = ca, cd = cb, ce = ca) => {
+    pos.push(...a, ...b, ...d, ...a, ...d, ...e);
+    for (const k of [ca, cb, cd, ca, cd, ce]) col.push(k.r, k.g, k.b);
+  };
+  // stone darkens where the water wets it
+  const tone = (y: number) => c.copy(FACE).lerp(WETC, 1 - Math.min(1, Math.max(0, (y - 0.1) / 0.9))).clone();
+  const step = 0.5;
+  for (const side of [-1, 1]) {
+    const x = AXIS_X + side * W, key = side < 0 ? 'west' : 'east';
+    for (const st of stretches) {
+      const n = Math.max(1, Math.ceil((st.to - st.from) / step));
+      for (let k = 0; k < n; k++) {
+        const za = st.from + ((st.to - st.from) * k) / n, zb = st.from + ((st.to - st.from) * (k + 1)) / n;
+        const ba = st.bottom(za), bb = st.bottom(zb), ta = edge(key, za) - under, tb = edge(key, zb) - under;
+        if (ta <= ba && tb <= bb) continue;
+        quad([x, ba, za], [x, bb, zb], [x, tb, zb], [x, ta, za], tone(ba), tone(bb), FACE, FACE);
+      }
+    }
+    // the coping: stone from the road's edge out to the face, closing the gap under the parapet
+    // (seen from above) and its hollow foot (seen from below)
+    const xi = AXIS_X + side * inner;
+    for (let k = 0, n = Math.ceil((z1 - z0) / step); k < n; k++) {
+      const za = z0 + ((z1 - z0) * k) / n, zb = z0 + ((z1 - z0) * (k + 1)) / n;
+      const ya = edge(key, za) - 0.03, yb = edge(key, zb) - 0.03;
+      quad([xi, ya, za], [x, ya, za], [x, yb, zb], [xi, yb, zb], FACE);
+      // the string course: a band standing proud along the parapet's foot
+      if (under > 0.1) {
+        const xo = x + side * 0.07, la = ya - 0.37, lb = yb - 0.37, ha = ya - 0.5, hb = yb - 0.5;
+        quad([xo, ha, za], [xo, hb, zb], [xo, lb, zb], [xo, la, za], RING[0]);
+        quad([x, la, za], [x, lb, zb], [xo, lb, zb], [xo, la, za], RING[0]);
+        quad([x, ha, za], [x, hb, zb], [xo, hb, zb], [xo, ha, za], RING[1]);
+      }
+    }
+    // the voussoirs: a ring of blocks 0.6 m deep standing a little proud of the face
+    const xr = x + side * 0.08;
+    for (const a of arcs) {
+      const t0 = Math.asin(Math.min(1, a.half / a.R)), n = 13;
+      for (let k = 0; k < n; k++) {
+        const u0 = -t0 + (2 * t0 * k) / n, u1 = -t0 + (2 * t0 * (k + 1)) / n;
+        const p = (u: number, r: number) => [xr, a.cy + Math.cos(u) * r, a.c + Math.sin(u) * r];
+        const ring = k === (n - 1) / 2 ? KEY : RING[k % 2];
+        quad(p(u0, a.R), p(u1, a.R), p(u1, a.R + 0.6), p(u0, a.R + 0.6), ring);
+        // the ring's underside edge, back to the face
+        quad([x, ...p(u0, a.R).slice(1)], [x, ...p(u1, a.R).slice(1)], p(u1, a.R), p(u0, a.R), ring);
+      }
+    }
+  }
+  // the vault under the road, and the pier's and banks' faces into each opening
+  for (const a of arcs) {
+    const za = a.c - a.half, zb = a.c + a.half, n = Math.ceil((zb - za) / step);
+    for (let k = 0; k < n; k++) {
+      const z = za + ((zb - za) * k) / n, z2 = za + ((zb - za) * (k + 1)) / n, ya = archY(a, z), yb = archY(a, z2);
+      quad([AXIS_X - W, ya, z], [AXIS_X + W, ya, z], [AXIS_X + W, yb, z2], [AXIS_X - W, yb, z2], VAULT);
+    }
+    for (const z of [za, zb]) quad([AXIS_X - W, ARCHES.foot, z], [AXIS_X + W, ARCHES.foot, z], [AXIS_X + W, ARCHES.spring, z], [AXIS_X - W, ARCHES.spring, z], WETC, WETC, VAULT, VAULT);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.name = 'hump-arches';
+  mesh.receiveShadow = true;
+  return {
+    object: mesh,
     dispose() {
       geo.dispose();
       material.dispose();
