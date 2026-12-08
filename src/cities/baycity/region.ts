@@ -318,6 +318,7 @@ function heightAt(x: number, z: number): number {
     h = headlands(x, z, dH);
   } else {
     h = -6 + Math.max(Math.max(dC, dH) * 0.12, -34); // the bay and the strait shelve to -40 m
+    h += noise.noise(x * 0.004, z * 0.004) * 0.6 * smoothstep(-8, -14, h); // an uneven bed in deep water
   }
   h = ravineCut(h, x, z);
   // the marina: water inside its moles; the moles themselves; the canal; the lagoon

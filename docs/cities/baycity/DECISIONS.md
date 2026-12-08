@@ -67,3 +67,13 @@ Choices made while building, so the lead can check or reverse them.
   39 draws of the city's share, the drop view from 268 k to 234 k triangles.
 - **Known overage:** `row-medium` (Painted Row by day) is 262 k triangles of share against the 250 k line. Shorter
   fabric reaches (D0 100 m, D1 450 m) don't move it: it is the near detail. To fix in M3.
+
+## M3 (8 December)
+
+- **Engine-budget base (fb43499) merged.** The new terrain levels never coarsened a bay city chunk (the ground
+  paint varies too much, and the shared LOD test needs at least one coarse chunk). Deep water (below −6 m) now
+  paints one even silt colour and its bed has a slight unevenness (±0.6 m), so the open strait's chunks take
+  the coarse levels. The land's look is unchanged.
+- **Plaza corner:** see "Plaza corner" above (R 79 m; the lap is 3,205 m).
+- **Crowds (Tier 1b):** 574 figures on Fogline and 616 on Lantern, one draw. Groups beyond 150 m draw half their
+  figures (the start and finish area peaked at 440 figures otherwise).
