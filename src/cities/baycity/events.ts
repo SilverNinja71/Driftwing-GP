@@ -10,7 +10,7 @@ import { clear, MARINE_LAYER, SQUALL, SUNSET_GAP } from './sky';
 
 const ALL = ['A', 'B', 'C', 'D'];
 
-export const EVENTS: EventDef[] = [
+const DAY: EventDef[] = [
   {
     id: 'baycity-above-the-fog', name: 'Above the Fog', type: 'sprint', route: 'baycity-fogline', laps: 1,
     sweep: { from: 17.8, to: 18.9, weather: clear(0.2), sunYaw: 0, baseCloud: 0.2 },
@@ -52,6 +52,8 @@ export const EVENTS: EventDef[] = [
  *  (the promenade kicker, 200 m in) and closes with Above the Fog (the design's fallback, L2). */
 export const CUP_ORDER = ['baycity-lamplighter', 'baycity-marine-layer', 'baycity-squall', 'baycity-between-the-towers', 'baycity-above-the-fog'];
 export const FIRST_EVENT = CUP_ORDER[0];
+/** The events in the cup's order (the order Drive and Next event walk). */
+export const EVENTS: EventDef[] = CUP_ORDER.map((id) => DAY.find((e) => e.id === id)!);
 
 export const CHAMPIONSHIPS: Championship[] = [{
   id: 'baycity-cup', name: 'Strait Cup', classes: ALL, unlock: 0, events: CUP_ORDER, bonus: 15000,
