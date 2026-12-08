@@ -288,19 +288,22 @@ try {
   // the car just won: its trade-offs
   await page.locator('.page.garage .car-row', { hasText: new RegExp(ids.cars[0], 'i') }).first().click();
   await waitFrames(page, 2);
-  const garage = await page.evaluate(() => ({
-    picked: document.querySelector('.page.garage .car-row.on .car-name')?.textContent ?? '',
-    bars: [...document.querySelectorAll('.page.garage .stats-box .stat-bar span')].map((s) => s.textContent),
-    pros: document.querySelectorAll('.page.garage .car-traits .pro').length, cons: document.querySelectorAll('.page.garage .car-traits .con').length,
-    states: [...document.querySelectorAll('.page.garage .car-row .car-state')].map((s) => s.textContent),
-  }));
-  // the side panel scrolls: the bars and the trade-offs in view
-  await page.evaluate(() => document.querySelector('.page.garage .car-traits')?.scrollIntoView({ block: 'end' }));
-  await waitFrames(page, 1);
+  const garage = await page.evaluate(() => {
+    // in the window as first shown, nothing scrolled
+    const seen = (e) => { const r = e?.getBoundingClientRect(); return !!r && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; };
+    const bars = [...document.querySelectorAll('.page.garage .stats-box .stat-bar')];
+    return {
+      picked: document.querySelector('.page.garage .car-row.on .car-name')?.textContent ?? '',
+      bars: bars.map((b) => b.querySelector('span')?.textContent),
+      pros: document.querySelectorAll('.page.garage .car-traits .pro').length, cons: document.querySelectorAll('.page.garage .car-traits .con').length,
+      states: [...document.querySelectorAll('.page.garage .car-row .car-state')].map((s) => s.textContent),
+      inView: { traits: seen(document.querySelector('.page.garage .car-traits')), bars: bars.length > 0 && bars.every(seen) },
+    };
+  });
   await shot(page, '07-garage-cars.png');
-  check('Garage, Cars: six bars; the starter is balanced, the won car has strengths and weaknesses; only owned cars unlocked',
+  check('Garage, Cars: six bars; the starter is balanced, the won car has strengths and weaknesses, all in view without scrolling; only owned cars unlocked',
     garage.picked.toLowerCase() === ids.cars[0] && garage.bars.length === 6 && starter.pros > 0 && starter.cons === 0 && garage.pros > 0 && garage.cons > 0
-    && garage.states.filter((s) => s !== 'Locked').length === owned.length, { starter, ...garage });
+    && garage.inView.traits && garage.inView.bars && garage.states.filter((s) => s !== 'Locked').length === owned.length, { starter, ...garage });
   await button(page, '.page.garage .tabs', 'Livery').click();
   await waitFrames(page, 1);
   const livery = await page.evaluate(() => ({

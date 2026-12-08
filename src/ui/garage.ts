@@ -124,7 +124,17 @@ export class GaragePage {
     spec.textContent = `${Math.round(st.powerKW)} kW${d.electric ? ' electric' : ''} · ${Math.round(st.massKg).toLocaleString('en-US')} kg · ${d.physics.drive} · ${Math.round(st.topKmh / 5) * 5} km/h top`;
     const tag = el('div', 'plate-tag');
     tag.textContent = this.carId === p.currentCar && this.owned ? 'Your current car' : this.owned ? 'In your garage' : unlockNote(this.carId);
-    this.plate.append(cls, name, blurb, spec, tag);
+    // strengths and weaknesses under the name, so every tab shows them without scrolling
+    this.plate.append(cls, name, blurb, spec, this.traits(), tag);
+  }
+
+  /** "+ Born to fly: long, agile flights  − Weak boost" (the starter: balanced, no weak spot). */
+  private traits() {
+    const t = traitsFor(this.carId);
+    const line = el('div', 'car-traits');
+    for (const text of t.pros) { const sp = el('span', 'pro'); sp.textContent = text; line.append(sp); }
+    for (const text of t.cons) { const sp = el('span', 'con'); sp.textContent = text; line.append(sp); }
+    return line;
   }
 
   private pick(id: string) {
@@ -140,7 +150,7 @@ export class GaragePage {
     this.panel.append(m, go);
   }
 
-  /** The car's bars (handling, then boost and wing) and its strengths and weaknesses. */
+  /** The car's bars: handling, then boost and wing (its strengths and weaknesses are on the plate). */
   private stats() {
     const d = this.def;
     const st = carStats(d);
@@ -151,11 +161,6 @@ export class GaragePage {
       statBar('Braking', st.braking), statBar('Drift', st.drift),
       statBar('Boost', bars.boost), statBar('Wing', bars.wing),
     );
-    const t = traitsFor(d.id);
-    const traits = el('div', 'car-traits');
-    for (const line of t.pros) { const sp = el('span', 'pro'); sp.textContent = line; traits.append(sp); }
-    for (const line of t.cons) { const sp = el('span', 'con'); sp.textContent = line; traits.append(sp); }
-    box.append(traits);
     return box;
   }
 
