@@ -46,7 +46,15 @@ Two laps, Albatross or Gannet pilot with gates, the event's five rivals on Norma
 | Lantern, `maxGrade 0.2` (ships) | Gannet | **0.63** | 1.00 (plaza corner, s ~3,011) | 3,000: 11, 1,800: 10, 1,500: 4 |
 | Lantern, `maxGrade 0.16` (fallback) | Albatross | 0.68 | 0.00 | 1,800: 13, 3,000: 8, 1,500: 5 |
 | Lantern, `maxGrade 0.16` (fallback) | Gannet | 0.55 | 0.00 | 1,800: 12, 3,000: 6, 1,500: 4 |
+| Lantern, plaza corner eased to R ~79 (P7c) | Albatross | **0.38** | 0.00 | 1,800: 10, 1,500: 5 (none at the plaza) |
+| Lantern, plaza corner eased to R ~79 (P7c) | Gannet | **0.40** | 0.00 | 1,800: 11, 1,500: 4, 1,700: 1 (none at the plaza) |
 
+- **The plaza corner (P7c).** Eased from R ~60 to R ~79 (lap 3,212.9 → 3,205.0 m; `DECISIONS.md`, "Plaza
+  corner"). Same harness, same run as Japan's rows: the plaza's rival hits go to 0 in both fields and the
+  Gannet pilot stops hitting its exit. The Gannet field is now within 0.05 of Japan; the Albatross field
+  (0.38 against 0.20) is all the reservoir gate's lip and landing (L4). Eight seeds agree: Albatross
+  0.40, Gannet 0.38 (were 0.45 and 0.61), plaza bin 0 in both. R 75 and R 85 read the same; two-radius
+  corners that kept a tight entry (R 45–60, to clear the plaza's neon blade) read 0.53–0.72 and were dropped.
 - Japan's band from CITY.md (0.30–0.53) is from the critic's seven seeds; with these four seeds it
   reads 0.20–0.35.
 - **No rival hit is on the Cable Drop** (s 2,591–2,918) at either grade. They are at the Old
@@ -80,7 +88,7 @@ standstill on it to 86 km/h in 60 m, so the grade costs a car very little going 
   reduce them (0.68 and 0.55). The fallback would cost the city its steepest street for nothing
   measurable.
 - **Recommend: keep `maxGrade: 0.2` on Lantern** and treat the remaining hits as L4's (the AI's
-  braking over the reservoir gate's lip and landing, and the plaza corner exit). `routes.ts` is
+  braking over the reservoir gate's lip and landing, and the plaza corner exit, since eased: §2). `routes.ts` is
   unchanged. If the lead holds the rule strictly, the fallback is one line (`maxGrade: 0.16` on
   Lantern); the test pins then become ≤ 16.5 % at s ~2,629, and Lantern's E3 spans and rings need
   re-measuring.

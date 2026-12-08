@@ -110,12 +110,14 @@ describe('P1 ground, routes and events', () => {
     // the race length as race.ts counts it: s at the finish line minus s at the grid
     near(fog.sAt(fog.finishIndex) - fog.sAt(fog.startIndex), 3690, 2, 'Fogline race length');
     near(fog.raceEnd * fog.ds, 3756, 2, 'Fogline road end before the run-off');
-    near(lan.length, 3212.9, 2, 'Lantern lap');
+    near(lan.length, 3205.0, 2, 'Lantern lap');
     for (const [t, R, sR, g, sG] of [[fog, 43.3, 312, 0.135, 2904], [lan, 17.9, 2393, 0.205, 2697]] as const) {
-      let r = Infinity, rs = 0, gm = 0, gs = 0;
+      let r = Infinity, rs = 0, gm = 0, gs = 0, gRef = -1;
       for (let i = 0; i <= t.raceEnd; i++) {
         if (1 / Math.abs(t.curv[i]) < r) { r = 1 / Math.abs(t.curv[i]); rs = t.sAt(i); }
-        if (Math.abs(t.grade[i]) > gm) { gm = Math.abs(t.grade[i]); gs = t.sAt(i); }
+        // the first sample of the steepest stretch (a capped grade is a plateau of float-level ties)
+        if (Math.abs(t.grade[i]) > gRef + 1e-4) { gRef = Math.abs(t.grade[i]); gs = t.sAt(i); }
+        gm = Math.max(gm, Math.abs(t.grade[i]));
       }
       near(r, R, 0.3, `${t.def.id} smallest radius`);
       near(rs, sR, 4, `${t.def.id} smallest radius's s`);
@@ -210,7 +212,7 @@ describe('P1 ground, routes and events', () => {
     }
   });
 
-  it('E3: Lantern plans exactly 2 m/s slower (floor 6) on its 566 m of downhill corners, and nowhere else', () => {
+  it('E3: Lantern plans exactly 2 m/s slower (floor 6) on its 482 m of downhill corners, and nowhere else', () => {
     const def = city.routes['baycity-lantern']();
     expect(def.downhillCut).toBe(2);
     const base = new Track({ ...def, downhillCut: 0 });
@@ -224,11 +226,15 @@ describe('P1 ground, routes and events', () => {
       if (lan.speed[i] < base.speed[i]) lowered++;
     }
     expect(lowered).toBe(cut);
-    near(cut * lan.ds, 566, 6, 'metres planned slower');
-    const want = [[1514, 1620], [2183, 2291], [2313, 2421], [2441, 2593], [2885, 2967]];
+    near(cut * lan.ds, 482, 6, 'metres planned slower');
+    const want = [[1514, 1620], [2183, 2291], [2313, 2421], [2441, 2593]]; // the plaza corner (R ~79 since P7c) is too open to be marked
     const got = spans(lan, marked);
     expect(got.length, JSON.stringify(got)).toBe(want.length);
     got.forEach(([a, b], k) => { near(a, want[k][0], 4, `slow span ${k} from`); near(b, want[k][1], 4, `slow span ${k} to`); });
+    // the plaza corner (s ~2,898-3,024, eased in P7c): no radius under 70 m
+    let plazaR = Infinity;
+    for (let i = 0; i < lan.n; i++) if (lan.sAt(i) > 2880 && lan.sAt(i) < 3060) plazaR = Math.min(plazaR, 1 / Math.abs(lan.curv[i]));
+    expect(plazaR, 'plaza corner radius').toBeGreaterThan(70);
     // Fogline asks for no cut: its plan is the same with the field at 0
     const f0 = new Track({ ...city.routes['baycity-fogline'](), downhillCut: 0 });
     let dv = 0;

@@ -24,3 +24,22 @@ Choices made while building, so the lead can check or reverse them.
   (waterfront, drawbridges, skyline, mast); P4 into P4a (lots, houses, tiles) and P4b (lamps, palms, streets,
   Painted Row); P6 into P6a (fog, horizon, rain) and P6b (neon, postcards). `art.ts` calls
   `waterfrontExtras`, `streetExtras` and `nightExtras` beside the design's modules.
+
+## Plaza corner (P7c, 8 December)
+
+- **Eased from R ~60 to R ~79** (Lantern points 386–406): one arc, centre (221.4, −526.4), from the foot
+  crossing's terrace end (z −526.4, s ~2,898; the terrace y 10 at s 2,888–2,898 is untouched) to the promenade
+  line at x 221.4 (z −605 from there west, as before). Heights ease 10 → 5 m over s ~2,898–3,006. The Track
+  reads the corner's tightest radius as 71 m (was 57); the turntable (300, −632) is 38 m clear (was 30).
+- **Lap 3,212.9 → 3,205.0 m.** R 78.6 rather than a round 80 so the sample spacing stays within 1e-5 m of the
+  old one: every sample before the corner sits where it did (the reservoir ring, the coping gap and the Drop's
+  kicker, rings and flight zones are unchanged).
+- **Rival wall hits** (4 seeds, `TIMING.md` §2): the plaza bin goes to 0 in both fields (it was 1 and 11).
+  Gannet field 0.63 → 0.40 (Japan 0.35), Albatross field 0.45 → 0.38 (Japan 0.20: what's left is all the
+  reservoir gate's lip and landing, the lead's L4). The Gannet pilot no longer hits the corner (1.00 → 0).
+  Clothoid or two-radius versions that kept the entry at R 45–60 did worse (0.53–0.72).
+- **E3 no longer marks the plaza corner** (its radius is over 70 m): `downhillCut` now cuts 482 m, not 566.
+- **Needs two lines outside P7c's files** (see the P7c report): the plaza's neon blade in `art/night.ts` sits
+  on the new corner's inside edge (the `p6b` hero-sign test fails until it moves with the road), and the
+  palm row `{ from: 2950, to: 3213 }` in `furniture.ts` now runs 8 m past the lap end and wraps one palm 2 m
+  from a start-row palm (`to: 3205`).
