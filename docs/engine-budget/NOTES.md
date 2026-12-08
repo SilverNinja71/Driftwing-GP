@@ -195,3 +195,19 @@ The two-frame refill flattens perTree's worst frames on the slowed CPU: the 95th
 4.3 ms (grid) and 5.9 ms (mid-race) when every kind refilled on the same frame. perTree costs about
 0.6 ms more than cells per frame on the slowed CPU; it saves 94 real draws and 182k triangles at
 Japan's grid.
+
+## The Amazon: two-frame refill against the original
+
+One build with both versions of sceneryTrees.ts, the Amazon's own Medium shots (its
+measure-plan.json), "Golden Canopy", paths alternated. Calls and triangles are the same: both draw
+the same trees (grid 174 / 519k against 191 / 536k, which is the rivals' spread at that moment; alley,
+stair, leap, lagoon at night and storm match within 1 call and 2k triangles). The scenery's CPU, mean / 95th percentile in
+ms:
+
+| ms | two-frame (now) | original |
+|---|---|---|
+| Alley (s 400), standing | 0.12 / 0.2 | 0.13 / 0.4 |
+| Alley, driving | 0.17 / 0.4 | 0.16 / 0.3 |
+| Grid, driving | 0.18 / 0.3 | 0.19 / 0.4 |
+| Alley, driving, 4x slower | 0.75 / 1.9 | 0.94 / 5.0 |
+| Grid, driving, 4x slower | 0.68 / 1.7 | 0.82 / 3.1 |
