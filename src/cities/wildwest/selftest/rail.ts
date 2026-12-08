@@ -222,6 +222,20 @@ export const TESTS: [string, () => void][] = [
     const i = Math.round(1500 / s.ds);
     expect(focusProgress(s, s.x[i], s.y[i] + 1, s.z[i])).toBeCloseTo(1500, 0);
   }],
+  ['a snap mid-route (a capture script\'s placement) starts the train at its target\'s pace, not from a standstill', () => {
+    const d = new MailDriver();
+    d.update(0, 1900); // first call: a snap
+    const t0 = d.target;
+    d.update(1 / 30, 1900 + 35 / 30); // the car at 35 m/s
+    expect(d.v).toBeGreaterThan(20);
+    expect(d.v).toBeLessThanOrEqual(MAIL_DRIVE.cap);
+    expect(d.pos).toBeGreaterThan(t0);
+    // at the platform (a race's start) it still pulls away from rest
+    const e = new MailDriver();
+    e.update(0, 0);
+    e.update(1 / 30, 1);
+    expect(e.v).toBeLessThanOrEqual(3.5 / 30 * 2 + 1e-9);
+  }],
   ['§9.6\'s beats with the AI pilot (skill 1): coaches over the road at s 870, the loco 30-75 m ahead and in frame through the glide, near its target at s 2,484', () => {
     const b = runBeats(sprint(), 1);
     expect(b.finish).toBeLessThan(110);

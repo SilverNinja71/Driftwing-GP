@@ -554,6 +554,8 @@ export class MailDriver {
   private lastT = NaN;
   private lastP = NaN;
   private acc = 0;
+  /** set by a snap: the next step starts the train at its target's pace instead of from a standstill */
+  private fresh = false;
 
   /** Put the train on its target for p, standing (a restart; a car placed by a capture script). */
   snap(p: number) {
@@ -561,6 +563,7 @@ export class MailDriver {
     this.target = this.pos = mailTarget(p);
     this.v = 0;
     this.acc = 0;
+    this.fresh = true;
     this.snaps++;
   }
 
@@ -573,11 +576,20 @@ export class MailDriver {
       this.snap(p);
       return;
     }
-    this.acc += t - this.lastT;
+    const dt = t - this.lastT;
+    this.acc += dt;
     this.lastT = t;
     this.lastP = p;
     this.p = p;
+    const prev = this.target;
     this.target = mailTarget(p);
+    // after a snap (a car dropped mid-route by a capture script, a restart) the train rolls at its target's
+    // pace at once: from a standstill it would need ~10 s to match a racing car and be left 150 m behind (fix1)
+    // (not at the platform: at a race's start it pulls away from a standstill)
+    if (this.fresh && dt > 0) {
+      this.fresh = false;
+      if (p > MAIL_TABLE[1][0]) this.v = Math.max(0, Math.min(D.cap, (this.target - prev) / dt));
+    }
     let steps = 0;
     while (this.acc >= D.step && steps < 240) {
       this.acc -= D.step;
