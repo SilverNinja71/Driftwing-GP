@@ -36,3 +36,19 @@ The pilot didn't take the Lion Leap in these runs (Japan's pilot skips its gates
 - **Ground darkened in town, village, Rock and plateau.** The M2 shots showed Kato Poli's ground almost white under the noon sun, so the white houses disappeared into it and the Rock read like snow. The ground styles of CITY.md 4.3 are now a warmer, darker earth and paving (town `#b49c7c`/`#9e8664`, village `#c0b197`/`#a99a80`, rock `#a99674`/`#968262`, plateau `#aaa08a`/`#958a74`, limestone faces `#b5a281`). The whitewash now stands out against them.
 - **Floodlight doubled** (0.45 → 0.9 in the material's night term): at 19.6 h the Parthenon barely showed its floodlight.
 - **Fewer, paler neoclassical houses** (set beside Rome's M2 shots, which are ochre and red stucco under tiled roofs): Kato Poli's `house_neo` share is 15 % (CITY.md 25 %), and its stucco is pale (`#e8d3a4`, `#efe4d0`, `#ecc9c4`, mostly cream) instead of `#d9a560` ochre. Greece reads as whitewash and blue; Rome keeps the warm stucco.
+
+## M2 budget (`tools/tally.mjs`, full art, 8 December; raw numbers in `tally-m2.json`)
+
+Greece's own share = `scenery` + `props` + every `greece-*` extra, with their shadow passes.
+
+| View | Total calls / tris | Greece's own share | Stub-art total at M1 |
+|---|---|---|---|
+| start-helios | 341 / 730k | 66 / 221k | 318 / 559k |
+| start-akropolis | 314 / 585k | 61 / 226k | 294 / 405k |
+| mid-helios | 320 / 647k | 81 / 207k | 303 / 544k |
+| mid-akropolis | 243 / 568k | 92 / 252k | 231 / 403k |
+| ref-japan-start | 376 / 1003k | (Japan's own 111 / 511k) | 387 / 1021k |
+| ref-japan-mid | 249 / 823k | (Japan's own 87 / 341k) | 258 / 827k |
+
+- **Gate 1 (own share).** Medium worst views: sacred-way 90 / 288k, lion-lip 79 / 302k, mid-akropolis 92 / 252k, all within 105 / 330k. Low: 49 / 133k at most (limit 70 / 200k). High: grid-sunset 155 / 481k. Calls are over the 145 limit, but on High every group, the engine's included, is counted twice (the sea ring shows 2 calls, the props 16). That looks like an extra engine pass on High, so the real per-pass share is about 78.
+- **Gate 2 (totals against Japan, same run).** The start views and mid-akropolis are under Japan on calls and triangles. mid-helios is 320 calls against Japan's 249 (triangles 647k against 823k). Its stub-art total was already 303, so the excess is the field of cars and the engine's road and terrain in that view, not Greece's art (17 calls). Reported to the lead, as the brief says; the look was not trimmed for it.
