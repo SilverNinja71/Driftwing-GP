@@ -34,7 +34,7 @@ const DAY: EventDef[] = [
   {
     id: 'baycity-between-the-towers', name: 'Between the Towers', type: 'sunset', route: 'baycity-lantern', laps: 2,
     sweep: { from: 18.0, to: SUNSET_GAP.hour, weather: clear(0.15), sunYaw: SUNSET_GAP.yaw, baseCloud: 0.15 },
-    classes: ALL, rivals: [], targets: [219500, 197500, 183000, 170500], reward: 6000,
+    classes: ALL, rivals: [], targets: [219000, 197000, 182000, 170000], reward: 6000,
     deadline: SUNSET_GAP.hour,
     blurb: 'Look out past the marina: the sun is going down between the two towers. Finish two laps before it reaches the bridge.',
   },
@@ -42,7 +42,7 @@ const DAY: EventDef[] = [
     id: 'baycity-lamplighter', name: 'Lamplighter', type: 'circuit', route: 'baycity-lantern', laps: 3,
     sweep: { from: 19.1, to: 19.8, weather: clear(0.25), sunYaw: 0, baseCloud: 0.25 },
     classes: ALL, rivals: ['nyx', 'mags', 'celeste', 'dario', 'pia'], pace: 1,
-    targets: [0, 0, 0, 263000], reward: 12000,
+    targets: [0, 0, 0, 260500], reward: 12000,
     blurb: 'Three laps as the city lights up. The sun sets dead ahead on the waterfront, the lamps come on lap by lap, and the Cable Drop throws you at the bay in the dark.',
   },
 ];

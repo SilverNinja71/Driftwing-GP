@@ -15,8 +15,8 @@ against [187.5, 169, 156, 145.5] s), so the bay city is timed the same way: Alba
 |---|---|---|---|
 | Above the Fog | 83.7 s (P1) | 79.4 / 79.4 s, 1 glide | par 78.0 s (70.0) |
 | Squall Line | 89.5 s (P2) | 83.1 / 83.0 s, 1 glide | par 81.5 s (73.5) |
-| Between the Towers | 180.9 s | 175.8 / 175.7 s, 1 glide | 219.5 / 197.5 / 183.0 / 170.5 s (216 / 194.5 / 180 / 168) |
-| Lamplighter | 273.5 s (P2) | 268.2 / 268.9 s, 1 glide a lap | par 263.0 s (253.0) |
+| Between the Towers | 180.9 s | 175.8 / 175.7 s, 1 glide; 175.1 s after the plaza corner | 219.0 / 197.0 / 182.0 / 170.0 s (216 / 194.5 / 180 / 168) |
+| Lamplighter | 273.5 s (P2) | 268.2 / 268.9 s, 1 glide a lap; 265.8 s after the plaza corner | par 260.5 s (253.0) |
 | Marine Layer (drift) | | score 10,721, 6,527, 7,711, 6,663, 6,012, 7,392, 7,760, 7,467, 8,017 (median 7,467) | 3,500 / 5,000 / 6,500 / 8,500 (6,000 / 12,000 / 19,500 / 31,500) |
 
 - Races: `[0, 0, 0, par]`, par = 0.98 × the pilot, to the half second.
