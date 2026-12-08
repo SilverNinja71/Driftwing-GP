@@ -10,19 +10,22 @@ import { art as everest } from './everest/art';
 import { art as newyork } from './newyork/art';
 import { art as baycity } from './baycity/art';
 import { art as wildwest } from './wildwest/art';
+import { art as madrid } from './madrid/art';
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 import { newyorkArt as newyork } from './newyork/art';
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest };
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
+
+const ART: Record<string, CityArt> = { japan, amazon, rome, everest, newyork, baycity, wildwest, madrid };
 
 export function cityArt(id: string): CityArt {
   const a = ART[id];
