@@ -14,7 +14,7 @@ import { TORII, STRING } from './kit';
 /** A part of a prop: a shape, its colour (sRGB hex) and how much it glows after dark (0..1). */
 interface Part { geo: THREE.BufferGeometry; colour: string; glow?: number }
 
-const VERMILION = '#d8401f', BLACK = '#1c1a1a', GRANITE = '#9a978f', TILE = '#3b3f46', TIMBER = '#3f2d22';
+const VERMILION = '#dc5230', BLACK = '#1c1a1a', GRANITE = '#9a978f', TILE = '#3b3f46', TIMBER = '#3f2d22';
 const DARK_GLASS = '#2a2420', BRONZE = '#5b4a32', GOLD = '#b08d3a';
 
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);

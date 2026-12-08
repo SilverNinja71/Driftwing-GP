@@ -4,7 +4,7 @@
 
 import type { Track } from '../../world/track';
 import type { CityKit, FixedProp } from '../types';
-import { regionNoise, treeDensity, AXIS_X, PRECINCT, POND } from './land';
+import { regionNoise, treeDensity, pondD, AXIS_X, PRECINCT, POND, BOWL } from './land';
 import { hash2 } from '../../core/rng';
 import { smoothstep } from '../../core/math';
 
@@ -42,10 +42,23 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
     case 'village':
       blossom = 0.4; pine = 0.3; shrub = 0.3; none = 2.2;
       break;
-    case 'garden':
-      // blossom and pines round the pond, clipped shrubs and granite between
-      blossom = 0.45; pine = 0.15; shrub = 0.3; rock = 0.1 + rocky * 0.2; none = 0.7;
+    case 'garden': {
+      // a stroll garden: raked gravel at the water with granite set in groups, then open moss with
+      // clipped shrubs, specimen pines and blossom trees leaning over the pond, and a frame of
+      // trees up the bowl's sides
+      const pd = pondD(x, z);
+      const group = regionNoise(x + 31, z - 17, 0.09);
+      if (pd < 1.6) {
+        rock = group > 0.3 ? 0.5 : 0.03;
+      } else if (Math.hypot((x - BOWL.x) / BOWL.rx, (z - BOWL.z) / BOWL.rz) > 0.8) {
+        blossom = 0.3; pine = 0.25; shrub = 0.2; rock = 0.04 + rocky * 0.2; none = 0.8;
+      } else {
+        const water = 1 - smoothstep(1.6, 2.4, pd);
+        blossom = 0.1 + 0.22 * water; pine = 0.08 + 0.2 * water; shrub = 0.3 * (0.5 + grove);
+        rock = (group > 0.45 ? 0.3 : 0.03) + rocky * 0.2; none = 1.3;
+      }
       break;
+    }
     case 'cedar':
       // the shrine's old cedar forest, with the odd blossom tree where the light gets in
       cedar = 0.9 * (0.55 + trees); blossom = 0.1 * smoothstep(0.55, 0.8, grove); rock = 0.04 + rocky * 0.3; none = 0.25;

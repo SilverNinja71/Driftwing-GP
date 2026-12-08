@@ -148,15 +148,16 @@ export function japanTree(kind: string, lod: number): THREE.BufferGeometry {
   }
 }
 
-const PINK = new THREE.Color('#f2a7bd'), RED = new THREE.Color('#c8452e'), YOUNG = new THREE.Color('#9fc26a');
+// (the maple is an orange-crimson: a purer red loses its shading to flat red under the low sun)
+const PINK = new THREE.Color('#f2a7bd'), RED = new THREE.Color('#b5533a'), YOUNG = new THREE.Color('#9fc26a');
 const AZALEA = new THREE.Color('#e48aa8'), BOX = new THREE.Color('#5d7a3a');
 
-/** Per-tree colour: blossom trees are cherry (60 %), maple (30 %) or young green (10 %); shrubs are
+/** Per-tree colour: blossom trees are cherry (58 %), maple (26 %) or young green (16 %); shrubs are
  *  clipped box or flowering azalea; the rest vary a little. */
 export function japanColour(kind: string, t: number, out: THREE.Color) {
   const j = (t * 7.3) % 1;
   if (kind === 'blossom') {
-    out.copy(t < 0.6 ? PINK : t < 0.9 ? RED : YOUNG).multiplyScalar(0.92 + j * 0.16);
+    out.copy(t < 0.58 ? PINK : t < 0.84 ? RED : YOUNG).multiplyScalar(0.92 + j * 0.16);
   } else if (kind === 'shrub') {
     out.copy(t < 0.7 ? BOX : AZALEA).multiplyScalar(0.9 + j * 0.2);
   } else {
