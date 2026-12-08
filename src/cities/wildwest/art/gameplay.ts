@@ -332,9 +332,10 @@ function crowdMaterial(uTime: THREE.IUniform<number>, uBob: THREE.IUniform<numbe
     sh.uniforms.uBob = uBob;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aPart;\nattribute vec3 aBody;\nattribute vec4 aInfo;\nuniform float uTime;\nuniform float uBob;')
-      .replace('#include <color_vertex>', `vec3 wwSkin = mix(vec3(0.62, 0.38, 0.25), vec3(0.25, 0.14, 0.09), aInfo.y);
+      .replace('#include <color_vertex>', `#include <color_vertex>
+  vec3 wwSkin = mix(vec3(0.62, 0.38, 0.25), vec3(0.25, 0.14, 0.09), aInfo.y);
   vec3 wwHat = mix(vec3(0.06, 0.045, 0.03), vec3(0.5, 0.4, 0.26), aInfo.x);
-  vColor = aPart < 0.5 ? aBody : (aPart < 1.5 ? wwSkin : wwHat);`)
+  vColor.rgb = aPart < 0.5 ? aBody : (aPart < 1.5 ? wwSkin : wwHat);`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
   float wwT = uTime * (1.2 + fract(aInfo.z * 7.0) * 0.9) + aInfo.z * 6.2832;
   transformed.x += uBob * sin(wwT) * 0.03 * transformed.y;
