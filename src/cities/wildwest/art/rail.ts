@@ -788,7 +788,8 @@ function mail(track: Track, ctx: ExtrasContext): CityExtra {
   let lod = 0, lastS = NaN;
 
   const placeCars = (pos: number) => {
-    CARS.forEach((c, i) => {
+    for (let i = 0; i < CARS.length; i++) {
+      const c = CARS[i];
       const origin = pos - CAR_BACK[i];
       railAt(origin + c.pivots[0], pa);
       railAt(origin + c.pivots[1], pb);
@@ -799,7 +800,7 @@ function mail(track: Track, ctx: ExtrasContext): CityExtra {
       Z.crossVectors(X, Y);
       const f = -c.pivots[1];
       uCar.value[i].makeBasis(X, Y, Z).setPosition(pb.x + X.x * f, pb.y + X.y * f, pb.z + X.z * f);
-    });
+    }
   };
 
   const update = (time: number, atm: Atmosphere, camera: THREE.Camera, focus?: THREE.Vector3) => {
@@ -816,14 +817,16 @@ function mail(track: Track, ctx: ExtrasContext): CityExtra {
     placeCars(pos);
     // the wheels: each car's matrix, then the wheel's place, its spin and its size
     let n = 0;
-    CARS.forEach((c, i) => {
-      for (const w of c.wheels) {
+    for (let i = 0; i < CARS.length; i++) {
+      const cw = CARS[i].wheels;
+      for (let j = 0; j < cw.length; j++) {
+        const w = cw[j];
         rot.makeRotationZ(-(pos / w.r) % (Math.PI * 2));
         scl.makeScale(w.r, w.r, w.w);
         wm.makeTranslation(w.x, w.r, w.z).multiply(rot).multiply(scl).premultiply(uCar.value[i]);
         wheels.setMatrixAt(n++, wm);
       }
-    });
+    }
     wheels.instanceMatrix.needsUpdate = true;
     const theta = pos / 0.56;
     uCrank.value.set(0.22 * Math.cos(theta), 0.22 * Math.sin(theta));
