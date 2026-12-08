@@ -3,7 +3,8 @@
 // skipped; the lamp posts, nasoni and bollards are merged into 400 m tiles, one mesh per tile,
 // each shown within a preset's distance of the camera (a THREE.LOD per tile, so about 2 tiles are
 // in view). Shadowless on Low and Medium, with shadows on High and Ultra. The lamps' panes glow at
-// night through update(time, lights). Umbrellas and scooters are Tier 1b: not drawn yet.
+// night through update(time, lights). The café umbrellas (cream or terracotta canvas, no names) and
+// the generic boxy step-through scooters (pastel, no make) share the tiles, and are left out on Low.
 
 import * as THREE from 'three';
 import type { PropItem } from '../../../world/propsLayout';
@@ -55,27 +56,84 @@ function bollard(): Kit {
   return k;
 }
 
-const SHAPES: Record<string, () => Kit> = { 'rome-lamppost': lamppost, 'rome-nasone': nasone, 'rome-bollard': bollard };
+/** the café umbrellas' canvas: cream or terracotta (no names on it) */
+export const UMBRELLA_CANVAS = ['#E8DDC4', '#B8643A'];
+/** a café set, 60: a square canvas umbrella 2.2 m across (inside the 1.6 m check circle) with its
+ *  valance, the pole through a small square table, and two chairs facing each other */
+export function umbrellaKit(variant = 0): Kit {
+  const k = new Kit('umbrella');
+  const canvas = UMBRELLA_CANVAS[variant % UMBRELLA_CANVAS.length];
+  const half = 1.1, y = 2.25;
+  k.add(cone(half * Math.SQRT2, 0.42, 4, 0, y, 0).rotateY(Math.PI / 4), 'white', canvas);
+  k.add(boxFaces(half * 2, 0.001, half * 2, '-y', 0, y, 0), 'white', canvas);
+  k.add(boxFaces(half * 2, 0.2, half * 2, '+x-x+z-z', 0, y - 0.2, 0), 'white', canvas);
+  k.add(cyl(0.03, 0.03, y + 0.4, 4, 0, 0, 0, true), 'white', '#D8D2C4');
+  k.add(boxFaces(0.72, 0.04, 0.72, '+x-x+y+z-z', 0, 0.72, 0), 'iron');
+  for (const sd of [1, -1]) {
+    const z = 0.62 * sd;
+    k.add(boxFaces(0.4, 0.001, 0.4, '+y', 0, 0.45, z), 'white', '#7A5A3A');
+    k.add(boxFaces(0.38, 0.45, 0.38, '+x-x+z-z', 0, 0, z), 'iron');
+    k.add(boxFaces(0.4, 0.42, 0.001, '+z-z', 0, 0.45, z + 0.2 * sd), 'white', '#7A5A3A');
+  }
+  return k;
+}
+
+/** the scooters' pastel bodies (no make, no badge) */
+export const SCOOTER_PAINT = ['#9FC7BE', '#E3B2A4', '#BFD0E6', '#EDDDA2', '#D9D4CA'];
+/** A generic step-through scooter, 124, front +z: every body piece is a plain box (a flat
+ *  floorboard, an upright leg shield, a square rear body, a flat seat, a square column, a straight
+ *  bar and a flat screen), on two 8-sided wheels. Deliberately boxy: never the curved steel
+ *  monocoque of the classic Italian scooter (CITY.md 7.2, 13). */
+export function scooterKit(variant = 0): Kit {
+  const k = new Kit('scooter');
+  const paint = SCOOTER_PAINT[variant % SCOOTER_PAINT.length];
+  const wheelR = 0.25;
+  for (const z of [0.6, -0.58]) k.add(cyl(wheelR, wheelR, 0.11, 8).translate(0, -0.055, 0).rotateZ(Math.PI / 2).translate(0, wheelR, z), 'white', '#1E1E1E');
+  k.add(boxFaces(0.36, 0.08, 0.62, '+x-x+y+z-z', 0, 0.2, 0.02), 'white', paint);
+  k.add(boxFaces(0.5, 0.62, 0.12, '+x-x+y+z-z', 0, 0.24, 0.38), 'white', paint);
+  k.add(boxFaces(0.44, 0.38, 0.7, '+x-x+y+z-z', 0, 0.28, -0.47), 'white', paint);
+  k.add(boxFaces(0.34, 0.1, 0.58, '+x-x+y+z-z', 0, 0.66, -0.44), 'white', '#2A2622');
+  k.add(boxFaces(0.07, 0.4, 0.07, '+x-x+z-z', 0, 0.86, 0.4), 'iron');
+  k.add(boxFaces(0.62, 0.05, 0.05, '+y-y+z-z', 0, 1.0, 0.4), 'iron');
+  k.add(boxFaces(0.36, 0.2, 0.001, '+z-z', 0, 1.05, 0.43), 'glass');
+  return k;
+}
+
+/** the shapes per kind, one per variant (an item's `variant` picks one) */
+const SHAPES: Record<string, (() => Kit)[]> = {
+  'rome-lamppost': [lamppost], 'rome-nasone': [nasone], 'rome-bollard': [bollard],
+  'rome-umbrella': UMBRELLA_CANVAS.map((_, v) => () => umbrellaKit(v)),
+  'rome-scooter': SCOOTER_PAINT.map((_, v) => () => scooterKit(v)),
+};
 export const DRAWN_KINDS = Object.keys(SHAPES);
+/** the kinds Low leaves out (CITY.md 7.2) */
+export const LOW_DROPS = ['rome-umbrella', 'rome-scooter'];
 
 interface Shape { pos: Float32Array; nor: Float32Array; col: Float32Array; glow: Float32Array; n: number }
-let cache: Record<string, Shape> | null = null;
-function shapes(): Record<string, Shape> {
+let cache: Record<string, Shape[]> | null = null;
+function shapes(): Record<string, Shape[]> {
   if (cache) return cache;
   cache = {};
-  for (const [kind, make] of Object.entries(SHAPES)) {
-    const g = kitGeometry(make())!;
-    cache[kind] = {
-      pos: g.getAttribute('position').array as Float32Array, nor: g.getAttribute('normal').array as Float32Array,
-      col: g.getAttribute('color').array as Float32Array, glow: g.getAttribute('aGlow').array as Float32Array,
-      n: g.getAttribute('position').count,
-    };
+  for (const [kind, makers] of Object.entries(SHAPES)) {
+    cache[kind] = makers.map((make) => {
+      const g = kitGeometry(make())!;
+      return {
+        pos: g.getAttribute('position').array as Float32Array, nor: g.getAttribute('normal').array as Float32Array,
+        col: g.getAttribute('color').array as Float32Array, glow: g.getAttribute('aGlow').array as Float32Array,
+        n: g.getAttribute('position').count,
+      };
+    });
   }
   return cache;
 }
-/** Triangles per kind (the budget: nasone 80, lamp post 70, bollard 30). */
+const shapeOf = (S: Record<string, Shape[]>, it: PropItem) => {
+  const l = S[it.kind];
+  return l[Math.min(l.length - 1, Math.floor(Math.max(0, it.variant) * l.length))];
+};
+/** Triangles per kind, the most of its variants (the budget: nasone 80, lamp post 70, bollard 30,
+ *  umbrella 60, scooter 120). */
 export function propTris(): Record<string, number> {
-  return Object.fromEntries(Object.entries(shapes()).map(([k, s]) => [k, s.n / 3]));
+  return Object.fromEntries(Object.entries(shapes()).map(([k, l]) => [k, Math.max(...l.map((s) => s.n / 3))]));
 }
 
 /** The furniture build, with what the checks read. */
@@ -108,15 +166,34 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
   };
   material.customProgramCacheKey = () => 'romeProps';
 
-  const skip = new Set(EXTRA_KINDS);
+  const skip = new Set(name === 'low' ? [...EXTRA_KINDS, ...LOW_DROPS] : EXTRA_KINDS);
   const S = shapes();
   const tilesOf = new Map<string, PropItem[]>();
-  for (const it of items) {
-    if (skip.has(it.kind) || !S[it.kind]) continue;
-    const key = `${Math.floor((it.x - TILE_ORIGIN[0]) / TILE)},${Math.floor((it.z - TILE_ORIGIN[1]) / TILE)}`;
+  const keyOf = (it: PropItem) => `${Math.floor((it.x - TILE_ORIGIN[0]) / TILE)},${Math.floor((it.z - TILE_ORIGIN[1]) / TILE)}`;
+  const add = (key: string, it: PropItem) => {
     let l = tilesOf.get(key);
     if (!l) tilesOf.set(key, (l = []));
     l.push(it);
+  };
+  const extra: PropItem[] = [];
+  for (const it of items) {
+    if (skip.has(it.kind) || !S[it.kind]) continue;
+    if (LOW_DROPS.includes(it.kind)) extra.push(it);
+    else add(keyOf(it), it);
+  }
+  // the café sets and scooters join the tiles the rest made (the nearest, when theirs has none),
+  // so they never add a tile or a draw
+  for (const it of extra) {
+    let key = keyOf(it);
+    if (!tilesOf.has(key)) {
+      let best = Infinity;
+      for (const k of tilesOf.keys()) {
+        const [tx, tz] = k.split(',').map(Number);
+        const d = Math.hypot(TILE_ORIGIN[0] + (tx + 0.5) * TILE - it.x, TILE_ORIGIN[1] + (tz + 0.5) * TILE - it.z);
+        if (d < best) { best = d; key = k; }
+      }
+    }
+    add(key, it);
   }
   const tiles: THREE.LOD[] = [];
   const meshes: THREE.Mesh[] = [];
@@ -127,11 +204,11 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
     const cx = TILE_ORIGIN[0] + (tx + 0.5) * TILE, cz = TILE_ORIGIN[1] + (tz + 0.5) * TILE;
     const cy = list.reduce((a, it) => a + it.y, 0) / list.length;
     let count = 0;
-    for (const it of list) count += S[it.kind].n;
+    for (const it of list) count += shapeOf(S, it).n;
     const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 3), glow = new Float32Array(count);
     let o = 0;
     for (const it of list) {
-      const s = S[it.kind];
+      const s = shapeOf(S, it);
       q.setFromAxisAngle(up, it.rot);
       m.compose(at.set(it.x - cx, it.y - cy, it.z - cz), q, one);
       for (let i = 0; i < s.n; i++) {
