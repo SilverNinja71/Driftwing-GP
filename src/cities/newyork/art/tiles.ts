@@ -28,7 +28,6 @@ const GOLD = '#b08a3a';
 const ALU = '#8d9399';
 const TIMBER = '#5c4630';
 const TIMBER_DARK = '#3c2e22';
-const SHOPLIGHT = '#c98f55';
 
 const _col = new THREE.Color();
 /** a palette colour with a little lightness spread (rain-dark brick ±8 %) */
@@ -84,13 +83,18 @@ function parapet(k: Kit, w: number, d: number, y0: number, h: number, o: PartOpt
 }
 
 /** Lit shop windows across the street face between y0 and y1: panes about 3 m wide between piers. */
+const SHOP_TINTS = ['#4a3420', '#3e2c1c', '#2c3440', '#4a2c2a', '#3a3a2a', '#24303a'];
+
 function shopfront(k: Kit, w: number, d: number, y0: number, y1: number, glow: number) {
   const n = Math.max(1, Math.round((w - 1.6) / 3.4));
   const span = (w - 1.6) / n;
-  const o: PartOpts = { colour: SHOPLIGHT, rough: 0.15, glow };
   for (let i = 0; i < n; i++) {
+    // dark shop glass, lit warm or cool after dark, and about one pane in four dark (closed)
+    const h = Math.abs(Math.sin((F.px(i * 3.1, d) + F.pz(i * 1.7, w)) * 12.9898)) % 1;
+    const o: PartOpts = { colour: SHOP_TINTS[Math.floor(h * SHOP_TINTS.length)], rough: 0.12, glow: h < 0.25 ? 0 : glow * 1.8 };
     const x0 = -w / 2 + 0.8 + i * span + 0.3, x1 = x0 + span - 0.6;
-    lq(k, [[x0, y0, d / 2 + 0.05], [x1, y0, d / 2 + 0.05], [x1, y1, d / 2 + 0.05], [x0, y1, d / 2 + 0.05]], o);
+    const top = y0 + (y1 - y0) * 0.8;
+    lq(k, [[x0, y0, d / 2 + 0.05], [x1, y0, d / 2 + 0.05], [x1, top, d / 2 + 0.05], [x0, top, d / 2 + 0.05]], o);
   }
 }
 
