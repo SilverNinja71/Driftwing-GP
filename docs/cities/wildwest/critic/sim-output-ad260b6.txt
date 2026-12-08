@@ -1,0 +1,47 @@
+  player at s 870: t 26.4 s, 112 km/h, y 113.7
+  56.3s {"type":"glideStart"}
+  player at s 2080: t 56.3 s, 121 km/h, y 159.2
+  63.1s {"type":"glideEnd","clean":true,"rescued":false}
+  player at s 2484: t 63.1 s, 121 km/h, y 149.6
+  player at s 3976: t 90.6 s, 263 km/h, y 104.0
+sundown gates=true: finished in 90.6 s, position 1, respawn events 0
+  P1 You      Albatross  90.6 s
+  P2 Dario    Shearwater running, 3332 m
+  P3 Mags     Gannet     running, 2970 m
+  P4 Rook     Puffin     running, 2642 m
+  P5 Nyx      Cormorant  running, 2578 m
+  P6 Celeste  Kittiwake  running, 2526 m
+
+  player at s 870: t 26.4 s, 112 km/h, y 113.7
+  player at s 2080: t 56.6 s, 70 km/h, y 157.8
+  player at s 2484: t 74.5 s, 101 km/h, y 149.6
+  player at s 3976: t 102.1 s, 263 km/h, y 104.0
+sundown gates=false: finished in 102.1 s, position 1, respawn events 0
+  P1 You      Albatross  102.1 s
+  P2 Nyx      Cormorant  running, 3794 m
+  P3 Mags     Gannet     running, 3554 m
+  P4 Dario    Shearwater running, 3240 m
+  P5 Rook     Puffin     running, 3130 m
+  P6 Celeste  Kittiwake  running, 3044 m
+
+  33.5s {"type":"glideStart"}
+  38.3s {"type":"glideEnd","clean":true,"rescued":false}
+  81.3s {"type":"glideStart"}
+  86.2s {"type":"glideEnd","clean":true,"rescued":false}
+  129.3s {"type":"glideStart"}
+  134.1s {"type":"glideEnd","clean":true,"rescued":false}
+goldspur gates=true: finished in 147.0 s, position 1, respawn events 0
+  P1 You      Albatross  147.0 s
+  P2 Mags     Gannet     running, 4226 m
+  P3 Dario    Shearwater running, 3800 m
+  P4 Nyx      Cormorant  running, 3784 m
+  P5 Rook     Puffin     running, 3768 m
+  P6 Celeste  Kittiwake  running, 3650 m
+
+goldspur gates=false: finished in 170.1 s, position 1, respawn events 0
+  P1 You      Albatross  170.1 s
+  P2 Rook     Puffin     running, 4554 m
+  P3 Mags     Gannet     running, 4548 m
+  P4 Nyx      Cormorant  running, 4510 m
+  P5 Dario    Shearwater running, 4372 m
+  P6 Celeste  Kittiwake  running, 4290 m

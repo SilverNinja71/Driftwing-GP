@@ -1,0 +1,60 @@
+cap 48 m/s, +3.5/-2.5 m/s2, table tuned, p from glide-line, pilot skill 1: finish 90.1 s; loco in frame 6.7 s (16:9) / 6.2 s (4:3) of a 6.8 s glide
+    p 300 at 11.9 s: target 230, train 211 (-19 m), 20.5 m/s
+    p 870 at 25.9 s: target 745, train 742 (-3 m), 41.7 m/s
+    p 1500 at 43.3 s: target 1294, train 1257 (-37 m), 29.1 m/s
+    glide +0.0 s: p 2078, loco -56° (half fov 53° / 45°), tail -128°, loco ahead 33 m, train 46.3 m/s
+    p 2080 at 55.8 s: target 1815, train 1764 (-51 m), 46.3 m/s
+    glide +0.5 s: p 2108, loco -46° (half fov 53° / 45°), tail -114°, loco ahead 45 m, train 45.1 m/s
+    glide +1.0 s: p 2138, loco -41° (half fov 53° / 45°), tail -106°, loco ahead 52 m, train 43.8 m/s
+    glide +1.5 s: p 2167, loco -39° (half fov 53° / 45°), tail -101°, loco ahead 57 m, train 42.6 m/s
+    glide +2.0 s: p 2197, loco -38° (half fov 53° / 45°), tail -98°, loco ahead 60 m, train 41.3 m/s
+    glide +2.5 s: p 2226, loco -37° (half fov 53° / 45°), tail -94°, loco ahead 63 m, train 40.1 m/s
+    glide +3.0 s: p 2255, loco -37° (half fov 53° / 45°), tail -90°, loco ahead 66 m, train 38.8 m/s
+    glide +3.5 s: p 2285, loco -36° (half fov 53° / 45°), tail -87°, loco ahead 68 m, train 37.6 m/s
+    glide +4.0 s: p 2314, loco -35° (half fov 53° / 45°), tail -85°, loco ahead 70 m, train 36.3 m/s
+    glide +4.5 s: p 2344, loco -35° (half fov 53° / 45°), tail -84°, loco ahead 71 m, train 35.1 m/s
+    glide +5.0 s: p 2373, loco -35° (half fov 53° / 45°), tail -84°, loco ahead 71 m, train 33.8 m/s
+    glide +5.5 s: p 2403, loco -36° (half fov 53° / 45°), tail -84°, loco ahead 71 m, train 32.6 m/s
+    glide +6.0 s: p 2432, loco -37° (half fov 53° / 45°), tail -85°, loco ahead 70 m, train 31.3 m/s
+    glide +6.5 s: p 2472, loco -37° (half fov 53° / 45°), tail -87°, loco ahead 69 m, train 30.1 m/s
+    p 2484 at 62.6 s: target 1990, train 2023 (33 m), 29.2 m/s
+cap 48 m/s, +3.5/-2.5 m/s2, table tuned, p from glide-line, pilot skill 0.7: finish 93.4 s; loco in frame 6.8 s (16:9) / 6.6 s (4:3) of a 6.8 s glide
+    p 300 at 12.7 s: target 230, train 215 (-15 m), 16.3 m/s
+    p 870 at 27.3 s: target 745, train 745 (-0 m), 41.3 m/s
+    p 1500 at 45.4 s: target 1294, train 1259 (-35 m), 27.5 m/s
+    p 2080 at 58.1 s: target 1815, train 1774 (-41 m), 44.1 m/s
+    glide +0.0 s: p 2080, loco -49° (half fov 53° / 45°), tail -117°, loco ahead 44 m, train 44.1 m/s
+    glide +0.5 s: p 2108, loco -41° (half fov 53° / 45°), tail -104°, loco ahead 54 m, train 42.8 m/s
+    glide +1.0 s: p 2138, loco -37° (half fov 53° / 45°), tail -97°, loco ahead 60 m, train 41.5 m/s
+    glide +1.5 s: p 2167, loco -36° (half fov 53° / 45°), tail -94°, loco ahead 63 m, train 40.3 m/s
+    glide +2.0 s: p 2197, loco -36° (half fov 53° / 45°), tail -91°, loco ahead 65 m, train 39.0 m/s
+    glide +2.5 s: p 2226, loco -36° (half fov 53° / 45°), tail -89°, loco ahead 67 m, train 37.8 m/s
+    glide +3.0 s: p 2256, loco -35° (half fov 53° / 45°), tail -87°, loco ahead 69 m, train 36.5 m/s
+    glide +3.5 s: p 2286, loco -35° (half fov 53° / 45°), tail -85°, loco ahead 70 m, train 35.3 m/s
+    glide +4.0 s: p 2315, loco -35° (half fov 53° / 45°), tail -84°, loco ahead 71 m, train 34.0 m/s
+    glide +4.5 s: p 2345, loco -35° (half fov 53° / 45°), tail -84°, loco ahead 71 m, train 32.8 m/s
+    glide +5.0 s: p 2374, loco -36° (half fov 53° / 45°), tail -85°, loco ahead 70 m, train 31.5 m/s
+    glide +5.5 s: p 2404, loco -37° (half fov 53° / 45°), tail -87°, loco ahead 69 m, train 30.3 m/s
+    glide +6.0 s: p 2433, loco -38° (half fov 53° / 45°), tail -89°, loco ahead 67 m, train 29.0 m/s
+    glide +6.5 s: p 2472, loco -39° (half fov 53° / 45°), tail -92°, loco ahead 64 m, train 27.8 m/s
+    p 2484 at 65.0 s: target 1990, train 2017 (27 m), 27.0 m/s
+cap 48 m/s, +3.5/-2.5 m/s2, table tuned, p from glide-line, pilot skill 0.5: finish 96.0 s; loco in frame 6.8 s (16:9) / 6.8 s (4:3) of a 6.8 s glide
+    p 300 at 12.9 s: target 230, train 216 (-14 m), 14.9 m/s
+    p 870 at 28.0 s: target 745, train 753 (8 m), 40.4 m/s
+    p 1500 at 46.8 s: target 1294, train 1261 (-33 m), 26.5 m/s
+    glide +0.0 s: p 2078, loco -46° (half fov 53° / 45°), tail -110°, loco ahead 50 m, train 41.9 m/s
+    p 2080 at 59.9 s: target 1815, train 1780 (-35 m), 41.9 m/s
+    glide +0.5 s: p 2108, loco -39° (half fov 53° / 45°), tail -99°, loco ahead 59 m, train 40.7 m/s
+    glide +1.0 s: p 2138, loco -35° (half fov 53° / 45°), tail -93°, loco ahead 64 m, train 39.4 m/s
+    glide +1.5 s: p 2167, loco -35° (half fov 53° / 45°), tail -90°, loco ahead 66 m, train 38.2 m/s
+    glide +2.0 s: p 2197, loco -35° (half fov 53° / 45°), tail -89°, loco ahead 67 m, train 36.9 m/s
+    glide +2.5 s: p 2226, loco -36° (half fov 53° / 45°), tail -88°, loco ahead 68 m, train 35.7 m/s
+    glide +3.0 s: p 2256, loco -36° (half fov 53° / 45°), tail -87°, loco ahead 68 m, train 34.4 m/s
+    glide +3.5 s: p 2285, loco -36° (half fov 53° / 45°), tail -87°, loco ahead 68 m, train 33.2 m/s
+    glide +4.0 s: p 2315, loco -36° (half fov 53° / 45°), tail -88°, loco ahead 68 m, train 31.9 m/s
+    glide +4.5 s: p 2344, loco -37° (half fov 53° / 45°), tail -89°, loco ahead 67 m, train 30.7 m/s
+    glide +5.0 s: p 2374, loco -38° (half fov 53° / 45°), tail -91°, loco ahead 65 m, train 29.4 m/s
+    glide +5.5 s: p 2403, loco -39° (half fov 53° / 45°), tail -94°, loco ahead 63 m, train 28.2 m/s
+    glide +6.0 s: p 2433, loco -41° (half fov 53° / 45°), tail -98°, loco ahead 59 m, train 26.9 m/s
+    glide +6.5 s: p 2472, loco -43° (half fov 53° / 45°), tail -102°, loco ahead 56 m, train 25.7 m/s
+    p 2484 at 66.7 s: target 1990, train 2008 (18 m), 24.8 m/s

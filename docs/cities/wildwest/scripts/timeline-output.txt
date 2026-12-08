@@ -1,0 +1,19 @@
+grid row 2                   s    24  t   0.0 s (ground route 0.0 s)  0 km/h
+line                         s    36  t   2.2 s (ground route 2.2 s)  39 km/h
+Depot Corner braking         s   170  t   7.7 s (ground route 7.7 s)  115 km/h
+Depot Corner apex            s   215  t   9.6 s (ground route 9.6 s)  66 km/h
+Rail Run                     s   300  t  13.6 s (ground route 13.6 s)  108 km/h
+Wash Turn apex               s   805  t  25.5 s (ground route 25.5 s)  54 km/h
+Washout Trestle overhead     s   870  t  28.7 s (ground route 28.7 s)  101 km/h
+Slickrock Ramp lip           s   960  t  31.3 s (ground route 31.3 s)  148 km/h
+Prospector's Bends in        s  1114  t  35.2 s (ground route 35.2 s)  107 km/h
+Bends out / mine yard        s  1634  t  50.7 s (ground route 50.7 s)  161 km/h
+tramway overhead             s  1690  t  51.9 s (ground route 51.9 s)  182 km/h
+tunnel in                    s  1758  t  53.2 s (ground route 53.2 s)  205 km/h
+tunnel out                   s  1966  t  56.7 s (ground route 56.7 s)  181 km/h
+the lip                      s  2080  t  59.8 s (ground route 59.8 s)  78 km/h
+landing (glide ~5.5 s)       s  2484  t  65.3 s (ground route 80.4 s)  101 km/h
+Sundown Arch                 s  2556  t  67.5 s (ground route 82.6 s)  139 km/h
+Culvert Jump                 s  3036  t  77.0 s (ground route 92.1 s)  216 km/h
+finish                       s  3976  t  93.6 s (ground route 108.7 s)  296 km/h
+Goldspur Loop: standing lap 62.8 s, flying lap 58.9 s on the ground route (the gully glide saves ~9.4 s: see gate-ww.ts)
