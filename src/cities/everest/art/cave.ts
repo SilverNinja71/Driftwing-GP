@@ -20,7 +20,7 @@ import {
   CAVE_VIEW, RING_POINTS, type RoadFrame, RING_STEP, caveDepth, ceilingAt, coneAlpha, lineInside, locate, newFrame, newSlice,
   openings, roadFrame, sectionPoint, setCaveTrack, shellRing, shellSlice, tunnelBands,
 } from '../tunnel';
-import { Kit, addFlagString, box, cyl, sbox, zone } from './core';
+import { Kit, addFlagString, box, cyl, sbox, soloMesh, zone } from './core';
 import { M_GLOW, PAL, himalCopy } from './materials';
 import { caveAmbient } from './light';
 
@@ -358,9 +358,10 @@ function buildLid(track: Track, cell: number) {
   const nat = new Float32Array(V), cut = new Uint8Array(V), sAt = new Float32Array(V);
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
     const x = x0 + i * cell, z = z0 + j * cell, k = j * (nx + 1) + i;
-    nat[k] = groundHeight(x, z);
     const p = locate(x, 0, z);
     sAt[k] = Math.abs(p.u) < 90 ? p.s : -1;
+    // the natural height only where a lid cell can use it (every corner of one lies on the stretch)
+    nat[k] = sAt[k] > 0 ? groundHeight(x, z) : 0;
     cut[k] = sAt[k] > 0 && track.terrainHeight(x, z) < nat[k] - 0.3 ? 1 : 0;
   }
   const pos: number[] = [], col: number[] = [], knd: number[] = [], idx: number[] = [];
@@ -399,6 +400,9 @@ function buildLid(track: Track, cell: number) {
  *  along the diagonal whose ends are closest in height (src/world/terrainMesh.ts). */
 /** grid heights already asked for (cleared each build) */
 const meshCache = new Map<number, number>();
+/** ground profiles already sampled along a ledge row or a rift ray (both levels of detail and both
+ *  passes of a side read the same ones; cleared with meshCache) */
+const profileCache = new Map<string, Float32Array>();
 
 function terrainMeshHeight(track: Track, x: number, z: number, detail: number) {
   const cx = Math.floor(x / 128) * 128, cz = Math.floor(z / 128) * 128;
@@ -528,7 +532,6 @@ function ledgeRock(track: Track, detail: number, lod: 0 | 1) {
   const down = lod === 0 ? [-1.5, -4, -7, -12, -18, -25, -33, -42, -52, -64, -78, -95, -115, -140, -170, -205, -240] : [-1.5, -7, -18, -33, -52, -78, -115, -170, -240];
   const up = lod === 0 ? [3, 7, 12, 18, 25, 33, 42, 52, 62] : [3, 12, 25, 42, 62];
   const U0 = 9.8, du = 1, NU = 150;
-  const H = new Float32Array(NU);
   const tris: number[] = [];
   for (const side of [-1, 1]) {
     // on the rift's side (left) only the fill under the road: riftRock clads the walls below
@@ -540,9 +543,15 @@ function ledgeRock(track: Track, detail: number, lod: 0 | 1) {
       for (let s = 3664; s <= 4120; s += ds) {
         const i = Math.round(s / track.ds);
         const cx = track.x[i], cz = track.z[i], ry = track.y[i], rx = track.rx[i] * side, rz = track.rz[i] * side;
-        for (let j = 0; j < NU; j++) {
-          const u = U0 + j * du, x = cx + rx * u, z = cz + rz * u;
-          H[j] = Math.max(track.terrainHeight(x, z, i), terrainMeshHeight(track, x, z, detail));
+        const key = `ledge ${side} ${s}`;
+        let H = profileCache.get(key);
+        if (!H) {
+          H = new Float32Array(NU);
+          for (let j = 0; j < NU; j++) {
+            const u = U0 + j * du, x = cx + rx * u, z = cz + rz * u;
+            H[j] = Math.max(track.terrainHeight(x, z, i), terrainMeshHeight(track, x, z, detail));
+          }
+          profileCache.set(key, H);
         }
         const row: ({ x: number; y: number; z: number } | null)[] = [];
         for (const v of levels) {
@@ -614,10 +623,15 @@ function riftRock(track: Track, detail: number, lod: 0 | 1) {
   const rows: ({ x: number; y: number; z: number } | null)[][] = [];
   for (const [cx, cz, rx, rz, reach] of rays) {
     const n = Math.ceil(reach / du);
-    const H = new Float32Array(n);
-    for (let j = 0; j < n; j++) {
-      const x = cx + rx * j * du, z = cz + rz * j * du;
-      H[j] = Math.max(track.terrainHeight(x, z), terrainMeshHeight(track, x, z, detail));
+    const key = `rift ${cx} ${cz} ${rx} ${rz} ${n}`;
+    let H = profileCache.get(key);
+    if (!H) {
+      H = new Float32Array(n);
+      for (let j = 0; j < n; j++) {
+        const x = cx + rx * j * du, z = cz + rz * j * du;
+        H[j] = Math.max(track.terrainHeight(x, z), terrainMeshHeight(track, x, z, detail));
+      }
+      profileCache.set(key, H);
     }
     const row: ({ x: number; y: number; z: number } | null)[] = [];
     for (const L of levels) {
@@ -1007,7 +1021,7 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   // the shell, at two levels of detail
   const shells = ([0, 1] as const).map((lod) => {
     const s = buildShell(track, lod);
-    const pair = [new THREE.Mesh(s.rock, rock), new THREE.Mesh(s.ice, ice)];
+    const pair = [soloMesh(s.rock, rock), soloMesh(s.ice, ice)];
     for (const m of pair) {
       m.name = `everest-cave-shell-${lod}`;
       m.receiveShadow = true;
@@ -1059,11 +1073,13 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const frame = () => portalFrameKit().place(pf.x - pf.tx * 0.9, pf.y, pf.z - pf.tz * 0.9, yaw);
   zone('stairs').add(frame(), frame(), 'A');
   meshCache.clear();
+  profileCache.clear();
   const rockKit = portalRock(track, ctx.preset.terrainDetail);
   zone('stairs').add(rockKit, rockKit, 'A');
   zone('north').add(ledgeRock(track, ctx.preset.terrainDetail, 0), ledgeRock(track, ctx.preset.terrainDetail, 1), 'A');
   zone('north').add(riftRock(track, ctx.preset.terrainDetail, 0), riftRock(track, ctx.preset.terrainDetail, 1), 'A');
   meshCache.clear();
+  profileCache.clear();
   for (const side of [-1, 1]) {
     const ax = pf.x + pf.rx * side * 12.7 - pf.tx * 0.9, az = pf.z + pf.rz * side * 12.7 - pf.tz * 0.9;
     const bx = pf.x + pf.rx * side * 24 + pf.tx * 0.5, bz = pf.z + pf.rz * side * 24 + pf.tz * 0.5;
@@ -1123,7 +1139,7 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       lid.castShadow = on;
     },
     dispose() {
-      for (const pair of shells) for (const m of pair) m.geometry.dispose();
+      for (const pair of shells) for (const m of pair) { m.geometry.dispose(); m.dispose(); }
       lid.geometry.dispose();
       terrainMat.dispose();
       shafts?.geometry.dispose();

@@ -1,0 +1,7 @@
+[
+  { "name": "load-grid-dawn", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "pause": true, "frames": 4 },
+  { "name": "load-slalom-field", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1600, "pause": true, "frames": 6, "cam": { "pos": [178, 162, -1530], "look": [95, 150, -1590], "fov": 60 } },
+  { "name": "load-snout", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1600, "pause": true, "frames": 6, "cam": { "pos": [-20, 152, -1340], "look": [-60, 146, -1400], "fov": 60 } },
+  { "name": "load-cathedral", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3480, "pause": true, "frames": 6 },
+  { "name": "load-rift-glide", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3700, "pause": true, "frames": 6, "cam": { "pos": [160, 302, -2925], "look": [212, 284, -2985], "fov": 60 } }
+]

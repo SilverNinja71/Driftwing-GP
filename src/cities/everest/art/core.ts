@@ -20,6 +20,23 @@ import { CAVE_VIEW } from '../tunnel';
 
 const PI = Math.PI;
 
+// ---------------------------------------------------------------- one program per material
+
+/** Give an InstancedMesh instance colours, white where nothing tints it. Every Everest mesh is an
+ *  InstancedMesh with instance colours, so each material compiles one shader program (and one shadow
+ *  depth program), not one each for a Mesh, an InstancedMesh and a tinted InstancedMesh: fewer
+ *  programs to compile when a race starts (DECISIONS, Load time). White multiplies nothing. */
+export function whiteColours<T extends THREE.InstancedMesh>(mesh: T): T {
+  if (!mesh.instanceColor) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 3).fill(1), 3);
+  return mesh;
+}
+
+/** A single mesh drawn as one instance at the origin (identity matrix, white): the same shader
+ *  program as the city's instanced kits. Its geometry stays in world space, as a Mesh's would. */
+export function soloMesh(g: THREE.BufferGeometry, material: THREE.Material): THREE.InstancedMesh {
+  return whiteColours(new THREE.InstancedMesh(g, material, 1));
+}
+
 /** Any point with x, y, z (a THREE.Vector3 fits). */
 export interface Vec3 { x: number; y: number; z: number }
 
@@ -395,7 +412,7 @@ function buildFlags(strings: FlagString[], extra: readonly Cloth[]): CityExtra |
   if (!count) return null;
   const geo = new THREE.PlaneGeometry(0.32, 0.26).translate(0, -0.13, 0); // hung from its top edge
   const cell = new Float32Array(count), phase = new Float32Array(count);
-  const mesh = new THREE.InstancedMesh(geo, M_CLOTH(), count);
+  const mesh = whiteColours(new THREE.InstancedMesh(geo, M_CLOTH(), count));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ');
   const p = new THREE.Vector3(), p2 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), pt: Vec3 = { x: 0, y: 0, z: 0 };
   let k = 0, seed = 1;
@@ -517,7 +534,7 @@ function buildInstanced(kind: InstancedKind, def: InstancedDef, all: InstanceIte
     mesh.receiveShadow = mat === 'A';
     mesh.name = name;
     if (tints) for (let i = 0; i < n; i++) mesh.setColorAt(i, tmpCol.set(items[i].colour ?? '#ffffff'));
-    return mesh;
+    return whiteColours(mesh);
   };
   const near = make(g0, `everest-${kind}`);
   const far = g1 ? make(g1, `everest-${kind}-lod1`) : null;
@@ -539,7 +556,7 @@ function buildInstanced(kind: InstancedKind, def: InstancedDef, all: InstanceIte
   const finish = (mesh: THREE.InstancedMesh, count: number) => {
     mesh.count = count;
     mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (tints && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   };
   for (let i = 0; i < n; i++) put(near, i, i);
   near.computeBoundingBox();
@@ -591,8 +608,8 @@ function buildInstanced(kind: InstancedKind, def: InstancedDef, all: InstanceIte
 function buildZone(id: ZoneId, entries: ZoneEntry[], ctx: ExtrasContext): CityExtra | null {
   const group = new THREE.Group();
   group.name = `everest-zone-${id}`;
-  const lod: THREE.Mesh[][] = [[], []];
-  const casters: THREE.Mesh[] = [];
+  const lod: THREE.InstancedMesh[][] = [[], []];
+  const casters: THREE.InstancedMesh[] = [];
   const box = new THREE.Box3();
   for (const level of [0, 1] as const) {
     for (const mat of ['A', 'I'] as const) {
@@ -600,7 +617,7 @@ function buildZone(id: ZoneId, entries: ZoneEntry[], ctx: ExtrasContext): CityEx
       for (const en of entries) for (const p of (level ? en.lod1 : en.lod0).parts) if ((p.mat ?? en.material) === mat) parts.push(p);
       const g = mergeParts(parts, mat);
       if (!g) continue;
-      const mesh = new THREE.Mesh(g, mat === 'I' ? M_ICE(id === 'cave') : M_HIMAL());
+      const mesh = soloMesh(g, mat === 'I' ? M_ICE(id === 'cave') : M_HIMAL());
       mesh.name = `everest-zone-${id}-${mat}${level}`;
       mesh.receiveShadow = true;
       if (mat === 'A') {
@@ -632,7 +649,7 @@ function buildZone(id: ZoneId, entries: ZoneEntry[], ctx: ExtrasContext): CityEx
       for (const mesh of casters) mesh.castShadow = on;
     },
     dispose() {
-      for (const mesh of [...lod[0], ...lod[1]]) mesh.geometry.dispose();
+      for (const mesh of [...lod[0], ...lod[1]]) { mesh.geometry.dispose(); mesh.dispose(); }
       group.clear();
     },
   };

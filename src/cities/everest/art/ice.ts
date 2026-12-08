@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import {
-  Kit, V, sbox, torus, fan, grid, zone, addFlagString, addInstances, defineInstanced,
+  Kit, V, sbox, torus, fan, grid, zone, addFlagString, addInstances, defineInstanced, soloMesh,
 } from './core';
 import { M_CLOTH, PAL } from './materials';
 import {
@@ -196,14 +196,16 @@ function clothQuad(out: ClothQuads, a: THREE.Vector3, b: THREE.Vector3, w: numbe
 
 export type ClothQuads = { p: THREE.Vector3[]; cell: number }[];
 
-/** One mesh of cloth quads (M_CLOTH: aCell per vertex, aPhase 0), hidden past `hide` metres. */
+/** One mesh of cloth quads (M_CLOTH: aCell per vertex, aPhase with the position's sway share), hidden past `hide` metres. */
 export function clothExtra(quads: ClothQuads, name: string, hide: number): CityExtra | null {
   if (!quads.length) return null;
   const n = quads.length;
   const pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), cell = new Float32Array(n * 4), phase = new Float32Array(n * 4);
   const idx: number[] = [];
   quads.forEach((q, i) => {
-    q.p.forEach((v, j) => { pos.set([v.x, v.y, v.z], i * 12 + j * 3); cell[i * 4 + j] = q.cell; phase[i * 4 + j] = i * 0.7; });
+    // M_CLOTH's sway phase is 0.8 x (x + 0.7 z) of the instance's origin plus aPhase: drawn as one
+    // instance at the origin, each vertex carries its own position's share (as a plain Mesh read it)
+    q.p.forEach((v, j) => { pos.set([v.x, v.y, v.z], i * 12 + j * 3); cell[i * 4 + j] = q.cell; phase[i * 4 + j] = i * 0.7 + (v.x + v.z * 0.7) * 0.8; });
     uv.set([0, 1, 1, 1, 1, 0, 0, 0], i * 8);
     idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
   });
@@ -216,13 +218,13 @@ export function clothExtra(quads: ClothQuads, name: string, hide: number): CityE
   g.computeVertexNormals();
   g.computeBoundingBox();
   g.computeBoundingSphere();
-  const mesh = new THREE.Mesh(g, M_CLOTH());
+  const mesh = soloMesh(g, M_CLOTH());
   mesh.name = name;
   const bb = g.boundingBox!;
   return {
     object: mesh,
     update(_t, _atm, camera) { mesh.visible = bb.distanceToPoint(camera.position) < hide; },
-    dispose() { g.dispose(); },
+    dispose() { g.dispose(); mesh.dispose(); },
   };
 }
 

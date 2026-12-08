@@ -12,7 +12,7 @@ import type { Track } from '../../../world/track';
 import type { PropItem } from '../../../world/propsLayout';
 import type { PropsBuild } from '../../../world/meshKit';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
-import { Kit, V, sbox, cyl, cone, tube, zone, addFlagString, defineInstanced } from './core';
+import { Kit, V, sbox, cyl, cone, tube, zone, addFlagString, defineInstanced, whiteColours } from './core';
 import { M_HIMAL, PAL } from './materials';
 import { beam, clothExtra, type ClothQuads } from './ice';
 import { balconySpec, riftSpec, floodSpec, tarnSpec, INSTANCED_PROP_KINDS } from '../kits/furniture';
@@ -87,7 +87,7 @@ export function buildFurnitureProps(items: PropItem[], shadows: boolean): PropsB
       g = PROP_KITS[kind]().geometry('A')!;
       geos.set(kind, g);
     }
-    const mesh = new THREE.InstancedMesh(g, M_HIMAL(), list.length);
+    const mesh = whiteColours(new THREE.InstancedMesh(g, M_HIMAL(), list.length));
     list.forEach((it, i) => {
       const sc = it.scale ?? 1;
       m.compose(p.set(it.x, it.y, it.z), q.setFromAxisAngle(up, it.rot), s.set(sc, sc, sc));

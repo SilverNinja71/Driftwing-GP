@@ -60,37 +60,67 @@ let mGlow: THREE.MeshBasicMaterial | null = null;
 
 const himalSnow = { value: new THREE.Color(PAL.snow) };
 
+/** The ice colours (ATMOSPHERE 4.5), shared by every material on M_HIMAL's program. */
+const ICE_COLOURS = {
+  uIceDeep: { value: new THREE.Color(PAL.iceDeep) }, uIceLight: { value: new THREE.Color(PAL.iceLight) },
+  uIceTop: { value: new THREE.Color(PAL.iceTop) }, uIceEmit: { value: new THREE.Color(PAL.iceEmit) },
+  uIceRim: { value: new THREE.Color(PAL.iceRim) },
+};
+/** uIce 1 turns a copy of M_HIMAL into M_ICE; uIceCave is EV.uCaveGlow on the cave's copy, else 0. */
+type IceUniforms = { uIce: { value: number }; uIceCave: { value: number } };
+const NOT_ICE: IceUniforms = { uIce: { value: 0 }, uIceCave: { value: 0 } };
+
 /** M_HIMAL's shader changes, with the uniform that scales its glow after dark (`uLights`, or a
  *  constant for a copy that always glows). Every material using it shares one program. */
-function himalCompile(sh: THREE.WebGLProgramParametersWithUniforms, lights: { value: number }) {
+function himalCompile(sh: THREE.WebGLProgramParametersWithUniforms, lights: { value: number }, ice: IceUniforms = NOT_ICE) {
   const snow = himalSnow;
 
     sh.uniforms.uSnowCover = EV.uSnowCover;
     sh.uniforms.uLights = lights;
     sh.uniforms.uTime = worldUniforms.uTime;
     sh.uniforms.uSnowCol = snow;
+    Object.assign(sh.uniforms, ICE_COLOURS);
+    sh.uniforms.uIce = ice.uIce;
+    sh.uniforms.uIceCave = ice.uIceCave;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec4 aRect; attribute float aSnow; attribute float aGlow;
-varying vec4 vRect; varying float vSnow; varying float vGlow;`)
+varying vec4 vRect; varying float vSnow; varying float vGlow; varying vec3 vEvN; varying vec3 vEvTint;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-vRect = aRect; vSnow = aSnow; vGlow = aGlow;`);
+vRect = aRect; vSnow = aSnow; vGlow = aGlow;
+#ifdef USE_INSTANCING_COLOR
+vEvTint = instanceColor.rgb;
+#else
+vEvTint = vec3(1.0);
+#endif`)
+      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvEvN = inverseTransformDirection(transformedNormal, viewMatrix);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform float uSnowCover; uniform float uLights; uniform float uTime; uniform vec3 uSnowCol;
-varying vec4 vRect; varying float vSnow; varying float vGlow;`)
+uniform float uIce; uniform float uIceCave;
+uniform vec3 uIceDeep; uniform vec3 uIceLight; uniform vec3 uIceTop; uniform vec3 uIceEmit; uniform vec3 uIceRim;
+varying vec4 vRect; varying float vSnow; varying float vGlow; varying vec3 vEvN; varying vec3 vEvTint;`)
       .replace('#include <map_fragment>', `vec4 evR = vRect.z > 0.0 ? vRect : vec4(${PLAIN.u0.toFixed(6)}, ${PLAIN.v0.toFixed(6)}, ${(PLAIN.u1 - PLAIN.u0).toFixed(6)}, ${(PLAIN.v1 - PLAIN.v0).toFixed(6)});
 vec2 evUv = evR.xy + fract(vMapUv) * evR.zw;
 diffuseColor *= texture2D(map, evUv);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-float evSnow = clamp(vSnow * uSnowCover * 1.6 - 0.1, 0.0, 1.0);
+float evSnow = uIce > 0.5 ? 0.0 : clamp(vSnow * uSnowCover * 1.6 - 0.1, 0.0, 1.0);
 diffuseColor.rgb = mix(diffuseColor.rgb, uSnowCol, evSnow);`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness * texture2D(roughnessMap, evUv).g;
 roughnessFactor = mix(roughnessFactor, 0.6, evSnow);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness * texture2D(metalnessMap, evUv).b * (1.0 - evSnow);`)
       .replace('#include <emissivemap_fragment>', `float evFlick = 0.9 + 0.1 * sin(uTime * 7.3 + evUv.x * 97.0) * sin(uTime * 3.1 + evUv.y * 53.0);
 totalEmissiveRadiance *= texture2D(emissiveMap, evUv).rgb * (${GLOW_A.toFixed(2)} * uLights * evFlick * (1.0 - evSnow));
-totalEmissiveRadiance += diffuseColor.rgb * vGlow * uLights * 1.4;`);
+totalEmissiveRadiance += diffuseColor.rgb * vGlow * uLights * 1.4;
+if (uIce > 0.5) {
+  // M_ICE (ATMOSPHERE 4.5): the instance's tint (no vertex colour), deep blue face-on, pale at
+  // grazing angles, white on top, a faint glow and a rim; the cave's copy glows with uCaveGlow
+  float evNdv = abs(dot(normal, normalize(vViewPosition)));
+  float evUp = smoothstep(0.6, 0.9, normalize(vEvN).y);
+  diffuseColor.rgb = vEvTint * mix(mix(uIceLight, uIceDeep, evNdv), uIceTop, evUp);
+  float evRim = pow(1.0 - evNdv, 3.0);
+  totalEmissiveRadiance = uIceEmit * 0.35 + uIceRim * 0.25 * evRim + uIceCave * (uIceDeep * 0.35 + uIceRim * 0.4 * evRim);
+}`);
   }
 
 /** A: every opaque kit (Mesh and InstancedMesh alike; per-instance colour multiplies the vertex colour). */
@@ -114,6 +144,7 @@ export function M_HIMAL(): THREE.MeshStandardMaterial {
 }
 
 let plainTex: { white: THREE.DataTexture; black: THREE.DataTexture } | null = null;
+let iceOrm: THREE.DataTexture | null = null;
 const tex1 = (r: number, g: number, b: number, srgb: boolean) => {
   const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -183,37 +214,27 @@ totalEmissiveRadiance += diffuseColor.rgb * directionalLights[0].color * 0.25 * 
 }
 
 /** I: glacier and cave ice (ATMOSPHERE 4.5). `cave` gives the cathedral's copy, which glows with
- *  EV.uCaveGlow. */
+ *  EV.uCaveGlow. A copy of M_HIMAL with uIce set, so the ice draws with M_HIMAL's shader program (one
+ *  program to compile, not three): white maps, roughness 0.22, no metal, no snow; the colour comes
+ *  from the view angle and the normal (and the instance's tint), not from vertex colours. */
 export function M_ICE(cave = false): THREE.MeshStandardMaterial {
   const k = cave ? 1 : 0;
   const had = mIce[k];
   if (had) return had;
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.22, metalness: 0 });
-  const col = (hex: string) => ({ value: new THREE.Color(hex) });
-  const u = {
-    uIceDeep: col(PAL.iceDeep), uIceLight: col(PAL.iceLight), uIceTop: col(PAL.iceTop),
-    uIceEmit: col(PAL.iceEmit), uIceRim: col(PAL.iceRim),
-  };
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.uniforms.uCaveGlow = EV.uCaveGlow;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vEvN;')
-      .replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvEvN = inverseTransformDirection(transformedNormal, viewMatrix);');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>
-uniform vec3 uIceDeep; uniform vec3 uIceLight; uniform vec3 uIceTop; uniform vec3 uIceEmit; uniform vec3 uIceRim;
-uniform float uCaveGlow;
-varying vec3 vEvN;`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-float evNdv = abs(dot(normal, normalize(vViewPosition)));
-float evUp = smoothstep(0.6, 0.9, normalize(vEvN).y);
-diffuseColor.rgb *= mix(mix(uIceLight, uIceDeep, evNdv), uIceTop, evUp);
-float evRim = pow(1.0 - evNdv, 3.0);
-totalEmissiveRadiance += uIceEmit * 0.35 + uIceRim * 0.25 * evRim;
-${cave ? 'totalEmissiveRadiance += uCaveGlow * (uIceDeep * 0.35 + uIceRim * 0.4 * evRim);' : ''}`);
-  };
-  m.customProgramCacheKey = () => (cave ? 'everest-ice-cave' : 'everest-ice');
+  const base = M_HIMAL();
+  plainTex ??= { white: tex1(255, 255, 255, true), black: tex1(0, 0, 0, true) };
+  iceOrm ??= tex1(255, 255, 255, false);
+  const m = base.clone();
+  m.map = plainTex.white;
+  m.emissiveMap = plainTex.black;
+  m.roughnessMap = iceOrm;
+  m.metalnessMap = iceOrm;
+  m.roughness = 0.22;
+  m.metalness = 0;
+  const ice: IceUniforms = { uIce: { value: 1 }, uIceCave: cave ? EV.uCaveGlow : { value: 0 } };
+  const lights = { value: 0 };
+  m.onBeforeCompile = (sh) => himalCompile(sh, lights, ice);
+  m.customProgramCacheKey = base.customProgramCacheKey;
   m.name = cave ? 'everest-ice-cave' : 'everest-ice';
   return (mIce[k] = m);
 }

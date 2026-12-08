@@ -614,3 +614,44 @@ the page console showed no shader warning (`Shader Error`, `WebGLProgram`) in an
 - **The 8 shots** were all taken again on this build (the cloud sea now shows in the Roof Col, Last Light and Sky
   Gate chase shots), JPEG q80, up to 101 kB. BUILD-BRIEF 6: typecheck, vitest (445), check:world, build and
   `playtest.mjs --quick` pass.
+
+## Load time
+
+Goal: Drive to racing within about 1 s of Japan, shader programs no more than Japan + 2.
+
+- **Where the time goes.** The world is built at boot (World's constructor, before the title), so Drive to racing
+  is only frames: the camera blend and the 3 s countdown (the page advances real time, at most 1 s a frame), plus
+  the programs first drawn in the chase view. Timed with readPixels-synced renders (scratch harness, not committed):
+  a race-view frame costs Japan ~500 ms of GPU, Base Camp ~650, the Ascent ~800 (software rendering); the JS frame
+  itself is under 10 ms. A pairwise hide-and-time of every scene child put almost all of Everest's extra in the
+  engine's terrain shader (~210-240 ms on Everest's mountain view against ~40 ms on Japan's, whose view is half
+  sea): screen coverage, not anything Everest adds. Programs compiled after the click, before: Japan 4, Base Camp
+  9, Ascent 10 (each ~0.1 s of link plus the GPU's first draw).
+- **World build (boot, Node, low, cold):** Japan gates 1.55 s (terrain 0.81, scenery layout 0.33); Base Camp
+  1.42 s (terrain 0.73, layout 0.19, all Everest extras plus buildAll 0.25); Windhorse 2.6 s (terrain 1.09, cave
+  0.60, layout 0.31, other extras 0.25). The terrain's cost is the engine mesh asking Everest's groundHeight.
+- **One program per material.** Every Everest mesh is now an InstancedMesh with instance colours (white where
+  nothing tints it; `whiteColours` and `soloMesh` in art/core.ts): zones, the cave shell, the ladder and deck cloth
+  are one instance at the origin; instanced kits, flags and props always carry colours. M_HIMAL went from three
+  programs (Mesh, InstancedMesh, tinted InstancedMesh) to one, and its shadow-depth variants from two to one. The
+  cloth's sway phase reads the instance origin under instancing, so the solo cloth meshes carry
+  0.8 x (x + 0.7 z) in aPhase per vertex: the same phase as before.
+- **M_ICE draws with M_HIMAL's program.** M_ICE (and the cave's copy) is now a copy of M_HIMAL with `uIce` 1:
+  white maps, roughness 0.22 (a 1x1 white ORM), no metal, no snow, and the same ice colouring, rim and cave glow
+  as before in one uniform branch. Ice and cave ice were two more programs (four with plain and instanced).
+- **Programs once racing** (same run, 3 rounds): Japan 38; Base Camp 47 -> 40-43; Ascent 44 -> 43. Compiled after
+  the click: Base Camp 9 -> 4-7, Ascent 10 -> 8 (Japan 4). What Everest still adds: M_HIMAL, M_CLOTH, the cloud
+  deck, the points, the tinted-instance depth program (twice: three renders the first shadow map before it counts
+  the lights, so every caster's depth program compiles once with no lights and again with them; Japan pays the
+  same for its own), the engine's snow poles, and the tarn's ice sheet (left alone: folding it into M_HIMAL
+  would put fract() seams in its crack texture).
+- **Drive to racing** (both slots, alternating, best of 3, same run): before Japan 10.5 s, Base Camp 11.3 s,
+  Ascent 11.3 s; after Japan 10.4 s, Base Camp 11.6 s, Ascent 10.9 s. Single runs move by up to 1.7 s, so the
+  remaining gap is within noise; what is left is the terrain's raster cost per frame.
+- **Cave build** 0.69 -> 0.32 s (sprint only, boot): the lid samples the natural height only where a lid cell can
+  use it, and ledgeRock / riftRock sample each ground profile once for both passes and both levels of detail
+  (profileCache). The cave's geometry is byte for byte the same (hashed at low and high).
+- **Not done:** deferring far LODs or night pieces: nothing Everest builds runs between Drive and racing, so it would
+  only move boot time. For the lead: compiling the scene's programs while the world builds (with the race camera
+  and lights as they will be) would take the remaining after-click compiles off the countdown, ~0.4-0.6 s for
+  Everest and ~0.4 s for Japan, so ~0.2-0.3 s of the gap; the terrain's ~0.15-0.3 s per frame stays.
