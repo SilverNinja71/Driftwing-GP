@@ -251,8 +251,8 @@ export function mergeParts(parts: Part[], mat: MatId = 'A'): THREE.BufferGeometr
 /** Zone LOD0 → LOD1 and LOD1 → hidden distances (m), by preset. */
 export const LOD_DIST: Record<QualityName, { lod1: number; hide: number }> = {
   low: { lod1: 250, hide: 1000 },
-  medium: { lod1: 350, hide: 1500 },
-  high: { lod1: 500, hide: 1500 },   // hide as Medium: CITY.md 12.3 cut 6, for the High grid's share (P7)
+  medium: { lod1: 350, hide: 1000 },   // CITY.md 12.3 cut 6: hidden past 1 km, as on Low (P7)
+  high: { lod1: 500, hide: 1500 },   // CITY.md 12.3 cut 6 on High: hidden past 1.5 km, for the High grid's share (P7)
   ultra: { lod1: 700, hide: 2500 },
 };
 

@@ -698,10 +698,15 @@ describe('P4 look core and sacred sites', async () => {
       },
       set(t, k, v) { t[k] = v; return true; },
     }) as unknown as import('../../src/cities/everest/art/atlas').Paint2D;
-    const t0 = performance.now();
-    atlas.paintAtlasA(mock(), mock(), mock());
-    atlas.paintAtlasF(mock());
-    expect(performance.now() - t0).toBeLessThan(30);
+    // CITY.md asks for under 30 ms: best of three, with the lead's 2x headroom for a loaded machine
+    let best = Infinity;
+    for (let k = 0; k < 3; k++) {
+      const t0 = performance.now();
+      atlas.paintAtlasA(mock(), mock(), mock());
+      atlas.paintAtlasF(mock());
+      best = Math.min(best, performance.now() - t0);
+    }
+    expect(best).toBeLessThan(60);
     // cells sit inside their gutters; the plain cell is the default for vertex-coloured parts
     const c = atlas.atlasCell(0, 0);
     expect(c.u0).toBeCloseTo(2 / 512);
@@ -769,7 +774,7 @@ describe('P4 look core and sacred sites', async () => {
     const low = registered(tracks.find((t) => !t.closed)!, 'low');
     expect(low.kept.length).toBeLessThan(w.kept.length);
     expect(core.LOD_DIST).toEqual({
-      low: { lod1: 250, hide: 1000 }, medium: { lod1: 350, hide: 1500 },
+      low: { lod1: 250, hide: 1000 }, medium: { lod1: 350, hide: 1000 },
       high: { lod1: 500, hide: 1500 }, ultra: { lod1: 700, hide: 2500 },
     });
   });
@@ -1046,13 +1051,13 @@ describe('P6 nature and water', () => {
     // 3.3's table predates the "nothing below y 62" rule: lift it to compare kind by kind
     const lifted: SceneryKit['pick'] = (b, x, z, h, sl, r, rd) => pickKind(b, x, z, Math.max(h, SCATTER_MIN_Y), sl, r, rd);
     // and it predates P7's budget cuts (CITY.md 12.3): compare without them
-    CUTS.pasture = CUTS.farSnow = false;
+    for (const k of Object.keys(CUTS) as (keyof typeof CUTS)[]) CUTS[k] = false;
     let w: ReturnType<typeof count>, c: ReturnType<typeof count>;
     try {
       w = count(placeWith(wTrack, lifted).items);
       c = count(placeWith(cTrack, lifted).items);
     } finally {
-      CUTS.pasture = CUTS.farSnow = true;
+      for (const k of Object.keys(CUTS) as (keyof typeof CUTS)[]) CUTS[k] = true;
     }
     const table: Record<string, [number, number]> = {
       juniper: [342, 0], rhodo: [103, 0], tussock: [1230, 0], boulder: [1806, 922], serac: [462, 124], snowrock: [412, 1040],

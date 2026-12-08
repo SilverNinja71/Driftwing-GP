@@ -480,3 +480,41 @@ P5a (camp: `kits/camp.ts`, `art/camp.ts`).
 - **No per-frame allocations in instanced LOD swaps** (`art/core.ts`): instance colours are worked out once, and matrices are copied by hand instead of through `subarray`. `inTunnelFootprint` loops by index (no iterator objects).
 - **Kept as CITY.md §13 allows:** the helipad's generic H (Tier 2, not built) and the chortens' stylised painted eyes (no nose numeral, no third eye). Flagged to the lead for a ruling.
 - **`art/flags.ts` repeats the gantry's `BEAM_H` and reach** because `src/world/gantry.ts` doesn't export them; exporting them would be an engine change for a 2-number gain.
+
+## P7, M3 (after the M2 report)
+
+- **Yak Bends Drift and Starlight against Japan's dusk and night.** A per-object tally of both frames (visible
+  draws in the camera's frustum) put the excess in the scatter: 45 of Yak's 73 share draws and 51 of Starlight's 74
+  are scatter cells (one draw per kind per 160 m cell; 400 m in the far band), and the rest are one or two draws each
+  (zones, camp kits, flags, props, the tarn, and P3's mist, snow, spindrift, snow snakes and points). Cuts, after
+  12.3's first two (already in):
+  - 12.3 cut 6: zones' LOD1 hidden past 1 km on Medium, as on Low (`LOD_DIST.medium.hide`, `art/core.ts`);
+  - `scenery.ts`, one kind fewer in a cell wherever two shared it: the moraine grows stones only (no tussock); the
+    glacier and the ice cap grow seracs only (the snowrock's weight goes to the serac); boulders turn to snowrocks
+    at one snow line, y 295, not across 260-330 (the small kinds still fade across the band); and the far band's ice
+    blocks join its stones as snowrocks, so every far cell draws one kind. These are kind rules, so they hold on
+    every preset (the scatter's `pick` doesn't know the preset); `CUTS` switches each off for P6's count test.
+  - Result on Medium (`dist`; `dist-bare` unchanged): Yak 167 -> **152** draws / 375 k (share 58 / 100 k) against
+    Japan's dusk 140 / 633 k (+8.6 % draws); Starlight 166 -> **153** / 471 k (share 61 / 86 k) against Japan's night
+    142 / 409 k (+7.7 % draws, +15 % triangles). Still over 5 % (and Starlight over 10 % in triangles).
+  - What's left is in P3's files, which P7 doesn't touch: 12.3 cuts 4 (mist banks off on Medium, -1), 5 (birds off on
+    Medium, `points.ts`, -1), 8 (the plume as one ribbon, triangles) and 9 (the Low massif on Medium, -2.5 k
+    triangles); Yak's view also draws `everest-snow`, `everest-spindrift` and `everest-snow-snakes` (3 draws).
+    Starlight's extra triangles are mostly the near scatter's detailed meshes and the terrain (its bare frame is
+    384 k, Japan's whole night frame 409 k). The lead's engine-budget base will re-measure Japan's two frames.
+- **Drive to racing**, measured as the playtest's check ("one click on Drive reaches racing": `quality=low`,
+  `maxdt=1`, the 3 s countdown included), Japan and Everest alternating in one run holding both browser slots, best
+  of 3: Japan's Golden Gates **11.9 s**, Base Camp Dawn **12.8 s** (1.07x), Windhorse Ascent **12.9 s** (1.09x); all
+  under 15 s. The load part alone (click to `mode === 'race'`): 10.7 / 10.6 / 11.2 s. Shader programs once racing
+  (`renderer.info.programs.length`): Japan 39, Base Camp 51, Windhorse 47. Under 1.1x Japan, so no shader variants
+  were cut. (The earlier 45-55 s were Medium with `maxdt` unset: the countdown ran at the frame rate.)
+- **A chase-camera Sky Gate shot** (`shots/sky-gate-glide-chase.jpg`): `measure.mjs` can't fill the wing meter, so a
+  scratch script placed the car at s 3500 with the meter full and the autopilot on gates, and shot it mid-glide
+  (sample 2002, 120 km/h, wings out over the ledge with the summit ahead). The fixed-camera `sky-gate-glide.jpg` stays.
+- **Tests:** every Everest test is under 2.5 s alone (slowest: P6's cave/deck/tents scatter test 2.3 s, P6's E16
+  inertness 2.1 s, P6's 3.3 counts 1.4 s, P6's view budget 1.0 s). The only timing assert (P4's atlas painting,
+  CITY.md's 30 ms) is now best of three against 60 ms. No Everest test assumes a position in `CITIES`.
+- **Radio (13):** all ten lines read again. None mentions the gompa, monks, prayer, mani or anything sacred, or
+  jokes about any place; the drift line names no site ("Drift zone. The snow forgives a wide line..."). Every
+  group ends in an Everest scope (an event, a route, or `_everest`), every id starts `tess_ev_` or `nyx_ev_`, and
+  the speakers are voiced (P1's test pins this).
