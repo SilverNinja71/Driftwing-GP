@@ -11,6 +11,13 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **The Kagami Cup**, five events over one long day: Golden Gates at golden hour, Mirror at Dawn as the mist lifts off the lake, Plum Rain (rain on the shrine hill that clears to show the mountain at the lake), Diamond Takane (finish two laps before the sun sets straight into the volcano's crater) and Thousand Lanterns, three laps from dusk into a lantern-lit night with a shower on lap two.
 - The title screen opens on Mount Takane, and the event cards show the gates under the volcano and the volcano mirrored in the lake.
 
+### Lake Kagami, polished
+- **The Koi Garden is a stroll garden**: raked gravel and granite set in groups at the water, open moss with clipped shrubs, pines and blossom trees leaning over the pond, and a ring of trees up the slopes.
+- **The red bridge shows its arch.** The pond now runs along the shrine's line, so as you fly over the garden the drum bridge stands side-on across your path, with Mount Takane straight behind it.
+- **Mount Takane stands out crisp** from across the lake and from the road: a bright snowcap and a dark slope against the sky, turning pink as the sun gets low.
+- The gates are a warmer vermilion, and the maples a deep orange-red that keeps its shape in the low sun.
+- Diamond Takane's card shows the sun coming down onto the crater.
+
 ### The Solmara Coast is retired
 - The coast's five routes (Corniche Alta, Porto Lume, Gull Point, Greywater Pines and Halvard Pass) and its 18 events have left the game.
 - **Your money, cars, upgrades and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
