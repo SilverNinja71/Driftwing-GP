@@ -76,7 +76,8 @@ export function paintGround(x: number, z: number, h: number, ny: number, _roadDi
   const n = paintNoise.noise(x * 0.012, z * 0.012); // ~80 m patches, -1..1
   // under the sea: silt
   if (h < 0) {
-    set(out, L.silt); mixInto(out, L.silt2, smoothstep(-0.3, 0.3, n));
+    // patchy near the shore; one even colour in deep water, so the terrain's coarse levels apply there
+    set(out, L.silt); mixInto(out, L.silt2, h < -6 ? 0.5 : smoothstep(-0.3, 0.3, n) * smoothstep(-6, -3, h) + 0.5 * (1 - smoothstep(-6, -3, h)));
     out.veg = 0; out.rock = 0; out.tone = 1;
     return;
   }

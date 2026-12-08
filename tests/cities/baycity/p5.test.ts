@@ -94,7 +94,7 @@ describe('P5 nature and ground', () => {
       ['wetSand', -2700, -528, 'beach'], ['foam', -2688, -531, 'beach'], ['mulch', 237, -189, 'park'], ['gravelPath', -2640, -381, 'park'],
       ['streetAsphalt', -1899, -84, 'city'], ['sidewalk', -1899, -72, 'city'], ['backyard', -1899, -150, 'city'],
       ['seawallGranite', -948, -660, 'waterfront'], ['guano', 186, -1491, 'island'], ['reservoirBrick', -240, -81, 'park'],
-      ['silt', -2700, -1233, 'water'], ['bedBlue', 243, -141, 'park'], ['bedPink', 240, -138, 'park'],
+      ['silt', -1357, -748, 'water'], ['bedBlue', 243, -141, 'park'], ['bedPink', 240, -138, 'park'],
     ];
     for (const [name, x, z, biome] of points) {
       expect(bayBiome(x, z), name).toBe(biome);

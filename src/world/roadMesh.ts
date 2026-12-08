@@ -1,6 +1,8 @@
 // Road surface, shoulders, barriers, wing gates, checkpoint flags and start/finish markers.
 
 import * as THREE from 'three';
+import { buildShadowProxies } from './shadowProxy';
+import { viewCull } from './viewCull';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Track, BarrierKind, Theme } from './track';
 import { worldUniforms } from './terrainMesh';
@@ -19,6 +21,8 @@ export interface RoadBuild {
   materials: THREE.Material[];
   /** Set the start lights from the race clock (negative during the countdown). */
   startLights(t: number): void;
+  /** Per frame, before drawing: leave out the stretches of road and barrier off screen. */
+  update?(camera: THREE.Camera): void;
   dispose(): void;
 }
 
@@ -253,6 +257,9 @@ export function buildRoad(track: Track): RoadBuild {
   roadMesh.name = 'road-surface';
   group.add(roadMesh);
 
+  /** casters that run the length of the route: they cast through short shadow-only copies */
+  const longCasters: THREE.Mesh[] = [];
+
   // ---- bridges: deck underside and pillars ----
   const pillar = new THREE.BoxGeometry(1.6, 1, 1.6);
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 0.9 });
@@ -280,6 +287,7 @@ export function buildRoad(track: Track): RoadBuild {
     im.castShadow = true;
     im.receiveShadow = true;
     group.add(im);
+    longCasters.push(im);
   }
 
   // ---- barriers ----
@@ -364,6 +372,7 @@ export function buildRoad(track: Track): RoadBuild {
     mesh.receiveShadow = true;
     mesh.name = 'barrier-' + kind;
     group.add(mesh);
+    longCasters.push(mesh);
   }
   if (posts.length) {
     const postMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.45, metalness: 0.7 });
@@ -372,7 +381,15 @@ export function buildRoad(track: Track): RoadBuild {
     posts.forEach((m, k) => im.setMatrixAt(k, m));
     im.castShadow = true;
     group.add(im);
+    longCasters.push(im);
   }
+  {
+    const copies = buildShadowProxies(longCasters);
+    materials.push(copies.material);
+    for (const m of copies.meshes) group.add(m);
+  }
+  // the road and the barriers (none casts now) draw only the stretches in view
+  const cull = viewCull([roadMesh, ...group.children.filter((o): o is THREE.Mesh => o.name.startsWith('barrier-'))]);
   const snow = snowPoles(track);
   if (snow.length) {
     // four bands up the pole, red at the top: a 1×4 texture along its height (v = 0 at the foot)
@@ -646,6 +663,9 @@ export function buildRoad(track: Track): RoadBuild {
 
   return {
     group, gateBarriers, gateUniforms, checkpointMarkers, materials,
+    update(camera: THREE.Camera) {
+      cull.update(camera);
+    },
     startLights(t: number) {
       if (lamps) setStartLights(lamps, t);
     },
