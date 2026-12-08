@@ -99,6 +99,9 @@ async function openPage(query) {
     return route.abort();
   });
   const page = await context.newPage();
+  // a software renderer next to other browsers can take many seconds a frame, and a click waits
+  // for the page to take it
+  page.setDefaultTimeout(5 * 60 * 1000);
   page.on('console', (m) => {
     const t = m.text();
     if (m.type() !== 'error') return;
@@ -108,7 +111,7 @@ async function openPage(query) {
   page.on('response', (r) => { if (r.status() >= 400) report.errors.push(`[missing ${query}] ${r.status()} ${r.url().replace(origin, '')}`); });
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
-  await page.goto(`${origin}/?test&quality=medium&maxdt=1&autopilot=1&demobudget=20&${query}`);
+  await page.goto(`${origin}/?test&quality=medium&maxdt=1&autopilot=1&demobudget=60&${query}`);
   await ready(page);
   return { page, context };
 }
@@ -238,7 +241,7 @@ try {
 
   await demoBtn.click();
   const t0 = Date.now();
-  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 180000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 600000, polling: 250 });
   const prepS = (Date.now() - t0) / 1000;
   await waitFrames(page, 3);
   const playing = await page.evaluate(() => {
@@ -253,7 +256,7 @@ try {
   const skipped = await page.evaluate(() => ({ mode: window.__dw.mode, name: window.__dw.race.player.name, results: !document.querySelector('.overlay.results').classList.contains('hidden') }));
   check('Escape skips the perfect run back to your results', skipped.mode === 'results' && skipped.results && skipped.name !== 'Perfect run', skipped);
   await demoBtn.click();
-  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 180000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 600000, polling: 250 });
   await page.evaluate(() => { const g = window.__dw; g.replaySeek(g.race.tape.end - 0.5); });
   await page.waitForFunction(resultsUp, null, { timeout: 60000, polling: 250 }).catch(() => {});
   const ended = await page.evaluate(() => ({ mode: window.__dw.mode, name: window.__dw.race.player.name }));

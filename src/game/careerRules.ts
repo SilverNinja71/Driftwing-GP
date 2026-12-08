@@ -225,7 +225,7 @@ export function verdict(o: Outcome): Verdict {
   switch (o.type) {
     case 'sprint':
     case 'circuit':
-      return { won, title: `P${o.position}`, need: o.career ? `Only a win opens the next event${o.stuck ? ` · ${RELAX_HINT}` : ''}` : '' };
+      return { won, title: `P${o.position}`, need: o.career ? `Only a win opens the next event${o.stuck ? `\n${RELAX_HINT}` : ''}` : '' };
     case 'sunset':
       return o.sunsetHit
         ? { won, title: 'The sun has set', need: `${fmtPoints(o.toGo)} m short of the line at sunset` }
