@@ -19,7 +19,10 @@ export const RIVAL_CATCHUP = 250;
 export const BAND_BASE = [0.86, 0.89, 0.92];
 export const BAND_WIDTH = [0.1, 0.08, 0.07];
 /** the gap (m) at which the band is at full stretch */
-const BAND_GAP = 300;
+const BAND_GAP = 150;
+/** a rival ahead of the player stretches the band this many times as far: it waits for a slow
+ *  player more than it chases a fast one, so the leaders stay in sight of a beginner */
+const BAND_WAIT = 2;
 export const DIFFICULTY = { easy: 0.97, normal: 1, hard: 1.02 } as const;
 
 /** Career race 4 on: the rivals' effective pace (after skill), rising by race to a ceiling. */
@@ -165,7 +168,8 @@ function bandAndGuard(race: Race, r: Racer, k: number, diff: number) {
   const ai = r.ai!, tune = r.tune, p = race.player;
   const g = guardFor(race);
   const ahead = r.progress - p.progress; // + = the rival is ahead of the player
-  let pace = BAND_BASE[k] * diff * (1 + clamp(-ahead / BAND_GAP, -1, 1) * BAND_WIDTH[k]);
+  const stretch = clamp(-ahead / BAND_GAP, -1, 1);
+  let pace = BAND_BASE[k] * diff * (1 + stretch * BAND_WIDTH[k] * (stretch < 0 ? BAND_WAIT : 1));
   if (isGuarded(race, r)) {
     const total = race.totalLength, toLine = total - r.progress;
     if (toLine < Math.max(GUARD_FROM, 0.5 * total)) {

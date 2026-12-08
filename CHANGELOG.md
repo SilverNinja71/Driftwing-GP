@@ -11,7 +11,7 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 ### Career, cars and modes
 
 - **Only a win moves the career on.** Finish first (or beat the sun, or take Gold in a time attack) to open the next event; anything else and you race it again. The career page says which win opens each locked event, and the title screen counts your wins.
-- **The first three career races always end on the podium.** Their rivals race close to you, easing off when they're well ahead and pushing on when they fall behind, and near the line the ones that would knock you off the podium hold back. You still have to win to move on.
+- **The first three career races always end on the podium.** Their rivals race close to you: any that pull ahead ease off soon and wait for you, so even a slow first try keeps the leaders in sight, and any that fall behind push on. Near the line the ones that would knock you off the podium hold back. You still have to win to move on.
 - **From the fourth race the rivals stop holding back** and get faster race by race, but never so fast that a clean, quick drive can't win. Every race has five of them, in cars of your class.
 - **Rivals race you fairly.** A faster rival coming up behind pulls out where there's room and goes round, keeps to its side until it's past, and drops back rather than squeeze you.
 - **Stuck? Watch a perfect run.** After three losses on one event (a restart or a quit after 30 seconds of racing counts as one), the results offer a perfect run: your own car, driven at its best against the same rivals, played in the replay player. It takes a few seconds to prepare, Esc skips it, and nothing is saved.

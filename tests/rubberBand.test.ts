@@ -78,6 +78,17 @@ describe('career races 1–3: a podium for every player', () => {
     }, SLOW);
   });
 
+  it('the leaders wait: a player at 80 % of the pilot\'s pace finishes within 6 s of the winner', () => {
+    // the band reaches full stretch 150 m from the player, and a rival ahead stretches it twice as far
+    races.forEach((def, k) => {
+      for (const seed of [11, 18]) {
+        const r = careerRun(def, P.pilot, { careerIndex: k, seed, slow: 0.8, gates: true });
+        const winner = Math.min(...Object.values(r.times).filter((ms) => ms > 0));
+        expect((r.times.player - winner) / 1000, `race ${k + 1}, seed ${seed}`).toBeLessThan(6);
+      }
+    });
+  }, SLOW);
+
   it('with the player away from the keyboard from 60 s, every rival still finishes within 5 minutes', () => {
     const r = careerRun(races[0], P.avg, { careerIndex: 0, seed: 11, afkAt: 60, maxS: 300, gates: true });
     for (const o of r.race.racers) if (o.ai) expect(o.finished, o.id).toBe(true);
