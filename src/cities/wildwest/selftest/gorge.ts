@@ -17,7 +17,8 @@ import { PROP_SIZE } from '../props';
 import * as gorge from '../fixed/gorge';
 import * as flats from '../fixed/flats';
 import { ARCH, ROPES, archBase, narrowsTruss } from '../fixed/gorge';
-import { besideRoad, fencePosts, FINISH_ROPE, LAMP } from '../fixed/flats';
+import { CAMP, besideRoad, campHorses, campWagons, fencePosts, finishHorses, finishWagons, FINISH_ROPE, LAMP, railAt, sectionHouse, SECTION_HOUSE } from '../fixed/flats';
+import type { Model } from '../art/model';
 import { corridorGap, sampleAt, spanCheck } from '../fixed/util';
 import { MODELS, extras, sundownArch } from '../art/gorge';
 import { flushDeferred, type DeferredZones } from '../art/defer';
@@ -57,6 +58,29 @@ function sunInArch(eye: THREE.Vector3) {
 }
 
 const ctx = { shadows: true, preset: PRESETS.medium, renderer: null };
+
+/** The corners of a piece's footprint (half sizes hx along its local +x, hz across), in the world. */
+function corners(p: { x: number; z: number; rot: number }, hx: number, hz: number): [number, number][] {
+  const ux = Math.cos(p.rot), uz = -Math.sin(p.rot), vx = Math.sin(p.rot), vz = Math.cos(p.rot);
+  return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [p.x + ux * a * hx + vx * b * hz, p.z + uz * a * hx + vz * b * hz]);
+}
+
+/** The lowest vertex of a model inside a piece's footprint (half sizes in its own frame). */
+function lowestIn(m: Model, q: { x: number; z: number; rot: number }, hx: number, hz: number) {
+  const ux = Math.cos(q.rot), uz = -Math.sin(q.rot), vx = Math.sin(q.rot), vz = Math.cos(q.rot);
+  let low = Infinity;
+  for (const p of m.parts) {
+    const a = p.geo.getAttribute('position');
+    for (let i = 0; i < a.count; i++) {
+      const dx = a.getX(i) - q.x, dz = a.getZ(i) - q.z;
+      if (Math.abs(dx * ux + dz * uz) < hx && Math.abs(dx * vx + dz * vz) < hz) low = Math.min(low, a.getY(i));
+    }
+  }
+  return low;
+}
+
+/** The finish crowd's box (CITY.md §12.4, fixed/gameplay.ts): (-3236, -530), 14 × 5. */
+const CROWD = { x: -3236, z: -530, hx: 7, hz: 2.5 };
 
 export const TESTS: [string, () => void][] = [
   ['the Narrows truss: 15 panel arches pass the arch rule behind the wood zone', () => {
@@ -159,7 +183,7 @@ export const TESTS: [string, () => void][] = [
   }],
   ['the finish: five lamps on the left, their lights at the glass', () => {
     const t = sprint();
-    const lamps = flats.lamps(t), lights = flats.lights(t);
+    const lamps = flats.lamps(t), lights = flats.lights(t).filter((l) => l.kind === 'post');
     expect(lamps.length).toBe(5);
     expect(lights.length).toBe(5);
     for (const [k, l] of lamps.entries()) {
@@ -229,5 +253,93 @@ export const TESTS: [string, () => void][] = [
     expect(bench.levels.map((l) => l.distance)).toEqual([0, 350, 900]);
     expect(bench.triangles()[2]).toBe(288);
     ex[0].dispose();
+  }],
+  ['Tier 1b, the finish: wagons under the lamps, horses behind them, clear of the road and the crowd', () => {
+    const t = sprint();
+    const wagons = finishWagons(t), horses = finishHorses(t), lamps = flats.lamps(t);
+    expect(wagons.length).toBe(5);
+    expect(horses.length).toBe(6);
+    expect(wagons.filter((w) => w.covered).length).toBe(3);
+    const pieces: [{ x: number; z: number; rot: number }, number, number][] = [
+      ...wagons.map((w) => [w, 2.0, 0.95] as [typeof w, number, number]), // bed and wheels (the tongue lies away from the road)
+      ...horses.map((h) => [h, 1.45, 0.4] as [typeof h, number, number]),
+    ];
+    for (const [p, hx, hz] of pieces) for (const [x, z] of corners(p, hx, hz)) {
+      expect(corridorGap(t, x, z, 0), `${x}, ${z}`).toBeGreaterThanOrEqual(4.0);
+      const inCrowd = Math.abs(x - CROWD.x) < CROWD.hx + 0.5 && Math.abs(z - CROWD.z) < CROWD.hz + 0.5;
+      expect(inCrowd, `${x}, ${z} in the crowd's box`).toBe(false);
+    }
+    // each lamp's pole stands just off its wagon's road-side front corner
+    lamps.forEach((l, k) => {
+      const w = wagons[k];
+      const ux = Math.cos(w.rot), uz = -Math.sin(w.rot), vx = Math.sin(w.rot), vz = Math.cos(w.rot);
+      const along = (l.x - w.x) * ux + (l.z - w.z) * uz, across = (l.x - w.x) * vx + (l.z - w.z) * vz;
+      expect(along).toBeGreaterThan(1.85);
+      expect(along).toBeLessThan(2.6);
+      expect(across).toBeGreaterThan(0.6); // toward the road
+      expect(across).toBeLessThan(0.9);
+    });
+    // they stand on the ground (the playa's glow sheet lies over it): wheels and hooves within 10 cm
+    const m = MODELS.finish(t, 0);
+    for (const p of [...wagons, ...horses]) {
+      const low = lowestIn(m, p, 1.8, 0.9);
+      expect(low - t.terrainHeight(p.x, p.z), `${p.x}, ${p.z}`).toBeGreaterThan(-0.12);
+      expect(low - t.terrainHeight(p.x, p.z), `${p.x}, ${p.z}`).toBeLessThan(0.05);
+    }
+  }],
+  ['Tier 1b, the section house: beside the line on flat ground, off the rail bed', () => {
+    const t = sprint();
+    const { house, wood, rail } = sectionHouse();
+    const [hx, hz] = SECTION_HOUSE.half;
+    const hs = corners(house, hx, hz).map(([x, z]) => t.terrainHeight(x, z));
+    expect(Math.max(...hs) - Math.min(...hs)).toBeLessThan(0.3);
+    // its near wall clears the train (half width about 1.5 m) by far
+    expect(Math.hypot(house.x - rail.x, house.z - rail.z) - hz).toBeGreaterThan(8);
+    expect(railAt(wood.x).z).toBeLessThan(wood.z);
+    // and it keeps clear of the water stop's tank (r 4.3)
+    const w = flats.waterStop();
+    expect(Math.hypot(house.x - w.x, house.z - w.z)).toBeGreaterThan(hx + 4.3 + 4);
+    expect(Math.hypot(wood.x - w.x, wood.z - w.z)).toBeGreaterThan(1.3 + 4.3 + 1);
+  }],
+  ['Tier 1b, the wagon camp: eight covered wagons in a ring 16 m across, the campfire a light, off on Low', () => {
+    const t = sprint();
+    const wagons = campWagons(), horses = campHorses();
+    expect(wagons.length).toBe(8);
+    expect(wagons.every((w) => w.covered)).toBe(true);
+    for (const w of wagons) {
+      expect(Math.hypot(w.x - CAMP.x, w.z - CAMP.z)).toBeCloseTo(8, 1);
+      // nose to tail: the wagon's axis is square to the radius
+      const ux = Math.cos(w.rot), uz = -Math.sin(w.rot);
+      expect(Math.abs(((w.x - CAMP.x) * ux + (w.z - CAMP.z) * uz) / 8)).toBeLessThan(0.15);
+    }
+    for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) {
+      expect(Math.hypot(wagons[a].x - wagons[b].x, wagons[a].z - wagons[b].z)).toBeGreaterThan(5);
+    }
+    expect(horses.length).toBe(6);
+    // everything inside the camp's spot (40 × 25), far off the corridor
+    for (const p of [...wagons, ...horses]) {
+      expect(Math.abs(p.x - CAMP.x)).toBeLessThan(40);
+      expect(Math.abs(p.z - CAMP.z)).toBeLessThan(25);
+      expect(corridorGap(t, p.x, p.z, 3)).toBeGreaterThan(100);
+    }
+    const fire = flats.lights(t).filter((l) => l.kind === 'campfire');
+    expect(fire.length).toBe(1);
+    expect(fire[0]).toMatchObject({ x: CAMP.x, z: CAMP.z });
+    expect(fire[0].y - t.terrainHeight(CAMP.x, CAMP.z)).toBeCloseTo(CAMP.fire, 3);
+    // on the ground (under the playa's glow sheet): wheels and hooves within 10 cm of it
+    const m = MODELS.flats(t, 0);
+    for (const p of [...wagons, ...horses]) {
+      const low = lowestIn(m, p, 1.8, 0.9);
+      expect(low - t.terrainHeight(p.x, p.z)).toBeGreaterThan(-0.12);
+      expect(low - t.terrainHeight(p.x, p.z)).toBeLessThan(0.05);
+    }
+    // Low builds no camp: the Flats zone is the fence alone
+    const fence = MODELS.flats(t, 0, false).triangles();
+    expect(m.triangles() - fence).toBeGreaterThan(2000);
+    const low = extras(t, { ...ctx, preset: PRESETS.low });
+    flushDeferred();
+    const flatsZone = (low[0] as DeferredZones).zones.find((z) => z.object.name === 'wildwest-zone-flats')!;
+    expect(flatsZone.triangles()[0]).toBe(fence);
+    low[0].dispose();
   }],
 ];

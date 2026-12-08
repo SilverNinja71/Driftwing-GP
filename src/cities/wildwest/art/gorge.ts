@@ -4,9 +4,12 @@
 //   beams with plank outriggers and dry-stone abutments, and the east rim's rope line;
 // - West bench: Sundown Arch (3,456 / 1,008 / 288 triangles) with its talus, and the west rim's rope line;
 // - Grade: red sandstone boulders;
-// - Flats: the Lake Road's two-wire ranch fence (the wagon camp is Tier 1b);
-// - Finish: the water stop's tank, five lamps on plain poles, the finish box's rope lines, and the
-//   closure's hay bales and old freight wagon (the section house, wagons and horses are Tier 1b).
+// - Flats: the Lake Road's two-wire ranch fence, and (Tier 1b, not on Low) the wagon camp: eight
+//   covered wagons in a ring round a campfire (its embers and its firelight on the ground glow at
+//   night), a cooking tripod, log seats, crates and barrels, six horses on a picket line;
+// - Finish: the water stop's tank and (Tier 1b) its section house and cordwood, five lamps on poles
+//   lashed to five parked wagons (covered and open) with six horses behind them, the finish box's
+//   rope lines, and the closure's hay bales and old freight wagon.
 // Positions come from fixed/gorge.ts and fixed/flats.ts, which declare the same things to check-world.
 // The rock is red: the arch reads as the red strata (deep red legs, a thin cream contact band,
 // vermilion span, salmon caprock, varnish streaks), and so do the Grade's boulders.
@@ -15,14 +18,19 @@ import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Model } from './model';
 import type { CellId } from './atlas';
-import { box, beam, cyl, rod, lathe, sag, discWheel, fbm3, V, mat4 } from './geo';
-import { NEAR } from './zone';
+import { box, beam, cyl, rod, lathe, sag, discWheel, gable, roofSheets, fbm3, hash3, V, mat4 } from './geo';
+import type { PartOptions } from './model';
 import { deferZones } from './defer';
 import { ARCH, ROPES, TRUSS, SPRINT, archBase, narrowsTruss } from '../fixed/gorge';
-import { FINISH_ROPE, LAMP, besideRoad, closureDress, fencePosts, gradeRocks, lamps, waterStop } from '../fixed/flats';
+import {
+  CAMP, FINISH_ROPE, LAMP, SECTION_HOUSE, besideRoad, campHorses, campWagons, closureDress, fencePosts,
+  finishHorses, finishWagons, gradeRocks, lamps, sectionHouse, waterStop, type Horse, type Wagon,
+} from '../fixed/flats';
+import { NEAR, presetIndex } from './zone';
 import { LAMP_GLASS } from '../lights';
 
 const ground = (track: Track, x: number, z: number) => track.terrainHeight(x, z);
+const hash = (k: number) => hash3(k, 0.5, 7.3);
 
 // ---------------------------------------------------------------- Sundown Arch
 
@@ -114,7 +122,7 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
 // ---------------------------------------------------------------- rope lines
 
 /** Posts 1.1 m tall every 3 m along a polyline, a sagging rope (R21) between them (LANDMARKS 6.2). */
-function ropeLine(m: Model, track: Track, pts: [number, number][], lod: number) {
+function ropeLine(m: Model, track: Track, pts: [number, number][], lod: number, farPosts = true) {
   const posts: THREE.Vector3[] = [];
   for (let k = 0; k + 1 < pts.length; k++) {
     const [ax, az] = pts[k], [bx, bz] = pts[k + 1];
@@ -124,6 +132,7 @@ function ropeLine(m: Model, track: Track, pts: [number, number][], lod: number) 
       posts.push(V(x, ground(track, x, z), z));
     }
   }
+  if (lod > 0 && !farPosts) return;
   for (const p of posts) m.add(box(0.1, 1.2, 0.1, p.x, p.y + 0.5, p.z, 0, true), 'R1', { tile: [0.5, 1] });
   if (lod > 0) return;
   for (let k = 0; k + 1 < posts.length; k++) {
@@ -238,10 +247,198 @@ function gradeModel(track: Track, lod: number) {
   return m;
 }
 
+// ---------------------------------------------------------------- Tier 1b: wagons, horses, the camp
+
+const T_BOARD: PartOptions = { tile: [2, 1] };
+const ONE: PartOptions = { repeat: [1, 1] };
+
+/** Every uv at the cell's middle: a glass cell (F40) then glows evenly, with no frame. */
+function midUv(g: THREE.BufferGeometry) {
+  const uv = g.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5, 0.5);
+  return g;
+}
+
+/** The same surface seen from the other side (the bonnet's inside). */
+function flipped(g: THREE.BufferGeometry) {
+  const f = g.clone();
+  const idx = f.index!;
+  for (let i = 0; i < idx.count; i += 3) { const a = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, a); }
+  const n = f.getAttribute('normal');
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i));
+  return f;
+}
+
+/** A wagon (LANDMARKS 7, lm/kit.ts wagon()) in its local frame, body along +x (the front), placed by
+ *  `place`: a 3.6 × 1.3 m bed, four wheels (0.55 m front, 0.75 m rear), and either a canvas bonnet over a
+ *  half cylinder that flares 12 % toward the ends, or (a buckboard) a seat and a load. The tongue lies
+ *  on the ground, swung `tongue` m to the side. About 190 / 45 triangles. */
+function wagonParts(m: Model, place: THREE.Matrix4, lod: number, covered: boolean, tongue: number, seed: number) {
+  const add = (g: THREE.BufferGeometry, cell: CellId, o: PartOptions = {}) => m.add(g.applyMatrix4(place), cell, o);
+  add(box(3.6, 0.55, 1.3, 0, 1.2, 0, 0, true), 'R3', T_BOARD);
+  if (covered) {
+    const seg = lod === 0 ? 8 : 4;
+    const bonnet = new THREE.CylinderGeometry(0.95, 0.95, 3.9, seg, 1, true, -Math.PI / 2, Math.PI);
+    bonnet.rotateX(-Math.PI / 2).rotateY(Math.PI / 2); // the half shell arches up over the bed
+    const p = bonnet.getAttribute('position');
+    for (let q = 0; q < p.count; q++) {
+      const k = 1 + 0.12 * Math.pow(Math.abs(p.getX(q)) / 1.95, 3);
+      p.setY(q, p.getY(q) * k); p.setZ(q, p.getZ(q) * k);
+    }
+    bonnet.computeVertexNormals();
+    bonnet.translate(0, 1.6, 0);
+    if (lod === 0) add(flipped(bonnet).scale(0.985, 0.985, 0.985), 'F35', ONE);
+    add(bonnet, 'F35', ONE);
+  } else {
+    add(box(0.45, 0.1, 1.2, 1.25, 1.78, 0), 'R1', T_BOARD); // the seat
+    add(box(0.75, 0.6, 0.75, -0.9, 1.77, 0.15 * (seed % 2 ? 1 : -1), 0.3 * seed), 'R3', ONE); // a crate
+    if (lod === 0) {
+      add(box(0.08, 0.5, 1.2, 1.05, 2.0, 0), 'R1', T_BOARD); // the seat's back
+      add(lathe([[0.27, 0], [0.32, 0.45], [0.27, 0.9]], 8).translate(0.1, 1.47, -0.3), 'R3', { repeat: [2, 1] }); // a barrel
+    }
+  }
+  for (const [x, r] of [[-1.2, 0.75], [1.2, 0.55]] as const) for (const s of [-1, 1]) {
+    if (lod === 0) add(discWheel(r, 0.08, 8).translate(x, r, s * 0.82), 'R1', ONE);
+    else {
+      const g = new THREE.CircleGeometry(r, 6);
+      if (s < 0) g.rotateY(Math.PI);
+      add(g.translate(x, r, s * 0.86), 'R1', ONE);
+    }
+  }
+  if (lod === 0) add(beam(V(1.8, 0.75, 0), V(4.2, 0.1, tongue), 0.09), 'R1', T_BOARD);
+}
+
+const COATS: CellId[] = ['R24', 'R25', 'R26', 'R27'];
+
+/** A standing horse (lm/kit.ts horse()), body along +x, 2.4 m long, withers 1.55 m; LOD1 a few boxes. */
+function horseParts(m: Model, place: THREE.Matrix4, lod: number, coat: number) {
+  const c = COATS[coat % 4];
+  const add = (g: THREE.BufferGeometry, cell: CellId) => m.add(g.applyMatrix4(place), cell, ONE);
+  if (lod > 0) {
+    add(box(1.6, 0.7, 0.6, 0, 1.25, 0, 0, true), c);
+    add(beam(V(0.7, 1.35, 0), V(1.25, 1.95, 0), 0.3, 0.24), c);
+    add(box(0.12, 1.0, 0.5, 0.6, 0.5, 0, 0, true), c);
+    add(box(0.12, 1.0, 0.5, -0.6, 0.5, 0, 0, true), c);
+    return;
+  }
+  add(new THREE.CapsuleGeometry(0.36, 1.15, 2, 6).rotateZ(Math.PI / 2).translate(0, 1.22, 0), c);
+  add(beam(V(0.7, 1.35, 0), V(1.08, 1.98, 0), 0.32, 0.26), c);
+  add(beam(V(1.02, 2.0, 0), V(1.42, 1.62, 0), 0.24, 0.2), c);
+  for (const [x, s] of [[0.62, -1], [0.62, 1], [-0.62, -1], [-0.62, 1]] as const) add(beam(V(x, 1.02, s * 0.17), V(x + 0.02, 0, s * 0.16), 0.12), c);
+  add(beam(V(-0.86, 1.32, 0), V(-1.02, 0.6, 0), 0.1, 0.06), 'R26');
+}
+
+const placeOn = (track: Track, p: { x: number; z: number; rot: number }) => mat4(p.x, ground(track, p.x, p.z) - 0.04, p.z, p.rot);
+
+function wagonsAndHorses(m: Model, track: Track, wagons: Wagon[], horses: Horse[], lod: number, tongue: number) {
+  wagons.forEach((w, k) => wagonParts(m, placeOn(track, w), lod, w.covered, tongue * (k % 2 ? 0.8 : 1.2), k));
+  for (const h of horses) horseParts(m, placeOn(track, h), lod, h.coat);
+}
+
+/** The finish lamp on a wagon pole: a rough round pole lashed to the wagon's front corner, an arm toward
+ *  the road, the glass glowing at 3.9 m. */
+function wagonPoleLamp(m: Model, x: number, y: number, z: number, toRoad: number, corner: THREE.Vector3, lod: number) {
+  const dx = Math.sin(toRoad), dz = -Math.cos(toRoad);
+  m.add(rod(V(x, y - 0.2, z), V(x, y + LAMP.post, z), 0.085, lod === 0 ? 6 : 4), 'R1', { tile: [0.5, 2] });
+  m.add(beam(V(x, y + 4.05, z), V(x + dx * 0.55, y + 4.05, z + dz * 0.55), 0.08), 'R5');
+  const gx = x + dx * 0.5, gz = z + dz * 0.5;
+  m.add(box(0.26, 0.34, 0.26, gx, y + LAMP.glass - 0.05, gz, toRoad), 'F40', { glow: LAMP_GLASS });
+  if (lod > 0) return;
+  m.add(box(0.36, 0.08, 0.36, gx, y + LAMP.glass + 0.16, gz, toRoad), 'R5');
+  // two lashings from the pole to the bed's front corner
+  for (const h of [1.0, 1.4]) m.add(beam(V(x, y + h + 0.1, z), V(corner.x, corner.y + h, corner.z), 0.06), 'R21');
+}
+
+/** The section house (LANDMARKS 4.4): 6 × 4 m, ochre clapboard, a rust-tin gable roof with its ridge
+ *  along the line, the door and a window (lit at night) facing the track, a stovepipe. */
+function sectionHouseModel(m: Model, place: THREE.Matrix4, lod: number) {
+  const add = (g: THREE.BufferGeometry, cell: CellId, o: PartOptions = {}) => m.add(g.applyMatrix4(place), cell, o);
+  const [hx, hz] = SECTION_HOUSE.half;
+  const wall = 2.8, rise = 1.3;
+  add(box(hx * 2, wall, hz * 2, 0, wall / 2, 0, 0, true), 'F6', { tile: [2.4, 2.4] });
+  add(gable(hz * 2, rise, hx * 2, 0, wall, 0, Math.PI / 2), 'F6', { tile: [2.4, 2.4] });
+  for (const g of roofSheets(hz * 2, rise, hx * 2, 0.08, 0, 0, 0, 0.35)) add(g.rotateY(Math.PI / 2).translate(0, wall, 0), 'F20', { tile: [2, 2] });
+  add(box(0.9, 0.9, 0.05, -1.3, 1.6, hz + 0.03), 'F15', { glow: '#ffb060', repeat: [1, 1] });
+  if (lod > 0) return;
+  add(box(0.9, 1.95, 0.05, 1.2, 0.98, hz + 0.03), 'F16', ONE);
+  add(box(1.3, 0.22, 0.7, 1.2, 0.11, hz + 0.35), 'R1', T_BOARD);
+  add(box(0.05, 0.9, 0.9, -hx - 0.03, 1.6, 0), 'F15', { glow: '#ffb060', repeat: [1, 1] });
+  add(rod(V(-1.8, 3.2, -0.8), V(-1.8, 4.7, -0.8), 0.09, 6), 'R5');
+}
+
+/** The cordwood stack: 2.4 m of split wood along the line, between two stakes. */
+function cordwood(m: Model, place: THREE.Matrix4, lod: number) {
+  const add = (g: THREE.BufferGeometry, cell: CellId, o: PartOptions = {}) => m.add(g.applyMatrix4(place), cell, o);
+  add(box(2.4, 1.1, 1.0, 0, 0.55, 0, 0, true), 'R1', { tile: [0.6, 0.6] });
+  if (lod === 0) for (const x of [-1.3, 1.3]) add(box(0.1, 1.4, 0.1, x, 0.7, 0, 0, true), 'R2', ONE);
+}
+
+/** The wagon camp (LANDMARKS 7): the ring of wagons, the campfire with its stone ring, embers, flames,
+ *  a cooking tripod and the firelight on the ground (three rings that glow at night), log seats,
+ *  crates and barrels, and six horses on a picket line. About 3.4k / 0.9k triangles. */
+function campModel(m: Model, track: Track, lod: number) {
+  wagonsAndHorses(m, track, campWagons(), campHorses(), lod, -1.3);
+  const cx = CAMP.x, cz = CAMP.z, g0 = ground(track, cx, cz);
+  // the firelight on the ground, under the playa's glow sheet (GLOW.lift 0.05): brightest at the fire
+  const pools: [number, number, string][] = lod === 0
+    ? [[0, 1.4, '#a8461a'], [1.4, 2.8, '#6a2a0e'], [2.8, 4.4, '#3a1606'], [4.4, 6.2, '#1a0a03']]
+    : [[0, 2.2, '#8a3814'], [2.2, 4.8, '#3a1606']];
+  for (const [r0, r1, glow] of pools) {
+    const g = r0 > 0 ? new THREE.RingGeometry(r0, r1, lod === 0 ? 20 : 10, 1) : new THREE.CircleGeometry(r1, lod === 0 ? 14 : 8);
+    g.rotateX(-Math.PI / 2);
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i) + cx, z = p.getZ(i) + cz;
+      p.setXYZ(i, x, ground(track, x, z) + 0.025, z);
+    }
+    m.add(midUv(g), 'F40', { glow, repeat: [1, 1] });
+  }
+  // embers and flames
+  const flame = (r: number, h: number, turn: number, glow: string) =>
+    m.add(midUv(new THREE.ConeGeometry(r, h, lod === 0 ? 6 : 4, 1, true).rotateY(turn).translate(cx, g0 + 0.12 + h / 2, cz)), 'F40', { glow, repeat: [1, 1] });
+  flame(0.42, 0.75, 0, '#ff6a1a');
+  if (lod === 0) flame(0.26, 1.05, 0.5, '#ffb050');
+  // the stone ring and the logs
+  const stones = lod === 0 ? 10 : 6;
+  for (let k = 0; k < stones; k++) {
+    const a = (k / stones) * Math.PI * 2;
+    m.add(box(0.36, 0.24, 0.3, cx + Math.cos(a) * 0.85, g0 + 0.1, cz + Math.sin(a) * 0.85, a + 0.4 * hash(k), true), 'R16', ONE);
+  }
+  if (lod === 0) {
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + 0.3;
+      m.add(beam(V(cx + Math.cos(a) * 0.62, g0 + 0.06, cz + Math.sin(a) * 0.62), V(cx + Math.cos(a) * 0.08, g0 + 0.5, cz + Math.sin(a) * 0.08), 0.11), 'R22', ONE);
+    }
+    // the cooking tripod and its pot
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI * 2 + 0.2;
+      m.add(rod(V(cx + Math.cos(a) * 1.05, g0, cz + Math.sin(a) * 1.05), V(cx, g0 + 1.7, cz), 0.035, 4), 'R1');
+    }
+    m.add(rod(V(cx, g0 + 1.7, cz), V(cx, g0 + 1.05, cz), 0.012, 3), 'R5');
+    m.add(cyl(0.2, 0.16, 0.28, 8, cx, g0 + 0.92, cz), 'R5', ONE);
+  }
+  // log seats, crates and barrels round the fire
+  for (const [a, r] of [[0.9, 3.2], [2.6, 3.0], [4.3, 3.3]] as const) {
+    const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, t = a + Math.PI / 2;
+    m.add(beam(V(x - Math.cos(t) * 1.1, ground(track, x, z) + 0.2, z - Math.sin(t) * 1.1), V(x + Math.cos(t) * 1.1, ground(track, x, z) + 0.2, z + Math.sin(t) * 1.1), 0.36, 0.36, lod > 0), 'R1', T_BOARD);
+  }
+  for (const [a, r, kind] of [[0.2, 5.4, 0], [1.7, 5.6, 1], [3.5, 5.2, 0], [3.8, 5.5, 1], [5.4, 5.4, 0]] as const) {
+    const x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, y = ground(track, x, z);
+    if (kind === 0) m.add(box(0.7, 0.6, 0.7, x, y + 0.3, z, a, true), 'R3', ONE);
+    else if (lod === 0) m.add(lathe([[0.27, 0], [0.32, 0.45], [0.27, 0.9]], 8).translate(x, y, z), 'R3', { repeat: [2, 1] });
+  }
+  // the picket line: two posts and a rope, the horses' heads to it
+  const pz = cz + CAMP.picket, ends = [cx - 7.4, cx + 7.4];
+  const posts = ends.map((x) => V(x, ground(track, x, pz), pz));
+  for (const p of posts) m.add(box(0.14, 1.5, 0.14, p.x, p.y + 0.7, p.z, 0, true), 'R1', ONE);
+  if (lod === 0) m.add(sag(posts[0].clone().setY(posts[0].y + 1.35), posts[1].clone().setY(posts[1].y + 1.35), 0.25, 0.025, 4), 'R21');
+}
+
 // ---------------------------------------------------------------- the Flats
 
-function flatsModel(track: Track, lod: number) {
+function flatsModel(track: Track, lod: number, camp = true) {
   const m = new Model(`flats-${lod}`);
+  if (camp) campModel(m, track, lod);
   const posts = fencePosts(track).map((p) => V(p.x, ground(track, p.x, p.z), p.z));
   posts.forEach((p, k) => m.add(box(0.13, 1.35, 0.13, p.x, p.y + 0.55, p.z, k * 0.7, true), 'R2', { tile: [0.5, 1] }));
   if (lod === 0) {
@@ -273,16 +470,6 @@ function waterStopModel(lod: number, place: THREE.Matrix4) {
   return m;
 }
 
-/** The lamp on a plain pole: a 4.2 m post, an arm toward the road, the glass glowing at 3.9 m. */
-function lampModel(m: Model, x: number, y: number, z: number, toRoad: number) {
-  const dx = Math.sin(toRoad), dz = -Math.cos(toRoad);
-  m.add(box(0.18, LAMP.post, 0.18, x, y + LAMP.post / 2, z, toRoad, true), 'R1', { tile: [0.5, 2] });
-  m.add(beam(V(x, y + 4.05, z), V(x + dx * 0.55, y + 4.05, z + dz * 0.55), 0.08), 'R5');
-  const gx = x + dx * 0.5, gz = z + dz * 0.5;
-  m.add(box(0.26, 0.34, 0.26, gx, y + LAMP.glass - 0.05, gz, toRoad), 'F40', { glow: LAMP_GLASS });
-  m.add(box(0.36, 0.08, 0.36, gx, y + LAMP.glass + 0.16, gz, toRoad), 'R5');
-}
-
 /** An old horse-drawn freight wagon, left by the road end: bleached boards, one wheel off. */
 function freightWagon(m: Model, x: number, y: number, z: number, turn: number, lod: number) {
   const place = mat4(x, y, z, turn);
@@ -301,13 +488,21 @@ function finishModel(track: Track, lod: number) {
   const m = new Model(`finish-${lod}`);
   const w = waterStop();
   m.addModel(waterStopModel(lod, mat4(w.x, ground(track, w.x, w.z), w.z, w.turn)));
-  for (const l of lamps(track)) {
+  // Tier 1b: the section house and its cordwood by the water stop
+  const sh = sectionHouse();
+  sectionHouseModel(m, placeOn(track, sh.house), lod);
+  cordwood(m, placeOn(track, sh.wood), lod);
+  // the lamps on poles lashed to the parked wagons' front corners, with horses tethered behind
+  const wagons = finishWagons(track);
+  wagonsAndHorses(m, track, wagons, finishHorses(track), lod, -0.9);
+  lamps(track).forEach((l, k) => {
     const i = track.nearestGlobal(l.x, l.z);
-    lampModel(m, l.x, l.y ?? ground(track, l.x, l.z), l.z, Math.atan2(track.x[i] - l.x, -(track.z[i] - l.z)));
-  }
+    const corner = new THREE.Vector3(1.8, 0, 0.62).applyMatrix4(placeOn(track, wagons[k]));
+    wagonPoleLamp(m, l.x, l.y ?? ground(track, l.x, l.z), l.z, Math.atan2(track.x[i] - l.x, -(track.z[i] - l.z)), corner, lod);
+  });
   for (const side of [-1, 1] as const) {
     const a = besideRoad(track, FINISH_ROPE.from, side, FINISH_ROPE.off), b = besideRoad(track, FINISH_ROPE.to, side, FINISH_ROPE.off);
-    ropeLine(m, track, [[a.x, a.z], [b.x, b.z]], lod);
+    ropeLine(m, track, [[a.x, a.z], [b.x, b.z]], lod, false);
   }
   const c = closureDress(track);
   freightWagon(m, c.wagon.x, ground(track, c.wagon.x, c.wagon.z), c.wagon.z, c.wagon.heading * -1 + 0.4, lod);
@@ -323,7 +518,11 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
     () => ({ id: 'wildwest-zone-gorge', lods: [gorgeModel(track, 0), gorgeModel(track, 1)], near: NEAR.gorge, lowUsesLod1: true, shadows: 'lod0' }),
     () => ({ id: 'wildwest-zone-west-bench', lods: [benchModel(track, 0), benchModel(track, 1), benchModel(track, 2)], near: NEAR.gorge, far: NEAR.archFar, lowUsesLod1: true, shadows: 'lod0' }),
     () => ({ id: 'wildwest-zone-grade', lods: [gradeModel(track, 0), gradeModel(track, 1)], near: NEAR.works, shadows: 'lod0' }),
-    () => ({ id: 'wildwest-zone-flats', lods: [flatsModel(track, 0), flatsModel(track, 1)], near: NEAR.works, shadows: 'none' }),
+    // the wagon camp is off on Low (§9.7)
+    () => {
+      const camp = presetIndex(ctx.preset) > 0;
+      return { id: 'wildwest-zone-flats', lods: [flatsModel(track, 0, camp), flatsModel(track, 1, camp)], near: NEAR.works, shadows: camp ? 'lod0' : 'none' };
+    },
     () => ({ id: 'wildwest-zone-finish', lods: [finishModel(track, 0), finishModel(track, 1)], near: NEAR.works, shadows: 'lod0' }),
   ])];
 }
