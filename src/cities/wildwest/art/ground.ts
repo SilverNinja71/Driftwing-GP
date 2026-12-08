@@ -432,31 +432,48 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
   return g;
 }
 
-/** Last Chance Tunnel's rock headwalls (fix1): the engine carves the road through the Reef as an open
- *  cut, so each portal stood free in it with sky over its lagging. A ragged rock face just behind the
- *  portal's plane (across ±HW.half m) fills the cut from the lagging's top up to a brow or to the hill it
- *  was carved from (at most HW.rise m over the lagging), down to the cut's walls at the sides, with a top
- *  running HW.depth m back into the hill and a back face: the portal reads as set into a rock face.
- *  Painted by the skirts' strata shader (no extra draw). */
+/** Last Chance Tunnel's rock headwalls (fix1, L8): the engine carves the road through the Reef as an
+ *  open cut, so each portal stood free in it with sky over its lagging. A ragged rock face just behind the
+ *  portal's plane (across ±HW.half m) fills the cut from the lagging's top up to the hill it was carved
+ *  from (its natural height, so the crest runs on into the cut's walls), with about ±HW.crest/2 m of low crest
+ *  noise and shelves where the crest crosses a band top; over the last HW.taper m of each end it slopes
+ *  down into the cut's walls. A top runs HW.depth m back into the hill, then a back face: the portal
+ *  reads as set into the hillside. Painted by the skirts' strata shader (no extra draw); its lowest 5 m
+ *  over the cut's ground, and anything under HW.foot, fade to the talus, so the cream band never
+ *  rings the lagging. */
 /** The face's rows: [height fraction from the foot to the crest, how far it bulges out (× the column's bulge)]. */
 const FACE_ROWS: [number, number][] = [[0, 0], [0.3, 1], [0.65, 0.75], [1, 0.4]];
 
-export const HW = { half: 34, col: 2, behind: 0.9, brow: 2.6, fall: 0.85, depth: 9, opening: 13.8, rise: 20 };
+export const HW = { half: 34, col: 2, behind: 0.9, brow: 2.6, fall: 0.85, depth: 9, opening: 13.8, crest: 10, taper: 14, foot: 167 };
+/** The band tops the headwall's crest shelves at (m). */
+const HW_SHELVES = [170, 200, 215];
+
+/** The headwall's crest at a column: the hill's natural height with low noise, flattened onto a band
+ *  top just over it (a shelf), and sloped down to the cut's ground over the last HW.taper m of each end. */
+export function headwallCrest(nat: number, ground: number, al: number, noise: number) {
+  let c = nat - 0.5 + HW.crest * noise;
+  for (const b of HW_SHELVES) { const d = c - b; if (d > 0 && d < 4) c = b + d * 0.4; }
+  const k = THREE.MathUtils.smoothstep(HW.half - al, 0, HW.taper);
+  return ground + (c - ground) * k;
+}
 
 export function portalHeadwalls(track: Track): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [];
+  const pos: number[] = [], nor: number[] = [], feet: number[] = [], caps: number[] = [];
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-  const tri = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3) => {
+  // a column's shader attributes: [talus foot, cap]
+  type Attr = [number, number];
+  const tri = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3, ap: Attr, aq: Attr, ar: Attr) => {
     a.subVectors(q, p); b.subVectors(r, p); c.crossVectors(a, b);
     if (c.lengthSq() < 1e-8) return;
     c.normalize();
     pos.push(p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z);
     for (let k = 0; k < 3; k++) nor.push(c.x, c.y, c.z);
+    feet.push(ap[0], aq[0], ar[0]); caps.push(ap[1], aq[1], ar[1]);
   };
-  // wind a quad so its normal faces `want` (out of the hill, up, or into it)
-  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, q1: THREE.Vector3, q0: THREE.Vector3, want: THREE.Vector3) => {
+  // wind a quad (p0, q0 on column A; p1, q1 on column B) so its normal faces `want` (out of the hill, up, or into it)
+  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, q1: THREE.Vector3, q0: THREE.Vector3, want: THREE.Vector3, A: Attr, B: Attr) => {
     a.subVectors(p1, p0); b.subVectors(q0, p0); c.crossVectors(a, b);
-    if (c.dot(want) >= 0) { tri(p0, p1, q1); tri(p0, q1, q0); } else { tri(p0, q1, p1); tri(p0, q0, q1); }
+    if (c.dot(want) >= 0) { tri(p0, p1, q1, A, B, B); tri(p0, q1, q0, A, B, A); } else { tri(p0, q1, p1, A, B, B); tri(p0, q0, q1, A, A, B); }
   };
   PORTAL.at.forEach((s, k) => {
     const f = frameAt(track, s);
@@ -466,7 +483,7 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
     const top0 = f.y + PORTAL_TOP[k];
     const cols = Math.round((2 * HW.half) / HW.col);
     const P = (l: number, d: number, y: number) => new THREE.Vector3(f.x + lx * l + ix * d, y, f.z + lz * l + iz * d);
-    const rows: { buried: boolean; face: THREE.Vector3[]; back: THREE.Vector3; backFoot: THREE.Vector3 }[] = [];
+    const rows: { buried: boolean; face: THREE.Vector3[]; back: THREE.Vector3; backFoot: THREE.Vector3; attr: Attr }[] = [];
     for (let j = 0; j <= cols; j++) {
       const l = -HW.half + j * HW.col, al = Math.abs(l);
       const edge = j === 0 || j === cols;
@@ -474,9 +491,9 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
       const ground = track.terrainHeight(fx, fz);
       const brow = top0 + HW.brow - Math.max(0, al - HW.opening) * HW.fall;
       const n = fbm3(l * 0.21 + s, k * 7.1, 0.3);
-      // up to the hill the cut was carved from (capped), so the face closes the cut's notch like a real headwall
-      const hill = Math.min(naturalHeight(fx, fz) - 0.5, top0 + HW.rise);
-      let crest = Math.max(ground + 0.6, brow + n * 1.4, hill + n * 0.8);
+      // up to the hill the cut was carved from, so the face closes the cut's notch like a real headwall
+      const hill = headwallCrest(naturalHeight(fx, fz), ground, al, fbm3(l * 0.045 + s * 0.01, 11 + k * 3.7, 0.9, 2));
+      let crest = Math.max(ground + 0.6, hill + n * 0.8, al < HW.half - HW.taper ? brow + n * 1.4 : -Infinity);
       // where it would stand less than 1.5 m proud of the cut's wall, bury the column: a low shelf of rock
       // on the slope reads as a slab (and keeps off the railway's notch, and meets the walls at the ends)
       const buried = edge || railDist(fx, fz) < 8 || (al >= HW.opening && crest < ground + 1.5);
@@ -502,24 +519,25 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
         buried, face,
         back: P(l, HW.behind + HW.depth, backTop),
         backFoot: P(l, HW.behind + HW.depth, al < HW.opening ? top0 - 0.4 : backGround - 2.5),
+        attr: [Math.max(ground, HW.foot), crest],
       });
     }
     const out = new THREE.Vector3(-ix, 0, -iz), up = new THREE.Vector3(0, 1, 0), inn = new THREE.Vector3(ix, 0, iz);
     for (let j = 0; j < cols; j++) {
       const A = rows[j], B = rows[j + 1];
       if (A.buried && B.buried) continue;
-      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], out);
+      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], out, A.attr, B.attr);
       const ca = A.face[A.face.length - 1], cb = B.face[B.face.length - 1];
-      quad(ca, cb, B.back, A.back, up);
-      quad(A.back, B.back, B.backFoot, A.backFoot, inn);
+      quad(ca, cb, B.back, A.back, up, A.attr, B.attr);
+      quad(A.back, B.back, B.backFoot, A.backFoot, inn, A.attr, B.attr);
     }
   });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  // the skirts' shader attributes: no talus fade, no cap streaks
-  g.setAttribute('aFoot', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(-1e4), 1));
-  g.setAttribute('aCap', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1e4), 1));
+  // the skirts' shader attributes: the talus under the cream band's top, streaks from the crest
+  g.setAttribute('aFoot', new THREE.Float32BufferAttribute(feet, 1));
+  g.setAttribute('aCap', new THREE.Float32BufferAttribute(caps, 1));
   return g;
 }
 
