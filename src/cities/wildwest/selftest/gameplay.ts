@@ -11,10 +11,15 @@ import { ROUTES, ROUTE_ORDER, TUNNEL, NARROWS } from '../routes';
 import { PLACE } from '../places';
 import { props } from '../props';
 import { PLACEMENTS, LIPS, FLIGHT_ZONES } from '../placements';
-import { CAMS, camLook } from '../cams';
+import { CAMS, PHOTOS, SET_PIECES, TITLE, TRAILER, EVENT_ROUTE, camLook, lookPoint, trailerCam } from '../cams';
+import { EVENTS } from '../events';
+import { BOOT_HILL, CHURCH_YARD } from '../fixed/town';
+import { railAt } from '../fixed/rail';
+import { railDist } from '../terrain';
+import { mailState } from '../art/rail';
 import { corridorGap, spanCheck, sampleAt, DECLARE_GAP, UNDECLARED_GAP, BEAM_CLEAR } from '../fixed/util';
 import * as gp from '../fixed/gameplay';
-import { extras, figureGeometry } from '../art/gameplay';
+import { extras, figureGeometry, handcarGeometry } from '../art/gameplay';
 
 let cache: Record<string, Track> | null = null;
 const tracks = () => (cache ??= Object.fromEntries(ROUTE_ORDER.map((id) => [id, new Track(ROUTES[id]())])));
@@ -179,7 +184,10 @@ export const TESTS: [string, () => void][] = [
     for (const [id, t] of Object.entries(tracks())) {
       for (const preset of [PRESETS.low, PRESETS.medium]) {
         const ex = extras(t, { shadows: true, preset, renderer: null });
-        expect(ex.length).toBe(1);
+        // the dress and crowd, then the handcar (both routes pass R0)
+        expect(ex.length).toBe(2);
+        expect(ex[1].object.name).toBe('wildwest-handcar');
+        ex[1].dispose();
         const meshes: THREE.Mesh[] = [];
         ex[0].object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
         expect(meshes.length, id).toBeLessThanOrEqual(2);
@@ -212,5 +220,144 @@ export const TESTS: [string, () => void][] = [
       // no spectator stands in the lens (S3 once stood inside one on R1's ledge)
       for (const f of gp.figures(t, 'ultra')) if (y < f.y + 1.9) expect(Math.hypot(f.x - x, f.z - z), `${c.id} inside a figure`).toBeGreaterThan(1.2);
     }
+  }],
+  ['every Tier 1b spot stands above the ground, clear of the crowd, framing something near', () => {
+    const all: { id: string; route: string; at: [number, number, number] }[] = [
+      ...CAMS,
+      ...SET_PIECES.filter((p) => p.at).map((p) => ({ id: `set piece ${p.route} ${p.s}`, route: p.route, at: p.at! })),
+      ...PHOTOS,
+      { id: 'title', route: 'wildwest-sundown', at: TITLE.at },
+    ];
+    for (const c of all) {
+      const t = tracks()[c.route];
+      const [x, y, z] = c.at;
+      expect(y, c.id).toBeGreaterThan(t.terrainHeight(x, z) + 0.5);
+      // within 2 m of a figure (any route, any preset) a camera stands over the hats, never in a body (S14)
+      for (const r of ROUTE_ORDER) for (const f of gp.figures(tracks()[r], 'ultra')) {
+        if (Math.hypot(f.x - x, f.z - z) < 2) expect(y - f.y, `${c.id} in the crowd`).toBeGreaterThan(3.9);
+      }
+    }
+    // the set pieces: GAMEPLAY 5.2's six and three, on the road, glide pieces at a wing gate's lip
+    expect(SET_PIECES.filter((p) => p.route === 'wildwest-sundown').map((p) => p.s)).toEqual([215, 316, 870, 1966, 2080, 2556]);
+    expect(SET_PIECES.filter((p) => p.route === 'wildwest-goldspur').map((p) => p.s)).toEqual([610, 954, 1383]);
+    for (const p of SET_PIECES) {
+      const t = tracks()[p.route];
+      expect(p.s).toBeLessThan(t.n * t.ds);
+      if (p.kind === 'glide') expect(Math.abs(t.sAt(t.gates[0].launch) - p.s), `${p.route} ${p.s}`).toBeLessThan(10);
+      if (p.at) expect(Math.hypot(lookPoint(t, `road:${p.s}`)[0] - p.at[0], lookPoint(t, `road:${p.s}`)[2] - p.at[2]), `${p.route} ${p.s}`).toBeLessThan(80);
+    }
+    // the trailer: 8 leap shots of about 11 s, plus the gully and night beats, every spot a capture spot
+    const leap = TRAILER.filter((s) => s.beat === 'leap');
+    expect(leap.map((s) => s.cam)).toEqual(['S5', 'S7', 'S6', 'S10', 'S9', 'S8', 'S11', 'S12']);
+    expect(leap.reduce((a, s) => a + s.secs, 0)).toBeCloseTo(11.1, 5);
+    const ids = new Set(EVENTS.map((e) => e.id));
+    for (const s of TRAILER) {
+      expect(ids.has(s.event), s.event).toBe(true);
+      expect(EVENTS.find((e) => e.id === s.event)!.route).toBe(EVENT_ROUTE[s.event]);
+      const c = trailerCam(s);
+      expect(c.at.every(Number.isFinite)).toBe(true);
+    }
+  }],
+  ['the 15 photo spots: within photo mode reach, on real events; spot 15 outside Boot Hill (D34)', () => {
+    expect(PHOTOS.map((p) => p.id)).toEqual(Array.from({ length: 15 }, (_, k) => `P${k + 1}`));
+    const ids = new Set(EVENTS.map((e) => e.id));
+    for (const p of PHOTOS) {
+      const t = tracks()[p.route];
+      expect(ids.has(p.event), p.id).toBe(true);
+      expect(EVENT_ROUTE[p.event], p.id).toBe(p.route);
+      expect(p.hour).toBeGreaterThanOrEqual(0);
+      expect(p.hour).toBeLessThan(24);
+      expect(p.fov).toBeGreaterThanOrEqual(15);
+      expect(p.fov).toBeLessThanOrEqual(100);
+      // photo mode: the camera within 40 m of its target, the target within 40 m of the car
+      const look = lookPoint(t, p.look), car = lookPoint(t, p.car);
+      expect(Math.hypot(look[0] - p.at[0], look[1] - p.at[1], look[2] - p.at[2]), `${p.id} camera to target`).toBeLessThanOrEqual(40);
+      expect(Math.hypot(car[0] - look[0], car[1] - look[1], car[2] - look[2]), `${p.id} target to car`).toBeLessThanOrEqual(40);
+    }
+    // spot 15: outside the fence (ring 20.5 m) and Boot Hill's footprint, out of the churchyard, and no
+    // cross (all within 20 m of the knoll's middle) between the camera and its target
+    const p15 = PHOTOS[14], [x, , z] = p15.at;
+    expect(Math.hypot(x - BOOT_HILL.x, z - BOOT_HILL.z)).toBeGreaterThan(BOOT_HILL.r + 1);
+    expect(x > CHURCH_YARD.x0 - 2 && x < CHURCH_YARD.x1 + 2 && z > CHURCH_YARD.z0 - 2 && z < CHURCH_YARD.z1 + 2).toBe(false);
+    const look = lookPoint(tracks()['wildwest-goldspur'], p15.look);
+    for (let k = 0; k <= 40; k++) {
+      const u = k / 40, px = x + (look[0] - x) * u, pz = z + (look[2] - z) * u;
+      expect(Math.hypot(px - BOOT_HILL.x, pz - BOOT_HILL.z), 'a cross in the foreground').toBeGreaterThan(BOOT_HILL.r - 1);
+    }
+    // looking east-south-east-ish, the church left of the target and the car right of it
+    const brg = (ax: number, az: number, bx: number, bz: number) => Math.atan2(bx - ax, -(bz - az));
+    const view = brg(x, z, look[0], look[2]);
+    const car = lookPoint(tracks()['wildwest-goldspur'], p15.car);
+    expect((view * 180) / Math.PI).toBeGreaterThan(90);
+    expect((view * 180) / Math.PI).toBeLessThan(125);
+    expect(brg(x, z, car[0], car[2])).toBeGreaterThan(view);
+    expect(brg(x, z, 12, 206)).toBeLessThan(view);
+  }],
+  ['the handcar works the main line by R0 and is set off for the Mail', () => {
+    for (const [id, t] of Object.entries(tracks())) {
+      const home = gp.handcarHome(t);
+      expect(home, id).not.toBeNull();
+      const p = railAt(home!.m);
+      // on the main line, 61-73 m (a few either way) to the right of the Rail Run's road
+      expect(railDist(p.x, p.z)).toBeLessThan(0.5);
+      const i = t.nearestGlobal(p.x, p.z);
+      const off = Math.hypot(t.x[i] - p.x, t.z[i] - p.z);
+      expect(off, id).toBeGreaterThan(55);
+      expect(off, id).toBeLessThan(80);
+      expect((p.x - t.x[i]) * t.rx[i] + (p.z - t.z[i]) * t.rz[i], `${id}: on the right`).toBeGreaterThan(0);
+      // its whole beat and its set-off stay on the rail bed (level 4.5 m either side), clear of the road
+      for (const m of [home!.m - gp.HANDCAR.beat, home!.m + gp.HANDCAR.beat]) {
+        const q = railAt(m), lat = home!.toward * (gp.HANDCAR.side + 0.8);
+        const sx = q.x + q.dz * lat, sz = q.z - q.dx * lat;
+        expect(railDist(sx, sz)).toBeLessThan(4.5);
+        expect(corridorGap(t, sx, sz, 0.8)).toBeGreaterThan(30);
+        // set off towards the road, past the coaches' 1.45 m half width
+        expect(gp.HANDCAR.side - 0.8).toBeGreaterThan(1.45 + 1);
+        const toRoad = Math.hypot(sx - t.x[i], sz - t.z[i]) < Math.hypot(q.x - t.x[i], q.z - t.z[i]);
+        expect(toRoad, id).toBe(true);
+      }
+    }
+    // the driver: on the rails and pumping with the Mail at the platform; off before it arrives, still
+    // there while the train passes, back on once the caboose is clear
+    const home = gp.handcarHome(tracks()['wildwest-sundown'])!.m;
+    const d = new gp.HandcarDriver(home);
+    let t = 0;
+    const run = (secs: number, mail: (t: number) => number) => { for (let k = 0; k < secs * 30; k++) { t += 1 / 30; d.update(t, true, mail(t)); } };
+    run(5, () => 0);
+    expect(d.off).toBe(0);
+    expect(Math.abs(d.angle())).toBeGreaterThanOrEqual(0);
+    const m0 = d.m;
+    run(5, () => 0);
+    expect(d.m).not.toBe(m0); // it rolls on its beat
+    expect(Math.abs(d.m - home)).toBeLessThanOrEqual(gp.HANDCAR.beat + 1e-9);
+    // the Mail pulls out at 25 m/s: set off fully before the locomotive reaches it
+    const t0 = t;
+    let offAtArrival = -1, angleAtArrival = NaN, mAtArrival = NaN, offWhilePassing = 1;
+    for (let k = 0; k < 30 * 20; k++) {
+      t += 1 / 30;
+      const pos = 25 * (t - t0);
+      d.update(t, true, pos);
+      if (offAtArrival < 0 && pos >= d.m - 10) { offAtArrival = d.off; angleAtArrival = d.angle(); mAtArrival = d.m; }
+      if (pos > d.m - 10 && pos < d.m + 60) { offWhilePassing = Math.min(offWhilePassing, d.off); expect(d.m).toBe(mAtArrival); } // it doesn't roll while set off
+    }
+    expect(offAtArrival).toBe(1);
+    expect(Math.abs(angleAtArrival)).toBe(0);
+    expect(offWhilePassing).toBe(1);
+    expect(d.off).toBe(0); // and is back on the rails 20 s later
+    // gone by: back on the rails
+    run(5, () => home + 500);
+    expect(d.off).toBe(0);
+    // on the loop the Mail stays at the platform, and with no Mail at all: always on the rails
+    expect(gp.handcarOff(home, true, 0)).toBe(false);
+    expect(gp.handcarOff(home, false, home)).toBe(false);
+    // the mesh: about 400 triangles, the beam and both men tagged to move
+    const g = handcarGeometry();
+    const tris = g.getAttribute('position').count / 3;
+    expect(tris).toBeGreaterThan(200);
+    expect(tris).toBeLessThan(600);
+    const tags = new Set(Array.from(g.getAttribute('aPump').array as Float32Array));
+    expect([...tags].sort()).toEqual([0, 1, 2, 3]);
+    g.dispose();
+    expect(mailState()).toBeTruthy();
   }],
 ];
