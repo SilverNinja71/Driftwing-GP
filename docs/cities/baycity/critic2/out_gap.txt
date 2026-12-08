@@ -1,0 +1,9 @@
+target (-1640, 131, -1180): 3.96 deg up, 1782 m -> hour 18.8010, sunYaw 0.4013
+  centre at y 125: 3.77 deg up -> hour 18.8155, yaw 0.3978
+  centre at y 131: 3.96 deg up -> hour 18.8010, yaw 0.4013
+  centre at y 137: 4.15 deg up -> hour 18.7864, yaw 0.4049
+  centre at y 143.8: 4.37 deg up -> hour 18.7700, yaw 0.4089
+  the sight line crosses 13.2 m north of the road 41 m out (x 8.3), 10.4 m up
+  the sight line crosses 18 m north of the road 56 m out (x -5.8), 11.5 m up
+  the sight line crosses 23 m north of the road 71 m out (x -20.5), 12.5 m up
+  the sight line crosses 28 m north of the road 87 m out (x -35.1), 13.6 m up

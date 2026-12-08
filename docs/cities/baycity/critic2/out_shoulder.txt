@@ -1,0 +1,14 @@
+today (width 11.5, shoulder 2.6)   albatross hard hits per lap: pilot 2.33, each rival 2.23; pilot 2 laps 169.7 s; bends 55, reservoir 21, drop+plaza 4, elsewhere 1
+today (width 11.5, shoulder 2.6)   gannet    hard hits per lap: pilot 0.00, each rival 0.83; pilot 2 laps 179.3 s; reservoir 13, bends 8, drop+plaza 4
+shoulder 3.6                       albatross hard hits per lap: pilot 2.00, each rival 2.27; pilot 2 laps 170.5 s; bends 52, reservoir 24, drop+plaza 4
+shoulder 3.6                       gannet    hard hits per lap: pilot 0.00, each rival 1.30; pilot 2 laps 181.2 s; reservoir 22, bends 11, drop+plaza 4, elsewhere 2
+shoulder 4.6                       albatross hard hits per lap: pilot 3.50, each rival 1.77; pilot 2 laps 171.4 s; bends 42, reservoir 23, drop+plaza 7, elsewhere 2
+shoulder 4.6                       gannet    hard hits per lap: pilot 0.67, each rival 1.23; pilot 2 laps 181.1 s; reservoir 25, bends 7, drop+plaza 5, elsewhere 4
+width 12.5, shoulder 3.6           albatross hard hits per lap: pilot 2.00, each rival 1.67; pilot 2 laps 169.8 s; bends 35, reservoir 22, drop+plaza 5
+width 12.5, shoulder 3.6           gannet    hard hits per lap: pilot 0.00, each rival 0.80; pilot 2 laps 177.5 s; reservoir 14, drop+plaza 4, elsewhere 4, bends 2
+japan-lake (reference)             albatross hard hits per lap: pilot 0.50, each rival 0.30
+japan-lake (reference)             gannet    hard hits per lap: pilot 0.50, each rival 0.53
+(103 s)
+(node:6611) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

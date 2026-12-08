@@ -1,0 +1,10 @@
+fogline: length 3756 m, closed false; gates run-up 94-112 air 112-444; run-up 2194-2212 air 2212-2544; ramp lips 2890, 3468
+fogline profile km/h every 60 m (700-1960): 700:116 760:150 820:179 880:203 940:225 1000:245 1060:263 1120:280 1180:296 1240:312 1300:326 1360:340 1420:342 1480:342 1540:342 1600:325 1660:301 1720:275 1780:247 1840:215 1900:178 1960:130
+fogline A6 spans (s from-to, where): 396-436 air, 446-446 ground, 706-1296 ground, 2006-2006 ground, 2496-2536 air, 2546-2866 ground, 3016-3296 ground
+fogline boost allowed on the ground: 1240 m; in a glide (no): 100 m; on a gate run-up (no): 0 m
+
+lantern: length 3213 m, closed true; gates run-up 1466-1484 air 1484-1815; ramp lips 340, 2681
+lantern profile km/h every 60 m (0-520): 0:204 60:226 120:245 180:264 240:281 300:297 360:288 420:261 480:231
+lantern A6 spans (s from-to, where): 0-230 ground, 670-670 ground, 740-890 ground, 1230-1230 ground, 1260-1260 ground, 1680-1680 air, 1770-1810 air, 1820-1960 ground, 2520-2530 ground, 2580-2720 ground, 2970-2970 ground, 3000-3200 ground
+lantern boost allowed on the ground: 970 m; in a glide (no): 60 m; on a gate run-up (no): 0 m
+

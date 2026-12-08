@@ -1,0 +1,8 @@
+baycity-fogline density 1: 1448 items (near band 909) {"eucalyptus":863,"cypress":291,"scrub":261,"bloom":33}
+  clearance: 0 violations, worst 4.52 m; the shared test asks > 1000 unless the kit sets minItems
+baycity-fogline density 0.75: 1093 items (near band 691) {"eucalyptus":661,"cypress":209,"scrub":200,"bloom":23}
+baycity-fogline density 0.5: 712 items (near band 442) {"eucalyptus":433,"cypress":138,"scrub":129,"bloom":12}
+baycity-lantern density 1: 263 items (near band 91) {"cypress":55,"bloom":51,"eucalyptus":157}
+  clearance: 0 violations, worst 4.61 m; the shared test asks > 1000 unless the kit sets minItems
+baycity-lantern density 0.75: 206 items (near band 70) {"cypress":47,"bloom":36,"eucalyptus":123}
+baycity-lantern density 0.5: 139 items (near band 46) {"cypress":31,"bloom":24,"eucalyptus":84}

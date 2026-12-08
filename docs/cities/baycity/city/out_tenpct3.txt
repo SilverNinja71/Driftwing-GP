@@ -1,0 +1,12 @@
+  steepest 13.3 % at s 2904; bridges 894-1898, 3306-3322, 3458-3480
+fogline maxGrade 0.16 window 9: over land, max fill 3.3 m (s 340), max cut 6.7 m (s 602), bridge over land 0 m
+  steepest 13.0 % at s 2920; bridges 894-1898, 3306-3322, 3458-3480
+fogline maxGrade 0.16 window 24: over land, max fill 3.3 m (s 342), max cut 6.7 m (s 602), bridge over land 0 m
+  steepest 10.0 % at s 2602; bridges 894-1898, 3306-3322, 3458-3480
+fogline maxGrade 0.1 window 9: over land, max fill 3.3 m (s 340), max cut 6.7 m (s 602), bridge over land 0 m
+  steepest 16.0 % at s 2629; bridges 330-352, 488-504
+lantern maxGrade 0.16 window 9: over land, max fill 5.4 m (s 2269), max cut 6.1 m (s 1026), bridge over land 0 m
+  steepest 16.0 % at s 2629; bridges 330-352, 488-504
+lantern maxGrade 0.16 window 24: over land, max fill 5.4 m (s 2269), max cut 6.0 m (s 1026), bridge over land 0 m
+  steepest 10.1 % at s 2589; bridges 330-352, 488-504, 2719-3037
+lantern maxGrade 0.1 window 9: over land, max fill 16.9 m (s 2885), max cut 6.1 m (s 1026), bridge over land 318.09266021505493 m
