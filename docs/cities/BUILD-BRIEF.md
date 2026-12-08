@@ -94,7 +94,12 @@ Add your city **at the end** of `CITIES` in `src/cities/index.ts`; the lead sets
 | Low, title | 173 | 357 k |
 | High, title | 308 | 902 k |
 
-- Your city's budget: draw calls on Medium at most about 200, at the grid and mid-race with a full field. Triangles on Medium at most the coast's mid-race number plus 5 % (about 625 k).
+- **Budget update (8 December).** The engine's shared base (terrain, road, cars and the shadow pass) now costs more than about 200 draw calls and 625 k triangles by itself, so those absolute numbers are on hold until the lead's engine cuts land (the cars first, then terrain triangles and the shadow pass). Until then:
+  - keep your city's own share within your `CITY.md` budget;
+  - keep your Medium totals at or under Japan's for the same kind of view, measured the same way. Japan (`japan-golden-gates`, Medium) is about 240–290 draw calls and 1.0–1.05 M triangles at the start with the pack in view, and about 180 calls and 0.8 M triangles mid-race;
+  - don't cut shared engine parts yourself, and don't strip your city's look to chase the old numbers;
+  - report your totals and your own share.
+  The lead restates the targets when the engine cuts land.
 - Use one merged mesh for landmarks, InstancedMesh for repeats, and at most 6 scenery kinds.
 - Add no new post effects and no per-frame allocations.
 - Drive must reach racing within 15 s.

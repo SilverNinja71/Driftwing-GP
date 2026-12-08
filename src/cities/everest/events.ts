@@ -1,7 +1,8 @@
 // The Roof of the World Cup (CITY.md 11.1): five events on Chomolungma through one day, from a blue
 // dawn at base camp to a night climb under the Milky Way. Every event sweeps the sky from its start
 // hour to its end hour as the race goes on. Snow falls only where `wet` > 0 (Yak Bends Drift).
-// Medal targets are placeholders until the merged build is timed (CITY.md 11.3).
+// Medal targets come from scripts/time-events.ts on the build as it is now (CITY.md 11.3); wing gates
+// open only on a full wing meter until the gameplay merge, so they will be re-timed after it.
 
 import type { EventDef } from '../../game/race';
 import type { WeatherKey } from '../../render/tod';
@@ -38,28 +39,28 @@ export const EVENTS: EventDef[] = [
     id: 'everest-basecamp-dawn', name: 'Base Camp Dawn', type: 'circuit', route: 'everest-basecamp', laps: 2,
     sweep: { from: 5.9, to: 7.1, weather: DAWN, sunYaw: -0.35, baseCloud: 0.15 },
     classes: ALL, rivals: ['mags', 'celeste', 'dario', 'rook', 'pia'], pace: 0.95,
-    targets: [0, 0, 0, 121000], reward: 3000,
+    targets: [0, 0, 0, 131500], reward: 3000,
     blurb: 'Two laps of base camp before the sun clears the wall. Drift the Snout Hairpin, fly the kicker, then glide the tarn while the summit turns pink.',
   },
   {
     id: 'everest-yak-drift', name: 'Yak Bends Drift', type: 'drift', route: 'everest-basecamp', laps: 2,
     sweep: { from: 14.8, to: 15.6, weather: YAK_SNOW, sunYaw: 0, baseCloud: 0.6 },
     classes: ALL, rivals: [],
-    targets: [4000, 8000, 12000, 18000], reward: 3500,
+    targets: [8000, 13500, 19000, 25500], reward: 3500,
     blurb: 'Snow on the Yak Bends. Two laps for points: drift the hairpin and the Mani Sweep, and decide whether the tarn is worth flying.',
   },
   {
     id: 'everest-ascent', name: 'Windhorse Ascent', type: 'sprint', route: 'everest-windhorse', laps: 1,
     sweep: { from: 15.4, to: 16.4, weather: COBALT, sunYaw: 0, baseCloud: 0.15 },
     classes: ALL, rivals: ['nyx', 'mags', 'celeste', 'dario', 'rook'], pace: 0.97,
-    targets: [0, 0, 0, 107500], reward: 4500,
+    targets: [0, 0, 0, 127000], reward: 4500,
     blurb: 'Four kilometres up the mountain under a cobalt sky: the Double Kicker, the Crevasse, the Stairs and the ice cave, then out through the Sky Gate into open air.',
   },
   {
     id: 'everest-last-light', name: 'Last Light on the Roof', type: 'sunset', route: 'everest-windhorse', laps: 1,
     sweep: { from: 18.4, to: 19.1, weather: LAST_LIGHT, sunYaw: 0, baseCloud: 0.2 },
     classes: ALL, rivals: [],
-    targets: [137000, 123500, 114000, 106500], reward: 6000,
+    targets: [161000, 145000, 134000, 125000], reward: 6000,
     deadline: 19.1,
     blurb: 'The sun sets into the cloud sea at the top. Reach the Roof Col before it does, and fly both gates for Gold.',
   },
@@ -67,7 +68,7 @@ export const EVENTS: EventDef[] = [
     id: 'everest-starlight', name: 'Starlight Ascent', type: 'sprint', route: 'everest-windhorse', laps: 1,
     sweep: { from: 21.2, to: 22.0, weather: STARLIGHT, sunYaw: -1.53, baseCloud: 0.05 },
     classes: ALL, rivals: ['nyx', 'mags', 'dario', 'celeste', 'pia'], pace: 1,
-    targets: [0, 0, 0, 107500], reward: 12000,
+    targets: [0, 0, 0, 117500], reward: 12000,
     blurb: 'The finale under the Milky Way: headlamps on the icefall, a glowing cave and the four fastest rivals on the tour.',
   },
 ];

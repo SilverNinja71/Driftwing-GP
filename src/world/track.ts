@@ -4,6 +4,7 @@
 import type { Land } from '../cities/types';
 import { clamp, lerp, smoothstep } from '../core/math';
 import { rampAt, type CrowdSite, type RampHit, type RampSite, type RingSite } from './placements';
+import { humpParts, humpProfile, type HumpDef } from './humps';
 
 export type BarrierKind = 'guardrail' | 'stone' | 'concrete' | 'wood' | 'none';
 /** A city's tag for the look of a route ('shrine', 'lake', 'cliff'...); the city's kit reads it. */
@@ -74,6 +75,12 @@ export interface RouteDef {
   closure?: { style: 'trestle' | 'gate'; extras: ('blocks' | 'logs' | 'heap')[] };
   /** stretches where the terrain carve is shaped by the route (absent: the carve is unchanged) */
   carveZones?: CarveZoneDef[];
+  /** humped bridges laid on the road after its heights are smoothed and grade-limited (src/world/
+   *  humps.ts; default none: the heights are unchanged) */
+  humps?: HumpDef[];
+  /** stretches (m along the road) whose bridge the city dresses itself (an arch, an arcade): the
+   *  road mesh draws no pillars inside them (default none) */
+  dressedSpans?: { from: number; to: number; dress: string }[];
 }
 
 /**
@@ -422,6 +429,15 @@ export class Track {
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 1; i < n; i++) this.y[i] = clamp(this.y[i], this.y[i - 1] - maxStep, this.y[i - 1] + maxStep);
       for (let i = n - 2; i >= 0; i--) this.y[i] = clamp(this.y[i], this.y[i + 1] - maxStep, this.y[i + 1] + maxStep);
+    }
+    for (const h of this.def.humps ?? []) {
+      const i0 = this.nearestGlobal(h.at[0], h.at[1]);
+      const w = Math.ceil(humpParts(h).half / this.ds);
+      for (let k = -w; k <= w; k++) {
+        const i = i0 + k;
+        if (!this.closed && (i < 0 || i >= n)) continue;
+        this.y[this.idx(i)] += humpProfile(Math.abs(k * this.ds), h);
+      }
     }
     this.bridge = new Uint8Array(n);
     const bank = this.def.bridgeAbove ?? 7;

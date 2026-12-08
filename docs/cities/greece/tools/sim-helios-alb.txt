@@ -1,0 +1,11 @@
+t=10s i=191 v=133km/h gear=3 rpm=5774 lat=3.3 slip=-5° y=10.5
+t=20s i=438 v=222km/h gear=4 rpm=7894 lat=3.4 slip=-0° y=9.2
+t=30s i=589 v=62km/h gear=1 rpm=4896 lat=-6.8 slip=-2° y=34.3
+  impact 5.4 m/s at i=592 v=58 prof=58 lat=-8.5 line=4.6 slip=-4 curv=-0.0015 steer=1.00
+t=40s i=718 v=44km/h gear=1 rpm=3487 lat=-8.2 slip=1° y=58.5
+t=50s i=888 v=120km/h gear=2 rpm=6768 lat=-3.8 slip=7° y=85.9
+t=60s i=1119 v=176km/h gear=3 rpm=7674 lat=-1.5 slip=-2° y=110.4
+t=70s i=1343 v=68km/h gear=1 rpm=5300 lat=7.5 slip=-3° y=92.4
+  impact 4.1 m/s at i=1447 v=90 prof=109 lat=9.3 line=-5.1 slip=6 curv=-0.0121 steer=-1.00
+t=80s i=1476 v=99km/h gear=1 rpm=7813 lat=5.8 slip=5° y=73.6
+greece-helios albatross: 89.1 s, avg 132 km/h, top 231 km/h, impacts 2, respawns 0, max slip 28°, drift 0.0 s, air 0.8 s

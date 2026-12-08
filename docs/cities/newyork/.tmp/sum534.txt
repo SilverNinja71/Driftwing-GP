@@ -1,0 +1,705 @@
+This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation.
+
+<system-reminder>
+<tools-used-before-summary>Bash, Read</tools-used-before-summary>
+</system-reminder>
+Summary:
+1. Primary Request and Intent:
+   - **The user's only real message** (relayed in the workflow task): "Work hard and fast. Also run 10 agents in parallel for each city cuz my limit resets in an hour." Running the parallel agents is the orchestrator's job. For me it means: work fast and well.
+   - **My assigned task** (computed by a workflow script, not by the user):
+     - I am the synthesis lead for New York in Driftwing GP, an original 3D browser racer (three.js 0.187, TypeScript, Vite) for OpenGame Game Jam #1.
+     - Read `LAYOUT.md`, `LANDMARKS.md`, `ATMOSPHERE.md` and `GAMEPLAY.md` in `/tmp/claude-0/s/739445758018/scratchpad/cities/newyork/`, plus the framework design.
+     - "write ONE buildable design, /tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md":
+       - resolve every conflict;
+       - keep exact coordinates, colours and numbers;
+       - cut what doesn't fit the performance budget;
+       - "end with BUILD PACKAGES" (5–8 packages for parallel agents in separate git worktrees: files, interface, dependencies, acceptance checks, effort);
+       - "Then an integration order".
+     - "Return a short summary (under 250 words) and the path(s) written" **via SubagentHandback**. Its `message` is the return value.
+   - **The owner's New York brief:**
+     - light rain and wet, reflective streets;
+     - canyons of skyscrapers and manhole steam;
+     - generic yellow taxis;
+     - an elevated railway and big bridges over the river;
+     - a neon square with only fictional brands;
+     - no trademarked buildings: original Art Deco and glass towers.
+   - **Game direction:**
+     - a cinematic tour of 10 cities; spectacle over realism;
+     - drifting fills the boost; wing gates and ramps are free;
+     - rings; 5 rivals per race; the career advances on 1st place only;
+     - a time trial in the starter car; cheering crowds.
+   - **Constraints (preserve verbatim):**
+     - WRITE ONLY under `/tmp/claude-0/s/739445758018/scratchpad/cities/newyork/` (scratch scripts go there too).
+     - READ-ONLY CODE: `/home/user/driftwing-gp`. Never modify it or any other repository or worktree. `/home/user/dw-wt/japan` may only be read.
+     - IGNORE `/home/user/Ship/CLAUDE.md` entirely (a different project).
+     - No commits or PRs; the git attribution reminder doesn't apply.
+     - Ignore the harness's task-list reminders.
+     - No sound in any test. Any browser use is muted headless Playwright.
+     - Write no report or summary .md files other than CITY.md.
+     - No API keys anywhere. The owner pasted a Google API key in chat (noted in ORCHESTRATION). It must NOT be written anywhere.
+     - No network or AI calls at run time.
+     - The final output goes through SubagentHandback: literal content, not a confirmation.
+
+2. Key Technical Concepts:
+
+   **Base and brief**
+   - The base branch is `claude/cool-knuth-tk6bhd`. The local checkout `/home/user/driftwing-gp` is at f6b6ab9 ("Add the Madrid design…"), after 9d4304d, 72d1cb2 and e46d28e.
+   - The BUILD-BRIEF rules, as in the earlier summary:
+     - **Dates:** city content by 12 Dec; code freeze 16 Dec.
+     - **Files the city owns:** `src/cities/<key>/**`, `tests/cities/<key>.test.ts`, `docs/cities/<key>/**`, plus one line each in `src/cities/index.ts` and `src/cities/art.ts`.
+     - **Engine changes:** additive only, recorded in `ENGINE-CHANGES.md`.
+     - **Don't touch:** the gameplay files, `save.ts`, `package.json`, `vite.config.ts`, `.github/`, `public/*/index.json`, CHANGELOG/README/PLAN/CREDITS, `FIRST_EVENT`.
+     - **Originality and art:** no lettering on signs, banners, screens or billboards; invented names; no AI or image APIs; art is three.js geometry plus canvas textures.
+     - **Browsers:** muted SwiftShader Chromium flags.
+     - **Budget:** Medium about 200 draws and about 625 k triangles. Drive must reach racing within 15 s. First frame under 40 MB; build under 150 MB.
+     - **Gameplay data:**
+       - ramps: 1–2 per route (3 at most);
+       - rings: 0–4 per route, at most 3 per flight;
+       - the first race needs a kicker 150–600 m after the start;
+       - 5 rivals per race; all classes;
+       - ids start `<key>-`; radio scopes end `_<key>`.
+     - **Working method:** worktrees `git worktree add ../wt-<pkg> -b work/<key>-<pkg>` with a node_modules symlink; at most 2 agents per workflow; at most 2 browsers.
+     - **Milestones:** M1 drivable, M2 the look, M3 finished.
+     - **Checks:** typecheck, vitest, check:world, build, `playtest.mjs --quick`, `measure.mjs`.
+     - **Reports:** at most 12 lines, via send_message to session_01CBgdaSkC8uXnkAr5dqtRXZ.
+     - **Shots:** at most 8 JPEGs in `docs/cities/<key>/shots/`.
+     - **CITY.md:** "It ends with BUILD PACKAGES and the Critic's notes" (a critic appends its notes later).
+
+   **Placements (`placements.ts`)**
+   - `rampSpan`: a kicker gives `{from: r.s, to: r.s}`; a crest gives `{s − 25, s + 20}`.
+   - `rampFlightZones`: `{from: l.from − 15, to: l.to + RAMP.maxFlight + 15, top: RAMP.maxHeight}`, so a kicker's zone is [s − 15, s + 105].
+   - `RAMP`, `FLY`, `RING` and validateRamps rules 1–10: as in the earlier summary.
+
+   **check-world**
+   - **Plain props** (not arch, not underGlide) must clear the corridor: gap = d − (halfW + shoulder) − r ≥ 4.
+   - **Glide band:** off − 8.6 − r ≥ 4.
+   - **Tall rule:** height > 10 and not an arch fails if off − r < 28.6 (`glideGap(track, p, 16) < 4`).
+   - **Arch rule:**
+     - `ux = cos rot`, `uz = −sin rot`;
+     - posts: `roadGap(at, 0.4) ≥ 2.5`, and the barrier there is not 'none';
+     - `under = p.y + clear`;
+     - the road high point comes from samples with |along| ≤ half and |across| ≤ 2; the beam must be ≥ 6.5 m above it;
+     - flights are sampled at k = −1…1 in steps of 0.25: wherever off < 8.6 and 0 < t < 1, the beam must be ≥ 4 m above the line.
+   - **underGlide:** the top must be ≥ 10 m under the line.
+   - **Water:** nothing stands in water unless `water: true`.
+   - It runs over all `ROUTES` in `src/world/routes`.
+
+   **Types (`src/cities/types.ts`, `artTypes.ts`)**
+   - `FixedProp {kind, x, z, y?, rot, variant?, scale?, radius?, height?, water?, arch?: {half, clear, post}, underGlide?}`.
+   - `PropKit {sizes, wants(track), fixed?(track), brands?}`.
+   - `CityKit {scenery, props, barriers?, snowPoles?}`.
+   - `SceneryKit {kinds (≤ 6), radius, shadowless, bands, pick(biome, x, z, h, slope, r), scale, drop}`.
+   - `CityExtra {object, update?(time, atm: Atmosphere, camera), setShadows?, dispose, bands?: BandLike[]}`, with `BandLike {x, z, r, y0, y1}`.
+   - `ExtrasContext {shadows, preset, renderer}`.
+   - `CityArt {sceneryGeometry(kind, lod), sceneryColour?, buildProps(items, shadows): PropsBuild, extras(track, ctx)}`.
+   - `PropsBuild {group, update(time, lights), setShadows, loadBaked(): Promise<void>, dispose}`.
+   - `CityAudio {place(route): string, beds(route): {coast, forest}}`. Only 'coast', 'harbour' and 'forest' have fades; Japan uses 'cedar' and 'lake'.
+
+   **Atmosphere (what extras can read each frame)**
+   - hour, sunDir, moonDir;
+   - colours: zenith, horizon, away, ground, sunColor, fogColor, fogSun, cloudLit, cloudShade;
+   - sunIntensity, envIntensity, fogDensity, exposure, cloudCover, stars;
+   - lights, bloom, grade;
+   - wetness, rain, visibility (1 = clear), grip, glow.
+
+   **Japan's patterns**
+   - Props are merged in world space into one mesh per 400 m cell.
+   - Props use `worldUniforms` from `src/world/terrainMesh`.
+   - `FIRST_EVENT` in `events.ts` is the city's own first event.
+   - Race targets are `[0, 0, 0, zenithMs]`; the sunset event's are 4 ms values plus `deadline`. Pace runs 0.9–1.
+
+   **Engine lamp term (`roadMesh.ts`)**
+   - `roadUniforms.uLampSpacing` is exported and nothing sets it.
+   - The term draws one-sided pools at lateral halfW − 1.2, colour (1, 0.62, 0.3), pool×0.11 + streak×0.5×uWet, all × uLights.
+   - There are no lampZones in the base.
+
+   **Race rules (`race.ts`)**
+   - Medal: drift scores are compared ascending; timeattack and sunset ms must be ≤ target.
+   - A sunset with `sunsetHit` gets medal 0.
+   - Races: 1st → zenith if under tg[3], else gold; 2nd silver; 3rd bronze.
+   - **A sunset's sky progress is `time / (targets[0]/1000)`**: the sweep reaches its end, and the sun "hits", at the bronze time.
+
+   **Other facts**
+   - No `ttEvent()` on the base: time trials come from the gameplay branch (race.ts has only a `timeTrial = false` field).
+   - No `tests/cities.test.ts` or `tests/cities/` on the base.
+   - `measure.mjs` plan entries: `{name, quality, event, at: 'title'|'race', s?, lat?, speed?, hour?, frames?, pause?, autopilot?: false, cam?: {pos, look, fov}, w?, h?}`. `s` places the player on the road, so mid-glide views need `cam`.
+   - Scripts: check-build.mjs, check-world.ts, gate-trace.ts, map.ts, measure.mjs, playtest.mjs, racesim.ts, ramp-spots.ts, sim.ts, time-events.ts, the gen-* scripts.
+
+3. Files and Code Sections:
+
+   **`/tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md`** (the deliverable)
+   - 190 lines exist: the header and §0–§2.3, written with `cat >`. They are unchanged since then.
+   - **§0:**
+     - authority rules;
+     - the rename table (key `newyork`; routes `newyork-rainlight` / `newyork-lumen`; events `newyork-<name>`; cup `newyork-cup`; time trials `newyork-rainlight-tt` / `newyork-lumen-tt`, "made by `ttEvent()`; nothing to write" — **must be fixed**; radio `_newyork`);
+     - five forced changes: the +250 m sprint shift, no lettering, the statue cut, additive engine changes E1 and E10, C1–C6 dropped;
+     - sources, prototypes to port, hard rules, the coast-words ban.
+   - **§1:**
+     - the city, the heroes, the two routes, the five events;
+     - the budget: "New York's own geometry 90–135 k triangles in view" — **must be revised**;
+     - scope: about 5 agent-days in 7 packages.
+   - **§2.1** files and owners table. Fixes needed:
+     - `kit.ts` must have **P1 only** as owner (re-exporting `SCENERY` from `trees.ts` and `PROPS` from `checks.ts`);
+     - `trees.ts` must expose `SCENERY` and `FIXED_TREES`.
+   - **§2.2** built API. Fixes needed:
+     - SceneryKit text: four kinds through `pick`; fixed trees are an extra;
+     - PropKit: `sizes` from `CHECK_SIZES`; `fixed` = `checkProps(track)` only; no furniture through the prop path.
+   - **§2.3** engine changes:
+     - E1 `WingGateDef.minApex` (`let apex = Math.max(5, g.minApex ?? 0)`);
+     - E10 `RouteDef.dressedSpans?: {from, to, dress}[]`, which suppresses pillars;
+     - the Tier 2 list and the Dropped list.
+     - Add: lamp pools use the existing `roadUniforms.uLampSpacing`.
+
+   **Read only, this window:** the files listed under Key Technical Concepts. Source facts gathered (new numbering means sprint s + 250):
+
+   **LAYOUT §3 (terrain)**
+   - River 480 m wide (x −240…240); the harbour opens at z ≈ 900–1,470.
+   - Far hills at z > 4,300; the far river beyond x −2,860; cliffs at x < −3,700.
+   - Ferry Slip basin 60×100 m. Gowan Canal 40 m wide, x 540–580.
+   - Bulkheads: street 5 m above the water; the bed 9 m below at the wall, shelving to 14 m.
+   - Check values: mid-river −14.0, Lumen Square 6.4, Ropewalk 5.3, Slip −9.8, canal −9.4, canal head 5.0, Quay 5.0, River Drive 5.0 (−9.0 at 11 m east), harbour −14.0, far river −14.0, cliffs 48 at x −3,800, the Heights 20.1, far shore 21.8 at z 4,700, Brooklyn 2 km inland 6.5, the Aurelian's foot 7.0.
+   - Old bridge-flag runs: sprint 1,390–1,432 and 1,774–3,190; circuit 1,845–2,391.
+
+   **The Leap's detour**
+   - Exit ramp north off the viaduct (r 22 right, −8.9 %).
+   - Cannon Street runs west at z −110 and passes under the El (x −640) at street level.
+   - Lumen Lane runs south into the square.
+   - Points:
+     - (−542, −22): old 3,112 → new 3,362;
+     - (−591, −110): old 3,228 → new 3,478;
+     - (−627, −110): old 3,264 → new 3,514;
+     - circuit: 2,427 and 2,463.
+   - The El station at (−640, −240) is 93 m from any road.
+
+   **LANDMARKS details**
+   - Granite tower: spring **39.5** (LAYOUT says 48; LANDMARKS wins); 1,564 / 628 / 468 triangles.
+   - Cables y = 34 + 52·(x/215)²; 220 hangers; 44 twin-globe lamps.
+   - Bridge chunk about 23 k / 8.3 k triangles.
+   - Aurelian 1,128 / 696; Vela 548 / 308; Lumen tower 104 / 92; Clockworks 600 / 280.
+   - Lots: 4,953 in all (Brooklyn 2,232, Manhattan 1,532, Midtown 446, Downtown 382, Wharf 224, Heights 70, Civic 67).
+   - Archetypes, street props and their triangle counts.
+   - Boats merged in one mesh, bobbing 0.3 m and rolling 1.5° at 0.12–0.2 Hz.
+   - The lighthouse fallback: a 26 m granite tower, about 200 triangles.
+   - The neon atlas and screen texture held brand lettering: now void.
+
+   **ATMOSPHERE details**
+   - The GROUND table:
+     - river `#2b2d2a`/`#34332e`;
+     - wharf `#5b5852`/`#46454a`, veg 0.2;
+     - heights `#4d4c4a`/`#6f6b63`, veg 0.15;
+     - brooklyn `#4d4c4a`/`#7d7a73`, veg 0.05;
+     - civic `#8a8780`/`#4d4c4a`;
+     - lumen `#3c3c40`/`#2f2f33`, veg 0;
+     - manhattan `#4d4c4a`/`#7d7a73`;
+     - midtown `#4a4a4a`/`#6c6a66`;
+     - downtown `#4b4a47`/`#68645c`;
+     - cliffs `#5a4a30`/`#6a5030`, veg 0.85;
+     - farshore `#5a4a30`/`#6e5a36`, veg 0.9.
+   - `paint` overrides: Lamplighter Park (−415, 65) 40×30, a lawn with a path ring; the Heights' back gardens at x 330–520, z 430–880.
+   - Tree kinds:
+
+     | Kind | Radius | Scale | Triangles |
+     |---|---|---|---|
+     | plane | 4.2 | 0.9–1.15 | 340 / 64 |
+     | locust | 3.6 | 0.85–1.1 | 300 / 48 |
+     | maple | 3.4 | 0.85–1.1 | 320 / 56 |
+     | pear | 2.2 | 0.9–1.05 | 220 / 40 |
+     | ailanthus | 2.8 | 0.7–1.0 | 260 / 44 |
+     | planter | 1.1 | 1 | 96 / 28 |
+
+   - Tree placement and costs (Medium 3.9 / 11 calls).
+   - Rain counts: Low 1,000, Medium 2,400, High 4,000, Ultra 6,000.
+   - Rain shelters:
+     - the El: x −657…−623, z −1,700…1,150, top 10.7;
+     - the Granite deck: x 215…400, z ±12, top 24;
+     - the Manhattan approach: x −520…−300, z ±12, top 20;
+     - the El station: x −648…−632, z −270…−210, top 18.
+   - Steam puffs per preset: Low 1×16, Medium 12×12, High 14×16, Ultra 14×20.
+   - Fireboat arcs: nozzles (±6/0, 10, 260), bearings 300°/0°/60°, 55° up, 18 m/s.
+   - Lamp types and pool spacings (§9.1–9.2, old s).
+   - Window shares by hour:
+
+     | Hour | 18 | 19 | 20 | 21 | 22 | 23 | 0 | 5 | 6 |
+     |---|---|---|---|---|---|---|---|---|---|
+     | Offices and towers | .75 | .70 | .55 | .45 | .35 | .30 | .25 | .15 | .20 |
+     | Homes | .35 | .55 | .65 | .65 | .55 | .40 | .25 | .08 | .15 |
+
+   - Aviation lights: 0.5 Hz flashing on the Aurelian spire, Vela, the Lumen Gate and the Riveter; steady on the Granite saddles and crane jibs; 40 blinkers (20 on Low).
+   - Signals at (−850, 290), (−830, 310), (−668, 290), (−612, 640), (−960, 140), (−1000, 285), (−282, 640), (312, −470), (420, 150), (560, 190):
+     - 5.5 m up;
+     - green `#32e68c`, amber `#ffb020`, red `#ff3326`;
+     - cycle 20 s / 3 s / 23 s; Cedar Lane always red.
+   - Cabs at x −840, z 268–283 and 318–333.
+   - El train lights; third-rail flash `#b8d8ff` for 80 ms every 3–8 s.
+   - Glow sprites: about 920 (650 on Low).
+   - Reflection streaks: the maths, gains S (lamps 1, neon 1.6, screens 1.2, signals 1.2, tail 0.9/1.8, headlights 2.5, taxi roof 0.6) and instance counts (Low 48 + 32, Medium 96 + 64, High 128 + 96, Ultra 160 + 128).
+   - The §11 cost table and cut order.
+
+   **GAMEPLAY details**
+   - Hazards H1–H9.
+   - Set pieces (old s).
+   - Timed train: 18 m/s.
+   - AI concerns:
+     - C2: rivals stream the gates;
+     - C3: the bascule burst overshoots into the wall at the next corner (new s 1,860);
+     - C5: the carry rule after landings;
+     - don't add the El to `ground()`.
+   - Performance tables: Low ≤ 160 (≈ 115–125), Medium ≤ 200 (≈ 139–156), High ≤ 240 (≈ 170–185), Ultra ≤ 290 (≈ 185–205).
+   - Shadows: Low 1024 / 45 m, Medium 2048 / 60, High 2048 / 75, Ultra 4096 / 90.
+   - The tests list.
+
+4. Errors and fixes:
+
+   **Earlier (carried over)**
+   - **Rule e is not 20 m.** The real tall rule is off − r ≥ 28.6. Fixes: the Lumen Gate becomes one arch prop with a lintel; the ferry is split; the Terrace moves; the sheds are trimmed.
+   - **The city key is `newyork`**, not `ny`.
+   - **Tests:** one file, with per-package `audit/pN.ts`.
+   - **The first-race kicker:** add +250 m to the sprint and a canyon kicker at s 236.
+   - **Lettering becomes pictograms**; the statue gives way to the lighthouse.
+   - **Radio keys:** only plain keys with scopes are valid.
+   - **Dropped:** C1–C6 and E2.
+   - **Tow trucks** stand on the sidewalks.
+   - **Audio places:** 'harbour' / 'city'.
+   - **BUILD-BRIEF** changed on disk; the current text is accepted.
+
+   **New this window (to apply in CITY.md)**
+   1. **`ttEvent()` doesn't exist on the base.** Fix §0's table: time trials come from the gameplay branch when the lead merges it; New York writes nothing.
+   2. **No lampZones and no 4-zone fallback in the base.** Use the existing exported `roadUniforms.uLampSpacing = 30`, set by New York's lights extra and reset to 0 on dispose (one row of amber pools). Per-zone colours and spacing are E8, Tier 2.
+   3. **Street rows fail check-world's 4 m + crown rule.**
+      - The SceneryKit keeps only `['locust', 'plane', 'maple', 'ailanthus']`, through `pick`, for the random fill: the Heights, the wharf lots, the canal banks.
+      - The rows, park, plaza and planters are fixed trees in P5's extra:
+        - merged per 400 m cell, cells beyond 650 m hidden;
+        - street-row scale ≤ 1.0;
+        - New York's audit applies LAYOUT §6 #9's height rule: trunk ≥ corridor edge + 4.35 m; crown ≥ corridor edge + 0.5 m + radius; ≥ 8.6 m + radius from glide segments.
+   4. **Extras have no race view.** Drop:
+      - car-light streaks, steam pushed by cars, the tail-light steam tint and headlight cones (Tier 2);
+      - the live leaderboard: the screen shows decorative shuffling car-colour bars;
+      - crowd reactions: the crowds animate on a loop;
+      - the race feed.
+      - The train keys off the camera.
+   5. **Dressed spans must cover the bridge-flag runs** (new: sprint 1,640–1,682 and 2,024–3,440; circuit 1,845–2,391). Fix:
+      - widen the bascule span to 1,638–1,686;
+      - add a "bastion" span (a battered granite block) under the r 22 turn after the Leap's lip: sprint 3,328–3,362, circuit 2,277–2,311;
+      - prefix the dress names with `newyork-`.
+   6. **`renderer.info` counts collapsed L0/L1 and near/far duplicates.** The bitmask trick saves draws, not counted triangles. Revise §1 and §12:
+      - measure the M1 baseline (no New York art) at the plan views;
+      - New York's own triangles target ≤ 250 k; the whole frame ≤ 625 k.
+   7. **The sunset sweep is time-based on targets[0].** P7 must recheck the sun-in-the-arch timing and sunYaw 0.07 with that rule.
+   8. **LAYOUT's spring of 48 vs LANDMARKS' 39.5:** use 39.5.
+   9. **The El station isn't near roads**, so it stays a check prop. The bridge towers, crates and market stalls stay out of the check props (New York's own audit covers them).
+   10. **Cobbles, blacktop and the double yellow need road-shader changes:** Tier 2.
+   11. **Mid-glide measure views** must use `cam`.
+
+   There was no user feedback.
+
+5. Problem Solving — decisions for §3–§16 (all made, ready to write):
+
+   **§3 Look core (P2)**
+   - **3.1 The city material:** LANDMARKS 2.1 adopted.
+     - Windows use ATMOSPHERE 9.3's table; aviation uses ATMOSPHERE 9.5.
+     - Uniforms come from `worldUniforms`; anything else New York sets in its own uniforms from `update(time, atm)`.
+     - The lattice material is one city-wide mesh.
+   - **3.2 Textures:**
+     - the facade atlas, 2048², 61 cells, no letters (clock faces have ticks, not numerals);
+     - neon atlas 1024² (pictograms);
+     - screens 1024×512, drawn once and animated in the shader;
+     - glow and steam sprites 64²;
+     - about 31 MB in all;
+     - painted on first use and cached; if painting takes over 150 ms, base colours first and detail after the first frame.
+   - **3.3 Detail levels:** LANDMARKS 1 and 2.4.
+     - Low and Medium build L0 only within 900 m of the race roads.
+     - Typed arrays; hide masks updated at most every 0.25 s.
+     - The skyline is a CityExtra.
+   - **3.4 The API**, frozen in P2's first commit:
+     - `NyCtx {track, preset, shadows, route, mats, atlas/cell(), hide}`;
+     - sinks: `c.tiles` (L0/L1 by world position), `c.lattice`, `c.heroes` (near/far), `c.glows`, `c.lights`, `c.bands`;
+     - `class Kit` (box, prism, lathe, tube, extrude, quad, with cell, tint, aSurf and id), ported from `lm/geo.ts` and `lm/blocks.ts`;
+     - `cell(name)`, `mergeParts`, `lodGroup`, `extra()`;
+     - `type ArtModule = (track, c) => CityExtra[]`.
+     - `art.ts` order: core → P2 → P3 → P4 → P5 → P7 → P6, then it finishes the tiles, lattice and glows.
+     - The core extra owns the shared resources. No allocation in `update`.
+     - Bands: the El's girders (x −646…−634, y 10.7–14.1, except the track bed), the ferry, the bascule pit, buildings.
+
+   **§4 Land and water (P1; P5 paints)**
+   - LAYOUT 3 adopted, with `nycLand.ts`.
+   - The new first point (810, −480) sits within 0.3 m of the land.
+   - Biomes, `paintGround` (linear RGB), the water settings, the quays (P3), and the check values ±0.15.
+
+   **§5 Routes (P1)**
+   - **5.1 The builder:**
+     ```ts
+     new Path(810, -480, y0 /* land + 0.2 */, 'road start (Ropewalk Street)');
+     p.line(560, -480, 5.5, 'Ropewalk Street');
+     p.line(308, -480, 5.0, …, 45);
+     // then LAYOUT's builder, unchanged
+     ```
+     - Start line at s 36 (x 774); grid rows 2, 12 and 22 m behind; road 3,876; finish 3,846; race 3,810.
+     - New s for every feature (old + 250):
+
+       | Feature | New s |
+       |---|---|
+       | old start | 250 |
+       | the sweep | 502 |
+       | Wharf Road | 584 |
+       | Slip lip / landing | 686 / 1,092 |
+       | the Quay | 1,092–1,306 |
+       | under the bridge | 1,182–1,204 |
+       | the Bends | 1,276–1,604 |
+       | the Jog | 1,476–1,564 |
+       | bascule hinge / lip | 1,650 / 1,680 |
+       | end of Dock Street | 1,860 |
+       | Anchorage Curve | 1,926–2,180 |
+       | E anchorage | 2,408 |
+       | E tower | 2,592 |
+       | crown | 2,808 |
+       | W tower | 3,022 |
+       | W anchorage | 3,108 |
+       | Leap lip / landing | 3,328 / 3,726 |
+       | finish | 3,846 |
+
+     - Ropewalk lots extend to x 820. Start crowd at (770, −464). Vents #1 (780.0, 5.6, −477.5) and #2 (740.0, 5.6, −483.0). Photo spot 1 at (825, 7, −482).
+   - **5.2 The sprint** `RouteDef`:
+     ```ts
+     {
+       id: 'newyork-rainlight', name: 'Rainlight Run', area: 'New York: Ropewalk Wharf to Lumen Square',
+       city: 'newyork', theme: 'city', closed: false, width: 13, shoulder: 2.0, barrier: 'concrete',
+       minY: 0.5, bridgeAbove: 6, checkpointSpacing: 320,
+       wingGates: [
+         { launch: [256, -326], land: [256, -100] },
+         { launch: [-520, 0], land: [-760, 0], minSpeed: 22, minApex: 10.5 },
+       ],
+       driftZones: [
+         { from: 1276, to: 1604, name: 'Belgian Block Bends' },
+         { from: 1926, to: 2180, name: 'Anchorage Curve' },
+       ],
+       barrierZones: [
+         { from: 1122, to: 1316, kind: 'guardrail' },
+         { from: 1634, to: 1686, kind: 'guardrail' },
+         { from: 1976, to: 2408, kind: 'stone' },
+         { from: 2408, to: 3108, kind: 'guardrail' },
+         { from: 3108, to: 3494, kind: 'stone' },
+       ],
+       ramps: [
+         { s: 236, kind: 'kicker', style: 'plate' },
+         { s: 1680, kind: 'kicker', len: 30, h: 2.5, flight: 70, style: 'plate' },
+       ],
+       rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.5 }, { gate: 1, t: 0.5 }],
+       crowds: [
+         { x: 303, z: -215, size: 0.6 },
+         { x: 508, z: 0, size: 0.5 },
+         { x: -760, z: 35, size: 1 },
+       ],
+       dressedSpans: [
+         { from: 1638, to: 1686, dress: 'newyork-bascule' },
+         { from: 1946, to: 2386, dress: 'newyork-arches' },
+         { from: 2386, to: 3130, dress: 'newyork-suspended' },
+         { from: 3130, to: 3328, dress: 'newyork-arches' },
+         { from: 3328, to: 3362, dress: 'newyork-bastion' },
+         { from: 3362, to: 3484, dress: 'newyork-arches' },
+       ],
+       runoff: /* LAYOUT's */,
+     }
+     ```
+   - **5.3 The circuit** `RouteDef`:
+     ```ts
+     {
+       id: 'newyork-lumen', name: 'Lumen Loop', area: 'New York: Lumen Square and the river',
+       city: 'newyork', theme: 'city', closed: true, width: 14, shoulder: 2.0, barrier: 'concrete',
+       minY: 0.5, bridgeAbove: 6, checkpointSpacing: 330,
+       wingGates: [{ launch: [-520, 0], land: [-760, 0], minSpeed: 22, minApex: 10.5 }],
+       driftZones: [
+         { from: 350, to: 460, name: 'Clock Corner' },
+         { from: 690, to: 802, name: 'Iron Corner' },
+         { from: 1689, to: 2199, name: 'The Flyover' },
+         { from: 2290, to: 2665, name: 'Cannon Street' },
+       ],
+       barrierZones: [
+         { from: 1474, to: 1675, kind: 'guardrail' },
+         { from: 1675, to: 2189, kind: 'concrete' },
+         { from: 2189, to: 2443, kind: 'stone' },
+       ],
+       ramps: [
+         { s: 490, kind: 'kicker', len: 9, h: 1.4, w: 8, lat: 0, flight: 70, style: 'plate' },
+         { s: 1176, kind: 'kicker', len: 10, h: 1.6, flight: 70, style: 'plate' },
+       ],
+       rings: [{ gate: 0, t: 0.5 }, { ramp: 1, t: 0.35, r: 3 }],
+       crowds: [{ s: 250, side: -1, size: 0.6 }, { x: -760, z: 35, size: 1 }],
+       dressedSpans: [
+         { from: 1709, to: 2159, dress: 'newyork-trestle' },
+         { from: 2159, to: 2277, dress: 'newyork-arches' },
+         { from: 2277, to: 2311, dress: 'newyork-bastion' },
+         { from: 2311, to: 2433, dress: 'newyork-arches' },
+       ],
+     }
+     ```
+   - **5.4 Numbers P1 pins** (as ranges):
+     - lengths ±2 m;
+     - the Slip: 225 m, apex 6.3; the Leap: 239 m, apex 10.5;
+     - lips as listed; grade ≤ 10 %;
+     - no checkpoint in a ramp's [s − 6, s + 110];
+     - the first kicker at race m 200;
+     - validateRamps and validateRings return [];
+     - every bridge-flag sample lies inside a dressed span.
+   - **5.5 The first 30 s:**
+     - the kicker flight at about 8 s;
+     - the reveal at about 14.5 s;
+     - the Slip lip at 18.5–19 s; the ring at about 21 s; landing at about 23.4 s;
+     - under the bridge at about 25–26 s; the end of the Quay at about 29.5 s.
+
+   **§6 Flights**
+   - **6.1 The Slip:**
+     - lip (251.1, 6.1, −325.8) → landing (256.0, 5.5, −100.4); apex 6.3; top 12.1;
+     - the Slip Ring at about (253.6, 12.1, −213.1);
+     - the detour is the Terminal Loop.
+   - **6.2 The Leap over the El:**
+     - The El: deck 10 m (x −645…−635); girder underside 10.7; rails 11.8; girder tops 12.9; railings 14.1; columns at x −654 and −626 every 15 m; train roof 15.6.
+     - The line at x −640 is at about 24.3 m.
+     - New York's audit: El parts within 12.6 m (plan) of the line stay ≥ 10 m below it.
+     - The Lumen Gate arch prop:
+       ```ts
+       { kind: 'newyork-lumen-gate', x: -690, z: 0, y: 5.5, rot: -Math.PI / 2,
+         arch: { half: 38, clear: 124, post: 14 }, height: 150 }
+       ```
+       Posts are 39.55 and 36.45 m off the line; the line there is about 17.6 m up; the lintel underside is at 129.5.
+     - The Terrace:
+       - at (−560, 48.5), 46×26×22 m, north face at z 35.5;
+       - check circles r 13 at (−570, 48.5) and (−550, 48.5); corners r 0.5 at (−583, 35.5) and (−537, 35.5);
+       - off − r = 31.1; the crowd at (−560, 45.5).
+   - **6.3 Kicker flight zones:** canyon 221–341, bascule 1,665–1,785, tow 475–595, plates 1,161–1,281. Rules 1–9 are verified, including that no drift zone overlaps a ramp. Dressing stands beside the road.
+   - **6.4 Check props (`checks.ts`):**
+     - Kinds and their owners:
+       - the gate (arch) and Terrace — P4;
+       - `newyork-ferry-aft`: r 8 at (277.5, −215), h 5, water; `newyork-ferry`: r 7 circles at x 291/300/309/318/327 plus four r 0.5 corners (284/334, −223/−207), h 17, water — both P5;
+       - the sheds: 51×70 at (302.5, −380), 18 m, the nearest corner 32.2 m from the Slip lip — P4;
+       - the Aurelian (r ≈ 49.5, h 380), Vela (r ≈ 42.5, h 420), the Clockworks (r 17, h 72), the Courthouse, the refinery, the terminal, the W and E theatres, six screen blocks — P4;
+       - the El station and the bascule hut (r 6, h 12) — P3.
+     - Rectangles become inscribed circles (r = short side / 2), spaced ≤ r along the long axis, plus 0.5 m circles at all four corners. New York's audit measures the exact rectangles.
+     - `buildProps` skips CHECK_KINDS and returns an empty `PropsBuild`.
+   - **6.5 Rings:** Canyon about (539, 14.6, −480); Slip; Lumen (−640.4, 24.3, 2.6) on the sprint and (…, 2.8) on the circuit; Steam (−521.9, 13.4, 650.0), r 3 (P1 checks that r 3 passes, else 4.5).
+   - **6.6 Overhead:** nothing over the asphalt in a ramp flight zone below road + 16 m. Lamps there move to lat ±(halfW + 2.5); signal arms point along Cedar Lane; the hut's barrier arms stay vertical.
+
+   **§7 Structures**
+   - **7.1 Civil (P3):**
+     - the bridge (LANDMARKS 3.1);
+     - the bascule: leaf 30 m (hinge x 550.6, tip x 580.6), counterweight pier at x 540–550.6, side girders outside the guardrails;
+     - approaches: wedge bays on the r 130 curve, walled bays where h < 12, about 40 market stalls;
+     - the bastion;
+     - the Manhattan approach built once;
+     - the El via `c.tiles` and `c.lattice`; the quays via `c.tiles`;
+     - the bridge chunk: 1 + 1 draws, about 23 k triangles.
+   - **7.2 Heroes (P4):**
+     - the Aurelian, Vela, the Clockworks, the Courthouse;
+     - the Terrace at (−560, 48.5);
+     - the refinery's pictogram sign on the same frame (z ±20, 35.6–46 m);
+     - the terminal; the theatres;
+     - the sheds: x 277–328, z −415…−345.
+   - **7.3 Lumen Square:**
+     - towers at (−690, ∓38), 28×28 m, 150 m tall, inner faces at z ∓24;
+     - the lit lintel truss: underside 129.5, about 6 m deep, neon underside `#33e1ff`;
+     - six screen blocks.
+   - **7.4 Neon and screens:**
+     - the 23 pictogram sources (from the earlier summary);
+     - the koi flips 6 frames at 4 fps;
+     - the decorative leaderboard; no race feed;
+     - screens 15 fps on Medium, 30 on High, still on Low.
+   - **7.5 Boats (P5):**
+     - the ferry: single-ended, bow east, aft deck x 270–284;
+     - superstructure x 284–334: lower cabin 7.6, upper cabin 11.4, rail 12.5, wheelhouse 14.4, funnel 17;
+     - black hull with a teal band `#2f7d78`;
+     - the fireboat at (0, 260); the tug at (560, 228); barges at (40, −700).
+
+   **§8 Districts, street, crowds, skyline**
+   - **8.1 Lots (P2):**
+     - ≥ 4 m beyond the corridor (halfW + 2.6) in plan;
+     - ≥ 12.6 m from glide segments, ≥ 31 m if over 10 m tall;
+     - none on water; none within 6 m of check props or structures;
+     - the canyon building line 4–6 m behind the corridor; the sightline cones;
+     - Iron Avenue: shops only, set back 2 m;
+     - seeded; the count within ±5 % of 4,953 (adjusted);
+     - pictogram fascias.
+   - **8.3 Street furniture:**
+     - all in tiles; ≥ 0.5 m beyond the corridor edge;
+     - the canyon work zone at sprint s 210–245;
+     - tow trucks at lat ±(halfW + 3); the cab queues;
+     - the trench dressing;
+     - plain taxis;
+     - nothing through the prop path.
+   - **8.4 Crowds (P7):** one instanced draw.
+     - start (770, −464) 40×4;
+     - the canyon kicker: 12×3 groups;
+     - Slip (300, −320) 30×12;
+     - the ferry deck (shared `NY_BOB` GLSL chunk);
+     - Leap terrace (−560, 45.5) 40×14 at 22 m;
+     - landing (−760, 35) 30×8;
+     - finish (−880, ±17) 40×6, stands with car-colour stripes;
+     - stall-keepers;
+     - the Lantern Avenue theatre crowd (circuit s 250, east side) 30×4;
+     - 60 % umbrellas when rain > 0.05; looping animation.
+   - **8.5 Skyline (P5):**
+     - one mesh, `gl_Position.z = mix(0.996, 0.9995, depth01) * gl_Position.w`, `frustumCulled = false`, about 35 k triangles;
+     - Midtown, Downtown, Downtown Brooklyn;
+     - the Riveter and Northgate bridges, the cranes and the ship;
+     - the lighthouse at (−900, 3200): its beam is Tier 2, its lamp glow Tier 1.
+
+   **§9 Nature:** as in fix 3, plus the ground paint. Small life is Tier 2.
+
+   **§10 Sky, weather, light, sound**
+   - **Rain:**
+     - 16 lit-drop slots (8 on Low) from `c.lights`, re-chosen every 0.25 s;
+     - shelters; drips on Medium and up; splash crowns Tier 2;
+     - wind W = (−1.03, 0, −2.82).
+   - **Steam:**
+     - 14 vents: #3 stays at (370, 5.1, −477) (now s 440); #13 moves to (−521.9, 5.4, 650.0);
+     - #13 always on: 2.0 m/s, 24 puffs (16 on Low), alpha 0.18 within 3 m of the ring's centre;
+     - Medium drops #3 and #10; Low keeps only #13 plus the fireboat's arcs (30 per arc);
+     - doubled when the hour is 5.5–8 and the fog (1 − visibility) is over 0.2.
+   - **The train:**
+     - 4 cars of 15 m, 18 m/s;
+     - camera capsule: x −520 → −220, |z| ≤ 15, y > 15;
+     - camera speed 20–90 m/s, heading within 30° of west;
+     - middle car at z = −18·t, with t = (cam.x + 640)/|vx|;
+     - otherwise it loops z −1,700 ↔ 1,150;
+     - Low: one train, still timed; High: a second train that never passes (−634, 12.5, 45).
+   - **Lights:**
+     - glows ×(1 + 0.6·fog + 0.8·rain); off below lights 0.05;
+     - lamp pools via `uLampSpacing`;
+     - streaks for static sources only; puddle noise from `worldUniforms` if reachable.
+   - **Sound:** CityAudio only; one-shots are E7, Tier 2.
+   - **10.7 Tier 2 list.**
+
+   **§11 Events**
+   - The table, from the earlier summary.
+   - Weather keys:
+     ```ts
+     const RAINLIGHT = [
+       { t: 0, wet: .7, rain: .35, cloud: .8, fog: .12 },
+       { t: 1, wet: .7, rain: .3, cloud: .75, fog: .1 },
+     ];
+     const RAIN_EASING = [
+       { t: 0, wet: .75, rain: .35, cloud: .8, fog: .12 },
+       { t: .6, wet: .7, rain: .15, cloud: .6, fog: .08 },
+       { t: 1, wet: .6, rain: 0, cloud: .4, fog: .05 },
+     ];
+     const CLEARING = [
+       { t: 0, wet: .55, rain: .1, cloud: .55, fog: .08 },
+       { t: .5, wet: .45, rain: 0, cloud: .3, fog: .05 },
+       { t: 1, wet: .4, rain: 0, cloud: .2, fog: .04 },
+     ];
+     const MORNING_MIST = [
+       { t: 0, wet: .5, rain: 0, cloud: .35, fog: .4 },
+       { t: .6, wet: .45, rain: 0, cloud: .3, fog: .22 },
+       { t: 1, wet: .4, rain: 0, cloud: .25, fog: .12 },
+     ];
+     ```
+   - Blurbs (drafted):
+     - **Rainlight Run:** "Dusk rain in Brooklyn. Fly the canyon plate, glide the Ferry Slip, cross the Granite Bridge and leap the El into Lumen Square."
+     - **Steam at Sunrise:** "Two laps as the city wakes after the rain. Steam on Pier Street, and the sun comes up right down it on lap two."
+     - **Iron & Steam:** "A midnight drift session under the El. Four corners a lap, and Cannon Street pays more than the Leap."
+     - **Arch Sunset:** "The sun is setting into the bridge's west arch. Take both gates and beat it to Lumen Square."
+     - **Lumen Nights:** "Three laps of Lumen Loop as the rain eases into a clear night. The Leap comes round every lap."
+     - **The cup:** "Five races through New York's wet streets, from a rainy dusk on the Brooklyn wharves to a neon night in Lumen Square."
+   - Arch Sunset: the sweep hits 19.0 at the bronze time (107.5 s). P7 rechecks the sun-in-arch moment.
+   - Drift targets are ascending scores.
+   - **11.2 Radio:** the lines from the earlier summary.
+   - **11.3 Time trials:** from the gameplay branch. Expected targets [107.5, 97, 89.5, 83.5] s (sprint) and [205, 184.5, 170.5, 159] s (circuit). P7 recomputes with `scripts/time-events.ts`.
+   - **11.4 Photo spots:** become measure cameras.
+   - **11.5 Set pieces (Tier 2):**
+     - sprint: 686 glide (303, 14, −215); 1,180 tunnel (250, 7, 15); 1,660 crane (585, 55, 250); 3,320 low (−634, 12.5, 45);
+     - circuit: 470 crane (−835, 40, 340); 860 tunnel (−649, 6.5, 520); 1,176 glide (−522, 14, 662); 2,270 low.
+
+   **§12 Budget**
+   - Medium draws by item:
+     - tiles 4–10 + 1–3 shadow; sectors 2–6; lattice 1 + 1; heroes 2 + 1; bridge 1 + 1;
+     - screens 1; neon 1; boats 1 + 1; skyline 1;
+     - fixed trees 2–4 + 1; engine trees 3.9 mean / 11 max;
+     - crowds 1; rain, steam, glows and streaks 4; train 1;
+     - common ≈ 93, for about 137–156 in all.
+   - Caps: Medium ≤ 175 target (200 cap); Low ≤ 140; High ≤ 240; frame ≤ 625 k triangles.
+   - Measure plan:
+     ```json
+     { "name": "grid-medium", "quality": "medium", "event": "newyork-rainlight-run", "at": "race", "s": 34, "speed": 0 }
+     { "name": "slip-ring-medium", "quality": "medium", "event": "newyork-rainlight-run", "at": "race", "s": 640, "speed": 50,
+       "cam": { "pos": [262, 14, -360], "look": [254, 12, -213], "fov": 70 } }
+     { "name": "crown-medium", "quality": "medium", "event": "newyork-rainlight-run", "at": "race", "s": 2808, "speed": 65 }
+     { "name": "leap-medium", "quality": "medium", "event": "newyork-lumen-nights", "at": "race", "s": 2240, "speed": 60,
+       "cam": { "pos": [-560, 26, 4], "look": [-760, 10, 0], "fov": 70 } }
+     { "name": "plates-dawn-medium", "quality": "medium", "event": "newyork-steam-sunrise", "at": "race", "s": 1150, "speed": 40, "hour": 6.5 }
+     ```
+     Plus title shots on Low, Medium and High.
+   - Cut order, then: L1 radius −20 %; split the lattice near/far.
+   - Never cut: the rings, the kickers, the timed train, steam #13.
+
+   **§13 Originality and respect.** A test greps for `fillText`/`strokeText`.
+
+   **§14 Conflicts:** the 30 from the earlier summary, plus:
+   - #31 street trees as an extra;
+   - #32 lamp pools via uLampSpacing;
+   - #33 dressed spans: the bascule widened, the bastion added;
+   - #34 no race view;
+   - #35 time trials from the gameplay branch;
+   - #36 spring 39.5;
+   - #37 triangle counting;
+   - #38 the sunset rule;
+   - #39 C2, C3 and C5 reported to the lead;
+   - #40 kit.ts has one owner; `fixed` = checkProps only.
+
+   **§15 Packages**
+   - P1 (0.5 d), P2 (1.0), P3 (1.0), P4 (1.0), P5 (0.75), P6 (0.75), P7 (0.5): about 5.5 agent-days.
+   - P1 creates DECISIONS.md with a heading per package, and ENGINE-CHANGES.md.
+   - P7 writes CHANGELOG-ENTRY.md and the shots.
+   - Screenshots only from P3, P4, P6 and P7, each taking one of two `flock` lock files.
+
+   **§16 Integration order**
+   1. Base check.
+   2. P1's skeleton.
+   3. P2's API commit.
+   4. Workflows: (P2 + P3), (P4 + P5), (P6 + P1 finishing M1).
+   5. Merge P1 → P2 → P6 → P5 → P3 → P4 → P7, running typecheck, vitest and check:world after each.
+   6. M2: measure and report.
+   7. M3: P7's full checks.
+   8. Tier 2, one item at a time.
+
+   **Draft handback (under 250 words):**
+   - "Wrote /tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md …"
+   - key `newyork`; the 3,810 m sprint and the 2,795 m circuit;
+   - the +250 m sprint shift for the race-1 kicker at race m 200;
+   - the ramps and rings in contract form;
+   - the 28.6 m tall-rule fixes;
+   - pictograms instead of lettering; the lighthouse;
+   - E1 and E10 only; lamp pools via the existing uniform; race-view items dropped;
+   - the budget;
+   - seven packages and the merge order.
+
+6. All user messages:
+   - The original workflow task, computed by the script and relayed, with the owner's line: "Work hard and fast. Also run 10 agents in parallel for each city cuz my limit resets in an hour." Its constraints are preserved in section 1.
+   - The continuation instruction: resume directly from the earlier summary without asking questions.
+   - The current message: "CRITICAL: Respond with TEXT ONLY. Do NOT call any tools…", asking for this summary.
+   - System reminders (ignore): the Ship CLAUDE.md (to be ignored entirely), task-list reminders, the deferred-tool lists, and the re-shown ORCHESTRATION.md and BUILD-BRIEF.md. ORCHESTRATION notes the Madrid session started at 23:51 UTC from f6b6ab9, and that the Google API key is NOT to be written anywhere.
+
+7. Pending Tasks:
+   - Append CITY.md §3–§16 to `/tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md` (`cat >> … << 'EOF'`), per section 5 above, ending with §15 BUILD PACKAGES and §16 Integration order.
+   - Apply the consistency edits to §0–§2 (Python string replacement, or Read then Edit):
+     - the time-trial row;
+     - §1's triangle budget;
+     - the §2.1 rows for `kit.ts`, `trees.ts` and `art/trees.ts`;
+     - §2.2's SceneryKit and PropKit text;
+     - §2.3: note the `uLampSpacing` use.
+   - Verify: `wc -l`; grep for coast words (solmara, corniche, gull, porto, lume as a word, greywater, halvard, tarnside, lemon grove, storm-cape) and stray `ny-` ids.
+   - Call **SubagentHandback** with a summary under 250 words that names the path.
+
+8. Current Work:
+   - Just before this summary request I was checking the last engine facts before writing §3–§16:
+     - `race.ts` `medal()` (lines 945–963);
+     - the sunset progress rule (lines 312–325): `if (this.def.type === 'sunset') this.progress01 = clamp(this.time / (this.def.targets[0] / 1000), 0, 1);`, with sunsetHit when progress01 ≥ 1.
+   - Earlier checks in this window: `ttEvent` doesn't exist; `roadUniforms.uLampSpacing` exists; the measure.mjs plan format; the check-world and placements details.
+   - Nothing has been appended since the earlier summary. CITY.md is still 190 lines and ends with §2.3's "Dropped:" paragraph ("…C6 `ttLook` (all in gameplay files); the High-only race-feed render target on a screen.").
+
+9. Optional Next Step:
+   - Append §3 through §16 to CITY.md with `cat >> /tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md << 'EOF'`, following the decisions above.
+   - Apply the §0–§2 consistency edits, then verify.
+   - Finish per the task: "write ONE buildable design, /tmp/claude-0/s/739445758018/scratchpad/cities/newyork/CITY.md … and end with BUILD PACKAGES … Then an integration order", and "Return a short summary (under 250 words) and the path(s) written" via SubagentHandback, whose `message` is the return value.
+
+If you need specific details from before compaction (like exact code snippets, error messages, or content you generated), read the full transcript at: /root/.claude/projects/-home-user-Ship/902cdd9a-f055-5249-9d74-454d221c284a/subagents/workflows/wf_47a30a17-4f1/agent-af4b88dcf3a2c7ef4.jsonl
+Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+The messages after this summary are the most recent messages from before compaction, kept verbatim. The summary was written without seeing them, so something it says has not happened yet may already have happened in them.

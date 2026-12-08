@@ -1,0 +1,122 @@
+sprint grid (pole, facing west down Ropewalk Street) [sprint 24 m, (536, -480), eye y 6.7, heading -90 deg]
+   Granite tower E: -56 deg, 577 m, top 8.2 deg up
+   Granite tower W: -33 deg, 891 m, top 5.3 deg up
+   Aurelian (380): -5 deg, 2044 m, top 10.4 deg up
+   Vela Tower (420): -42 deg, 2206 m, top 10.6 deg up
+   Lumen Gate N (150): -20 deg, 1303 m, top 6.3 deg up
+   Lumen Gate S (150): -23 deg, 1331 m, top 6.1 deg up
+   Riveter Bridge tower W (110): +58 deg, 1382 m, top 4.3 deg up
+   Clockworks (72): -27 deg, 1770 m, top 2.1 deg up
+   ORBELLA SUGAR sign (46): +23 deg, 260 m, top 8.6 deg up
+   Ferry terminal clock (22): -55 deg, 325 m, top 2.7 deg up
+   Midtown (330): +35 deg, 2482 m, top 7.4 deg up
+   Downtown towers (300): -46 deg, 1921 m, top 8.7 deg up
+   West cliffs (95): -6 deg, 4263 m, top 1.2 deg up
+Wharf Road (heading south, slip gate ahead) [sprint 340 m, (256, -422), eye y 6.2, heading -1 deg]
+   Granite tower E: +5 deg, 424 m, top 11.2 deg up
+   Granite tower W: +48 deg, 632 m, top 7.6 deg up
+   Vela Tower (420): +43 deg, 1965 m, top 11.9 deg up
+   Clockworks (72): +59 deg, 1496 m, top 2.5 deg up
+   Ferry terminal clock (22): -25 deg, 226 m, top 4.0 deg up
+   Harbour statue (93): +17 deg, 3802 m, top 1.3 deg up
+   Downtown towers (300): +38 deg, 1692 m, top 9.9 deg up
+slip gate lip [sprint 436 m, (256, -326), eye y 6.2, heading -1 deg]
+   Granite tower E: +6 deg, 328 m, top 14.3 deg up
+   Granite tower W: +54 deg, 572 m, top 8.3 deg up
+   Vela Tower (420): +44 deg, 1896 m, top 12.3 deg up
+   Ferry terminal clock (22): -41 deg, 144 m, top 6.3 deg up
+   Harbour statue (93): +17 deg, 3710 m, top 1.3 deg up
+   Downtown towers (300): +40 deg, 1618 m, top 10.3 deg up
+the Quay, under the Granite deck [sprint 950 m, (256, 8), eye y 6.5, heading 0 deg]
+   Vela Tower (420): +54 deg, 1680 m, top 13.8 deg up
+   Harbour statue (93): +20 deg, 3395 m, top 1.5 deg up
+   Downtown towers (300): +50 deg, 1383 m, top 12.0 deg up
+canal bascule lip [sprint 1430 m, (581, 200), eye y 6.7, heading 90 deg]
+   Downtown Brooklyn (220): -26 deg, 800 m, top 14.9 deg up
+Anchorage Curve exit, on the stone arches [sprint 1930 m, (628, -0), eye y 18.2, heading -90 deg]
+   Granite tower E: +0 deg, 413 m, top 9.9 deg up
+   Granite tower W: +0 deg, 843 m, top 4.9 deg up
+   Aurelian (380): +8 deg, 2149 m, top 9.6 deg up
+   Vela Tower (420): -30 deg, 1996 m, top 11.4 deg up
+   Lumen Gate N (150): +2 deg, 1318 m, top 5.7 deg up
+   Lumen Gate S (150): -1 deg, 1318 m, top 5.7 deg up
+   Clockworks (72): -11 deg, 1696 m, top 1.8 deg up
+   Ferry terminal clock (22): +38 deg, 353 m, top 0.6 deg up
+   Midtown (330): +42 deg, 2853 m, top 6.2 deg up
+   Downtown towers (300): -32 deg, 1688 m, top 9.5 deg up
+   West cliffs (95): +0 deg, 4328 m, top 1.0 deg up
+E tower arch [sprint 2342 m, (216, 0), eye y 28.2, heading -90 deg]
+   Granite tower E: +0 deg, 1 m, top 89.4 deg up
+   Granite tower W: +0 deg, 431 m, top 8.2 deg up
+   Aurelian (380): +10 deg, 1742 m, top 11.4 deg up
+   Vela Tower (420): -37 deg, 1653 m, top 13.3 deg up
+   Lumen Gate N (150): +2 deg, 906 m, top 7.7 deg up
+   Lumen Gate S (150): -2 deg, 906 m, top 7.7 deg up
+   Clockworks (72): -15 deg, 1295 m, top 1.9 deg up
+   Midtown (330): +48 deg, 2560 m, top 6.7 deg up
+   Downtown towers (300): -42 deg, 1357 m, top 11.3 deg up
+   West cliffs (95): +0 deg, 3916 m, top 1.0 deg up
+mid-span crown [sprint 2558 m, (-0, 0), eye y 31.2, heading -90 deg]
+   Granite tower W: +0 deg, 215 m, top 15.3 deg up
+   Aurelian (380): +11 deg, 1529 m, top 12.8 deg up
+   Vela Tower (420): -42 deg, 1486 m, top 14.7 deg up
+   Lumen Gate N (150): +3 deg, 691 m, top 9.8 deg up
+   Lumen Gate S (150): -3 deg, 691 m, top 9.8 deg up
+   Clockworks (72): -18 deg, 1088 m, top 2.1 deg up
+   Midtown (330): +52 deg, 2421 m, top 7.0 deg up
+   Downtown towers (300): -48 deg, 1204 m, top 12.6 deg up
+   West cliffs (95): +0 deg, 3700 m, top 1.0 deg up
+Lumen Leap lip [sprint 3078 m, (-520, -0), eye y 21.6, heading -97 deg]
+   Aurelian (380): +10 deg, 1025 m, top 19.3 deg up
+   Lumen Gate N (150): +6 deg, 174 m, top 36.5 deg up
+   Lumen Gate S (150): -19 deg, 174 m, top 36.5 deg up
+   Clockworks (72): -40 deg, 614 m, top 4.7 deg up
+   Midtown (330): +56 deg, 2138 m, top 8.2 deg up
+   West cliffs (95): -7 deg, 3180 m, top 1.3 deg up
+finish line [sprint 3596 m, (-880, 0), eye y 6.7, heading -90 deg]
+   Aurelian (380): +26 deg, 689 m, top 28.5 deg up
+   West cliffs (95): +0 deg, 2820 m, top 1.8 deg up
+circuit grid (Lumen Square, facing west) [circuit 0 m, (-880, 0), eye y 6.7, heading -90 deg]
+   Aurelian (380): +26 deg, 689 m, top 28.5 deg up
+   West cliffs (95): +0 deg, 2820 m, top 1.8 deg up
+Lantern Avenue (heading south) [circuit 200 m, (-1000, 92), eye y 6.9, heading 0 deg]
+   Vela Tower (420): +6 deg, 914 m, top 24.3 deg up
+   Clockworks (72): +8 deg, 246 m, top 14.9 deg up
+   Harbour statue (93): -2 deg, 3110 m, top 1.6 deg up
+   Downtown towers (300): -14 deg, 832 m, top 19.4 deg up
+Clock Street (heading east) [circuit 600 m, (-796, 300), eye y 7.1, heading 90 deg]
+   Granite tower E: -17 deg, 1055 m, top 4.5 deg up
+   Granite tower W: -27 deg, 654 m, top 7.2 deg up
+   ORBELLA SUGAR sign (46): -39 deg, 1402 m, top 1.6 deg up
+   Ferry terminal clock (22): -24 deg, 1255 m, top 0.7 deg up
+   Downtown Brooklyn (220): -12 deg, 2144 m, top 5.7 deg up
+Iron Avenue under the El (heading south) [circuit 900 m, (-640, 456), eye y 6.7, heading 0 deg]
+   Vela Tower (420): +40 deg, 712 m, top 30.1 deg up
+   Harbour statue (93): +5 deg, 2756 m, top 1.8 deg up
+   Downtown towers (300): +20 deg, 472 m, top 31.9 deg up
+Pier Street (heading east) [circuit 1300 m, (-422, 650), eye y 6.5, heading 90 deg]
+   Granite tower E: -46 deg, 910 m, top 5.2 deg up
+   ORBELLA SUGAR sign (46): -60 deg, 1424 m, top 1.6 deg up
+   Ferry terminal clock (22): -48 deg, 1158 m, top 0.8 deg up
+   Downtown Brooklyn (220): -25 deg, 1899 m, top 6.4 deg up
+River Drive (heading north, river on the right) [circuit 1600 m, (-254, 506), eye y 6.2, heading 180 deg]
+   Granite tower E: +43 deg, 690 m, top 6.9 deg up
+   Granite tower W: +4 deg, 507 m, top 9.4 deg up
+   Aurelian (380): -57 deg, 1484 m, top 14.1 deg up
+   Lumen Gate N (150): -39 deg, 697 m, top 11.7 deg up
+   Lumen Gate S (150): -43 deg, 640 m, top 12.7 deg up
+   Riveter Bridge tower W (110): +1 deg, 2157 m, top 2.8 deg up
+   Riveter Bridge tower E (110): +12 deg, 2203 m, top 2.7 deg up
+   ORBELLA SUGAR sign (46): +27 deg, 1217 m, top 1.9 deg up
+   Ferry terminal clock (22): +40 deg, 939 m, top 1.0 deg up
+   Northgate Arch (95): +4 deg, 4114 m, top 1.2 deg up
+   Midtown (330): -27 deg, 2709 m, top 6.8 deg up
+top of the Flyover, the Big Left [circuit 2045 m, (-340, 91), eye y 20.2, heading -179 deg]
+   Granite tower W: +55 deg, 155 m, top 24.3 deg up
+   Riveter Bridge tower W (110): +6 deg, 1747 m, top 2.9 deg up
+   Riveter Bridge tower E (110): +18 deg, 1823 m, top 2.8 deg up
+   ORBELLA SUGAR sign (46): +45 deg, 925 m, top 1.6 deg up
+   Northgate Arch (95): +6 deg, 3707 m, top 1.2 deg up
+   Midtown (330): -29 deg, 2304 m, top 7.7 deg up
+framing from the crown (0, 0): the W tower arch's 26 m opening spans +-3.46 deg; the Lumen Gate towers' inner faces sit at +-1.99 deg and their outer faces at +-4.31 deg, so the arch frames the gap and the inner half of each tower
+ground check: nat height at the Lumen Gate towers 6.0 m

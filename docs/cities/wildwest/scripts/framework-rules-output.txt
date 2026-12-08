@@ -1,0 +1,8 @@
+  note: R4 flight passes under East portal (Last Chance Tunnel) (headroom 7 m over the road)
+Sundown Leap glide: nearest landmark over 10 m Sundown Trestle 41.0 m; nearest anything East-rim spectators 17.4 m
+Rattlesnake Gully glide: nearest landmark over 10 m Windmill pump 151.6 m; nearest anything Gully spectators 23.9 m
+R1 flight: nearest landmark over 10 m Hero cactus: Rail Run south 238.1 m; nearest anything Hero cactus: Rail Run south 238.1 m
+R2 flight: nearest landmark over 10 m Hero cactus: Sundown Grade 208.3 m; nearest anything Hero cactus: Sundown Grade 208.3 m
+R3 flight: nearest landmark over 10 m Hero cactus: Rail Run south 200.0 m; nearest anything Stockyards 38.7 m
+R4 flight: nearest landmark over 10 m Stamp mill 30.4 m; nearest anything Stamp mill 30.4 m
+0 framework rule failure(s)

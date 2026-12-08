@@ -44,6 +44,34 @@ another package or the integrator.
   centres for the Moraine and Snout rings come from the base's `resolveRings` (within 0.5 m of `RINGS_EXPECTED`).
 - **E5 detail.** The carve arrays store the extra width past the usual edge, so samples no zone reaches keep their
   heights bit for bit (the first version stored the edge itself as a float32 and moved Japan's ground by 1e-8 m).
+- **M1 drive** (`?test&quality=medium&maxdt=0.5&autopilot=1`, muted headless Chromium, software GL, before the
+  other packages' art merged): Base Camp Dawn: Drive to racing 15.3 s (14.9 s in a second run; Japan's Golden Gates
+  14.5 s in the same harness), autopilot finished 2 laps P1 in 122.2 s, the Tarn Gate flown both laps, no respawns,
+  no page errors. Windhorse Ascent: Drive to racing 18.9 s, finished P1 in 120.25 s, through the trench, the Sky
+  Gate flown (lip s 3664), no respawns. The autopilot did not fly the Crevasse Gate this run (the wing was not full
+  there), hence slower than the critic's 109.6 s; P7 re-times the targets.
+- **M1 measure** (`plans/p1.json`, Medium): Base Camp Dawn grid 267 draws / 379 k triangles; Windhorse Ascent grid
+  309 / 700 k; the Stairs from photo spot 10 108 / 336 k. The stub scenery's `art/scenery.ts` must give every
+  geometry a bounding sphere (the engine reads it; a plain box without one stopped the world loading): P6 builds its
+  kinds with `assemble` from `src/world/treeShapes.ts` or calls `computeBoundingSphere()`.
+- **Why the autopilot skipped the Crevasse Gate (engine rule, not Everest's data).** In the base, a wing gate opens
+  for the player only with a full meter (`Race.gateReason`: "Wing not charged"); the brief's "gates launch the wing
+  for free" arrives with the gameplay branch, and ramps don't lift cars yet, so the Double Kicker adds no airtime
+  charge. Headless sims (`Race` with the game's autopilot, `PILOT`, `useGates`): the meter is 0.95 at the Crevasse
+  Gate (the Yak Bends are the only drift zone before it), so only the Sky Gate opens (finish 121.5 s). With
+  `startWing: 0.15` the Crevasse Gate flies, but the glide empties the meter and the Stairs refill it to only 0.29 by
+  the cave (the hairpins are taken at 46-63 km/h, too slow for much drift charge), so the Sky Gate, the signature,
+  stays shut (121.9 s). So no data change: once gates launch the wing for free, both fly as the critic's runs did
+  (109.6 s). The gate positions, spans, apexes and speeds are fine (the gate opens and the lip is reached at 51 m/s).
+- **Loading time.** Node-side profile (Medium, terrain mesh and scatter at density 0.75): the sprint's terrain took
+  1.94 s and its scatter 0.94 s (Japan's Thousand Gates: 1.71 and 0.72-0.89 s); `groundHeight` cost 11 us a sample
+  north of the spur and 6 us on the Stairs' rib, against Japan's 2.4 us. The road spine's nearest-segment search now
+  uses a 25 m cell list built on first use (exact), and the rib's road-weighted height and distance are baked into a
+  4 m grid on first use (as the prototype suggested; the rock-step noise stays live): 3 us in both places. The sprint
+  now builds its terrain in 1.53 s and its scatter in 0.64 s; the circuit 0.66 s and 0.36 s. The rest of the gap to
+  the circuit is the sprint's length (twice the road, so twice the chunks and scatter cells).
+- **Stairs shot** (`plans/p1.json`): photo spot 10 at 4 m over the ground, looking at the leg up to the second hairpin
+  (s 2770), the race paused; the scene is lit at 17.5 h (the HUD clock shows the race's own hour).
 - **Registry lines.** Each registry takes two lines (the import and the list entry); `everest` is appended at the end.
 
 ## P2
@@ -91,25 +119,268 @@ another package or the integrator.
 
 ## P3
 
-(No decisions recorded yet.)
+- **Massif mesh**: `lm/massifMesh.ts` ported as is (same grids, trim, cloud cull, 20-viewpoint cull), giving exactly
+  2,283 / 4,845 / 9,517 triangles. Each grid vertex caches the whole massif's height (its own hero's plus the other
+  three's max), which brings the Medium build from ~125 ms to ~60-75 ms in Node. It is built synchronously when the
+  route's extras are made (the loading screen), not in idle time after the first frame, and cached per LOD for the
+  page's life (the extra disposes only its material). One mesh, one draw: the four heroes share one painter-sorted
+  index buffer (from (150, 200, -1500); High and Ultra re-sort from the camera after 300 m of travel).
+- **Massif colours** are LANDMARKS 4.7's production hexes, not the preview stand-ins; the Wall's rock (`WROCK` in the
+  prototype) is `#4a4846`. The mist skirt is done in the shader (fading to the deck's colour at this hour below 140 m),
+  not baked into the vertex colours, so it follows the deck at dawn and night.
+- **Colour smoothing** (seen in the shots): flat per-triangle colours read as a black-and-white mosaic on the West
+  Spire at 2.3 km. Each corner now blends its triangle's colour with the mean of every triangle meeting there (own
+  share: summit 0.85, Wall 0.5, spire 0.3, Lantern 0.5), and the spire's rock ribs are thinner (flute > 0.6) and
+  lighter (granite above 700 m, the grey band's tone below) than the prototype's.
+- **Shared haze** (`HAZE_GLSL`, `setHaze` in `art/massif.ts`): the shared fog formula by true distance and height, with
+  the fog colour, density and sun intensity taken from `CAVE_VIEW.outside` while it is `valid`, else from `atm`. The
+  massif, plume, deck, mist, banners and snakes all use it.
+- **Visibility** uses `atm.cloudCover` (which tod.ts makes `baseCloud + cloud·(1 − baseCloud)`), so Yak Bends Drift
+  (0.84-0.9) leaves only a faint ghost, fainter than ATMOSPHERE's "50 %", which assumed the key's raw cloud. The plume
+  fades out between cloud 0.5 and 0.68.
+- **Plume**: Ultra's 32 × 8 segments make 1,024 triangles ("under 1 k" read as about 1 k; the test caps it at 1,024).
+- **Deck**: one quad, opaque, writing depth, `renderOrder` 1; the far fade blends into the sky dome's own below-horizon
+  colour for that view direction (sky.ts's formula, copied), after the haze, so the seam with the dome disappears.
+  The fbm is stretched ×1.7 about 0.5 so the 0.18 gaps actually occur with the shared noise texture.
+- **Mist** (off on Low): camera-facing (about the vertical) quads. The valley mouth's opacity `min(0.6, 4·fog)` needs the
+  weather key's `fog`, which `Atmosphere` doesn't carry: `weatherFog(atm)` recovers it from `fogDensity` and the city's
+  key density at that hour (tod.ts multiplies by `1 + 2.5·fog`; Everest has no rain). It also shows in Yak Bends Drift.
+- **Wind**: `EV.uWind = (speed − 4) / 8`, i.e. `WIND_BASE + 0.75·smoothstep(240, 300, camera y)`, so M_CLOTH and
+  others can recover m/s as `4 + 8·uWind`. Direction turns the short way between the valley's bearing and 070. The snow
+  extra's update writes the wind and `EV.uSnowCover` first each frame (weatherExtras wraps it).
+- **Snow**: one draw of screen-space quads (4 vertices a flake, `drawRange` = count × snow), 2-4 px soft discs far
+  off and their true 3-6 cm size near the camera (up to 9 px; at 2-4 px everywhere the fall read as sparse dust),
+  stretched along the camera's own motion up to 8× from 33 to 70 m/s. The camera's velocity comes from position
+  deltas (a jump reads as still). Inside the cave (in the footprint and more than 2 m under the natural ground) the
+  count fades to 0 over 20 m.
+- **Spindrift** (off on Low): banner anchors are found at build time from the ground (crest searches on the spur at
+  z −2700, across the Stairs' rib, at the east wall's rim within x 380-1500, and 11 m off both edges of the arete's
+  road), interleaved so every preset gets each crest. Snow snakes are placed on the current track wherever a sprint
+  zone's road lies within 8 m of it (the circuit gets base camp's straight only); they stream across the road the way
+  the wind's cross component blows, ±10 m, fading past 6 m.
+- **Points**: crystals sit inside P2's shell when `shellHalfWidth`/`shellHeight` return sizes (80 % of them), else in a
+  ±28 m × 30 m box over the cathedral's road. **Exception to "visible = !hideOutside"**: the points draw holds the
+  cave's crystals, so it stays visible while the cave hides the outside; its headlamps go dark instead (`uLamp` 0).
+  Crystals show only within 300-450 m of the cathedral (they are inside the mountain; this also keeps them out of the
+  open trench before P2's lid is merged). Headlamps are ropes of two along a line up the icefall, 3.5-6 px, each lamp wrapping
+  every 24 m of climb with a fade.
+- **Postcard**: the cloud sea is painted over the shared postcard's sea (from the scene's `water` and `haze`).
+- **Tests** import beside their block with `P3`-suffixed names (`expectP3`, `T3`, `TrackP3`...) so the test file's
+  top lines and other blocks never conflict; the block stubs `document` (the shared noise texture paints sprites).
+- Unrelated: `tests/finishStop.test.ts` (Golden Gates seed 1234) failed once under load (a browser running) and passes
+  alone and on rerun.
 
 ## P4
 
-(No decisions recorded yet.)
+**The look-core API** (`art/core.ts`, `art/materials.ts`, `art/atlas.ts`):
+- **Materials are functions** (`M_HIMAL()`, `M_CLOTH()`, `M_ICE(cave = false)`, `M_GLOW()`), each made on its first call
+  and cached, so nothing is built at import. `M_HIMAL` serves `Mesh` and `InstancedMesh` alike (instance colour
+  multiplies the vertex colour); there is no separate instanced variant. Materials live for the page and are never
+  disposed. Each sets `customProgramCacheKey`, so the cave's ice and the outside ice compile apart.
+- **Atlas cells repeat in the shader**: a part's `uv` is in cell repeats and its `aRect` attribute names the cell;
+  the fragment shader takes `fract()`. So the atlases have no mipmaps (they would bleed between cells). A geometry
+  without `aRect` reads the plain white cell (row 7, col 7), so vertex colour shows.
+- **`zone(id).add(lod0, lod1, material)`**: `material` is what a kit's parts without their own `mat` are drawn with;
+  a part may say `'I'` and go to the zone's ice mesh. Kits must already be placed in world space. A zone's LOD reads
+  the merged geometry's box, not `ZONES[id].extent` (which is for the record).
+- **`defineInstanced(kind, def)`** was added: `addInstances(kind, items)` alone can't give a kind's shape, which
+  belongs to its owning package. `def` carries `lod0`, `lod1`, the material, shadows and a per-preset `cap`. With an
+  LOD1 the items are re-bucketed every 0.5 s by camera distance.
+- **`addCloth(c)`** was added: a darchor's vertical banner is one scaled instance in the flags' InstancedMesh (atlas F
+  cell 5), so banners cost no draw.
+- For tests: `pendingFlagStrings()`, `pendingCloths()`, `pendingZones()`, `pendingInstances()`, `resetRegistries()`.
+- Left for later: the gompa's and White Chorten's LOD2 (zones hide by 1.5 km on Medium anyway); prayer wheels
+  turning on High (they are static everywhere); fine emissive strengths per kind (one strength for atlas A's
+  emissive cells, plus `aGlow`).
+
+**The sites:**
+- `kits/sacred.ts` and `kits/village.ts` hold every spot (`sacredSites()`, `villageSites()`), which both the check-only
+  props and the art read, so check-world holds exactly what is drawn.
+- **The Mani Sweep moved.** LANDMARKS put 4 sections round the outside of the circuit's whole R81 bend, but the sprint
+  runs north up x 0 past the bend's far half with it on the *left* (the circuit joins the sprint's road at about
+  (40, −525)). So 3 sections stand on the circuit's straight into the bend (x −80.8, z −726 to −591) and 1 round the
+  bend's first half; the far half is bare. Every sacred site is now on the right of both routes within 60 m (tested).
+- **The gompa** stands on a terrace whose top is 0.4 m over the highest ground under it (at least 2 m over the
+  lowest), with the stair stepping down to the ground at its front; the courtyard darchor stands on the terrace.
+- **Compound wall:** drawn as two runs; its check-only props are 5.5 m segments (r 3).
+- **Lodges** face the road (east) with `LODGE_SPOTS`' yaw offsets; four carry a pattern board (teapot, juniper,
+  poppy, mountain), never a name; bare stone and whitewash alternate; tin roofs cycle green, blue, red.
+- **Not built (Tier 2):** the kani gate, the rift-head chorten. The courtyard's incense stove is a plain block.
+- **Flags:** P4 hangs about 2,050 flags in 40 strings (gompa 4, courtyard darchor 4, compound wall 2, White Chorten 8,
+  Chorten Corner 6, lodges 10, col darchor 4, gantries 2). The city's ~3,300 need the other packages' strings; the
+  full count is P7's to pin. Every string stays off both routes' corridors except the gantries' (tested).
+- **Gantry flags:** a string 0.6 m over each beam's top on two short timber posts over the pylons (start and finish;
+  the circuit's line gantry in the camp zone). `kit.ts` sets `gantry: { clear: 8.5 }` (E14).
+
+**Shots** (`plans/p4.json`, run with a local `buildAll` line in `art.ts` until P1's lands): grid, White Chorten,
+Starlight grid and colonnade (windows and butter lamps lit), a wide view of the gompa. Whole Medium frames: grid
+277 draws / 685 k triangles (six cars, before P2, P3, P5 and P6), the White Chorten view 254 / 652 k.
+**For P1/P6:** the stub `sceneryGeometry` returns geometries without a bounding sphere, and the world's
+`buildScenery` reads `boundingSphere.center`, so the city doesn't boot until it calls `computeBoundingSphere()`
+(I patched it locally for the shots only).
+
+**Budget:** P4's draws at the grid on Medium: start zone 1 (+1 shadow), pilgrim zone 1 (+1), wheels 1 (+1), flags 1:
+7 with shadows. LOD0 triangles: start 4.9 k, pilgrim 5.6 k, west 3.5 k, north 0.1 k; wheels 56 x 60.
 
 ## P5
 
-(No decisions recorded yet.)
+P5a (camp: `kits/camp.ts`, `art/camp.ts`).
+- **One layout, two readers.** `campLayout()` in `kits/camp.ts` (pure, made once) places every tent, barrel stack,
+  yak, the puja mast, its stakes, the rails and the stands; `campFixed` (check-only kinds) and `campExtras` both read
+  it. Positions don't depend on the route; only heights come from `track.terrainHeight`.
+- **Tents:** 60 domes and 20 A-frames in 11 terraces of 4-10 along the contour (the camp rises to the north, so rows
+  run east-west), doors downhill (south), yaw ±25°, all inside `CAMP_RECT`. Each stands on a levelled dry-stone
+  platform (3.0 x 2.6 m, top 0.2 m over the highest ground under it) merged into the camp zone. The instanced tents
+  are white and take their colour per instance (orange and yellow, 1 in 8 red, green or blue), so one mesh holds every
+  colour; they glow in their own colour × lights at night, the skirt at half (8.6). Dome tents have no LOD1 (60 x 60
+  triangles) so a camp view never draws both levels.
+- **Barrels:** 8 stacks of 5 (four standing, one on top) at terrace ends: 40.
+- **Yaks:** 36 in the pasture: 24, a caravan of 6 in a line (High), 6 more (Ultra); caps 12 / 24 / 30 / 36. They keep
+  21.8 m from a fixed outline of the Yak Bends (both routes) instead of the built track. Coats are three tints of a
+  brown body; the saddle rug, the head bob and the herder are left out (one instanced shape, no custom shader).
+- **Puja mast:** (232, -1075), 14 m on a stone plinth and cairn, a gold finial, eight flag strings to stakes 22-26 m
+  out, every stake east of x 218. Kind `puja-mast` is sacred and sits on the driver's right of both routes (tested).
+  The altar and juniper burner, mess domes, black tent, corral and helipad are Tier 2.
+- **Crowd stands:** base camp's rails are 2 x 30 m in 3 m bays at x 213.8 and 181.2 (16.3 m from the centreline, 4.9 m
+  past the corridor) instead of LANDMARKS' x 218 / 177, so the camp-rails group (197.5, -1112) has them within 15 m
+  (centre minus footprint radius). Banners are the `railBanner` cell (five colour panels; no lettering). Stands
+  8 x 4 m two-tier: the circuit's two at (222, -958) and (173, -962), the Serac stand 4.6 m from its group, the Snout
+  stand (10 x 4 m) 7 m from its group, facing the Snout Kicker's lip; each has a flag string on its back posts.
+- **Budget:** shadows only on the camp zone, the dome tents and the yaks; A-frames and barrels cast none. A camp view
+  on Medium: zone + shadow, domes + shadow, A-frames, barrels = 6 draws.
+- **For P5b:** windhorse lamp posts at s 1016-1316 (x 211.7) fall within 4 m of the east rail's bays near z -1097 to
+  -1127; with 8.5's skip rule about two posts there drop. The rails are the crowd's stand, so I kept them.
+- **For P4:** the camp zone and instanced kits are built by `buildAll`; hiding them in the cave (`CAVE_VIEW`) is the
+  core's job, as `campExtras` returns no extras of its own.
 
 ## P5b
 
-(No decisions recorded yet.)
+- **Spots are pure and route-independent.** `kits/ice.ts` and `kits/furniture.ts` compute every spot from the route
+  plan (`PLAN`), the land and `places.ts`, never from a built `Track`, so the zones draw the same glacier and
+  furniture whichever route is raced. Zone-drawn kinds are check-only and must survive the placer on **both** routes:
+  the P5b test block proves it on the built tracks (the placer silently drops a fixed prop under 4.5 m, so
+  check:world alone would not catch a zone piece on the road). `clearOfRoads` measures conservatively on the plan
+  (edge 12.6 m everywhere, 1 m slack). `lampPosts(track)` is the only per-route function.
+- **Kicker dress at ±14 m is not placeable as written.** With the corridor's edge at 9.9 m (Serac) and 10.3 m (Snout)
+  and the placer's 4.5 m, a pole at 14 m from the centre is dropped. The poles stand at the edge + 4.6 m + the pole:
+  Serac Kicker 15.0 m left and **20.0 m right** (the circuit's Snout Hairpin opens there, 3 m right of the sprint and
+  1 m wider, so the right side must clear both roads), Snout Kicker ±16.2 m (`KICKER_LAT`). Frames come from `RAMPS`'
+  lips and headings. The Serac Kicker's timber lip board is the contract's `earth` kicker's (engine-drawn). The Snout
+  group's 20 m crowd rail is a crowd stand: left to P5a with the other stands.
+- **The snout follows the terrain's step**, which the land has only from x ≈ −150 to 40 (22 m in the middle): the
+  cliff's height is the step + 2 m buried, fading where the step is under 3 m and over the last 30 m before x 140. Its
+  check props are 24 m segments (`snout-cliff`, radius 14). The portal stands at the column nearest x −55.
+- **The balcony's LM point lies inside the Sky Ledge's rock wall** (the ground is 37 m above the road there). The check
+  footprint stays at LM with radius 3 (5.1 m from the corridor, as LANDMARKS); the drawn 6 × 3.5 m deck has its road-side
+  edge on the footprint's nearest point, so it hangs out of the cliff, its back half on a rock lip; steps of ice go down
+  past its west end. Deck at road + 6 m from `sprintY`.
+- **Rift Bridge:** towers 2.2 m behind the rims found on the land (ground above 250 m) at x 217; span and sag (1/14)
+  follow. Flag-line poles 2 m behind the rims at x 205 and 230 (the north rim at x 230 is near z −3010, not −3005).
+- **Finish floods** on two 9.5 m steel poles beside the gantry (CITY.md 8.6 wins over LANDMARKS' "on its posts"), 3 m
+  past the line at the edge + 4.6 m, four lamp faces glowing `#fff1d6` × `lights`, turned toward the cars coming in.
+- **Tarn cairns** at (−217, −814), (−193, −814.5), (−205, −826): the dry shore (the water reaches z −830 there), each
+  with a 6 m pole and three strings between the poles (about 100 flags).
+- **Cairns** (the Stairs' 12 and the tarn's 3) are the engine's `cairn` props, drawn by `buildFurnitureProps`.
+  `furnitureExtras` also defines the core's instanced `cairn` kind (same kit) for any package that adds cairns through
+  `addInstances`; P5b adds none there, so nothing is drawn twice.
+- **`buildFurnitureProps` batches by place:** one `InstancedMesh` per kind *and per 300 m batch*, not one per kind. A
+  single mesh spanning the start, base camp and the col is never frustum-culled and always sits in the shadow pass;
+  batches cost 1 draw where they are seen and none elsewhere.
+- **Pinnacles and icefall seracs use the core's instanced kits** (`defineInstanced('pinnacle' | 'serac')`), capped by
+  preset (`PINNACLE_CAP`, `SERAC_CAP`); the spot lists are ordered so any prefix spreads over the field.
+- **Ladders and the Rift Bridge's deck are cloth** (atlas F cells 6 and 7): two small meshes of their own (`aCell` per
+  vertex, `aPhase` 0), the glacier's ladders hidden past 400 m, the deck past 600 m.
+- **Lamp posts** skip a spot whose centre is within 4 m of another fixed prop's footprint, using every group's
+  `*Fixed`. Today 52 on the sprint and 16 on the circuit (68). P4's and P5a's props may remove a few (the colonnade at
+  the start, the camp rails); the test holds 55–75 and will say so.
+- **Asks:** P1: `art.ts` must call `buildAll(track, ctx)` after the extras, or no zone, flag or instanced kit shows
+  (P5b previewed with a local, uncommitted call).
 
 ## P6
 
-(No decisions recorded yet.)
+- **Kind names.** The kinds are `rock` (ATMOSPHERE's `boulder`), `shrub` (`juniper`), `rhodo`, `tussock`, `serac`,
+  `snowrock` (`KIND_SOURCE` in `scenery.ts` maps them back). The lead's shared tests now accept any names, but
+  `tests/scenery-float.test.ts` holds only kinds named `rock` and `shrub` to the drawn ground, and CITY.md 9.1 counts on
+  it for the boulders and the small kinds, so the two keep those names. (An earlier version built the boulder 1.4
+  times larger to pass the old first-kind radius rule; that is gone: radius 1.6, ATMOSPHERE's scales.)
+- **Counts and the cloud-deck rule.** ATMOSPHERE 3.3's table predates CITY.md 9.2's "nothing below y 62". With that
+  rule lifted, windhorse Medium places 6,470 items and every kind is within 12 % of the table (boulders 2,014 + 897,
+  seracs 408 + 129, snowrocks 365 + 967, tussock 1,227, juniper 356, rhodo 107); basecamp places 2,303 (table 2,516).
+  With it, windhorse Medium places 5,817: the rule drops about 650 items, 590 of them boulders (380 in the far band),
+  standing on slopes and basins under the deck, where no one sees them. The test compares the table with the rule lifted and checks the rule
+  separately.
+- **The juniper's second lobe** is an octahedron (8 triangles) instead of ATMOSPHERE's icosahedron (20): with the
+  real placement (props, carved ground) the windhorse grid's view held 76 k triangles by ATMOSPHERE's counter, over
+  9.3's 73 k; the change brings it to about 72.9 k at 63 instanced draws. The juniper is 88 / 20 triangles.
+- **Scale in the far band**, per ATMOSPHERE 3.1's table: boulders 1.2-2.6 (ATMOSPHERE units), snowrocks 1.2-3.0,
+  seracs 0.8-4.0 (blocks 2.4-12 m tall). The prototype used the near scales everywhere; only clearance reads scale.
+- **Paint order.** ATMOSPHERE's "the first rule that paints returns" was the old `GroundStyle.paint` contract; here the
+  rules are applied in turn over the base (CITY.md 4.2). The snow biomes skip the generic steep-rock blend and use
+  rule 7's 0.5-0.7 instead. The silt ring is limited to within 1.4 of the bowl ellipse's radius (the bay included),
+  so no other ground at 112.3-114.5 m turns to silt. The cave floor uses its own copy of the cave centreline (the
+  same plan points and reach as `routes.ts`'s `inTunnelFootprint`) with road s, so "the portal's first 10 m" is
+  s < 3264; `paint.ts` doesn't import `routes.ts` (which imports `land.ts`, which imports `paint.ts`).
+- **Paint noise.** `paint.ts` makes its own `Simplex(1953)`, the land's seed, so `noise(x, z, f)` there is the land's.
+  The scatter's patches use the prototype's hash value noise as written.
+- **Ice sheet.** 100 rows along the bowl (bunched toward its ends), four vertices a row: the west shore, the middle,
+  the rime's inner line and the open-water edge; 600 triangles. The rime is a vertex-colour multiplier over the crack
+  atlas (which carries the base colour), so the rim reads `#e8f1f5`. A polygon offset keeps it off the water 4 cm
+  below at range. Built for both routes (the tarn shows from the sprint's base camp straight). The crack atlas is
+  skipped in Node (tests build the extra without a document).
+- **The tarn's water is drawn by `art/water.ts`.** The engine draws no `land.waters` body (Japan's art draws its koi
+  pond with the shared `Water`), so `waterExtras` also builds the tarn: the shared `Water` (`#2fa3b0`, ripple 0.06)
+  on the union of the bowl and bay ellipses (a 128-point outline round (-120, -950), a point inside both, pushed
+  1.5 m out under the banks), at y 112. One draw. It is skipped in Node, where the shared water textures can't be
+  painted.
+- **Meltwater strip:** Tier 2 per CITY.md 15 P6; not built.
+- **Layout speed (for P1 and the lead).** `pick` costs about 3 µs a call (noises only for the biomes that read them,
+  `groundHeight` only inside the cave's box, no allocations): about 0.2 s of the windhorse's 1.6-1.9 s full-density
+  `placeScenery`. The rest is the land: `land.height` is called about 180 k times and `land.biome` 60 k times, and
+  `biome: (x, z) => biomeAt(x, z)` recomputes `groundHeight` for a point whose height the layout has just asked for.
+  A four-entry memo of `groundHeight` in `land.ts` (`height` and `biome` both reading it) halves the layout (1.89 s to
+  0.96 s measured, item-for-item identical), which would put `tests/scenery.test.ts`'s windhorse clearance test (two
+  layouts and a check: 2.4 s alone on a loaded machine) well under 2 s. `land.ts` is P1's, so it isn't changed here.
+- **Dev switch:** `scenery.ts` reads `(import.meta as any).env?.VITE_EVEREST_BARE === '1'` once at load; `pick` then
+  returns `null` (CITY.md 12.1).
 
 ## P7
 
-(No decisions recorded yet.)
+- **Dev switch (12.1):** `art.ts` reads `(import.meta as any).env?.VITE_EVEREST_BARE === '1'` once at load; then
+  `extras` returns `[]` (no builder runs, so nothing is registered and `buildAll` is skipped too) and `buildProps` is a
+  stub that returns an empty `everest-props` group. Inert in every normal build and in Node.
+- **Medal targets (11.3), phase A.** Timed with `scripts/time-events.ts` on `claude/city-everest` at e0f74f9 (P1, P4,
+  P5a, P6; no cave, massif or ice yet) with the base's `Race`. Wing gates open only on a full wing meter until the
+  lead's gameplay merge, so the pilot rarely flies: **all five are re-timed after the gameplay merge** (and again once
+  P2/P3/P5b land). The script is not deterministic run to run (rivals' draft and the wing meter), so each event ran
+  six times with `GATES=1`:
+  - Base Camp Dawn 134.0-134.7 s (one outlier 135.7), no glides: median 134.3 s, `[0, 0, 0, 131500]` (0.98 P).
+  - Windhorse Ascent 129.5-129.9 s, never a full meter, no glides: `[0, 0, 0, 127000]`.
+  - Starlight Ascent: two modes. Four runs in six fill the meter behind Mags and fly the Sky Gate (119.4-120.3 s);
+    two don't (129.6, 129.9 s). Targets from the Sky Gate runs (a player can do it): median 119.65 s,
+    `[0, 0, 0, 117500]`. Same route as the ascent, so the two Zeniths differ by 9.5 s for now; the gameplay merge
+    (free launches) will bring them together.
+  - Last Light (no rivals, deterministic): 128.9 s, no glides: `[161000, 145000, 134000, 125000]` = [1.25, 1.125,
+    1.04, 0.97] x P. Today Gold needs no gate; the blurb's "fly both gates for Gold" holds again once P is timed with
+    free launches. `deadline === sweep.to` (19.1) is kept.
+  - Yak Bends Drift (`PILOT_DRIFT=0.6`): `GATES=0` 22048-22431 (one outlier 22936), `GATES=1` 20084-21574 (it flies
+    the tarn once). As GAMEPLAY expects, driving round the bay scores more. S = the `GATES=0` median 22205;
+    `[8000, 13500, 19000, 25500]` = [0.35, 0.6, 0.85, 1.15] x S to 500. Every pilot run (both modes) earns Gold.
+- **Last Light's sun test (11.3).** At 19.1 h with yaw 0 the sun's centre is at 0.00 deg elevation, bearing 270. Due
+  west of the finish line the col drops away at once (the ground is 46 m at 100 m out, -150 to -280 m from 1 km on),
+  so the only land above the eye is the col's own lip within 40 m (-0.39 deg). The test takes the horizon as the land
+  (`viewHeight`) from 50 m out, with the cloud deck at `CLOUD_Y` hiding anything lower, out to 80 km: -0.17 deg, so the
+  sun sits 0.17 deg off it (the disc halves on the cloud sea, as GAMEPLAY 1.2 says). GAMEPLAY's "West Spire's ridge at
+  0.0 deg" isn't true of the built massif: the spire stands at bearing about 255 (9 deg up), not 270.
+- **No lettering test:** comments are stripped before the search, because `art/atlas.ts` (P4) names `fillText` and
+  `strokeText` in a doc comment about its test mock. No code anywhere in `src/cities/everest/` calls either.
+- **Radio (11.5):** the two lines CITY.md allows: `gateRefused_everest-windhorse` ("The gate stayed shut. Carry more
+  speed up the ramp, the thin air won't help you.") and `driftZone_everest-basecamp` ("Drift zone. The snow forgives
+  a wide line, so hang it out."). Neither names the Mani Sweep or anything sacred (13).
+- **`plans/m3.json`:** the eight rows of 12.1 on Medium (grids with `pause: true, frames: 4` and no `s`; the others
+  `s` with 6 frames, the drift at `hour` 15.2), the Base Camp Dawn grid on Low, High and Ultra (the busier grid:
+  tents, crowds and lamp posts), and seven Japan views from `japan-golden-gates` (grid; the torii tunnel s 1242; the
+  precinct s 1650 for "garden"; just past the Koi Garden lip s 1760 for "glide"; the finish s 2950; dusk at s 1200,
+  hour 19.2) and `japan-lanterns` s 1000 for "night". Japan's original `japan/shots/measure.json` isn't in the repo,
+  so these s values are P7's picks; they are measured in the same run as Everest's.
+- **Changelog:** `CHANGELOG-ENTRY.md` drafted in Japan's voice; finished after M3.
 

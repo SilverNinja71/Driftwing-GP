@@ -299,6 +299,16 @@ export function zone(id: ZoneId): { add(lod0: Kit, lod1: Kit, material: MatId): 
   };
 }
 
+/** What each zone holds so far (for tests and budgets): its entries' kits by level. */
+export function pendingZones(): ReadonlyMap<ZoneId, readonly { lod0: Kit; lod1: Kit; material: MatId }[]> {
+  return zoneEntries;
+}
+
+/** The instanced items registered so far, by kind. */
+export function pendingInstances(): ReadonlyMap<InstancedKind, readonly InstanceItem[]> {
+  return instancedItems;
+}
+
 // ---------------------------------------------------------------- flags (LANDMARKS 6.4)
 
 export interface FlagStringOpts {
@@ -324,6 +334,22 @@ export function addFlagString(a: Vec3, b: Vec3, opts?: { sag?: number; spacing?:
     spacing: opts?.spacing ?? 0.45,
     gantry: opts?.gantry ?? false,
   });
+}
+
+/** A single piece of cloth hung from its top edge's middle (a darchor's vertical banner): atlas F's
+ *  cell, w x h metres, turned by yaw. It joins the flags' InstancedMesh (no extra draw). */
+export interface Cloth { x: number; y: number; z: number; yaw: number; w: number; h: number; cell: number }
+
+const cloths: Cloth[] = [];
+
+/** Hang a piece of cloth (atlas F cell 5 is the darchor banner) in the flags' InstancedMesh. */
+export function addCloth(c: Cloth): void {
+  cloths.push({ ...c });
+}
+
+/** The cloths registered so far. */
+export function pendingCloths(): readonly Cloth[] {
+  return cloths;
 }
 
 /** The strings registered so far (for tests: the corridor rule and the flag count). */
@@ -362,15 +388,15 @@ export function flagStringsFor(strings: readonly FlagString[], preset: QualityNa
   return out;
 }
 
-function buildFlags(strings: FlagString[]): CityExtra | null {
-  let count = 0;
+function buildFlags(strings: FlagString[], extra: readonly Cloth[]): CityExtra | null {
+  let count = extra.length;
   for (const s of strings) count += flagsOn(s);
   if (!count) return null;
   const geo = new THREE.PlaneGeometry(0.32, 0.26).translate(0, -0.13, 0); // hung from its top edge
   const cell = new Float32Array(count), phase = new Float32Array(count);
   const mesh = new THREE.InstancedMesh(geo, M_CLOTH(), count);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ');
-  const p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), pt: Vec3 = { x: 0, y: 0, z: 0 };
+  const p = new THREE.Vector3(), p2 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), pt: Vec3 = { x: 0, y: 0, z: 0 };
   let k = 0, seed = 1;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   for (const s of strings) {
@@ -385,6 +411,14 @@ function buildFlags(strings: FlagString[]): CityExtra | null {
       phase[k] = rnd() * PI * 2;
       k++;
     }
+  }
+  for (const c of extra) {
+    e.set(0, c.yaw, 0);
+    m.compose(p.set(c.x, c.y, c.z), q.setFromEuler(e), p2.set(c.w / 0.32, c.h / 0.26, 1));
+    mesh.setMatrixAt(k, m);
+    cell[k] = c.cell;
+    phase[k] = rnd() * PI * 2;
+    k++;
   }
   geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 1));
   geo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phase, 1));
@@ -607,7 +641,7 @@ export function buildAll(track: Track, ctx: ExtrasContext): CityExtra[] {
       const ex = buildZone(id, entries, ctx);
       if (ex) out.push(ex);
     }
-    const flags = buildFlags(flagStringsFor(flagStrings, ctx.preset.name, track));
+    const flags = buildFlags(flagStringsFor(flagStrings, ctx.preset.name, track), cloths);
     if (flags) out.push(flags);
     for (const [kind, items] of instancedItems) {
       const def = instancedDefs.get(kind);
@@ -625,5 +659,6 @@ export function buildAll(track: Track, ctx: ExtrasContext): CityExtra[] {
 export function resetRegistries(): void {
   zoneEntries.clear();
   flagStrings.length = 0;
+  cloths.length = 0;
   instancedItems.clear();
 }

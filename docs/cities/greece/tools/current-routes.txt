@@ -1,0 +1,31 @@
+corniche (sprint, width 13.5, barrier guardrail): length 3546 m (race 3480 m), ideal time 106.4 s on the speed profile
+  min radius 13.5 m (centreline, at 2096 m), racing line 6.7 m; road under R60 352 m, under R30 114 m
+  grade max +6.7% (at 804 m), max -13.0% (at 2402 m); climb 35 m, descent 66 m; y 34.5..81.1
+  half width 6.8..9.7 m; profile speed 30..260 km/h; bridge 0 m
+  closest other stretch of road: 38.6 m between corridors (at 2056 / 2136 m, height gap 1.4 m), overlapping sample pairs 0
+  gate 0: span 194 m, apex 7.7 m, lip at 696 m, lands at 1064 m, drop -2.0 m
+  gate 1: span 188 m, apex 7.7 m, lip at 2216 m, lands at 2572 m, drop 4.8 m
+gull (circuit, width 14, barrier stone): length 2244 m (race 2244 m), ideal time 63.7 s on the speed profile
+  min radius 15.8 m (centreline, at 334 m), racing line 10.3 m; road under R60 200 m, under R30 50 m
+  grade max +11.9% (at 1669 m), max -13.0% (at 1993 m); climb 48 m, descent 48 m; y 15.9..41.0
+  half width 7.0..10.0 m; profile speed 37..234 km/h; bridge 0 m
+  closest other stretch of road: 42.6 m between corridors (at 568 / 648 m, height gap 0.5 m), overlapping sample pairs 0
+  gate 0: span 198 m, apex 6.8 m, lip at 318 m, lands at 632 m, drop 2.6 m
+porto (circuit, width 13, barrier stone): length 1168 m (race 1168 m), ideal time 37.7 s on the speed profile
+  min radius 12.3 m (centreline, at 792 m), racing line 10.7 m; road under R60 112 m, under R30 42 m
+  grade max +5.1% (at 958 m), max -2.6% (at 1060 m); climb 5 m, descent 5 m; y 3.2..7.3
+  half width 6.6..9.4 m; profile speed 38..212 km/h; bridge 170 m
+  closest other stretch of road: 50.8 m between corridors (at 772 / 852 m, height gap 0.8 m), overlapping sample pairs 0
+  gate 0: span 167 m, apex 5.4 m, lip at 618 m, lands at 818 m, drop 0.3 m
+greywater (sprint, width 12.5, barrier wood): length 3690 m (race 3624 m), ideal time 94.2 s on the speed profile
+  min radius 18.8 m (centreline, at 2624 m), racing line 15.9 m; road under R60 294 m, under R30 138 m
+  grade max +12.0% (at 1278 m), max -12.2% (at 748 m); climb 123 m, descent 137 m; y 90.4..173.3
+  half width 6.3..9.2 m; profile speed 46..329 km/h; bridge 0 m
+  closest other stretch of road: 30.1 m between corridors (at 2932 / 3012 m, height gap 8.5 m), overlapping sample pairs 0
+  gate 0: span 224 m, apex 5.0 m, lip at 1516 m, lands at 1942 m, drop -2.3 m
+halvard (sprint, width 13, barrier wood): length 2604 m (race 2538 m), ideal time 95.0 s on the speed profile
+  min radius 22.5 m (centreline, at 2342 m), racing line 15.9 m; road under R60 736 m, under R30 210 m
+  grade max +12.3% (at 1972 m), max -12.6% (at 512 m); climb 199 m, descent 32 m; y 241.8..417.4
+  half width 6.5..9.5 m; profile speed 46..214 km/h; bridge 0 m
+  closest other stretch of road: 27.7 m between corridors (at 2324 / 2404 m, height gap 8.6 m), overlapping sample pairs 0
+  gate 0: span 149 m, apex 9.0 m, lip at 1982 m, lands at 2234 m, drop -21.5 m

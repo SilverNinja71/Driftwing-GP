@@ -104,9 +104,10 @@ function icefall(x: number, z: number) {
 // ------------------------------------------------------------------ the Stairs' rib
 
 /** The rib the Stairs zig-zag up: its ground is interpolated from the road itself, so the
- *  hairpins sit on the land (no cuts or fills), with rock steps between the legs. In the game,
- *  bake this into a 4 m grid once at load. */
-function stairsRib(x: number, z: number) {
+ *  hairpins sit on the land (no cuts or fills), with rock steps between the legs. The weighted
+ *  road height and the distance to the road are baked into a 4 m grid over the rib on first use;
+ *  the rock steps' noise stays live. */
+function ribExact(x: number, z: number): [number, number] {
   let sw = 0, sy = 0, dmin = Infinity;
   for (const p of STAIRS.pts) {
     const d2 = (x - p[0]) ** 2 + (z - p[1]) ** 2;
@@ -114,7 +115,26 @@ function stairsRib(x: number, z: number) {
     const w = 1 / (d2 + 16) ** 2;
     sw += w; sy += w * p[2];
   }
-  return sy / sw + 2.2 * nB.ridge(x * 0.02, z * 0.02, 2) * smoothstep(14, 40, Math.sqrt(dmin));
+  return [sy / sw, Math.sqrt(dmin)];
+}
+const RIB_CELL = 4;
+let ribGrid: { nx: number; nz: number; y: Float32Array; d: Float32Array } | null = null;
+function ribBake() {
+  const x0 = RIB.x0 - RIB.soft, z0 = RIB.z0 - RIB.soft;
+  const nx = Math.ceil((RIB.x1 - RIB.x0 + 2 * RIB.soft) / RIB_CELL) + 1, nz = Math.ceil((RIB.z1 - RIB.z0 + 2 * RIB.soft) / RIB_CELL) + 1;
+  const y = new Float32Array(nx * nz), d = new Float32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const [hy, hd] = ribExact(x0 + i * RIB_CELL, z0 + j * RIB_CELL);
+    y[j * nx + i] = hy; d[j * nx + i] = hd;
+  }
+  return { nx, nz, y, d };
+}
+function stairsRib(x: number, z: number) {
+  const g = (ribGrid ??= ribBake());
+  const fx = clamp((x - (RIB.x0 - RIB.soft)) / RIB_CELL, 0, g.nx - 1.001), fz = clamp((z - (RIB.z0 - RIB.soft)) / RIB_CELL, 0, g.nz - 1.001);
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * g.nx + i;
+  const bl = (a: Float32Array) => lerp(lerp(a[k], a[k + 1], u), lerp(a[k + g.nx], a[k + g.nx + 1], u), v);
+  return bl(g.y) + 2.2 * nB.ridge(x * 0.02, z * 0.02, 2) * smoothstep(14, 40, bl(g.d));
 }
 const RIB = { x0: 115, x1: 415, z0: -2495, z1: -1925, soft: 35 };
 function ribMask(x: number, z: number) {
@@ -224,13 +244,43 @@ function basins(x: number, z: number) {
   return -260 + 30 * nA.fbm(x * 0.002, z * 0.002, 3);
 }
 
+/** The spine's segments near each 25 m cell: every segment that can be the nearest to a point in
+ *  the cell (within the cell centre's nearest distance plus the cell's diagonal). Built on first use. */
+const SPINE_CELL = 25;
+let spineCells: { x0: number; z0: number; nx: number; nz: number; segs: Uint16Array[] } | null = null;
+function segDist(x: number, z: number, i: number) {
+  const a = ROAD_SPINE.pts[i - 1], b = ROAD_SPINE.pts[i];
+  const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+  const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1);
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}
+function spineBake() {
+  const S = ROAD_SPINE, n = S.pts.length;
+  const x0 = S.minx - 300, z0 = S.minz - 300;
+  const nx = Math.ceil((S.maxx + 300 - x0) / SPINE_CELL), nz = Math.ceil((S.maxz + 300 - z0) / SPINE_CELL);
+  const diag = SPINE_CELL * Math.SQRT2;
+  const segs: Uint16Array[] = [];
+  const d = new Float64Array(n);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const cx = x0 + (i + 0.5) * SPINE_CELL, cz = z0 + (j + 0.5) * SPINE_CELL;
+    let m = Infinity;
+    for (let k = 1; k < n; k++) { d[k] = segDist(cx, cz, k); m = Math.min(m, d[k]); }
+    const keep: number[] = [];
+    for (let k = 1; k < n; k++) if (d[k] <= m + diag + 1e-6) keep.push(k);
+    segs.push(Uint16Array.from(keep));
+  }
+  return { x0, z0, nx, nz, segs };
+}
+
 /** The ground the road spine holds up north of the spur: level with the road for 14 m either side
  *  of its centre line (40 m on the Roof Col), then cliffs falling 2.4:1 with buttresses. */
 function spine(x: number, z: number) {
   const S = ROAD_SPINE;
   if (x < S.minx - 300 || x > S.maxx + 300 || z < S.minz - 300 || z > S.maxz + 300) return -1e9;
+  const g = (spineCells ??= spineBake());
+  const ci = Math.min(g.nx - 1, Math.floor((x - g.x0) / SPINE_CELL)), cj = Math.min(g.nz - 1, Math.floor((z - g.z0) / SPINE_CELL));
   let best = Infinity, y = 0;
-  for (let i = 1; i < S.pts.length; i++) {
+  for (const i of g.segs[cj * g.nx + ci]) {
     const a = S.pts[i - 1], b = S.pts[i];
     const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
     const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1);

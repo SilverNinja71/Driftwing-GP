@@ -1,1 +1,7 @@
-[]
+[
+  { "name": "p5b-rift-glide", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3700, "pause": true, "frames": 6, "cam": { "pos": [160, 302, -2925], "look": [212, 284, -2985], "fov": 60 } },
+  { "name": "p5b-slalom", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1600, "pause": true, "frames": 6 },
+  { "name": "p5b-slalom-field", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1600, "pause": true, "frames": 6, "cam": { "pos": [178, 162, -1530], "look": [95, 150, -1590], "fov": 60 } },
+  { "name": "p5b-snout", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1600, "pause": true, "frames": 6, "cam": { "pos": [-20, 152, -1340], "look": [-60, 146, -1400], "fov": 60 } },
+  { "name": "p5b-finish-night", "quality": "medium", "event": "everest-starlight", "at": "race", "s": 4100, "pause": true, "frames": 6, "cam": { "pos": [124, 306, -3240], "look": [128, 302, -3290], "fov": 60 } }
+]

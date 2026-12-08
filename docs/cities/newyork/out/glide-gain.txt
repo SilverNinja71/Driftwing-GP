@@ -1,0 +1,9 @@
+ny-rainlight: launch 436 m, road 406 m in 20.7 s vs glide 225 m in 7.5 s at 109 km/h: the glide saves 13.3 s
+ny-rainlight: launch 3078 m, road 398 m in 17.6 s vs glide 239 m in 8.0 s at 108 km/h: the glide saves 9.7 s
+ny-lumen: launch 2277 m, road 398 m in 17.8 s vs glide 239 m in 8.0 s at 108 km/h: the glide saves 9.8 s
+corniche: launch 696 m, road 368 m in 16.3 s vs glide 194 m in 6.5 s at 108 km/h: the glide saves 9.8 s
+corniche: launch 2216 m, road 356 m in 16.1 s vs glide 188 m in 6.3 s at 108 km/h: the glide saves 9.8 s
+gull: launch 318 m, road 314 m in 14.5 s vs glide 198 m in 6.6 s at 108 km/h: the glide saves 7.9 s
+porto: launch 618 m, road 200 m in 10.1 s vs glide 167 m in 5.6 s at 108 km/h: the glide saves 4.5 s
+greywater: launch 1516 m, road 426 m in 18.2 s vs glide 224 m in 7.5 s at 108 km/h: the glide saves 10.8 s
+halvard: launch 1982 m, road 252 m in 13.5 s vs glide 149 m in 5.0 s at 108 km/h: the glide saves 8.6 s

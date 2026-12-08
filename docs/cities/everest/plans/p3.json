@@ -1,1 +1,7 @@
-[]
+[
+  { "name": "p3-grid-ascent-1540", "quality": "medium", "event": "everest-ascent", "at": "race", "hour": 15.4, "frames": 14 },
+  { "name": "p3-yak-snow-s1700", "quality": "medium", "event": "everest-yak-drift", "at": "race", "s": 1700, "hour": 15.2, "frames": 14 },
+  { "name": "p3-starlight-s2600", "quality": "medium", "event": "everest-starlight", "at": "race", "s": 2600, "frames": 14 },
+  { "name": "p3-lastlight-finish-1910", "quality": "medium", "event": "everest-last-light", "at": "race", "hour": 19.1, "frames": 14,
+    "cam": { "pos": [127.7, 301.6, -3281.4], "look": [77.7, 301.6, -3281.4], "fov": 60 } }
+]

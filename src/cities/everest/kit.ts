@@ -45,5 +45,6 @@ export const kit: CityKit = {
     concrete: { colour: '#a8d8e6', cap: '#e8f6fa' },   // the cave's blue ice kerbs
     wood: { colour: '#7a5a3a' },                       // base camp's timber rails
   },
-  // snowPoles: ['mountain'] waits for the shared road-marks test to allow a second city (DECISIONS.md, P1)
+  snowPoles: ['mountain'],
+  gantry: { clear: 8.5 },                              // the summit shows under the start board (E14, P4)
 };

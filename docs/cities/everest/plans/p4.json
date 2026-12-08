@@ -1,1 +1,10 @@
-[]
+[
+  { "name": "p4-grid-ascent-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "autopilot": false, "pause": true },
+  { "name": "p4-white-chorten", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 120, "hour": 15.6,
+    "cam": { "pos": [-6, 107, -52], "look": [27, 108, -96], "fov": 55 } },
+  { "name": "p4-starlight-grid", "quality": "medium", "event": "everest-starlight", "at": "race", "hour": 21.5, "autopilot": false, "pause": true },
+  { "name": "p4-starlight-colonnade", "quality": "medium", "event": "everest-starlight", "at": "race", "hour": 21.5, "autopilot": false, "pause": true,
+    "cam": { "pos": [4, 103.5, 6], "look": [22, 102, 40], "fov": 60 } },
+  { "name": "p4-gompa-wide", "quality": "medium", "event": "everest-ascent", "at": "race", "hour": 15.6,
+    "cam": { "pos": [-25, 122, 95], "look": [45, 104, 25], "fov": 60 } }
+]

@@ -2,7 +2,7 @@
 //   npm run build && node scripts/measure.mjs --plan <plan.json> [--dist dist] [--out measure-output]
 // The plan is a JSON list of shots:
 //   { name, quality: 'low'|'medium'|'high'|'ultra', event, at: 'title'|'race',
-//     s?: road metres to place the player at, lat?, speed?, hour?, frames?, pause?, autopilot?: false,
+//     s?: road metres to place the player at, lat?, speed?, hour?, frames?, pause? (as Esc does), autopilot?: false,
 //     cam?: { pos: [x, y, z], look: [x, y, z], fov }, w?, h? }
 // Each shot prints one JSON line (calls, triangles, camera, errors, screenshot file) and all are saved
 // to <out>/measure.json. Use it to hold a city to the draw-call and triangle budget.
@@ -69,7 +69,9 @@ try {
         g.freeCam = { pos: new V(...c.pos), look: new V(...c.look), fov: c.fov ?? 60 };
       }, shot.cam);
     }
-    if (shot.pause) await page.evaluate(() => { window.__dw.race.paused = true; });
+    // pause the race the way the game does (Esc), then hide the pause menu so the picture is clear;
+    // with no "s" this holds the whole field at the start, a few metres off the grid
+    if (shot.pause) await page.evaluate(() => { const g = window.__dw; g.pause(); g.pauseMenu?.hide?.(); });
     await waitFrames(shot.frames ?? 12);
     const info = await page.evaluate(() => {
       const g = window.__dw, c = g.rig.camera;

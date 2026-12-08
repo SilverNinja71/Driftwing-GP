@@ -1,0 +1,20 @@
+[
+  {"name": "ev-grid-ascent-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "ev-grid-dawn-medium", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "ev-double-kicker-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1330, "frames": 6},
+  {"name": "ev-skygate-glide-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3700, "frames": 6},
+  {"name": "ev-cathedral-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3480, "frames": 6},
+  {"name": "ev-roofcol-finish-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 4270, "frames": 6},
+  {"name": "ev-yak-drift-medium", "quality": "medium", "event": "everest-yak-drift", "at": "race", "s": 1700, "frames": 6, "hour": 15.2},
+  {"name": "ev-starlight-stairs-medium", "quality": "medium", "event": "everest-starlight", "at": "race", "s": 2600, "frames": 6},
+  {"name": "ev-grid-dawn-low", "quality": "low", "event": "everest-basecamp-dawn", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "ev-grid-dawn-high", "quality": "high", "event": "everest-basecamp-dawn", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "ev-grid-dawn-ultra", "quality": "ultra", "event": "everest-basecamp-dawn", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "jp-grid-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "autopilot": false, "pause": true, "frames": 4},
+  {"name": "jp-tunnel-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1242, "frames": 6},
+  {"name": "jp-garden-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1650, "frames": 6},
+  {"name": "jp-glide-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1760, "frames": 6},
+  {"name": "jp-finish-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 2950, "frames": 6},
+  {"name": "jp-dusk-medium", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1200, "frames": 6, "hour": 19.2},
+  {"name": "jp-night-medium", "quality": "medium", "event": "japan-lanterns", "at": "race", "s": 1000, "frames": 6}
+]

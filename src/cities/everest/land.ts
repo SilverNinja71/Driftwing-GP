@@ -54,9 +54,20 @@ export function fine(x0: number, z0: number, x1: number, z1: number) {
   return false;
 }
 
+/** groundHeight with a four-entry memo: the scatter layout asks height and biome for the same point
+ *  back to back, so this halves its cost. Same values, no allocations. */
+const MX = new Float64Array(4).fill(NaN), MZ = new Float64Array(4).fill(NaN), MH = new Float64Array(4);
+let mNext = 0;
+export function memoHeight(x: number, z: number): number {
+  for (let i = 0; i < 4; i++) if (MX[i] === x && MZ[i] === z) return MH[i];
+  const h = groundHeight(x, z);
+  MX[mNext] = x; MZ[mNext] = z; MH[mNext] = h; mNext = (mNext + 1) & 3;
+  return h;
+}
+
 export const EVEREST_LAND: Land = {
-  height: groundHeight,
-  biome: (x, z) => biomeAt(x, z),
+  height: memoHeight,
+  biome: (x, z) => biomeAt(x, z, memoHeight(x, z)),
   trees,
   noise,
   seaLevel: null,

@@ -1,1 +1,9 @@
-[]
+[
+  { "name": "p6-yak-pasture-spot3", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "hour": 11,
+    "cam": { "pos": [150, 113.8, -655], "look": [70, 108, -540], "fov": 55 } },
+  { "name": "p6-glacier-run-s1650", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1650 },
+  { "name": "p6-tarn-bay-spot7", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "hour": 11,
+    "cam": { "pos": [-72, 112.6, -960], "look": [-67.8, 125.5, -1008.1], "fov": 55 } },
+  { "name": "p6-tarn-ice-west", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "hour": 11,
+    "cam": { "pos": [-80, 140, -930], "look": [-230, 110, -1020], "fov": 55 } }
+]

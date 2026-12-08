@@ -258,8 +258,11 @@ export function buildRoad(track: Track): RoadBuild {
   const pillarMat = new THREE.MeshStandardMaterial({ color: 0xbfb6a6, roughness: 0.9 });
   materials.push(pillarMat);
   const pillarMats: THREE.Matrix4[] = [];
+  // a city dresses some bridges itself (RouteDef.dressedSpans): no engine pillars inside them
+  const dressed = track.def.dressedSpans ?? [];
   for (let i = 0; i < n; i += 12) {
     if (!track.bridge[i]) continue;
+    if (dressed.some((d) => i * track.ds >= d.from && i * track.ds <= d.to)) continue;
     for (const s of [-1, 1]) {
       const p = track.pointAt(i, s * track.halfW[i] * 0.6);
       const ground = track.def.land.height(p.x, p.z);

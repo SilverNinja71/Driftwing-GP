@@ -1,0 +1,278 @@
+[
+ {
+  "routeId": "greece-helios",
+  "preset": "low",
+  "items": 3884,
+  "byKind": {
+   "cypress": 189,
+   "bush": 1287,
+   "rock": 1125,
+   "olive": 1123,
+   "pine": 49,
+   "agave": 111
+  },
+  "meshes": 245,
+  "draws": [
+   30,
+   41,
+   46
+  ],
+  "tris": [
+   48349,
+   112030,
+   135688
+  ],
+  "inst": [
+   626,
+   942,
+   1025
+  ],
+  "shadowDraws": 3,
+  "shadowTris": [
+   1184,
+   7864,
+   13880
+  ]
+ },
+ {
+  "routeId": "greece-helios",
+  "preset": "medium",
+  "items": 6465,
+  "byKind": {
+   "cypress": 283,
+   "rock": 1937,
+   "bush": 2134,
+   "olive": 1833,
+   "pine": 85,
+   "agave": 193
+  },
+  "meshes": 255,
+  "draws": [
+   51,
+   65,
+   74
+  ],
+  "tris": [
+   130548,
+   269542,
+   286036
+  ],
+  "inst": [
+   1478,
+   2147,
+   2370
+  ],
+  "shadowDraws": 3,
+  "shadowTris": [
+   4464,
+   22832,
+   35696
+  ]
+ },
+ {
+  "routeId": "greece-helios",
+  "preset": "high",
+  "items": 8506,
+  "byKind": {
+   "cypress": 384,
+   "rock": 2534,
+   "bush": 2788,
+   "olive": 2433,
+   "pine": 122,
+   "agave": 245
+  },
+  "meshes": 260,
+  "draws": [
+   65,
+   90,
+   98
+  ],
+  "tris": [
+   208738,
+   379504,
+   398262
+  ],
+  "inst": [
+   2256,
+   3572,
+   3717
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   10048,
+   49856,
+   72764
+  ]
+ },
+ {
+  "routeId": "greece-helios",
+  "preset": "ultra",
+  "items": 8506,
+  "byKind": {
+   "cypress": 384,
+   "rock": 2534,
+   "bush": 2788,
+   "olive": 2433,
+   "pine": 122,
+   "agave": 245
+  },
+  "meshes": 260,
+  "draws": [
+   72,
+   96,
+   103
+  ],
+  "tris": [
+   251202,
+   405724,
+   420020
+  ],
+  "inst": [
+   2390,
+   3791,
+   3909
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   15776,
+   66548,
+   105864
+  ]
+ },
+ {
+  "routeId": "greece-akropolis",
+  "preset": "low",
+  "items": 2577,
+  "byKind": {
+   "cypress": 280,
+   "bush": 825,
+   "rock": 522,
+   "olive": 874,
+   "pine": 76
+  },
+  "meshes": 158,
+  "draws": [
+   29,
+   47,
+   50
+  ],
+  "tris": [
+   50312,
+   120924,
+   149072
+  ],
+  "inst": [
+   552,
+   989,
+   1072
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   1344,
+   7812,
+   17836
+  ]
+ },
+ {
+  "routeId": "greece-akropolis",
+  "preset": "medium",
+  "items": 4251,
+  "byKind": {
+   "cypress": 406,
+   "bush": 1373,
+   "rock": 873,
+   "olive": 1477,
+   "pine": 122
+  },
+  "meshes": 168,
+  "draws": [
+   42,
+   86,
+   90
+  ],
+  "tris": [
+   145884,
+   292470,
+   325534
+  ],
+  "inst": [
+   1304,
+   2472,
+   2529
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   3344,
+   22792,
+   36888
+  ]
+ },
+ {
+  "routeId": "greece-akropolis",
+  "preset": "high",
+  "items": 5692,
+  "byKind": {
+   "cypress": 541,
+   "bush": 1860,
+   "rock": 1171,
+   "olive": 1954,
+   "pine": 166
+  },
+  "meshes": 174,
+  "draws": [
+   49,
+   109,
+   114
+  ],
+  "tris": [
+   232018,
+   439766,
+   469036
+  ],
+  "inst": [
+   1912,
+   3972,
+   4266
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   7296,
+   49312,
+   60512
+  ]
+ },
+ {
+  "routeId": "greece-akropolis",
+  "preset": "ultra",
+  "items": 5692,
+  "byKind": {
+   "cypress": 541,
+   "bush": 1860,
+   "rock": 1171,
+   "olive": 1954,
+   "pine": 166
+  },
+  "meshes": 174,
+  "draws": [
+   52,
+   111,
+   119
+  ],
+  "tris": [
+   254778,
+   499830,
+   505274
+  ],
+  "inst": [
+   1956,
+   3983,
+   4344
+  ],
+  "shadowDraws": 4,
+  "shadowTris": [
+   11780,
+   73312,
+   77640
+  ]
+ }
+]

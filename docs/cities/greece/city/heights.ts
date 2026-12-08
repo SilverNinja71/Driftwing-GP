@@ -1,0 +1,4 @@
+import { PLATFORMS, naturalHeight, biomeAt } from '../tools/greece-region';
+PLATFORMS[0] = { x: 62, z: 76, r: 36, y: 60, blend: 12 };
+const pts: [string, number, number][] = [['quay', -304, 50], ['summit', 40, 40], ['terrace', 62, 76], ['cape', -1960, -258], ['orchestra', 18, 206], ['dig floor', 300, 304], ['Kameni', -2560, 300], ['Icarus slot', -1650, -360], ['Balcony church', -1180, -312], ['bell tower', -1240, -306], ['mill 1', -805, -540], ['lighthouse', -2110, -295], ['Kato Poli church', -170, 322], ['Lykeion', 505, 135], ['palaestra', 550, 120], ['chapel h1', -785, -362], ['chapel h2', -445, -410], ['cove chapel', -1650, -438], ['old port', -560, -190], ['maiden', -5, 8], ['Propylaia', -85, -32]];
+for (const [n, x, z] of pts) console.log(`${n.padEnd(18)} (${x}, ${z}) ${naturalHeight(x, z).toFixed(2)} ${biomeAt(x, z)}`);

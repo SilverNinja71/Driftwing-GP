@@ -1,1 +1,10 @@
-[]
+[
+  { "name": "p5a-dawn-grid", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "s": 0, "speed": 0, "pause": true },
+  { "name": "p5a-dawn-spot4", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "s": 0, "pause": true,
+    "cam": { "pos": [240, 128, -1000], "look": [190, 128, -1000], "fov": 60 } },
+  { "name": "p5a-double-kicker", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 1300, "speed": 60, "pause": true },
+  { "name": "p5a-camp-above", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "s": 0, "pause": true,
+    "cam": { "pos": [175, 175, -790], "look": [265, 122, -990], "fov": 60 } },
+  { "name": "p5a-yaks", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 800, "speed": 0, "pause": true,
+    "cam": { "pos": [115, 122, -690], "look": [150, 111, -650], "fov": 60 } }
+]
