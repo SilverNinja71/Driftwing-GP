@@ -1,6 +1,6 @@
 // The Helionisos Cup (CITY.md 11.1): five events through one clear Aegean day, from a sunrise on
-// the Skala to a sunset over the Temple of Helios. Medal targets re-timed with scripts/time-events.ts (GATES=1) on 8 December (see
-// P8 with scripts/time-events.ts). Pure TS (no three.js).
+// the Skala to a sunset over the Temple of Helios. Medal targets re-timed with scripts/time-events.ts
+// (GATES=1) on 8 December; see DECISIONS.md. Pure TS (no three.js).
 
 import type { EventDef } from '../../game/race';
 import type { Championship } from '../types';
