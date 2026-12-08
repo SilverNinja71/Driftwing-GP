@@ -1732,6 +1732,7 @@ class Game {
     this.rig.hero(0, this.playerView.root.position, this.track, race.player.car.index, this.heroSide());
     this.focus.copy(this.playerView.root.position);
     this.world.update(0, this.rig.camera, this.focus, true);
+    for (const v of this.views) updateCarEnv(v.root, this.world.scene, this.showroom);
     this.post.update(this.world.atm);
     this.post.render(1 / 60);
     this.benchmark();
