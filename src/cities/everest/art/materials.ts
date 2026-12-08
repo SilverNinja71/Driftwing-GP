@@ -58,24 +58,15 @@ let mCloth: THREE.MeshStandardMaterial | null = null;
 const mIce: (THREE.MeshStandardMaterial | null)[] = [null, null];
 let mGlow: THREE.MeshBasicMaterial | null = null;
 
-/** A: every opaque kit (Mesh and InstancedMesh alike; per-instance colour multiplies the vertex colour). */
-export function M_HIMAL(): THREE.MeshStandardMaterial {
-  if (mHimal) return mHimal;
-  const at = atlasA();
-  const m = new THREE.MeshStandardMaterial({
-    vertexColors: true,
-    map: at.map,
-    emissiveMap: at.emissive,
-    emissive: new THREE.Color(1, 1, 1),
-    roughnessMap: at.orm,
-    metalnessMap: at.orm,
-    roughness: 1,
-    metalness: 1,
-  });
-  const snow = { value: new THREE.Color(PAL.snow) };
-  m.onBeforeCompile = (sh) => {
+const himalSnow = { value: new THREE.Color(PAL.snow) };
+
+/** M_HIMAL's shader changes, with the uniform that scales its glow after dark (`uLights`, or a
+ *  constant for a copy that always glows). Every material using it shares one program. */
+function himalCompile(sh: THREE.WebGLProgramParametersWithUniforms, lights: { value: number }) {
+  const snow = himalSnow;
+
     sh.uniforms.uSnowCover = EV.uSnowCover;
-    sh.uniforms.uLights = worldUniforms.uLights;
+    sh.uniforms.uLights = lights;
     sh.uniforms.uTime = worldUniforms.uTime;
     sh.uniforms.uSnowCol = snow;
     sh.vertexShader = sh.vertexShader
@@ -100,10 +91,55 @@ roughnessFactor = mix(roughnessFactor, 0.6, evSnow);`)
       .replace('#include <emissivemap_fragment>', `float evFlick = 0.9 + 0.1 * sin(uTime * 7.3 + evUv.x * 97.0) * sin(uTime * 3.1 + evUv.y * 53.0);
 totalEmissiveRadiance *= texture2D(emissiveMap, evUv).rgb * (${GLOW_A.toFixed(2)} * uLights * evFlick * (1.0 - evSnow));
 totalEmissiveRadiance += diffuseColor.rgb * vGlow * uLights * 1.4;`);
-  };
+  }
+
+/** A: every opaque kit (Mesh and InstancedMesh alike; per-instance colour multiplies the vertex colour). */
+export function M_HIMAL(): THREE.MeshStandardMaterial {
+  if (mHimal) return mHimal;
+  const at = atlasA();
+  const m = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    map: at.map,
+    emissiveMap: at.emissive,
+    emissive: new THREE.Color(1, 1, 1),
+    roughnessMap: at.orm,
+    metalnessMap: at.orm,
+    roughness: 1,
+    metalness: 1,
+  });
+  m.onBeforeCompile = (sh) => himalCompile(sh, worldUniforms.uLights);
   m.customProgramCacheKey = () => 'everest-himal';
   m.name = 'everest-himal';
   return (mHimal = m);
+}
+
+let plainTex: { white: THREE.DataTexture; black: THREE.DataTexture } | null = null;
+const tex1 = (r: number, g: number, b: number, srgb: boolean) => {
+  const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
+};
+
+/** A copy of M_HIMAL that shares its shader program (the cave's shell; CITY.md 6.4): its own colour,
+ *  emissive and roughness textures sampled over the whole of uv (its geometry's `aRect` is
+ *  (0, 0, 1, 1)), a constant roughness, and a constant glow in place of `uLights` (emissive map x 1.6
+ *  x `glow`, and `aGlow` x 1.4 x `glow`). */
+export function himalCopy(o: { name: string; emissiveMap?: THREE.Texture; roughness: number; glow: number }): THREE.MeshStandardMaterial {
+  const base = M_HIMAL();
+  plainTex ??= { white: tex1(255, 255, 255, true), black: tex1(0, 0, 0, true) };
+  const m = base.clone();
+  m.map = plainTex.white;
+  m.emissiveMap = o.emissiveMap ?? plainTex.black;
+  // G is the roughness, B the metalness (none)
+  const orm = tex1(255, Math.round(o.roughness * 255), 0, false);
+  m.roughnessMap = orm;
+  m.metalnessMap = orm;
+  const lights = { value: o.glow };
+  m.onBeforeCompile = (sh) => himalCompile(sh, lights);
+  m.customProgramCacheKey = base.customProgramCacheKey;
+  m.name = o.name;
+  return m;
 }
 
 /** F: cloth (flags, banners, rungs, the deck mesh): atlas F, double-sided, sways with EV's wind, lit

@@ -99,9 +99,17 @@ another package or the integrator.
   draws; the stalactite and stalagmite instanced kinds stay unused). Triangles on Medium about 21.8 k (shell 4.8 k,
   lid 2 k, zone 14.9 k). The portal frame (108 triangles) goes into P5's stairs zone; its two flag strings into the
   city's flags.
-- **The cathedral's ice** is its own `MeshStandardMaterial` (vertex colours, the strata canvas as emissive map at
-  1.15), not `M_ICE`, which has no map; the bore is wet rock at roughness 0.4 with the rope lights as a per-vertex
-  emissive. Both double-sided. Shapes only on the canvas.
+- **The shell's materials share M_HIMAL's program** (coordinator's load-time item): `art/materials.ts` now builds
+  M_HIMAL's shader changes in one function, `himalCompile`, and exports `himalCopy`, a clone of M_HIMAL with its own
+  colour, emissive and roughness textures (1 x 1 textures where it needs none), sampled over the whole of uv through
+  `aRect` (0, 0, 1, 1), and a constant in place of `uLights`. The bore's rock (roughness 0.4, rope lights as `aGlow`
+  2.2 / 1.4) and the cathedral's ice (roughness 0.25, the strata canvas as emissive at 1.6 x 0.72 = 1.15) are such
+  copies, front-sided (the shell's winding faces inward; the rope strips carry both windings). The strata canvas has
+  no mipmaps now (M_HIMAL samples with fract()). Measured with `renderer.info.programs`: 54 -> 52 programs at the
+  Ascent grid, 58 -> 56 in the Cathedral S; the Cathedral S looks the same. M_HIMAL's three variants are the zones'
+  plain meshes, instanced kits without colours and instanced kits with them: making every InstancedMesh carry
+  colours (white when untinted) in `art/core.ts` `buildInstanced` and `art/furniture.ts` would make them two; that
+  edit is the integrator's to make (not done here).
 - **The lid** is a world-aligned 6 m grid (4 m on High and Ultra) at natural height + 0.15 m, with the terrain's own
   material (a polygon offset against the rim), over every cell with a cut corner whose road metre is 3253-3662. The
   notch before the portal stays open as an ordinary road cut.

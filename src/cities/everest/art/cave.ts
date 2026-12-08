@@ -21,7 +21,7 @@ import {
   openings, roadFrame, sectionPoint, setCaveTrack, shellRing, shellSlice, tunnelBands,
 } from '../tunnel';
 import { Kit, addFlagString, box, cyl, sbox, zone } from './core';
-import { M_GLOW, PAL } from './materials';
+import { M_GLOW, PAL, himalCopy } from './materials';
 import { caveAmbient } from './light';
 
 const PI = Math.PI;
@@ -100,7 +100,10 @@ function strata(): THREE.CanvasTexture {
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  // sampled with fract() over a uv that runs on along the road (M_HIMAL's cells): mip levels would
+  // draw a seam at every repeat
+  t.generateMipmaps = false;
+  t.minFilter = THREE.LinearFilter;
   t.anisotropy = 4;
   t.needsUpdate = true;
   return (strataTex = t);
@@ -119,26 +122,27 @@ function band(g: CanvasRenderingContext2D, W: number, H: number, y0: number, th:
 
 let mats: { rock: THREE.MeshStandardMaterial; ice: THREE.MeshStandardMaterial } | null = null;
 
-/** The bore's wet rock (the rope lights glow through a per-vertex `aEmit`) and the cathedral's ice. */
+/** The bore's wet rock (the rope lights glow through `aGlow`) and the cathedral's ice (the strata as
+ *  its emissive map at 1.15): both copies of M_HIMAL, so they share its shader program. */
 function shellMaterials() {
   if (mats) return mats;
-  const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0, side: THREE.DoubleSide });
-  rock.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aEmit;\nvarying float vEvEmit;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEvEmit = aEmit;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vEvEmit;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vEvEmit;');
-  };
-  rock.customProgramCacheKey = () => 'everest-cave-rock';
-  rock.name = 'everest-cave-rock';
-  const ice = new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.25, metalness: 0, side: THREE.DoubleSide,
-    emissive: new THREE.Color(1, 1, 1), emissiveMap: strata(), emissiveIntensity: 1.15,
-  });
-  ice.name = 'everest-cave-ice';
+  const rock = himalCopy({ name: 'everest-cave-rock', roughness: 0.4, glow: 1 });
+  const ice = himalCopy({ name: 'everest-cave-ice', roughness: 0.25, glow: 1.15 / 1.6, emissiveMap: strata() });
   return (mats = { rock, ice });
+}
+
+/** The rope lights' radiance (2.2) as M_HIMAL's `aGlow` (x 1.4). */
+const ROPE_GLOW = 2.2 / 1.4;
+
+/** The attributes M_HIMAL reads that the shell doesn't set itself: the whole texture as its cell. */
+function himalAttrs(g: THREE.BufferGeometry) {
+  const n = g.getAttribute('position').count;
+  const rect = new Float32Array(n * 4);
+  for (let i = 0; i < n; i++) { rect[i * 4 + 2] = 1; rect[i * 4 + 3] = 1; }
+  g.setAttribute('aRect', new THREE.BufferAttribute(rect, 4));
+  if (!g.getAttribute('aGlow')) g.setAttribute('aGlow', new THREE.BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute('aSnow', new THREE.BufferAttribute(new Float32Array(n), 1));
+  return g;
 }
 
 /** An additive glow with a per-vertex fade weight: `aFade` 1 parts are scaled by `uFade`. */
@@ -296,14 +300,15 @@ function buildShell(track: Track, lod: 0 | 1) {
       const y = Math.max(f.y + 0.95, track.terrainHeight(x, z) + 0.6);
       rp.push(x, y, z, x, y + 0.1, z);
       rc.push(ROPE.r, ROPE.g, ROPE.b, ROPE.r, ROPE.g, ROPE.b);
-      re.push(2.2, 2.2);
+      re.push(ROPE_GLOW, ROPE_GLOW);
       if (k > 0) {
         const a = first + (k - 1) * 2, b = first + k * 2;
-        ri.push(a, b, a + 1, a + 1, b, b + 1);
+        // both windings: the strip is seen from the road whichever way it was laid
+        ri.push(a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b);
       }
     }
   }
-  const rock = geo(rp, ri, rc, { aEmit: [re, 1] });
+  const rock = himalAttrs(geo(rp, ri, rc, { aGlow: [re, 1] }));
   // the cathedral and the exit passage
   const ip: number[] = [], ii: number[] = [], ic: number[] = [], iu: number[] = [];
   const vaultS = stations(BORE_END, MOUTH, step);
@@ -331,7 +336,7 @@ function buildShell(track: Track, lod: 0 | 1) {
     ic.push(ICE_FOOT.r, ICE_FOOT.g, ICE_FOOT.b);
     iu.push(ip[k * 3] / 24, (ip[k * 3 + 1] - f.y) / 16);
   }
-  const ice = geo(ip, ii, ic, undefined, iu);
+  const ice = himalAttrs(geo(ip, ii, ic, undefined, iu));
   return { rock, ice };
 }
 
