@@ -201,7 +201,10 @@ describe('P6 Tier 1b: the neon blades', () => {
       const mesh = ex[0].object as THREE.Mesh;
       expect(mesh.isMesh && !Array.isArray(mesh.material)).toBe(true);
       expect(mesh.geometry.index!.count / 3).toBe(2 * bladeSigns(build(id)).length);
-      ex[0].update!(1, atm({ lights: 0.5 }), cam(0, 0, 0));
+      ex[0].update!(1, atm({ lights: 0.5 }), cam(0, 10, -560));
+      expect(mesh.visible).toBe(true);
+      ex[0].update!(1, atm({ lights: 0.5 }), cam(-1600, 100, -1900));
+      expect(mesh.visible).toBe(false);
       expect((mesh.material as THREE.ShaderMaterial).uniforms.uNight.value).toBeCloseTo(0.5, 5);
       ex[0].dispose();
     }

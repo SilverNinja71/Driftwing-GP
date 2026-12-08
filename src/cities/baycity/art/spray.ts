@@ -42,7 +42,7 @@ export const SPRAY_LIFE = 1.6, STEAM_LIFE = 4;
 /** The wind (m/s) toward 105 degrees. */
 export const SPRAY_WIND = { x: 0.97 * 1.5, z: 0.26 * 1.5 } as const;
 /** Shown while the camera is this close to a spot (m). */
-export const SPRAY_RANGE = 650;
+export const SPRAY_RANGE = 450;
 /** The steam's lamp tint. */
 const LAMP = new THREE.Color('#ffb46a');
 
@@ -75,7 +75,7 @@ export function sprayAttributes(track: Track, preset: string) {
   for (const e of spray) for (let j = 0; j < perSpray; j++, k++) {
     em.set([e.x, e.y, e.z, 0], k * 4);
     sp.set([e.period, e.offset, rnd(), rnd()], k * 4);
-    rn.set([rnd(), rnd(), rnd(), rnd() * 0.15], k * 4);
+    rn.set([rnd(), rnd(), rnd(), rnd() * 0.4], k * 4); // the burst leaves over 0.4 s
   }
   for (const e of steam) for (let j = 0; j < perSteam; j++, k++) {
     em.set([e.x, e.y, e.z, 1], k * 4);
@@ -111,7 +111,7 @@ const VERT = /* glsl */ `
     p += vec3(vh.x * tau + wind.x * tau, vy * tau - 4.9 * tau * tau, vh.y * tau + wind.y * tau);
     p.y = max(p.y, aEm.y - 1.0);
     vSpAlpha = 0.5 * on * (1.0 - tau / ${SPRAY_LIFE.toFixed(2)});
-    vSpSize = 0.35 + 0.6 * tau / ${SPRAY_LIFE.toFixed(2)};
+    vSpSize = 0.6 + 1.0 * tau / ${SPRAY_LIFE.toFixed(2)};
   } else {
     // steam: a steady stream, each puff rising and swelling over its 4 s
     float life = fract(t / ${STEAM_LIFE.toFixed(1)} + aRnd.w + 0.37 * aRnd.z);

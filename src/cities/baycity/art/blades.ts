@@ -1,12 +1,12 @@
 // The bay city's neon blades (CITY.md 10.5's Tier 1b row): 0.6 x 2.4 m double-sided panels standing
 // out from a house's front corner, 4 m up, perpendicular to the front, on 1 in 12 houses (by hash)
 // within 40 m of Ridge Street (Lantern 1,791-2,192), of Fort Hill Steps (Fogline 2,559-3,056) and on
-// the waterfront's blocks (the grid's row along the waterfront road). Each shows one of six tube
+// the waterfront's blocks (the grid's lots within 125 m of the waterfront road). Each shows one of six tube
 // pictures (a cocktail glass, a crab, an oyster, a bowl, a teapot, a star; night.ts's atlas cells)
 // in one of five colours. Pictures only: no letters, numbers or emblems; a picture seen from behind
 // is its mirror, which is fine for shapes.
 //
-// One merged mesh, one draw, with night.ts's atlas and shading (0.08 + night * 2.4 times the colour,
+// One merged mesh, one draw (hidden while the camera is more than 450 m from them), with night.ts's atlas and shading (0.08 + night * 2.4 times the colour,
 // 35 % by day). The quads are night.ts's `SignQuad`s, so they can join the hero signs' mesh later.
 
 import * as THREE from 'three';
@@ -20,6 +20,8 @@ export const BLADE_PICTURES = ['cocktail', 'crab', 'oyster', 'bowl', 'teapot', '
 export const BLADE_COLOURS = ['#ff3a5c', '#ff5ad0', '#ffb020', '#ff6a3a', '#c8a0ff'] as const;
 /** A blade: 0.6 wide, 2.4 tall, its foot 4 m over the sidewalk, standing 0.15-0.75 m out of the front. */
 export const BLADE = { w: 0.6, h: 2.4, up: 4, out: 0.15, inset: 0.25 } as const;
+/** Shown only while the camera is this close (m, horizontally) to the blades' bounding box. */
+export const BLADE_RANGE = 450;
 /** One house in how many carries one. */
 export const BLADE_ONE_IN = 12;
 /** The streets they line: a route's span and the reach (m) from its centreline. */
@@ -27,8 +29,9 @@ export const BLADE_STREETS = [
   { name: 'ridge', route: 'baycity-lantern', from: 1791, to: 2192, reach: 40 },
   { name: 'fortHill', route: 'baycity-fogline', from: 2559, to: 3056, reach: 40 },
 ] as const;
-/** The waterfront's blocks: the grid's first row, fronting the waterfront road (block min z). */
-export const WATERFRONT_BLOCKS_Z = -520;
+/** The waterfront's blocks: the grid's lots within 125 m of the waterfront road (z -605), on the
+ *  blocks nearest the bay (about 590 lots, so with the two streets' some 60 signs in all). */
+export const WATERFRONT_BLOCKS = { roadZ: -605, reach: 125 } as const;
 
 /** A 32-bit hash of a lot's position. */
 export function lotHash(l: Pick<Lot, 'x' | 'z'>): number {
@@ -92,7 +95,7 @@ export function bladeSigns(track: Track): Blade[] {
   for (const l of lots(track)) {
     if (street && l.x > bx0 - street.reach && l.x < bx1 + street.reach && l.z > bz0 - street.reach && l.z < bz1 + street.reach
       && nearest(track, street.from, street.to, l.x, l.z).d < street.reach) add(street.name, l);
-    else if (l.sector !== 9 && l.z < WATERFRONT_BLOCKS_Z && l.z > -620) add('waterfront', l);
+    else if (l.sector !== 9 && l.z < WATERFRONT_BLOCKS.roadZ + WATERFRONT_BLOCKS.reach) add('waterfront', l);
   }
   const out: Blade[] = [];
   for (const [where, ls] of places) {
@@ -195,9 +198,23 @@ export function bladeExtras(track: Track, _ctx: ExtrasContext): CityExtra[] {
   mesh.matrixAutoUpdate = false;
   mesh.updateMatrix();
   const uNight = mat.uniforms.uNight;
+  // each route's blades lie in two clusters (its street and the waterfront): a box round each
+  const boxes = [...new Set(blades.map((b) => b.where))].map((w) => {
+    const bs = blades.filter((b) => b.where === w);
+    return [Math.min(...bs.map((b) => b.x)), Math.max(...bs.map((b) => b.x)), Math.min(...bs.map((b) => b.z)), Math.max(...bs.map((b) => b.z))];
+  });
   return [{
     object: mesh,
-    update(_time: number, atm: Atmosphere) { uNight.value = neonNight(atm.lights); },
+    update(_time: number, atm: Atmosphere, camera: THREE.Camera) {
+      const p = camera.position;
+      let near = false;
+      for (const [x0, x1, z0, z1] of boxes) {
+        const dx = Math.max(x0 - p.x, 0, p.x - x1), dz = Math.max(z0 - p.z, 0, p.z - z1);
+        if (dx * dx + dz * dz < BLADE_RANGE * BLADE_RANGE) near = true;
+      }
+      mesh.visible = near;
+      uNight.value = neonNight(atm.lights);
+    },
     dispose() { geo.dispose(); mat.dispose(); tex.dispose(); },
   }];
 }

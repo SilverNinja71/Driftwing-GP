@@ -25,8 +25,8 @@ export const WISPS: Wisp[] = [
 export const WISP_SIZE = { l: 60, w: 30 } as const;
 /** The fade near the camera (m): 0 inside the first, 1 beyond the second. */
 export const WISP_FADE = [20, 80] as const;
-/** Shown only while the camera is this close to a wisp (m). */
-export const WISP_RANGE = 1400;
+/** Shown only while the camera is this close (m, horizontally) to a pair of wisps. */
+export const WISP_RANGE = 700;
 /** Which presets have them. */
 export const wispCount = (preset: string) => (preset === 'low' ? 0 : WISPS.length);
 /** The wisp's alpha scale and size scale at a cover (0..1). */
@@ -182,7 +182,8 @@ export function wispExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
       let near = false;
       for (let i = 0; i < WISPS.length; i += 2) {
         const w = WISPS[i];
-        if (Math.abs(p.x - w.x) < WISP_RANGE && Math.abs(p.z - w.z) < WISP_RANGE) near = true;
+        const dx = p.x - w.x, dz = p.z - (w.z + WISPS[i + 1].z) / 2;
+        if (dx * dx + dz * dz < WISP_RANGE * WISP_RANGE) near = true;
       }
       mesh.visible = near && k.alpha > 0.01;
       st.set(time, k.size, k.alpha, 0);
