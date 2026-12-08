@@ -1,0 +1,22 @@
+[
+  {"name": "grid-sunset", "quality": "medium", "event": "greece-helios-run", "at": "race", "autopilot": false},
+  {"name": "grid-sunset-low", "quality": "low", "event": "greece-helios-run", "at": "race", "autopilot": false},
+  {"name": "grid-sunset-high", "quality": "high", "event": "greece-helios-run", "at": "race", "autopilot": false},
+  {"name": "title", "quality": "medium", "event": "greece-helios-run", "at": "title"},
+  {"name": "quay", "quality": "medium", "event": "greece-helios-run", "at": "race", "s": 440, "autopilot": false, "speed": 0},
+  {"name": "skala", "quality": "medium", "event": "greece-skala-dawn", "at": "race", "s": 1300, "hour": 6.37, "autopilot": false, "speed": 0},
+  {"name": "balcony", "quality": "medium", "event": "greece-helios-run", "at": "race", "s": 2290, "hour": 18.9, "autopilot": false, "speed": 0},
+  {"name": "icarus-lip", "quality": "medium", "event": "greece-helios-run", "at": "race", "s": 2650, "hour": 19.0, "autopilot": false, "speed": 0},
+  {"name": "finish", "quality": "medium", "event": "greece-helios-run", "at": "race", "s": 3236, "hour": 19.08, "autopilot": false, "speed": 0},
+  {"name": "sacred-way", "quality": "medium", "event": "greece-akropolis-ring", "at": "race", "s": 820, "autopilot": false, "speed": 0},
+  {"name": "sacred-way-low", "quality": "low", "event": "greece-akropolis-ring", "at": "race", "s": 820, "autopilot": false, "speed": 0},
+  {"name": "lion-lip", "quality": "medium", "event": "greece-akropolis-ring", "at": "race", "s": 940, "autopilot": false, "speed": 0},
+  {"name": "dig", "quality": "medium", "event": "greece-parthenon-sunset", "at": "race", "s": 1960, "autopilot": false, "speed": 0},
+  {"name": "night", "quality": "medium", "event": "greece-akropolis-ring", "at": "race", "hour": 19.6, "cam": {"pos": [30, 34, 300], "look": [40, 42, 150], "fov": 60}},
+  {"name": "start-helios", "quality": "medium", "event": "greece-helios-run", "at": "race", "frames": 4},
+  {"name": "start-akropolis", "quality": "medium", "event": "greece-akropolis-ring", "at": "race", "frames": 4},
+  {"name": "mid-helios", "quality": "medium", "event": "greece-helios-run", "at": "race", "frames": 40},
+  {"name": "mid-akropolis", "quality": "medium", "event": "greece-akropolis-ring", "at": "race", "frames": 40},
+  {"name": "ref-japan-start", "quality": "medium", "event": "japan-golden-gates", "at": "race", "frames": 4},
+  {"name": "ref-japan-mid", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1500}
+]

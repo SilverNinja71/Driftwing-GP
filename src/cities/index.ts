@@ -13,20 +13,23 @@ import { newyork } from './newyork';
 import { baycity } from './baycity';
 import { wildwest } from './wildwest';
 import { madrid } from './madrid';
+import { greece } from './greece';
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
+
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece];
 
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 
