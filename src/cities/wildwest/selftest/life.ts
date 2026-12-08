@@ -9,7 +9,7 @@ import { cityKeys, createAtmosphere, evaluate, type Atmosphere } from '../../../
 import { SKY } from '../sky';
 import type { CityExtra } from '../../artTypes';
 import { ROUTES } from '../routes';
-import { mailState } from '../_stub/p7-mail';
+import { mailState, extras as railExtras } from '../art/rail';
 import {
   extras, Halos, HALO_ON, HIT_HIDE, inGallery, lanes, laneCounts, PUFF, Puffs, STEAM_SLOTS, TUMBLE_COUNT, Tumbleweeds,
   tumbleweedGeometry, GLIDE_CLEAR,
@@ -205,20 +205,35 @@ export const TESTS: [string, () => void][] = [
 
   ['steam follows the Mail: the ring fills at its stack, and the glide lines are set', () => {
     const t = track(SPRINT);
+    const rail = railExtras(t, { preset: PRESETS.medium, shadows: false, renderer: null });
     const p = new Puffs(t, 'medium', { slots: [new THREE.Vector4()], next: 0 });
     const atm = atmAt(18.6);
-    for (let f = 0; f < 600; f++) p.update(f / 60, atm);
+    const cam = camAt(0, 124, 60, 0, 121, 0);
+    const focus = new THREE.Vector3();
+    // the focus car runs up the road at 25 m/s from the grid: the Mail leaves and chuffs
+    for (let f = 0; f < 900; f++) {
+      const time = f / 60, i = t.idx(t.startIndex + Math.round((time * 25) / t.ds));
+      focus.set(t.x[i], t.y[i] + 0.5, t.z[i]);
+      for (const e of rail) e.update?.(time, atm, cam, focus);
+      p.update(time, atm);
+    }
     const m = mailState();
-    const live = p.uniforms.uSteam.value.filter((v) => v.w > 10 - 4);
-    expect(live.length).toBeGreaterThan(2);
+    expect(m.active).toBe(true);
+    expect(m.speed).toBeGreaterThan(5);
+    const live = p.uniforms.uSteam.value.filter((v) => v.w > 15 - 4);
+    expect(live.length).toBeGreaterThan(8);
     expect(live.length).toBeLessThanOrEqual(STEAM_SLOTS);
-    for (const v of live) expect(Math.hypot(v.x - m.x, v.z - m.z)).toBeLessThan(5);
+    // the newest puff leaves the stack; older ones lie back along the line behind it
+    const newest = live.reduce((a, b) => (b.w > a.w ? b : a));
+    expect(Math.hypot(newest.x - m.x, newest.z - m.z)).toBeLessThan(m.speed * 0.2 + 2);
+    for (const v of live) expect(Math.hypot(v.x - m.x, v.z - m.z)).toBeLessThan(m.speed * 4.5 + 10);
+    disposeAll(rail);
     for (let i = 0; i < 2; i++) expect(p.uniforms.uGlideA.value[i].w).toBe(i < t.gates.length ? 1 : 0);
     expect(t.gates.length).toBeGreaterThan(0);
     // the chimneys smoke at dusk, not at noon
-    p.update(10.1, atmAt(12));
+    p.update(15.1, atmAt(12));
     expect(p.uniforms.uChimney.value).toBe(0);
-    p.update(10.2, atmAt(20));
+    p.update(15.2, atmAt(20));
     expect(p.uniforms.uChimney.value).toBe(1);
     // a rewind forgets the steam in flight
     p.update(1, atm);

@@ -23,8 +23,7 @@ import type { QualityName } from '../../../core/save';
 import { cityLights, HALO, type Light, type LightKind } from '../lights';
 import { PLACE } from '../places';
 import { PORTALS } from '../routes';
-// P4's mailState() lands in art/rail.ts; until then the stand-in (see its header).
-import { mailState } from '../_stub/p7-mail';
+import { mailState } from './rail';
 import { hash3, vnoise } from './geo';
 
 // ---------------------------------------------------------------- shared
@@ -630,6 +629,7 @@ export class Puffs {
   private nextSteam = 0;
   private lastTime = -Infinity;
   private lastChuff = -1;
+  private lastWhistle = -Infinity;
   private lastStack = -1e9;
   private lastIdle = -1e9;
   private lastCock = -1e9;
@@ -718,7 +718,7 @@ export class Puffs {
       // a restart or a rewind: forget every puff in flight
       for (const v of u.uSteam.value) v.w = -1e9;
       for (const v of this.hits.slots) v.w = -1e9;
-      this.lastChuff = -1; this.lastStack = this.lastIdle = this.lastCock = -1e9; this.moving = false;
+      this.lastChuff = -1; this.lastWhistle = -Infinity; this.lastStack = this.lastIdle = this.lastCock = -1e9; this.moving = false;
     }
     this.lastTime = time;
     u.uTime.value = time;
@@ -750,11 +750,12 @@ export class Puffs {
           }
           this.moving = true;
         }
-        const c = Math.floor(m.chuff);
-        if (c !== this.lastChuff && time - this.lastStack >= 0.11) {
+        // chuff is the exhaust beat's phase, 0..1: one puff each time it wraps (at most one per 0.11 s)
+        if (m.chuff < this.lastChuff && time - this.lastStack >= 0.11) {
           this.emit(m.x, m.y, m.z, time, STEAM.stack);
-          this.lastChuff = c; this.lastStack = time;
+          this.lastStack = time;
         }
+        this.lastChuff = m.chuff;
       } else {
         this.moving = false;
         if (time - this.lastIdle >= 1.6) { this.emit(m.x, m.y, m.z, time, STEAM.idle); this.lastIdle = time; }
@@ -764,6 +765,11 @@ export class Puffs {
           this.lastCock = time;
         }
       }
+    }
+    // the whistle plume at Depot Corner (steam only: extras have no sound until E8)
+    if (m.active && m.whistleAt !== this.lastWhistle && m.whistleAt <= time && time - m.whistleAt < 1) {
+      for (let i = 0; i < 4; i++) this.emit(m.x, m.y + 0.3, m.z, time + i * 0.12, STEAM.idle);
+      this.lastWhistle = m.whistleAt;
     }
     // the dust devils drift across their boxes toward 70° and re-form upwind (ATMOSPHERE 8.2)
     for (let d = 0; d < this.devils.length; d++) {
