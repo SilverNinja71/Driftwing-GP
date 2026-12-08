@@ -17,6 +17,7 @@ import type { CarDef } from '../car/carDefs';
 import type { RaceEvent } from '../game/race';
 import { clamp, smoothstep } from '../core/math';
 import { assetUrl, loadAssetIndexes } from '../core/assets';
+import { FlightSound } from './flightSound';
 
 export interface Volumes { master: number; music: number; sfx: number; voice: number }
 
@@ -361,6 +362,7 @@ export class AudioEngine {
   private musicMode: Scene['music'] = 'off';
   private suspended = false;
   private engineLevel = 0.5;
+  private flight = new FlightSound();
   private tmp = new THREE.Vector3();
   private right = new THREE.Vector3();
   muted = false;
@@ -488,9 +490,10 @@ export class AudioEngine {
     const speed = car.speed;
     const rpmFrac = car.rpm / car.def.physics.redline;
     // player engine
+    const fx = this.flight.update(ctx, this.sfxGain, this.noiseBuf, car, dt, paused);
     if (this.player) {
       this.engineLevel = paused ? 0 : 0.42 * (opts.engine ?? 1);
-      const lifted = this.player.set(car.rpm, rpmFrac, car.frozen ? 0.15 : car.throttle, this.engineLevel, 1, dt);
+      const lifted = this.player.set(car.rpm * fx.enginePitch, rpmFrac, car.frozen ? 0.15 : car.throttle, this.engineLevel * fx.engineGain, 1, dt);
       if (lifted > 0.55 && this.player.turbo) this.blowOff(lifted);
       if (car.events.shift) this.player.shiftCut(this.engineLevel);
       if (car.events.backfire && !paused) this.backfire(0.5 + Math.random() * 0.4, 0);
@@ -504,7 +507,7 @@ export class AudioEngine {
     // wind and glide whoosh
     const w = paused ? 0 : Math.pow(clamp(speed / 75, 0, 1.3), 2);
     this.wind.set(w * 0.22, 380 + speed * 14);
-    this.glideWind.set(paused || !car.glideGate ? 0 : this.streams.has('amb_glide') ? 0.07 : 0.18, 700 + speed * 10);
+    this.glideWind.set((paused || !car.glideGate ? 0 : this.streams.has('amb_glide') ? 0.07 : 0.18) * fx.windGain, (700 + speed * 10) * fx.windFreq);
     // surfaces
     const off = car.surface === 'gravel' || car.surface === 'grass';
     this.gravel.set(paused ? 0 : (off ? 1 : 0) * smoothstep(2, 20, speed) * 0.2);
@@ -630,6 +633,7 @@ export class AudioEngine {
   /** Race events that make a sound. */
   onEvent(e: RaceEvent) {
     if (!this.ready) return;
+    this.flight.onEvent(e, 'player');
     switch (e.type) {
       case 'impact': {
         const s = clamp(e.speed / 16, 0.1, 1);
