@@ -78,15 +78,19 @@ export function mirrorLake(): RouteDef {
     // the Mirror Causeway south (the pagoda ahead on the shrine hill)
     ...rev(CAUSEWAY_PTS),
     // the back road west along the shrine hill's foot, under the Koi Garden
-    { x: -62, z: -200 }, { x: -130, z: -165 }, { x: -225, z: -140 }, { x: -320, z: -105 }, { x: -365, z: -40 }, { x: -403, z: -8 },
-    // a long right-hander (a 35 m arc) round the street's south end into the finish straight
-    { x: -441, z: 25 }, { x: -471, z: 51 }, { x: -489, z: 60 }, { x: -509, z: 57 }, { x: -523, z: 44 }, { x: -529, z: 25 },
+    { x: -62, z: -200 }, { x: -130, z: -165 }, { x: -225, z: -140 }, { x: -320, z: -105 }, { x: -354, z: -47.5 },
+    { x: -388, z: 10 }, { x: -397.1, z: 25.5 }, { x: -406.3, z: 41 },
+    // a long right-hander round the street's south end into the finish straight: one 60 m arc
+    // (centre -467, 26), open enough that even a drifting car holds the asphalt through it
+    { x: -415.4, z: 56.5 }, { x: -426.2, z: 69.9 }, { x: -440.3, z: 79.7 }, { x: -456.6, z: 85.1 }, { x: -473.7, z: 85.6 },
+    { x: -490.3, z: 81.3 }, { x: -505.1, z: 72.5 }, { x: -516.7, z: 59.8 }, { x: -524.2, z: 44.4 }, { x: -527.1, z: 27.5 },
+    { x: -527.5, z: 5.5 },
   ];
   return {
     id: 'japan-lake', name: 'Mirror Lake', area: 'Hanamura', city: 'japan', land, theme: 'lake', closed: true,
     points, width: 13, barrier: 'wood', wingGates: [{ ...inlet.gate, minApex: 16 }], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
     // no rail down Lantern Street (the house fronts and bollards line it)
-    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }],
+    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }, { from: 2781, to: 2820, kind: 'none' }],
   };
 }
 

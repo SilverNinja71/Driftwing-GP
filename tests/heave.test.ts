@@ -12,7 +12,7 @@ import { EVENT_BY_ID } from '../src/game/events';
 const t = new Track(ROUTES['japan-lake']());
 const hold = { throttle: 0, brake: 0.3, steer: 0, handbrake: false, wing: false, analogSteer: false };
 
-/** the steepest climb on the lap (the back road up under the shrine hill) */
+/** the steepest climb on the lap (the back road up to the street's south end, about 9 %) */
 function steepest() {
   let best = 0;
   for (let i = 0; i < t.n; i++) if (t.grade[i] > t.grade[best]) best = i;
@@ -41,14 +41,16 @@ function after(car: Vehicle, rest: number) {
 }
 
 describe('heave: only the car\'s own motion moves the ground under it', () => {
-  it('a car pushed 2.5 m up a 10 % slope (0.25 m higher ground) only hops on its springs', () => {
+  it('a car pushed up the steepest climb onto ground 0.25 m higher only hops on its springs', () => {
     const i = steepest();
-    expect(t.grade[i]).toBeGreaterThan(0.095);
+    expect(t.grade[i]).toBeGreaterThan(0.08);
     const car = settled(i);
     const rest = car.y - t.ground(car.x, car.z, car.index).y;
-    // a push along the road, as collideCars separates two cars in one step
-    car.x += Math.sin(car.heading) * 2.5;
-    car.z += Math.cos(car.heading) * 2.5;
+    // a push along the road, as collideCars separates two cars in one step: far enough up the
+    // climb (about 2.9 m) for the ground to stand 0.25 m higher
+    const push = 0.25 / t.grade[i];
+    car.x += Math.sin(car.heading) * push;
+    car.z += Math.cos(car.heading) * push;
     car.movedBy();
     const r = after(car, rest);
     expect(r.vy, 'upward speed (m/s)').toBeLessThanOrEqual(BOTTOM_OUT_VY_MAX);
@@ -59,11 +61,11 @@ describe('heave: only the car\'s own motion moves the ground under it', () => {
 });
 
 describe('heave: the caps on what the ground can do to a car', () => {
-  it('a jump in the ground nothing flagged (2.5 m up in one step) is read as no more than 30 m/s', () => {
+  it('a jump in the ground nothing flagged (over 2 m up in one step) is read as no more than 30 m/s', () => {
     const i = steepest();
     const car = settled(i);
     const rest = car.y - t.ground(car.x, car.z, car.index).y;
-    // moved 25 m up the hill without movedBy(): the ground "rose" 2.5 m in one step, 300 m/s; the
+    // moved 25 m up the hill without movedBy(): the ground "rose" about 2.2 m in one step, 260 m/s; the
     // ground speed cap (GROUND_VEL_MAX) and the bottom-out cap keep the kick to under 20 m/s
     car.x += Math.sin(car.heading) * 25;
     car.z += Math.cos(car.heading) * 25;
