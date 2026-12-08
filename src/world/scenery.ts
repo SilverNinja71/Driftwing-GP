@@ -8,6 +8,7 @@ import { worldUniforms } from './terrainMesh';
 import type { SceneryItem, SceneryKind } from './sceneryLayout';
 import { cityOf } from '../cities';
 import { cityArt } from '../cities/art';
+import { buildTreeScenery } from './sceneryTrees';
 import type { SceneryKit } from '../cities/types';
 
 /** One kind's shape at scale 1 in a city, at a level of detail (0 is the nearest). */
@@ -66,14 +67,25 @@ export interface SceneryBuild {
   dispose(): void;
 }
 
-/** Whether to draw the scenery batched, given whether the GPU has multi-draw. Cells are the default:
- *  where the browser runs a multi-draw as a loop (ANGLE does on most backends), a batch is one real
- *  draw per visible tree, thousands, against the cells' ~110 instanced draws, although
- *  renderer.info counts each multi-draw as one call. `?scenery=batched` in the address turns the
- *  batches on, to compare the two on a real GPU (docs/engine-budget/AB-REAL-GPU.md). */
-export function sceneryBatched(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search) {
+/** The ways the scenery can be drawn. */
+export type SceneryPath = 'pertree' | 'cells' | 'batched';
+
+/** How to draw the scenery. Tree by tree (sceneryTrees.ts) is the default for every city: true
+ *  instancing, each tree culled and at its own level of detail. `?scenery=cells` (a mesh per cell
+ *  and kind) or `?scenery=batched` in the address picks another, to compare them; batched also needs
+ *  multi-draw (else cells). Batches are not the default: where the browser runs a multi-draw as a
+ *  loop (ANGLE does on most backends) a batch is one real draw per visible tree, although
+ *  renderer.info counts each multi-draw as one call (docs/engine-budget/AB-REAL-GPU.md). */
+export function sceneryPath(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search): SceneryPath {
   const mode = new URLSearchParams(search).get('scenery');
-  return multiDraw && mode === 'batched';
+  if (mode === 'cells') return 'cells';
+  if (mode === 'batched') return multiDraw ? 'batched' : 'cells';
+  return 'pertree';
+}
+
+/** Whether to draw the scenery batched (sceneryPath is 'batched'). */
+export function sceneryBatched(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search) {
+  return sceneryPath(multiDraw, search) === 'batched';
 }
 
 /** The layer of the shadow-casting copies: only the sun's shadow camera draws it (world.ts). */
@@ -87,12 +99,15 @@ const RACE_TAN = Math.tan(Math.PI / 6), RACE_FRAME = 1080;
 const SIMPLE_HYSTERESIS = 8;
 /** The kinds whose trees cast shadows (the shadow sets), in the city's kit. */
 function casterKinds(kit: SceneryKit): SceneryKind[] {
-  return kit.kinds.filter((k) => !kit.shadowless.includes(k));
+  // a kit may name its casters (E5); default: every kind not shadowless
+  return (kit.casters ?? kit.kinds).filter((k) => kit.kinds.includes(k) && !kit.shadowless.includes(k));
 }
 /** Metres from the camera beyond which a near cell's trees of `kind` turn simple, before hysteresis,
  *  on a lens/frame magnifying them `mag` times the race camera's. */
-function simpleFrom(_kit: SceneryKit, _kind: SceneryKind, maxDist: number, mag: number) {
-  return maxDist * SIMPLE_FROM * mag;
+function simpleFrom(kit: SceneryKit, kind: SceneryKind, maxDist: number, mag: number) {
+  // a kit's own per-kind switch (E5 lodAt, metres on Medium's 650 m) can only bring it nearer
+  const at = kit.lodAt?.[kind];
+  return at === undefined ? maxDist * SIMPLE_FROM * mag : Math.min(maxDist * SIMPLE_FROM, maxDist * (at / 650)) * mag;
 }
 /** Metres the shadow casters reach past the shadow box, so their set is rebuilt every few frames. */
 const SHADOW_REACH = 12;
@@ -141,6 +156,9 @@ export interface SceneryOptions {
   /** draw the trees as a few THREE.BatchedMesh (needs WEBGL_multi_draw) instead of an instanced mesh
    *  per cell and kind; falls back to instanced meshes if the city's shapes can't share a batch */
   batched?: boolean;
+  /** draw tree by tree (sceneryTrees.ts): true or false overrides the kit's own `perTree` (default:
+   *  the kit's, which defaults to cells) */
+  perTree?: boolean;
 }
 
 /** Whether every geometry can go in one BatchedMesh: the same attributes (size, type, normalized)
@@ -178,6 +196,8 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   for (const k of SCENERY_KINDS) for (const lod of [0, 1]) geos.set(`${k}${lod}`, kindGeometry(city, k, lod));
   const casters: SceneryKind[] = shadows ? casterKinds(kit) : [];
   const casterCount = casters.map(() => 0);
+  // a kit may draw its scenery tree by tree instead (sceneryTrees.ts)
+  if (opts.perTree ?? kit.perTree) return buildTreeScenery(items, material, shadows, kit, art, geos, SCENERY_SHADOW_LAYER);
   // bucket into cells: small near the road (good culling), large further out
   const buckets = new Map<string, SceneryItem[]>();
   for (const it of items) {
@@ -446,6 +466,20 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
     group.add(set);
     return set;
   });
+  // the kit's shadow LOD: far casters go into a second set per kind, of simple trees
+  const lodBeyond = kit.shadowLodBeyond;
+  const farSets = lodBeyond === undefined ? [] : casters.map((kind, k) => {
+    const set = new THREE.InstancedMesh(geos.get(`${kind}1`)!, material, casterCount[k]);
+    set.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    set.count = 0;
+    set.visible = false;
+    set.frustumCulled = false;
+    set.castShadow = true;
+    set.layers.set(SCENERY_SHADOW_LAYER);
+    set.name = `shadow-${kind}~1`;
+    group.add(set);
+    return set;
+  });
   // where the set was gathered: the light's position and axes, and the box it reaches (light space)
   let built = false;
   const eye0 = new THREE.Vector3(), ax0 = new THREE.Vector3(), ay0 = new THREE.Vector3(), az0 = new THREE.Vector3();
@@ -463,10 +497,20 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   };
   const touches = (s: THREE.Sphere) => built && inReach(s.center.x, s.center.y, s.center.z, s.radius);
 
+  const fill = (set: THREE.InstancedMesh, n: number) => {
+    set.count = n;
+    set.visible = n > 0;
+    if (!n) return;
+    set.instanceMatrix.clearUpdateRanges();
+    set.instanceMatrix.addUpdateRange(0, n * 16);
+    set.instanceMatrix.needsUpdate = true;
+  };
+
   function updateShadows(sun: THREE.DirectionalLight | undefined, dirty: boolean) {
     if (!sun?.castShadow) {
       built = false;
       for (const set of sets) set.visible = false;
+      for (const set of farSets) set.visible = false;
       return;
     }
     // the box the shadow camera covers this frame: it sits at the light, looking at the target
@@ -489,7 +533,8 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
     eye0.copy(eye); ax0.copy(ax); ay0.copy(ay); az0.copy(az);
     lo.set(mx - dx - SHADOW_REACH, my - dy - SHADOW_REACH, cam.near - SHADOW_REACH);
     hi.set(mx + dx + SHADOW_REACH, my + dy + SHADOW_REACH, cam.far + SHADOW_REACH);
-    const counts = sets.map(() => 0);
+    const counts = sets.map(() => 0), farCounts = farSets.map(() => 0);
+    const lod2 = lodBeyond === undefined ? Infinity : lodBeyond * lodBeyond;
     for (const c of cells) {
       if (!c.vis) continue; // a cell out of sight cast no shadow before either
       for (const p of c.pairs) {
@@ -498,23 +543,29 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
         const dst = sets[p.caster].instanceMatrix.array as Float32Array;
         const s = p.spheres;
         let n = counts[p.caster];
-        for (let i = 0; i < p.count; i++) {
-          if (!inReach(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3])) continue;
-          dst.set(src.subarray(i * 16, i * 16 + 16), n * 16);
-          n++;
+        if (lod2 === Infinity) {
+          for (let i = 0; i < p.count; i++) {
+            if (!inReach(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3])) continue;
+            dst.set(src.subarray(i * 16, i * 16 + 16), n * 16);
+            n++;
+          }
+        } else {
+          // past the kit's shadow LOD distance from the focus, the simple tree casts
+          const far = farSets[p.caster].instanceMatrix.array as Float32Array;
+          let nf = farCounts[p.caster];
+          for (let i = 0; i < p.count; i++) {
+            if (!inReach(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3])) continue;
+            const fx = src[i * 16 + 12] - look.x, fz = src[i * 16 + 14] - look.z;
+            if (fx * fx + fz * fz > lod2) { far.set(src.subarray(i * 16, i * 16 + 16), nf * 16); nf++; }
+            else { dst.set(src.subarray(i * 16, i * 16 + 16), n * 16); n++; }
+          }
+          farCounts[p.caster] = nf;
         }
         counts[p.caster] = n;
       }
     }
-    sets.forEach((set, k) => {
-      const n = counts[k];
-      set.count = n;
-      set.visible = n > 0;
-      if (!n) return;
-      set.instanceMatrix.clearUpdateRanges();
-      set.instanceMatrix.addUpdateRange(0, n * 16);
-      set.instanceMatrix.needsUpdate = true;
-    });
+    sets.forEach((set, k) => fill(set, counts[k]));
+    farSets.forEach((set, k) => fill(set, farCounts[k]));
   }
 
   const simpleAt = new Float64Array(SCENERY_KINDS.length);
@@ -562,6 +613,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
       }
       for (const b of batches) b.dispose();
       for (const set of sets) set.dispose();
+      for (const set of farSets) set.dispose();
       geos.forEach((g) => g.dispose());
       group.clear();
     },

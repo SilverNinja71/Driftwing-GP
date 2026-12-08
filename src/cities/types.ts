@@ -106,6 +106,18 @@ export interface SceneryKit {
   scale(kind: string, v: number, far: boolean): number;
   /** how far the base sits below the ground (m) */
   drop(kind: string, scale: number, slope: number, biome: string): number;
+  /** per-kind distance (m, on Medium; scaled by the preset's scenery distance / 650) at which a
+   *  near cell's trees of that kind turn simple, when nearer than the base's switch (default: the
+   *  base's switch for every kind) */
+  lodAt?: Record<string, number>;
+  /** shadow casters further than this (m) from the shadow's focus cast with their simple mesh
+   *  (default: every caster casts its detailed mesh) */
+  shadowLodBeyond?: number;
+  /** the kinds that cast shadows, a subset of `kinds` (default: every kind not in `shadowless`) */
+  casters?: string[];
+  /** draw the scenery tree by tree (src/world/sceneryTrees.ts): one detailed and one simple mesh per
+   *  kind, refilled each frame with the trees in view, each at its own LOD (default: cells) */
+  perTree?: boolean;
   /** the fewest items a route of this city places at full density (default 1000; a town of stone
    *  squares and canals plants fewer); tests/scenery.test.ts holds every route to it */
   minItems?: number;

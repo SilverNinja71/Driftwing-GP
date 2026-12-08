@@ -285,3 +285,15 @@ describe('scenery path from the address', () => {
     expect(sceneryBatched(false, '')).toBe(false);
   });
 });
+
+describe('scenery path chosen from the address', () => {
+  it('draws tree by tree by default; ?scenery=cells and ?scenery=batched pick the others', async () => {
+    const { sceneryPath } = await import('../src/world/scenery');
+    expect(sceneryPath(true, '')).toBe('pertree');
+    expect(sceneryPath(false, '?quality=low')).toBe('pertree');
+    expect(sceneryPath(true, '?scenery=pertree')).toBe('pertree');
+    expect(sceneryPath(true, '?scenery=cells')).toBe('cells');
+    expect(sceneryPath(true, '?scenery=batched')).toBe('batched');
+    expect(sceneryPath(false, '?scenery=batched')).toBe('cells'); // batches need multi-draw
+  });
+});
