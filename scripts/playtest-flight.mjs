@@ -19,6 +19,7 @@
 //   - nothing errs: no page errors, console errors, pop-ups or requests to other origins.
 // The career starts race 1 with a part-filled boost bar. A build that doesn't gets the bar filled
 // to 0.6 on the grid here, with a note (with --strict it fails instead).
+// The test pilot drifts at every chance (a keener drift than ?autopilot=1's), so the bar fills.
 // Screenshots, each with the race (and the HUD's timers) held still: the first-race hint, a boost,
 // a ramp launch, the steered flight, the landing, a rival flying ahead, a rival boosting ahead (if
 // one does near the player), and the bar filling in a drift; then, in the replay, a rival boosting
@@ -122,8 +123,14 @@ async function hook(page, shots) {
     const step = proto.step;
     proto.step = function (input) {
       if (this !== g.race) return step.call(this, input);
-      if (this.state === 'countdown') take('grid', { meter: this.meter });
-      if (fl.hold) return; // held still for a screenshot
+      if (this.state === 'countdown') {
+        // the test pilot drifts at every chance, so a drift fills the bar early enough for its shot
+        if (this.autopilot && this.autopilot.style.drift < 1) this.autopilot.style = { ...this.autopilot.style, drift: 1 };
+        take('grid', { meter: this.meter });
+      }
+      // held still for a screenshot; the game reads this.events after every step, so a held step
+      // empties them: each event goes out once (a banner sent again every step never shows)
+      if (fl.hold) { this.events.length = 0; return; }
       step.call(this, input);
       const p = this.player, c = p.car, gates = this.track.gates.length;
       const ahead = (r) => r.progress - p.progress;
@@ -148,7 +155,11 @@ async function hook(page, shots) {
       }
       for (const r of this.racers) {
         const on = r.car.boosting, was = fl.was.get(r.id);
-        if (r.ai && on && !was) fl.rivalBoosts.push({ id: r.id, t: this.time, end: null, ahead: Math.round(ahead(r)) });
+        if (r.ai && on && !was) {
+          // the nearest car behind it (m): one close behind hides its flames from a chase camera
+          const gaps = this.racers.filter((q) => q !== r && q.progress < r.progress).map((q) => r.progress - q.progress);
+          fl.rivalBoosts.push({ id: r.id, t: this.time, end: null, ahead: Math.round(ahead(r)), behind: gaps.length ? Math.round(Math.min(...gaps)) : null });
+        }
         if (r.ai && !on && was) { const b = fl.rivalBoosts.findLast((q) => q.id === r.id); if (b) b.end = this.time; }
         fl.was.set(r.id, on);
       }
@@ -253,7 +264,10 @@ try {
   report.rivals = rivals;
   console.log(`     rivals: ${rivals.boosts.length} boosts, ${rivals.flights.length} flights by ${(await page.evaluate(() => window.__dw.race.time)).toFixed(1)} s`);
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Watch replay' }).click();
+  await page.waitForFunction(() => window.__dw.mode === 'paused', null, { timeout: 120000 });
+  // a click waits for drawn frames, and software rendering on a busy machine can draw fewer than
+  // one a second (a click once took 22 s)
+  await page.getByRole('button', { name: 'Watch replay' }).click({ timeout: 180000 });
   await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 60000 });
   /** Follow rival `id` at race time t in the replay, paused there, with replay camera `cam` (the
    *  director's choice if null): the flames drawn and a screenshot. */
@@ -272,12 +286,14 @@ try {
     console.log(`     shot ${shotNo}-${name}: ${JSON.stringify(report.shots[name])}`);
     return seen;
   };
-  // the longest of the rivals' boosts, at its middle
-  const rb = rivals.boosts.filter((b) => b.end !== null).sort((a, b) => (b.end - b.t) - (a.end - a.t))[0];
+  // the longest of the rivals' boosts, at its middle; one with no car within 15 m behind it if any
+  const ended = rivals.boosts.filter((b) => b.end !== null);
+  const clear = ended.filter((b) => b.behind === null || b.behind > 15);
+  const rb = (clear.length ? clear : ended).sort((a, b) => (b.end - b.t) - (a.end - a.t))[0];
   if (rb) {
     // from behind, where the flames are
     const seen = await replayAt('replay-rival-boost', rb.id, (rb.t + rb.end) / 2, 'chase');
-    check("the replay shows a rival's boost flames", seen.flames > 0, { rival: rb.id, from: +rb.t.toFixed(2), to: +rb.end.toFixed(2), flames: seen.flames });
+    check("the replay shows a rival's boost flames", seen.flames > 0, { rival: rb.id, from: +rb.t.toFixed(2), to: +rb.end.toFixed(2), behind: rb.behind, flames: seen.flames });
   } else note('no rival boosted in the live part, so the replay check of their flames is skipped');
   const rf = rivals.flights[0];
   if (rf) await replayAt('replay-rival-flight', rf.id, rf.t + 0.5, 'tv');
