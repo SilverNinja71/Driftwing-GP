@@ -347,7 +347,8 @@ export function ground(x: number, z: number, h: number, ny: number, roadDist: nu
 function fine(x0: number, z0: number, x1: number, z1: number) {
   const box = (ax: number, az: number, bx: number, bz: number) => x1 > ax && x0 < bx && z1 > az && z0 < bz;
   if (box(-1500, -Infinity, -1440, Infinity)) return true;
-  if (box(-1260, -1490, Infinity, -1450)) return true;
+  // the rail cutting's sheer walls: fine only where the routes cross it and look along it (both bridges, x 0 and -280)
+  if (box(-700, -1490, 420, -1450)) return true;
   if (box(-20, UNDERPASS.slot[0] - 10, 20, UNDERPASS.slot[1] + 10)) return true;
   if (box(CALDERA.x - CALDERA.ax - 10, CALDERA.z - CALDERA.az - 10, CALDERA.x + CALDERA.ax + 10, CALDERA.z + CALDERA.az + 10)) return true;
   // the escarpment's steepest band: between the toe and 60 m east of it (the toe wanders 18 m)
