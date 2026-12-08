@@ -7,10 +7,12 @@ import { CHAMPIONSHIPS, EVENTS, EVENT_BY_ID, isRace } from './events';
 import type { EventDef, EventType } from './race';
 import type { EventRecord, Progress } from '../core/save';
 import { STARTER_CAR } from './gameplay';
+import { CAR_BY_ID } from '../car/carDefs';
 import { fmtDelta, fmtPoints, fmtTime } from '../ui/dom';
 
-/** Cars earned by winning career events, in career order (the starter is owned from the start). */
-export const UNLOCK_ORDER = ['kittiwake', 'petrel', 'cormorant', 'shearwater', 'gannet', 'skua', 'puffin'];
+/** The cars career wins give, up through the classes (the starter is owned from the start).
+ *  unlockPlan() decides which win gives which. */
+export const UNLOCK_ORDER = ['puffin', 'kittiwake', 'cormorant', 'shearwater', 'gannet', 'skua', 'petrel'];
 
 /** Losses on one unwon event before the perfect run is offered. */
 export const DEMO_AFTER = 3;
@@ -104,20 +106,37 @@ export function careerWins(p: Progress): number {
   return careerEvents().filter((e) => wonEvent(e.id, p)).length;
 }
 
-/** Cars won so far: UNLOCK_ORDER[k] for each won career event k. */
-export function carsEarned(p: Progress): string[] {
-  const out: string[] = [];
-  careerEvents().forEach((e, k) => {
-    if (k < UNLOCK_ORDER.length && wonEvent(e.id, p)) out.push(UNLOCK_ORDER[k]);
+/** Which career wins give a car, and which car. The cars are spread evenly over the career, from
+ *  the first win to the one before the last event (with fewer events than cars, some wins give
+ *  two), and each win gives the first car in UNLOCK_ORDER that the events after it allow soonest,
+ *  so a new car can race straight away. */
+export function unlockPlan(): { event: string; car: string }[] {
+  const evs = careerEvents(), cars = UNLOCK_ORDER.filter((id) => CAR_BY_ID[id] && id !== STARTER_CAR);
+  const n = evs.length, m = cars.length;
+  if (!n || !m) return [];
+  const slot = (j: number) => (n > m ? Math.round((j * (n - 2)) / Math.max(1, m - 1)) : Math.floor((j * n) / m));
+  const left = [...cars];
+  return cars.map((_, j) => {
+    const k = slot(j);
+    const soonest = (id: string) => {
+      const i = evs.findIndex((e, x) => x > k && e.classes.includes(CAR_BY_ID[id].cls));
+      return i < 0 ? Infinity : i;
+    };
+    const car = left.reduce((best, id) => (soonest(id) < soonest(best) ? id : best), left[0]);
+    left.splice(left.indexOf(car), 1);
+    return { event: evs[k].id, car };
   });
-  return out;
+}
+
+/** Cars won so far, in the order they were given. */
+export function carsEarned(p: Progress): string[] {
+  return unlockPlan().filter((u) => wonEvent(u.event, p)).map((u) => u.car);
 }
 
 /** The career event whose win unlocks a car, or null for the starter (and cars no event gives). */
 export function unlockEventFor(carId: string): EventDef | null {
-  const k = UNLOCK_ORDER.indexOf(carId);
-  if (carId === STARTER_CAR || k < 0) return null;
-  return careerEvents()[k] ?? null;
+  const u = unlockPlan().find((x) => x.car === carId);
+  return u ? EVENT_BY_ID[u.event] ?? null : null;
 }
 
 /** The save's cars plus every car earned. Returns the cars that are new. */

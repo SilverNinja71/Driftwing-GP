@@ -51,7 +51,7 @@ Promise.all([import('./src/game/careerRules.ts'), import('./src/game/timeTrial.t
   t.registerTimeTrials();
   console.log(JSON.stringify({
     first: c.careerEvents()[0].id, races: c.careerRaces().map((e) => e.id), events: c.careerEvents().map((e) => e.id),
-    cars: c.UNLOCK_ORDER, demoAfter: c.DEMO_AFTER, trial: t.timeTrials()[0].id, starter: g.STARTER_CAR,
+    cars: c.unlockPlan().map((u) => u.car), demoAfter: c.DEMO_AFTER, trial: t.timeTrials()[0].id, starter: g.STARTER_CAR,
   }));
 });`], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
 

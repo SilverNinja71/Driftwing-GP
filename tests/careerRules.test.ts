@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import {
   careerEvents, careerRaces, careerRaceIndex, wonEvent, careerOpen, careerDrive, careerNext, careerLockNote,
   carsEarned, grantEarnedCars, demoOffered, addLoss, isWin, careerWins, UNLOCK_ORDER, unlockEventFor, DEMO_AFTER,
-  skipOffered, passEvent, passedEvent, verdict, finishRadio, type Outcome,
+  skipOffered, passEvent, passedEvent, verdict, finishRadio, unlockPlan, type Outcome,
 } from '../src/game/careerRules';
+import { CAR_BY_ID } from '../src/car/carDefs';
 import { CHAMPIONSHIPS, EVENT_BY_ID, isRace } from '../src/game/events';
 import { rivalsFor, RIVAL_BY_ID } from '../src/game/roster';
 import { defaultProgress, defaultSave, mergeSaves, type EventRecord, type Progress } from '../src/core/save';
@@ -136,22 +137,47 @@ describe('cars', () => {
     expect(UNLOCK_ORDER).not.toContain(STARTER_CAR);
   });
 
-  it('each win earns the next car in the unlock order, and the save keeps what it owns', () => {
-    const evs = careerEvents();
+  it('gives every car once, spread over the career, each one ready for the event after its win', () => {
+    const evs = careerEvents(), plan = unlockPlan();
+    const at = plan.map((u) => evs.findIndex((e) => e.id === u.event));
+    expect(plan.map((u) => u.car).sort()).toEqual([...UNLOCK_ORDER].sort());
+    // the first win gives one, they come in career order, and (with more events than cars) the
+    // last event gives none and no stretch goes much longer than the average without one
+    expect(at[0]).toBe(0);
+    for (let j = 1; j < at.length; j++) expect(at[j]).toBeGreaterThanOrEqual(at[j - 1]);
+    if (evs.length > plan.length) {
+      expect(new Set(at).size).toBe(plan.length);
+      expect(Math.max(...at)).toBeLessThan(evs.length - 1);
+      const gaps = at.slice(1).map((k, j) => k - at[j]);
+      expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
+    }
+    // a car won is a car you can race next (when any event after it allows its class at all)
+    plan.forEach((u, j) => {
+      const later = evs.slice(at[j] + 1);
+      const next = later[0];
+      const fits = (e: (typeof evs)[number]) => e.classes.includes(CAR_BY_ID[u.car].cls);
+      if (next && plan.slice(j).some((v) => next.classes.includes(CAR_BY_ID[v.car].cls))) expect(fits(next), `${u.car} after ${u.event}`).toBe(true);
+    });
+  });
+
+  it('each win on the plan earns its car, and the save keeps what it owns', () => {
+    const evs = careerEvents(), plan = unlockPlan();
     expect(carsEarned(defaultProgress())).toEqual([]);
-    const n = Math.min(3, evs.length);
-    expect(carsEarned(winFirst(n))).toEqual(UNLOCK_ORDER.slice(0, n));
-    const p = winFirst(2);
+    const upTo = (n: number) => plan.filter((u) => evs.findIndex((e) => e.id === u.event) < n).map((u) => u.car);
+    for (const n of [1, 4, evs.length]) expect(carsEarned(winFirst(n))).toEqual(upTo(n));
+    const p = winFirst(1);
     p.ownedCars = [STARTER_CAR, 'skua'];
-    expect(grantEarnedCars(p)).toEqual(UNLOCK_ORDER.slice(0, 2));
-    expect(p.ownedCars).toEqual([STARTER_CAR, 'skua', ...UNLOCK_ORDER.slice(0, 2)]);
+    expect(grantEarnedCars(p)).toEqual(upTo(1));
+    expect(p.ownedCars).toEqual([STARTER_CAR, 'skua', ...upTo(1)]);
     expect(grantEarnedCars(p)).toEqual([]);
-    expect(careerWins(p)).toBe(2);
+    expect(careerWins(p)).toBe(1);
   });
 
   it('names the event that unlocks each car', () => {
     expect(unlockEventFor(STARTER_CAR)).toBe(null);
-    expect(unlockEventFor(UNLOCK_ORDER[0])?.id).toBe(careerEvents()[0].id);
+    expect(unlockEventFor('no-such-car')).toBe(null);
+    for (const u of unlockPlan()) expect(unlockEventFor(u.car)?.id).toBe(u.event);
+    expect(unlockPlan()[0].event).toBe(careerEvents()[0].id);
   });
 });
 
