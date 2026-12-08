@@ -164,3 +164,12 @@ Every place the build departs from `CITY.md`, and why. Newest last.
 - **The yellow boards on poles** at the Riva are the engine's checkpoint flags (`roadMesh.ts`), shared by every
   city: left as they are.
 - **"Ten cities" radio line kept:** the lead's tour order ends with Venice.
+
+## M3 measurements (8 December, Medium unless noted, full field at the gantry)
+- Grid 279 calls / 414k triangles (Low 262 / 368k, High 493 / 859k); Volo 127 / 348k; R2 132 / 320k;
+  Passerella 156 / 504k; causeway 159 / 477k; Acqua Alta 141 / 363k; Piazza at dusk 143 / 368k.
+- Terrain load cost (`scripts/load-cost.ts`): laguna 416 ms, 219k triangles, 1.09× Japan per triangle; ponte
+  658 ms, 366k, 1.03×.
+- Drive → racing on a busy machine: Arrivo 18.7 s, Notte 18.8 s, Japan's Golden Gates 17.8 s in the same run
+  (earlier, quieter: 13.6 / 14.6 / 14.3 s).
+- Seen on screen: the fireworks, the flooded Piazza and Temporale's lap-3 rainbow over the Volo.
