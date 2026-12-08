@@ -1,14 +1,17 @@
 // Last Chance Mine and the gallery's checks (CITY.md §15.3, P4's rows), run by tests/cities/wildwest.test.ts:
 // the Mine and Tunnel zones under their ceilings, the portals and the 52 sets passing check-world's arch rule,
-// nothing of a set or a portal lower than 6.5 m over the wall line, and every footprint surviving placeProps.
+// nothing of a set or a portal lower than 6.5 m over the wall line, and every footprint surviving placeProps;
+// Tier 1b: the ore tramway's clearances over the road, its towers off the corridor, out of the flight zones
+// and away from the glide line, and the buckets' loop.
 
 import { expect } from 'vitest';
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import { PROP_SIZE } from '../props';
-import { corridorGap, BEAM_CLEAR } from '../fixed/util';
+import { corridorGap, spanCheck, BEAM_CLEAR, DECLARE_GAP } from '../fixed/util';
+import { rampFlightZones } from '../../../world/placements';
 import * as mine from '../fixed/mine';
-import { mineModel, tunnelModel, tunnelSet, tunnelPortal } from '../art/mine';
+import { mineModel, tunnelModel, tunnelSet, tunnelPortal, bucketAt } from '../art/mine';
 import type { Model } from '../art/model';
 import type { FixedProp } from '../../types';
 import { tracks } from './routes';
@@ -112,5 +115,54 @@ export const TESTS: [string, () => void][] = [
     }
     expect(survivors(t, f)).toEqual([]);
     expect(mine.fixed(loop())).toEqual([]);
+  }],
+  ['the ore tramway: buckets 12 m and the cable 14.35 m over the road, towers 4.5 m off it (§8.4, LANDMARKS 5.3)', () => {
+    const t = sprint();
+    const S = mine.TRAM_SPAN, under = mine.tramUnder(t);
+    // spanCheck() holds the span to the beam rule; LANDMARKS' own numbers are stricter
+    expect(spanCheck(t, S.x, S.z, S.rot, S.half, under)).toBeGreaterThanOrEqual(12);
+    expect(spanCheck(t, S.x, S.z, S.rot, S.half, under + mine.TRAM.hang)).toBeGreaterThanOrEqual(14.35);
+    expect(spanCheck(t, S.x, S.z, S.rot, S.half, under)).toBeGreaterThanOrEqual(BEAM_CLEAR);
+    // the road really passes under the span, at s 1,690
+    const i = t.nearestGlobal(S.x, S.z);
+    expect(Math.abs(t.sAt(i) - 1690)).toBeLessThan(5);
+    // the cable sags at most 4 m between the towers
+    const sup = mine.tramSupports(t);
+    const mid = mine.cableY(sup, S.z);
+    expect(Math.min(sup[1].y, sup[2].y) - mid).toBeLessThanOrEqual(4);
+    // every foot of both towers stands 4.5 m beyond the corridor, so its plain footprint survives
+    for (const z of mine.TRAM.towers) for (const a of [-1, 1]) for (const c of [-1, 1]) {
+      expect(corridorGap(t, S.x + c * mine.TRAM.foot.across, z + a * mine.TRAM.foot.along, 0.2), `foot at ${z}`).toBeGreaterThanOrEqual(DECLARE_GAP);
+    }
+    expect(mine.fixed(t).filter((p) => p.kind === 'ww-tramway-tower').length).toBe(2);
+  }],
+  ['the tramway is out of the ramp flight zones and 20 m from the glide line (tall-landmark rule)', () => {
+    const t = sprint();
+    const S = mine.TRAM_SPAN;
+    const s = t.sAt(t.nearestGlobal(S.x, S.z));
+    for (const z of rampFlightZones(t.def)) expect(s + S.half < z.from || s - S.half > z.to, `flight ${z.from}-${z.to}`).toBe(true);
+    for (const g of t.gates) {
+      const ax = g.start[0], az = g.start[2], dx = g.target[0] - ax, dz = g.target[2] - az, l2 = dx * dx + dz * dz;
+      for (const z of [...mine.TRAM.towers, mine.TRAM.north, mine.MILL.z]) {
+        const tt = Math.max(0, Math.min(1, ((S.x - ax) * dx + (z - az) * dz) / l2));
+        expect(Math.hypot(S.x - (ax + dx * tt), z - (az + dz * tt))).toBeGreaterThanOrEqual(20);
+      }
+    }
+  }],
+  ['the buckets ride a closed loop at cable height, never lower over the road than tramUnder', () => {
+    const t = sprint();
+    const sup = mine.tramSupports(t);
+    const loop = 2 * (sup[sup.length - 1].z - sup[0].z + Math.PI * mine.TRAM.half);
+    const p = { x: 0, y: 0, z: 0 }, q = { x: 0, y: 0, z: 0 };
+    let prev = bucketAt(sup, 0, { x: 0, y: 0, z: 0 });
+    for (let u = 0.5; u <= loop + 0.01; u += 0.5) {
+      bucketAt(sup, u, p);
+      expect(Math.hypot(p.x - prev.x, p.y - prev.y, p.z - prev.z), `u ${u}`).toBeLessThan(1.2);
+      if (p.z > mine.TRAM.towers[0] && p.z < mine.TRAM.towers[1]) expect(p.y).toBeGreaterThanOrEqual(mine.tramUnder(t) - 1e-6);
+      prev = { ...p };
+    }
+    bucketAt(sup, loop + 3, q);
+    bucketAt(sup, 3, p);
+    expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeLessThan(1e-6);
   }],
 ];

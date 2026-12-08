@@ -18,7 +18,9 @@ import type { FixedProp } from '../../types';
 import type { Light } from '../lights';
 import type { Spot } from '../places';
 import { RAILWAY } from '../terrain';
-import { footprintCircle, spanCheck } from './util';
+import { PLACE } from '../places';
+import { SIDING } from './town';
+import { footprintCircle, footprintRect, spanCheck } from './util';
 
 // ---------------------------------------------------------------- the line
 
@@ -180,6 +182,50 @@ function bentFeet(track: Track, kind: string, b: Bent, r: number): FixedProp[] {
   return out;
 }
 
+// ---------------------------------------------------------------- the telegraph and the idling engine (Tier 1b)
+
+/** The telegraph line (LANDMARKS 4.5): a 7.5 m pole every 50 m from line metre -850 (out east of the depot)
+ *  to 3,400 (the water stop), 3.8 m off the track on the side away from the road: north of the line east of
+ *  the Washout (the road runs south of it there), south of it from the Washout on (the road has crossed
+ *  under). No pole stands on a trestle or within 4 m of one; the wires skip those gaps. */
+export const TELEGRAPH = { from: -850, to: 3400, every: 50, off: 3.8, sidingOff: 11.5, height: 7.5, radius: 0.3 };
+/** the line metre where the poles change sides: the Washout's east end */
+export const TELEGRAPH_SWAP = LINE_CUM[W_SEG] - LINE_ZERO;
+
+/** A pole's offset from the line: beside the depot's siding (north of the line, x 110-190) the poles stand
+ *  beyond it, not between the two tracks. */
+export const poleOff = (x: number, side: number) => (side === 1 && x > SIDING.x0 - 5 && x < SIDING.x1 + 5 ? TELEGRAPH.sidingOff : TELEGRAPH.off);
+
+export interface Pole { x: number; z: number; m: number; /** unit heading along the line */ dx: number; dz: number;
+  /** +1 north of a westbound line (its left), -1 south */ side: number;
+  /** false where the wire to the next pole is broken (a trestle between them) */ wired: boolean }
+
+let poles: Pole[] | null = null;
+/** Every telegraph pole, east to west (the same on both routes). */
+export function telegraphPoles(): Pole[] {
+  if (poles) return poles;
+  const out: Pole[] = [];
+  const onTrestle = (m: number) => [m - 4, m, m + 4].some((v) => LINE[railAt(v).seg].kind === 'trestle');
+  let broken = false;
+  for (let m = TELEGRAPH.from; m <= TELEGRAPH.to + 1e-6; m += TELEGRAPH.every) {
+    if (onTrestle(m)) { broken = true; continue; }
+    const p = railAt(m), side = m < TELEGRAPH_SWAP ? 1 : -1;
+    if (out.length && broken) out[out.length - 1].wired = false;
+    broken = false;
+    const off = poleOff(p.x, side);
+    out.push({ x: p.x - p.dz * off * side, z: p.z + p.dx * off * side, m, dx: p.dx, dz: p.dz, side, wired: true });
+  }
+  out[out.length - 1].wired = false;
+  return (poles = out);
+}
+
+/** The idling engine (§9.6, LAYOUT 3.5): the Mail's loco and tender at LOD1 on the town's siding (fixed/town.ts
+ *  SIDING), facing west, centred on PLACE.idler. `half` is half its length, buffer to buffer (art/rail.ts's
+ *  CARS: 15.2 m); `lamp` is the headlamp's lens behind the front, and its height over the rail. */
+export const IDLER = { x: PLACE.idler.x, z: SIDING.z, half: 7.6, lamp: { back: 1.2, y: 3.0 } };
+/** The siding's rail top at x (the town draws its rails 0.29 m over ballast set 0.15 m over the ground). */
+export const sidingRail = (track: Track) => track.terrainHeight((SIDING.x0 + SIDING.x1) / 2, SIDING.z) + 0.44;
+
 // ---------------------------------------------------------------- the contract
 
 export const isSprint = (track: Track) => track.def.id === 'wildwest-sundown';
@@ -191,20 +237,25 @@ export function washoutSpan(track: Track): number {
   return spanCheck(track, mid.x, mid.z, W.yaw, W.trussLen / 2 + W.pierGap + 0.5, W.floor);
 }
 
-/** The footprints of the Wash and Sundown Trestle zones (sprint only): every bent's feet. The spans over
- *  the road and the river are never declared, only their legs (§8.2, §8.4). */
+/** The footprints: the telegraph poles and the idling engine (both routes); on the sprint, the Wash and
+ *  Sundown Trestle zones' bents' feet. The spans over the road and the river are never declared, only their
+ *  legs (§8.2, §8.4). The poles use the telegraph office's kind at their own radius (props.ts, P1's, has no
+ *  pole kind). */
 export function fixed(track: Track): FixedProp[] {
-  if (!isSprint(track)) return [];
   const out: FixedProp[] = [];
+  for (const p of telegraphPoles()) out.push(footprintCircle('ww-telegraph', p.x, p.z, TELEGRAPH.radius, TELEGRAPH.height));
+  out.push(...footprintRect('ww-idler', IDLER.x, IDLER.z, IDLER.half, 1.4, 0, 4.2));
+  if (!isSprint(track)) return out;
   for (const b of washoutBents(track)) out.push(...bentFeet(track, b.pier ? 'ww-washout-pier' : 'ww-trestle-bent', b, 1.0));
   for (const b of sundownBents(track)) out.push(...bentFeet(track, 'ww-trestle-bent', b, 1.6));
   return out;
 }
 
-/** The railway's fixed lights (Tier 1): none. The depot's lanterns and signal are the town's (P3); the
- *  Mail's headlamp moves, so the Mail draws its own halo (§8.5). */
-export function lights(_track: Track): Light[] {
-  return [];
+/** The railway's fixed lights: the idling engine's headlamp, a lantern halo (Tier 1b). The depot's lanterns
+ *  and signal are the town's (P3); the Mail's headlamp moves, so the Mail draws its own halo (§8.5). */
+export function lights(track: Track): Light[] {
+  const x = IDLER.x - IDLER.half + IDLER.lamp.back;
+  return [{ kind: 'lantern', x: x - 0.15, y: sidingRail(track) + IDLER.lamp.y, z: IDLER.z, phase: 0 }];
 }
 
 /** The railway has no zone lamps (§8.1). */
