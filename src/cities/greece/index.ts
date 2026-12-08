@@ -28,5 +28,8 @@ export const greece: CityDef = {
   water: { colour: '#0b4f7d', wind: 0.42, calm: 0.16 },
   kit,
   audio,
+  // the title shot (CITY.md R6): at the grid the road runs west, so the camera stands on the road's left
+  // (south) and looks north past the car, lifted to frame the Rock and the Parthenon above the theatre
+  title: { side: -1, lookUp: 1.6 },
   credits: [['Helionisos', 'Island, routes, temples, villages and sea generated in code; monuments after ancient Greek public-domain architecture']],
 };

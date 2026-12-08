@@ -1,11 +1,20 @@
 // Helionisos' two routes (CITY.md 5): the Helios Run sprint from the theatre to the Temple of Helios,
 // and the Akropolis Ring circuit. Control points are frozen (CITY.md 5.1). Pure TS (no three.js).
 
-import type { RouteDef } from '../../world/track';
+import type { RouteDef, LampZone, SetPiece } from '../../world/track';
 import type { RampSite, RingSite, CrowdSite } from '../../world/placements';
 import { GREECE_LAND } from './land';
 // PLACEMENTS (section 5.3) and PLANNED (section 5.2) live further down this file; the route builders are
 // functions, so they read them after the module has loaded.
+
+/** The two danger stretches' open edge (CITY.md 5.4; lead's W3-W6). Off until the gameplay merge's
+ *  open edges, falls and respawns land: while off, the left edge is a walled stone parapet. */
+export const OPEN_EDGES = false;
+/** One danger stretch's left (sea-side) edge: open and unrailed behind the flag, else a stone parapet. */
+const edge = (from: number, to: number, fallCamera?: number) => ({
+  from, to, side: -1 as const, kind: OPEN_EDGES ? ('none' as const) : ('stone' as const), open: OPEN_EDGES,
+  ...(fallCamera === undefined ? {} : { fallCamera }),
+});
 
 const P = (x: number, z: number, y?: number) => (y === undefined ? { x, z } : { x, z, y });
 
@@ -31,11 +40,13 @@ export const heliosRun = (): RouteDef => ({
   wingGates: [{ launch: [-1540, -340], land: [-1765, -340] }], // the Icarus Leap
   checkpointSpacing: 320, minY: 3,
   barrierZones: [
-    { from: 700, to: 880, kind: 'none' },   // the old port's sea wall (section 5.4)
+    edge(700, 880, 0.6),                    // the old port's sea wall (section 5.4); a short fall camera at the quay
     { from: 1700, to: 2100, kind: 'wood' }, // Mill Ridge
-    { from: 2272, to: 2296, kind: 'none' }, // the Balcony, before the church
-    { from: 2326, to: 2412, kind: 'none' }, // the Balcony, after it (stone parapet kept 2296-2326)
+    edge(2272, 2296),                       // the Balcony, before the church
+    edge(2326, 2412),                       // the Balcony, after it (stone parapet always kept 2296-2326, LANDMARKS P8)
   ],
+  lampZones: PLANNED['greece-helios'].lampZones,
+  setPieces: PLANNED['greece-helios'].setPieces,
   driftZones: [
     { from: 290, to: 370, name: 'Agora corner' },
     { from: 1100, to: 1500, name: 'The Skala' },
@@ -65,6 +76,8 @@ export const akropolisRing = (): RouteDef => ({
   wingGates: [{ launch: [188, -22], land: [414, -11] }], // the Lion Leap
   checkpointSpacing: 280, minY: 3,
   barrierZones: [{ from: 560, to: 700, kind: 'stone' }],
+  lampZones: PLANNED['greece-akropolis'].lampZones,
+  setPieces: PLANNED['greece-akropolis'].setPieces,
   driftZones: [
     { from: 220, to: 330, name: 'Agora corner' },
     { from: 560, to: 700, name: 'Propylaia bends' },
@@ -78,20 +91,28 @@ export const ROUTES: Record<string, () => RouteDef> = { 'greece-helios': heliosR
 export const ROUTE_ORDER = ['greece-helios', 'greece-akropolis'];
 
 export const PLANNED: Record<string, {
-  setPieces: { s: number; kind: 'low' | 'crane' | 'tunnel' | 'glide' }[];           // R3
-  lampZones: { from: number; to: number; side: 1 | -1 | 0; every: number }[];       // R5 (read by lamps.ts now)
+  setPieces: SetPiece[];                                                            // R3 (RouteDef.setPieces)
+  lampZones: LampZone[];                                                            // R5 (RouteDef.lampZones; read by lamps.ts now)
   sideBarriers: { from: number; to: number; left: string; right: string }[];        // R1
   dressedSpans: { from: number; to: number }[];                                     // R4
 }> = {
   'greece-helios': {
-    setPieces: [{ s: 470, kind: 'low' }, { s: 1154, kind: 'crane' }, { s: 2222, kind: 'tunnel' }, { s: 2664, kind: 'glide' }],
-    lampZones: [{ from: 36, to: 880, side: 0, every: 26 }, { from: 880, to: 1690, side: 0, every: 32 }, { from: 2100, to: 2412, side: 1, every: 20 }],
+    setPieces: [
+      { s: 470, kind: 'low' }, { s: 1154, kind: 'crane' }, { s: 2222, kind: 'tunnel' },
+      // the Icarus sequence (CITY.md 6.2): the far rim, the car leaping straight at the camera; then the slot floor
+      // on the water, looking up through the ring
+      { s: 2664, kind: 'glide', at: [-1790, 75, -318], look: [-1540, 96, -333] },
+      { s: 2858, kind: 'glide', at: [-1650, 2.5, -260], look: [-1652.3, 93.5, -336.2] },
+      // the finish: trackside on the temple platform, panning with the car past the crowd
+      { s: 3236, kind: 'low', at: [-1975, 69.2, -285] },
+    ],
+    lampZones: [{ from: 36, to: 880, side: 0, spacing: 26 }, { from: 880, to: 1690, side: 0, spacing: 32 }, { from: 2100, to: 2412, side: 1, spacing: 20 }],
     sideBarriers: [{ from: 700, to: 880, left: 'none', right: 'stone' }, { from: 2272, to: 2296, left: 'none', right: 'stone' }, { from: 2326, to: 2412, left: 'none', right: 'stone' }],
     dressedSpans: [],
   },
   'greece-akropolis': {
     setPieces: [{ s: 672, kind: 'tunnel' }, { s: 946, kind: 'glide' }, { s: 1030, kind: 'low' }, { s: 1982, kind: 'crane' }],
-    lampZones: [{ from: 0, to: 560, side: 0, every: 26 }, { from: 560, to: 930, side: 1, every: 22 }, { from: 946, to: 1300, side: 0, every: 24 }, { from: 1780, to: 2239, side: 0, every: 26 }],
+    lampZones: [{ from: 0, to: 560, side: 0, spacing: 26 }, { from: 560, to: 930, side: 1, spacing: 22 }, { from: 946, to: 1300, side: 0, spacing: 24 }, { from: 1780, to: 2239, side: 0, spacing: 26 }],
     sideBarriers: [],
     dressedSpans: [{ from: 974, to: 1152 }],
   },

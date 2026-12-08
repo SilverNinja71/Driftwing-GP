@@ -65,3 +65,12 @@ Greece's own share = `scenery` + `props` + every `greece-*` extra, with their sh
   - Birds: about 2.5× bigger and dark, with gulls low over the quay and swifts round the Rock.
   - The caldera wall is painted in level strata with a ragged dark rim, and the wall under Asprochori is now fine terrain (about 10k more triangles). Load cost stays at 1.12× Japan on both routes.
   - The headland still looks fairly flat from the quay, because the terrain shader keeps only 45 % of a city's rock paint. Real contrast needs R8 (`Land.rockPaint`, Tier 2).
+
+## Stage 0 (lead's integration data, 8 December; read by later stages, ignored by today's build)
+
+- **R1/W3, open edges behind a flag.** `OPEN_EDGES` (routes.ts, `false`) drives the Helios left edge at s 700–880, 2272–2296 and 2326–2412: `{ side: -1, kind: OPEN_EDGES ? 'none' : 'stone', open: OPEN_EDGES }`. While it's off, the edge is a walled stone parapet. The Balcony church's parapet (s 2296–2326) is never opened.
+- **W4.** `fallCamera: 0.6` on the quay zone (s 700–880).
+- **R5.** `lampZones` use `spacing` (was `every`) and are set on both RouteDefs; `lamps.ts` reads the same data.
+- **R3.** `setPieces` on both RouteDefs. The Icarus sequence's fixed cameras are entries with `at` and `look`: the far rim (−1790, 75, −318) at s 2664 and the slot floor (−1650, 2.5, −260) at s 2858, looking up at the ring. The finish has its camera on the temple platform at s 3236. The sun-lock and sun-window cameras are computed per frame, so they aren't data.
+- **R6.** `title: { side: -1, lookUp: 1.6 }`: the camera on the road's south side at the grid, looking north past the car to the theatre and the Rock.
+- **R4** (`dressedSpans`) was not asked for and is left off. The viaduct's piers already stand round the engine's pillars.

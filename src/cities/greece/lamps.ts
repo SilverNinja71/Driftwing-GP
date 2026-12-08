@@ -1,6 +1,6 @@
 // Street lamps along each route's PLANNED.lampZones (CITY.md 8.4): cast-iron posts in Kato Poli,
 // whitewashed wall lamps in Asprochori and stone-pier lanterns on the Skala. Each lamp stands
-// LAMP_OFFSET beyond the corridor edge, every `every` metres, on the zone's side(s); spots on wet
+// LAMP_OFFSET beyond the corridor edge, every `spacing` metres, on the zone's side(s); spots on wet
 // ground or steep slopes, on the viaduct, by a glide line, in a site mask, near either route's road
 // or within 3 m of another fixed prop are skipped. The other props are read at call time, so the
 // lamps keep clear of whatever the town, harbour and rows packages place.
@@ -150,14 +150,14 @@ export function lampsFixed(track: Track): FixedProp[] {
   plan.lampZones.forEach((zone, zi) => {
     const kind = kinds[zi] ?? 'lamp_post';
     // the lamps are centred in their zone, so both ends keep the same margin
-    const n = Math.max(1, Math.floor((zone.to - zone.from) / zone.every) + 1);
-    const pad = (zone.to - zone.from - (n - 1) * zone.every) / 2;
+    const n = Math.max(1, Math.floor((zone.to - zone.from) / zone.spacing) + 1);
+    const pad = (zone.to - zone.from - (n - 1) * zone.spacing) / 2;
     for (let k = 0; k < n; k++) {
-      const s0 = zone.from + pad + k * zone.every;
+      const s0 = zone.from + pad + k * zone.spacing;
       for (const side of zone.side === 0 ? [1, -1] as const : [zone.side]) {
         // the spot on the line first; where that's steep or taken, a little further out or along
         for (const [along, further] of TRIES) {
-          const s = s0 + along * zone.every;
+          const s = s0 + along * zone.spacing;
           if (s < zone.from || s > zone.to) continue;
           if (viaduct && s >= viaduct[0] && s <= viaduct[1]) continue;
           const i = track.idx(Math.round(s / track.ds));
