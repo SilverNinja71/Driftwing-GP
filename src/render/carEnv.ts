@@ -77,10 +77,14 @@ export const FILL_MAX = 0.05;
 /** At and above this scene strength (dusk and brighter) the fill is off. */
 export const FILL_ENV = 0.6;
 
+/** The most the lift may raise the fill: past about 0.08 white and silver paint turn into flat,
+ *  pale panels brighter than lit snow, so Everest's starlit night (lift 5) gets 0.067. */
+export const FILL_LIFT_CAP = 1.6;
+
 /** The fill for a scene strength: 0 from dusk up, rising smoothly to FILL_MAX at night, more
- *  under a night sky darker than Japan's (the lift, see nightLift), as its square root. */
+ *  under a night sky darker than Japan's (the lift, see nightLift), as its square root, capped. */
 export function nightFill(env: number, lift = 1) {
-  return FILL_MAX * Math.sqrt(lift) * (1 - THREE.MathUtils.smoothstep(env, NIGHT_ENV, FILL_ENV));
+  return FILL_MAX * Math.min(Math.sqrt(lift), FILL_LIFT_CAP) * (1 - THREE.MathUtils.smoothstep(env, NIGHT_ENV, FILL_ENV));
 }
 
 /** One uniform for every car material: all cars share the scene, so they share the fill. */

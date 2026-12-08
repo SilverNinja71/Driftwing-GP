@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { carEnvIntensity, FILL_ENV, FILL_MAX, nightFill, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
+import { carEnvIntensity, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
 
 // the cars' own strengths: paint, clear-coat glass, carbon, mirror glass, and the default 1
 const OWN = [PAINT_OWN, 1.8, 0.6, 1.2, 1];
@@ -102,7 +102,10 @@ describe('car reflections by time of day', () => {
   it('fills only at night: off from dusk up, full at night, more under darker skies', () => {
     for (const env of [FILL_ENV, 0.7, 0.8, 0.9]) expect(nightFill(env, MAX_LIFT)).toBe(0);
     expect(nightFill(0.35)).toBeCloseTo(FILL_MAX, 10);
-    expect(nightFill(0.35, 4)).toBeCloseTo(2 * FILL_MAX, 10);
+    expect(nightFill(0.35, 2)).toBeCloseTo(Math.SQRT2 * FILL_MAX, 10);
+    expect(nightFill(0.35, MAX_LIFT)).toBeCloseTo(FILL_LIFT_CAP * FILL_MAX, 10);
+    // Everest's starlit night: env 0.415, lift 5
+    expect(nightFill(0.415, MAX_LIFT)).toBeCloseTo(0.067, 3);
     let last = 0;
     for (let env = FILL_ENV; env >= 0; env -= 0.01) {
       const v = nightFill(env);
