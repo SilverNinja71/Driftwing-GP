@@ -175,7 +175,9 @@ export const TESTS: [string, () => void][] = [
     expect(telegraphPole().triangles()).toBe(72);
     for (const p of poles) {
       const q = rail.railAt(p.m);
-      expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeCloseTo(rail.TELEGRAPH.off, 3);
+      expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeCloseTo(rail.poleOff(p.x, p.side), 3);
+      // clear of the depot's siding (z -241) and the idling engine on it
+      if (Math.abs(p.x - rail.IDLER.x) < 45) expect(Math.abs(p.z - rail.IDLER.z)).toBeGreaterThan(3);
       for (const v of [p.m - 4, p.m, p.m + 4]) expect(rail.LINE[rail.railAt(v).seg].kind).not.toBe('trestle');
       // on the side away from the sprint's road: the mirrored spot would be nearer it
       const mx = 2 * q.x - p.x, mz = 2 * q.z - p.z;

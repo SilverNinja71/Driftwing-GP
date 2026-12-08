@@ -188,9 +188,13 @@ function bentFeet(track: Track, kind: string, b: Bent, r: number): FixedProp[] {
  *  to 3,400 (the water stop), 3.8 m off the track on the side away from the road: north of the line east of
  *  the Washout (the road runs south of it there), south of it from the Washout on (the road has crossed
  *  under). No pole stands on a trestle or within 4 m of one; the wires skip those gaps. */
-export const TELEGRAPH = { from: -850, to: 3400, every: 50, off: 3.8, height: 7.5, radius: 0.3 };
+export const TELEGRAPH = { from: -850, to: 3400, every: 50, off: 3.8, sidingOff: 11.5, height: 7.5, radius: 0.3 };
 /** the line metre where the poles change sides: the Washout's east end */
 export const TELEGRAPH_SWAP = LINE_CUM[W_SEG] - LINE_ZERO;
+
+/** A pole's offset from the line: beside the depot's siding (north of the line, x 110-190) the poles stand
+ *  beyond it, not between the two tracks. */
+export const poleOff = (x: number, side: number) => (side === 1 && x > SIDING.x0 - 5 && x < SIDING.x1 + 5 ? TELEGRAPH.sidingOff : TELEGRAPH.off);
 
 export interface Pole { x: number; z: number; m: number; /** unit heading along the line */ dx: number; dz: number;
   /** +1 north of a westbound line (its left), -1 south */ side: number;
@@ -208,7 +212,8 @@ export function telegraphPoles(): Pole[] {
     const p = railAt(m), side = m < TELEGRAPH_SWAP ? 1 : -1;
     if (out.length && broken) out[out.length - 1].wired = false;
     broken = false;
-    out.push({ x: p.x - p.dz * TELEGRAPH.off * side, z: p.z + p.dx * TELEGRAPH.off * side, m, dx: p.dx, dz: p.dz, side, wired: true });
+    const off = poleOff(p.x, side);
+    out.push({ x: p.x - p.dz * off * side, z: p.z + p.dx * off * side, m, dx: p.dx, dz: p.dz, side, wired: true });
   }
   out[out.length - 1].wired = false;
   return (poles = out);
