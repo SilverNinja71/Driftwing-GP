@@ -17,9 +17,9 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { fabric, streetBlock, tileBox, tileOf, TILE, TILE_COUNT, type Block, type Lot } from '../lots';
 import { Kit } from './kit';
 import { house } from './houses';
-import { parkedCars, drawCars, drawsCars, type ParkedCar } from './parked';
+import { parkedCars, drawCars, drawsCars, carShape, type ParkedCar } from './parked';
 import { solid, LOOK } from './materials';
-import { D0, lodLevel, SHADOW_ONLY_LAYER, JUMP } from './district';
+import { D0, lodLevel, SHADOW_ONLY_LAYER, JUMP, canBatch, cityBatch } from './district';
 
 export interface TileState {
   tile: number;
@@ -348,9 +348,180 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
 }
 
 
+// ------------------------------------------------------------------------- one batched draw
+
+/** Upper bounds of one lot's house (vertices, indices) at L0, L1 and L2 (measured 271/405,
+ *  76/114, 11/15); the batch grows if a house outgrows them. */
+const PER_LOT = [[290, 430], [82, 122], [12, 17]];
+/** Room for this many parked cars before the batch grows. */
+const CAR_ROOM = 1000;
+
+/**
+ * The fabric in the city's batch (district.ts CityBatch; with WEBGL_multi_draw): per block an
+ * instance for each level it has (L2 for every block, built before the first frame; L1; L0 within
+ * D0 + 60 m of the route) and per tile one for its parked cars. It shows the level each block
+ * shows (so the block table drops nothing), each block culled on its own: the main pass draws
+ * them all in the batch's one call. Shadows as the tiles' copies cast them: the shadow pass shows
+ * only the L1 instances of blocks within D1 whose caster box is under the shadow box's reach.
+ */
+export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuild {
+  const { batch, owner } = cityBatch(ctx)!;
+  const F = fabric(track);
+  const near = [FABRIC_D0[ctx.preset.name], FABRIC_D1[ctx.preset.name] ?? ctx.preset.sceneryDistance];
+  const group = new THREE.Group();
+  group.name = 'bay-fabric';
+  const nb = F.blocks.length + 1;
+  const hasL0 = new Uint8Array(nb);
+  const reach = near[0] + 60;
+  for (const b of F.blocks) {
+    for (let i = 0; i < track.n; i += 2) {
+      if (boxDist(track.x[i], track.z[i], b.x0, b.x1, b.z0, b.z1) < reach) { hasL0[b.id] = 1; break; }
+    }
+  }
+  const lotsOf = new Map<number, Lot[]>();
+  for (const l of F.lots) {
+    let list = lotsOf.get(l.block);
+    if (!list) lotsOf.set(l.block, (list = []));
+    list.push(l);
+  }
+  // the room: every lot at L1 and L2, the L0 blocks' lots at L0, and the cars
+  let v = 0, ix = 0;
+  for (const l of F.lots) {
+    v += PER_LOT[1][0] + PER_LOT[2][0]; ix += PER_LOT[1][1] + PER_LOT[2][1];
+    if (hasL0[l.block]) { v += PER_LOT[0][0]; ix += PER_LOT[0][1]; }
+  }
+  const car = carShape();
+  v += CAR_ROOM * car.getAttribute('position').count; ix += CAR_ROOM * car.index!.count;
+  car.dispose();
+  batch.reserve(v, ix, nb * 3 + TILE_COUNT);
+  const bm = batch.mesh;
+  if (owner) group.add(bm);
+  const add = (g: THREE.BufferGeometry) => batch.add(g);
+  // instance ids: per block and level (block * 4 + level), per tile its cars
+  const inst = new Int32Array(nb * 4).fill(-1);
+  const carInst = new Int32Array(TILE_COUNT).fill(-1);
+  const blockKit = (b: number, level: 0 | 1 | 2) => {
+    const k = new Kit();
+    for (const l of lotsOf.get(b) ?? []) house(k, l, level);
+    return k;
+  };
+  // L2 now (the far level), then the jobs: L1 for every block, the cars, L0 nearest the start first
+  for (const b of F.blocks) { const k = blockKit(b.id, 2); if (k.triangles) inst[b.id * 4 + 2] = add(k.build()); }
+  const sx = track.x[track.startIndex], sz = track.z[track.startIndex];
+  const byStart = [...F.blocks].sort((p, q) => boxDist(sx, sz, p.x0, p.x1, p.z0, p.z1) - boxDist(sx, sz, q.x0, q.x1, q.z0, q.z1));
+  const jobs: (() => void)[] = [];
+  const l0Left = new Int16Array(nb), l1Left = new Int16Array(nb);
+  for (const b of byStart) {
+    l1Left[b.id] = 1;
+    jobs.push(() => { const k = blockKit(b.id, 1); if (k.triangles) inst[b.id * 4 + 1] = add(k.build()); l1Left[b.id] = 0; });
+  }
+  jobs.push(() => {
+    if (!drawsCars(ctx.preset)) return;
+    const cars = new Map<number, ParkedCar[]>();
+    for (const c of parkedCars(track)) {
+      let close = false;
+      for (let i = 0; i < track.n && !close; i += 2) close = Math.hypot(track.x[i] - c.x, track.z[i] - c.z) < reach;
+      if (!close) continue;
+      const tile = tileOf(c.x, c.z);
+      let list = cars.get(tile);
+      if (!list) cars.set(tile, (list = []));
+      list.push(c);
+    }
+    for (const [tile, list] of cars) jobs.push(() => {
+      const k = new Kit();
+      k.block = streetBlock(tile); k.level = 0;
+      drawCars(k, track, list);
+      carInst[tile] = add(k.build());
+    });
+  });
+  for (const b of byStart) {
+    if (!hasL0[b.id]) continue;
+    l0Left[b.id] = 1;
+    jobs.push(() => { const k = blockKit(b.id, 0); if (k.triangles) inst[b.id * 4] = add(k.build()); l0Left[b.id] = 0; });
+  }
+  let next = 0;
+  let shadows = ctx.shadows;
+  const shadowReach = ctx.preset.shadowExtent + 30;
+  // the caster boxes the tiles' copies would have (the shadows' reach is judged by them)
+  const G = L1_CASTER[ctx.preset.name];
+  const casterBox = new Map<number, [number, number, number, number]>();
+  for (let t = 0; t < TILE_COUNT; t++) {
+    const key = groupKey(t, G), b = boxOf(t), c = casterBox.get(key);
+    casterBox.set(key, c ? [Math.min(c[0], b[0]), Math.max(c[1], b[1]), Math.min(c[2], b[2]), Math.max(c[3], b[3])] : b);
+  }
+  const blockCaster = F.blocks.map((b) => casterBox.get(groupKey(b.tile, G))!);
+
+  const wanted = new Int8Array(nb).fill(-2), shown = new Uint8Array(nb).fill(2);
+  const casts = new Uint8Array(nb);
+  const tex = LOOK.uBlockLod.value;
+  const table = tex.image.data as Uint8Array;
+  for (const b of F.blocks) table[b.id] = 2;
+  for (let t = 0; t < TILE_COUNT; t++) table[streetBlock(t)] = 2;
+  tex.needsUpdate = true;
+  const streetWanted = new Int8Array(TILE_COUNT).fill(-2);
+  const tileBoxes = Array.from({ length: TILE_COUNT }, (_, t) => tileBox(t));
+  /** show the main pass's instances (or, for the shadow pass, the casting L1s only) */
+  const show = (forShadow: boolean) => {
+    for (const b of F.blocks) {
+      for (let lvl = 0; lvl < 3; lvl++) {
+        const id = inst[b.id * 4 + lvl];
+        if (id < 0) continue;
+        bm.setVisibleAt(id, forShadow ? lvl === 1 && casts[b.id] === 1 : shown[b.id] === lvl);
+      }
+    }
+    for (let t = 0; t < TILE_COUNT; t++) if (carInst[t] >= 0) bm.setVisibleAt(carInst[t], !forShadow && table[streetBlock(t)] === 0);
+  };
+  batch.clients.push(show);
+
+  const B: FabricBuild = {
+    group, far: bm, tiles: [], groups: [], blocks: F.blocks, near, wanted, shown, l0Left, l1Left, hasL0,
+    get done() { return next >= jobs.length; },
+    step(ms: number) {
+      const t0 = now();
+      while (next < jobs.length) {
+        jobs[next++]();
+        if (now() - t0 >= ms) break;
+      }
+      return next >= jobs.length;
+    },
+    levels(x: number, z: number) {
+      let changed = false;
+      for (const [i, b] of F.blocks.entries()) {
+        const d = boxDist(x, z, b.x0, b.x1, b.z0, b.z1);
+        const lvl = lodLevel(d, near, wanted[b.id] === -2 ? -1 : wanted[b.id]);
+        wanted[b.id] = lvl;
+        let s = lvl < 0 ? 2 : lvl;
+        if (s === 0 && (!hasL0[b.id] || l0Left[b.id] > 0)) s = 1;
+        if (s === 1 && l1Left[b.id] > 0) s = 2;
+        shown[b.id] = s;
+        if (table[b.id] !== s) { table[b.id] = s; changed = true; }
+        const c = blockCaster[i];
+        casts[b.id] = shadows && (lvl === 0 || lvl === 1) && boxDist(x, z, c[0], c[1], c[2], c[3]) < shadowReach ? 1 : 0;
+      }
+      for (let t = 0; t < TILE_COUNT; t++) {
+        const bx = tileBoxes[t];
+        const lvl = lodLevel(boxDist(x, z, bx.x0, bx.x1, bx.z0, bx.z1), near, streetWanted[t] === -2 ? -1 : streetWanted[t]);
+        streetWanted[t] = lvl;
+        const s = lvl < 0 ? 2 : lvl, id = streetBlock(t);
+        if (table[id] !== s) { table[id] = s; changed = true; }
+      }
+      show(false);
+      if (changed) tex.needsUpdate = true;
+      return changed;
+    },
+    meshes() { return [bm]; },
+    setShadows(on: boolean) {
+      shadows = on;
+      if (owner) batch.setShadows(on);
+    },
+    dispose() { if (owner) bm.dispose(); },
+  };
+  return B;
+}
+
 /** The fabric's extra for a route. */
 export function fabricExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
-  const B = buildFabric(track, ctx);
+  const B = canBatch(ctx) ? buildFabricBatched(track, ctx) : buildFabric(track, ctx);
   const test = typeof location !== 'undefined' && location.search.includes('test');
   let stop = () => {};
   if (test) B.step(Infinity);

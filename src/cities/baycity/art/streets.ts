@@ -16,7 +16,7 @@ import { glowFor } from './glow';
 import { solid } from './materials';
 import { drawProps } from './props';
 import { placeProps } from '../../../world/propsLayout';
-import { SHADOW_ONLY_LAYER } from './district';
+import { SHADOW_ONLY_LAYER, cityBatch, type CityBatch } from './district';
 import { lampPosts, LAMP_HEADS, headWorld, wetAt, onDressedSpan, sampleAt } from '../lamps';
 
 /** The street furniture's two main cells: the hills north of z -400 and east of x 0 (Lantern's
@@ -174,8 +174,8 @@ function kitCells(keyOf: (x: number, z: number) => string) {
 
 /** The street furniture of a route as kits per furniture cell: the rails, kerbs and bollards,
  *  and the lamp posts and palms of `props` (placeProps' items). */
-export function streetKits(t: Track, props: PropItem[] = []): Map<string, Kit> {
-  const { cells, kitAt } = kitCells(furnitureKey);
+export function streetKits(t: Track, props: PropItem[] = [], keyOf: (x: number, z: number) => string = furnitureKey): Map<string, Kit> {
+  const { cells, kitAt } = kitCells(keyOf);
   drawProps(props, kitAt);
   if (t.def.id === 'baycity-lantern') {
     const i = sampleAt(t, (RAILS.from + RAILS.to) / 2);
@@ -190,14 +190,43 @@ export const PROP_SHADOW_CELL = 400;
 
 /** The posts' and palms' shadow-only copies, per PROP_SHADOW_CELL cell. */
 export function propShadowKits(props: PropItem[]): Map<string, Kit> {
-  const { cells, kitAt } = kitCells((x, z) => `${Math.floor(x / PROP_SHADOW_CELL)},${Math.floor(z / PROP_SHADOW_CELL)}`);
+  const { cells, kitAt } = kitCells(cell400);
   drawProps(props, kitAt);
   return cells;
 }
 
-/** The street furniture's extra: its main meshes and the props' shadow copies. */
+const cell400 = (x: number, z: number) => `${Math.floor(x / PROP_SHADOW_CELL)},${Math.floor(z / PROP_SHADOW_CELL)}`;
+
+/** The street furniture in the city's batch (with WEBGL_multi_draw): per 400 m cell an instance
+ *  of everything (drawn in the main pass) and one of the posts and palms alone (in the shadow
+ *  pass), each culled on its own. */
+function furnitureBatched(track: Track, props: PropItem[], ctx: ExtrasContext, batch: CityBatch, owner: boolean): CityExtra {
+  const main: number[] = [], cast: number[] = [];
+  for (const k of streetKits(track, props, cell400).values()) if (k.triangles) main.push(batch.add(k.build()));
+  for (const k of propShadowKits(props).values()) if (k.triangles) cast.push(batch.add(k.build()));
+  let shadows = ctx.shadows;
+  const show = (forShadow: boolean) => {
+    for (const id of main) batch.mesh.setVisibleAt(id, !forShadow);
+    for (const id of cast) batch.mesh.setVisibleAt(id, forShadow && shadows);
+  };
+  batch.clients.push(show);
+  show(false);
+  const group = new THREE.Group();
+  group.name = 'bay-streets';
+  if (owner) group.add(batch.mesh);
+  return {
+    object: group,
+    setShadows(on: boolean) { shadows = on; if (owner) batch.setShadows(on); },
+    dispose() { if (owner) batch.mesh.dispose(); },
+  };
+}
+
+/** The street furniture's extra: its main meshes and the props' shadow copies (in the city's
+ *  batch where the renderer has multi-draw). */
 export function furnitureExtra(track: Track, ctx: ExtrasContext): CityExtra {
   const props = placeProps(track);
+  const cb = cityBatch(ctx);
+  if (cb) return furnitureBatched(track, props, ctx, cb.batch, cb.owner);
   const group = new THREE.Group();
   group.name = 'bay-streets';
   const geos: THREE.BufferGeometry[] = [];

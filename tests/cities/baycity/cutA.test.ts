@@ -7,7 +7,9 @@ import { CITY_BY_ID } from '../../../src/cities';
 import { PRESETS } from '../../../src/render/quality';
 import { Kit } from '../../../src/cities/baycity/art/kit';
 import { ATLAS_CELL } from '../../../src/cities/baycity/art/atlas';
-import { packDistricts, PACK_BLOCK0, SHADOW_ONLY_LAYER, dropDepth, type DistrictDef } from '../../../src/cities/baycity/art/district';
+import { packDistricts, PACK_BLOCK0, SHADOW_ONLY_LAYER, dropDepth, canBatch, cityBatch, type DistrictDef } from '../../../src/cities/baycity/art/district';
+import { buildFabricBatched } from '../../../src/cities/baycity/art/fabric';
+import { furnitureExtra } from '../../../src/cities/baycity/art/streets';
 import { landmarkExtras } from '../../../src/cities/baycity/art/landmarks';
 import { LOOK, vertexDropped } from '../../../src/cities/baycity/art/materials';
 
@@ -63,5 +65,43 @@ describe('cutA: the landmark pack', () => {
       for (let i = 0; i < a.count; i += 7) { expect(a.getX(i) >> 2).toBeGreaterThanOrEqual(PACK_BLOCK0); expect(a.getX(i) >> 2).toBeLessThan(512); }
       for (const e of ex) e.dispose!();
     }
+  });
+
+  it('draws the fabric, the landmarks and the furniture as one batch with multi-draw, each instance at its level', () => {
+    const bctx = { shadows: true, preset: PRESETS.medium, renderer: { extensions: { has: (n: string) => n === 'WEBGL_multi_draw' } } as never };
+    expect(canBatch(ctx)).toBe(false);
+    expect(canBatch(bctx)).toBe(true);
+    const t = new Track(CITY_BY_ID.baycity.routes['baycity-lantern']());
+    const lm = landmarkExtras(t, bctx);
+    const B = buildFabricBatched(t, bctx);
+    const fx = furnitureExtra(t, bctx);
+    const { batch, owner } = cityBatch(bctx)!;
+    expect(owner).toBe(false);
+    // one mesh, carried by the first extra (the pack)
+    expect(lm[0].object.children).toContain(batch.mesh);
+    expect(B.far).toBe(batch.mesh);
+    expect(B.group.children).not.toContain(batch.mesh);
+    // the cut parts stay districts; every solid landmark is in the pack
+    expect(lm.map((e) => e.object.name)).not.toContain('bay-district-painted-row');
+    B.step(Infinity);
+    const x = t.x[t.startIndex], z = t.z[t.startIndex];
+    B.levels(x, z);
+    const cam = new THREE.PerspectiveCamera(); cam.position.set(x, 8, z); cam.updateMatrixWorld();
+    lm[0].update!(1, {} as never, cam);
+    const visible = () => { let n = 0; for (let i = 0; i < batch.mesh.instanceCount; i++) if (batch.mesh.getVisibleAt(i)) n++; return n; };
+    const main = visible();
+    // at most one level a block (the blocks, the cars' tiles, the landmarks, the furniture cells)
+    expect(main).toBeGreaterThan(B.blocks.length);
+    const table = LOOK.uBlockLod.value.image.data as Uint8Array;
+    for (const b of B.blocks) expect(table[b.id]).toBe(B.shown[b.id]);
+    // the shadow pass: fewer instances (the near L1s, the posts and palms, the near landmarks' L0)
+    batch.show(true);
+    const sh = visible();
+    expect(sh).toBeGreaterThan(0);
+    expect(sh).toBeLessThan(main);
+    batch.show(false);
+    expect(visible()).toBe(main);
+    for (const e of [...lm, fx]) e.dispose!();
+    B.dispose();
   });
 });

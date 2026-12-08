@@ -15,7 +15,7 @@ import type { QualityPreset } from '../../../render/quality';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district, packDistricts, type DistrictDef, type DistrictExtra } from './district';
+import { district, packDistricts, canBatch, type DistrictDef, type DistrictExtra } from './district';
 import { glowFor } from './glow';
 import { LM } from '../places';
 import { bayHeight } from '../region';
@@ -24,7 +24,7 @@ import { islandParts, islandLights } from './island';
 import { beamExtras } from './beam';
 import { waterfrontDef } from './waterfront';
 import { skylineDefs } from './skyline';
-import { paintedRowExtras } from './paintedRow';
+import { paintedRowDefs } from './paintedRow';
 import { bendsDefs } from './bends';
 
 // ---------------------------------------------------------------- shared helpers
@@ -286,10 +286,12 @@ export function addLights(track: Track, lights: Light[]): void {
   for (const l of lights) g.halo(l.x, l.y, l.z, l.size, l.colour, l.blink);
 }
 
-/** The city's landmark districts for a route: west, heights and the waterfront (seen together
- *  from the waterfront) packed into one solid mesh (CITY.md 12.5; each keeps its own levels); the
- *  island, the skyline, Painted Row and on Lantern the Bends, each seen from fewer places, stay
- *  districts of their own. Their lights, and the lighthouse beam (Medium and up). */
+/** The city's landmark districts for a route, their lights, and the lighthouse beam (Medium and
+ *  up). In the city's batch (multi-draw) every one's solid parts are packed (each culled and
+ *  levelled on its own); without it west, heights and the waterfront (seen together from the
+ *  waterfront) are packed into one mesh (CITY.md 12.5; each keeps its own levels) and the island,
+ *  the skyline, Painted Row and on Lantern the Bends, each seen from fewer places, stay districts of
+ *  their own. Cut parts (the island's, the mast, the fences) are always districts of their own. */
 export function landmarkExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   addLights(track, [...westLights(), ...heightsLights(), ...islandLights()]);
   const defs: DistrictDef[] = [
@@ -297,11 +299,14 @@ export function landmarkExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
     landmarkDef('heights', heightsParts, false, 1300, 'near'),
     waterfrontDef(track),
   ];
+  const rest: DistrictDef[] = [
+    landmarkDef('island', islandParts, true, 2400, 'never'),
+    ...skylineDefs(track), ...bendsDefs(track), ...paintedRowDefs(track),
+  ];
+  if (canBatch(ctx)) return [...packDistricts('landmarks', [...defs, ...rest], ctx), ...beamExtras(track, ctx)];
   return [
     ...packDistricts('landmarks', defs, ctx),
-    landmarkDistrict('island', islandParts, true, 2400, 'never', ctx),
-    ...[...skylineDefs(track), ...bendsDefs(track)].map((d) => district(d, ctx)),
-    ...paintedRowExtras(track, ctx),
+    ...rest.map((d) => district(d, ctx)),
     ...beamExtras(track, ctx),
   ];
 }

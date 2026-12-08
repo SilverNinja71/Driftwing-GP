@@ -131,6 +131,92 @@ export function dropDepth(): THREE.MeshDepthMaterial {
 /** A pack member's table entry while it is hidden (no vertex has level 3). */
 const HIDDEN = 3;
 
+// ------------------------------------------------------------------------ the city's batch
+
+/** Whether the renderer draws a BatchedMesh in one call (WEBGL_multi_draw). Without it (or
+ *  without a renderer: the tests) the city draws as merged meshes. */
+export function canBatch(ctx: ExtrasContext): boolean {
+  const r = ctx.renderer as { extensions?: { has?(n: string): boolean } } | null;
+  return typeof r?.extensions?.has === 'function' && r.extensions.has('WEBGL_multi_draw');
+}
+
+/** Shows a client's instances for the main pass (false) or the shadow pass (true). */
+export type BatchClient = (forShadow: boolean) => void;
+
+/**
+ * The city's one batched draw (CITY.md 12.5): the fabric's blocks at their levels, the packed
+ * landmarks and the street furniture as instances of one BatchedMesh in bay-solid, each culled on
+ * its own, so the main pass draws all of them in ONE call and counts only the triangles shown.
+ * The shadow pass is one more call: around it each client shows only what cast before (the
+ * fabric's L1 near the camera, the packed landmarks' L0, the posts and palms).
+ */
+export class CityBatch {
+  readonly mesh: THREE.BatchedMesh;
+  readonly clients: BatchClient[] = [];
+  private capV = 65536;
+  private capI = 98304;
+  private capN = 256;
+  private usedV = 0;
+  private usedI = 0;
+  private usedN = 0;
+
+  constructor(shadows: boolean) {
+    const m = new THREE.BatchedMesh(this.capN, this.capV, this.capI, solid());
+    m.name = 'bay-batch';
+    m.frustumCulled = false;
+    m.perObjectFrustumCulled = true;
+    m.sortObjects = false;
+    m.castShadow = shadows;
+    m.receiveShadow = shadows;
+    m.onBeforeShadow = (renderer, object, camera, shadowCamera, geometry, depthMaterial, group) => {
+      this.show(true);
+      THREE.BatchedMesh.prototype.onBeforeShadow.call(m, renderer, object, camera, shadowCamera, geometry, depthMaterial, group);
+    };
+    m.onAfterShadow = () => this.show(false);
+    this.mesh = m;
+  }
+
+  show(forShadow: boolean) { for (const c of this.clients) c(forShadow); }
+
+  /** Make room for this many more vertices, indices and instances. */
+  reserve(v: number, i: number, n: number) {
+    if (this.usedV + v > this.capV || this.usedI + i > this.capI) {
+      this.capV = Math.max(Math.ceil(this.capV * 1.25), this.usedV + v);
+      this.capI = Math.max(Math.ceil(this.capI * 1.25), this.usedI + i);
+      this.mesh.setGeometrySize(this.capV, this.capI);
+    }
+    if (this.usedN + n > this.capN) this.mesh.setInstanceCount((this.capN = Math.max(this.capN * 2, this.usedN + n)));
+  }
+
+  /** Add a Kit geometry (indexed, bay-solid's attributes) as one hidden instance; its id. The
+   *  geometry is copied in and disposed. */
+  add(g: THREE.BufferGeometry): number {
+    if (g.getAttribute('aWide')) g.deleteAttribute('aWide');
+    const v = g.getAttribute('position').count, i = g.index!.count;
+    this.reserve(v, i, 1);
+    const id = this.mesh.addInstance(this.mesh.addGeometry(g));
+    this.usedV += v; this.usedI += i; this.usedN++;
+    g.dispose();
+    this.mesh.setVisibleAt(id, false);
+    return id;
+  }
+
+  setShadows(on: boolean) { this.mesh.castShadow = on; this.mesh.receiveShadow = on; }
+}
+
+const BATCHES = new WeakMap<ExtrasContext, CityBatch>();
+
+/** The city's batch for a world (shared by the extras built with the same context), or null
+ *  without multi-draw. `owner` is true for the first caller: its extra carries and disposes the
+ *  batch's mesh. */
+export function cityBatch(ctx: ExtrasContext): { batch: CityBatch; owner: boolean } | null {
+  if (!canBatch(ctx)) return null;
+  let batch = BATCHES.get(ctx);
+  const owner = !batch;
+  if (!batch) BATCHES.set(ctx, (batch = new CityBatch(ctx.shadows)));
+  return { batch, owner };
+}
+
 export interface PackExtra extends CityExtra {
   /** each member's level (-1 hidden, 0 = L0...), by name */
   levels: Record<string, number>;
@@ -146,6 +232,8 @@ export interface PackExtra extends CityExtra {
  * dropping what isn't shown). Cut parts stay in districts of their own (returned after the pack).
  */
 export function packDistricts(name: string, defs: DistrictDef[], ctx: ExtrasContext): CityExtra[] {
+  const cb = cityBatch(ctx);
+  if (cb) return packBatched(name, defs, ctx, cb.batch, cb.owner);
   const out: CityExtra[] = [];
   const group = new THREE.Group();
   group.name = 'bay-pack-' + name;
@@ -255,6 +343,71 @@ export function packDistricts(name: string, defs: DistrictDef[], ctx: ExtrasCont
     },
     dispose() {
       merged?.dispose();
+      for (let m = 0; m < defs.length; m++) table[PACK_BLOCK0 + m] = 0;
+    },
+  };
+  return [pack, ...out];
+}
+
+/** packDistricts in the city's batch: each member's levels are instances, shown by its level;
+ *  in the shadow pass only the L0 of members with shadows 'near' that are at L0. */
+function packBatched(name: string, defs: DistrictDef[], ctx: ExtrasContext, batch: CityBatch, owner: boolean): CityExtra[] {
+  const out: CityExtra[] = [];
+  for (const d of defs) if (d.lods.some((l) => l.cut)) out.push(district({ ...d, lods: d.lods.map((l) => ({ cut: l.cut })) }, ctx));
+  const ids = defs.map((d, m) => d.lods.map((l, level) => {
+    const g = l.solid;
+    if (!g) return -1;
+    const b = g.getAttribute('aBlock') as THREE.BufferAttribute;
+    for (let i = 0; i < b.count; i++) b.setX(i, (PACK_BLOCK0 + m) * 4 + level);
+    return batch.add(g);
+  }));
+  const table = LOOK.uBlockLod.value.image.data as Uint8Array;
+  const near = defs.map((d) => d.near(ctx.preset));
+  const level = new Int8Array(defs.length).fill(-2);
+  for (let m = 0; m < defs.length; m++) table[PACK_BLOCK0 + m] = HIDDEN;
+  LOOK.uBlockLod.value.needsUpdate = true;
+  let shadows = ctx.shadows;
+  batch.clients.push((forShadow) => {
+    for (let m = 0; m < defs.length; m++) {
+      for (let l = 0; l < ids[m].length; l++) {
+        if (ids[m][l] < 0) continue;
+        batch.mesh.setVisibleAt(ids[m][l], forShadow ? shadows && l === 0 && level[m] === 0 && defs[m].shadows === 'near' : level[m] === l);
+      }
+    }
+  });
+  const group = new THREE.Group();
+  group.name = 'bay-pack-' + name;
+  if (owner) group.add(batch.mesh);
+  let next = 0, lx = Infinity, lz = Infinity;
+  const levels: Record<string, number> = {};
+  const pack: PackExtra = {
+    object: group,
+    levels,
+    update(time: number, _atm, camera: THREE.Camera) {
+      camera.getWorldPosition(_cam);
+      if (time < next && level[0] !== -2 && Math.abs(_cam.x - lx) + Math.abs(_cam.z - lz) <= JUMP) return;
+      next = time + 0.25;
+      lx = _cam.x; lz = _cam.z;
+      let changed = false;
+      for (let m = 0; m < defs.length; m++) {
+        const c = defs[m].centre;
+        const d = Math.max(0, Math.hypot(_cam.x - c[0], _cam.y - c[1], _cam.z - c[2]) - defs[m].radius);
+        const lvl = lodLevel(d, near[m], level[m] === -2 ? -1 : level[m]);
+        if (lvl === level[m]) continue;
+        level[m] = lvl;
+        levels[defs[m].name] = lvl;
+        const s = lvl < 0 ? HIDDEN : lvl;
+        if (table[PACK_BLOCK0 + m] !== s) { table[PACK_BLOCK0 + m] = s; changed = true; }
+        for (let l = 0; l < ids[m].length; l++) if (ids[m][l] >= 0) batch.mesh.setVisibleAt(ids[m][l], lvl === l);
+      }
+      if (changed) LOOK.uBlockLod.value.needsUpdate = true;
+    },
+    setShadows(on: boolean) {
+      shadows = on;
+      if (owner) batch.setShadows(on);
+    },
+    dispose() {
+      if (owner) batch.mesh.dispose();
       for (let m = 0; m < defs.length; m++) table[PACK_BLOCK0 + m] = 0;
     },
   };
