@@ -24,6 +24,12 @@ const ORDER: EverestKind[] = ['shrub', 'rhodo', 'tussock', 'rock', 'serac', 'sno
 
 /** Below this nothing grows: the cloud deck (y 60) hides it. */
 export const SCATTER_MIN_Y = 62;
+/** The pasture's far half (CITY.md 12.3): the pasture runs from z +200 to -560, and north of this line
+ *  (the scenery's 160 m cell line nearest its middle) it grows no rhodo and no juniper. */
+export const PASTURE_CUT_Z = -160;
+/** P7's budget cuts (CITY.md 12.3, DECISIONS P7), on in the game. ATMOSPHERE 3.3's count table predates
+ *  them, so P6's count test turns them off while it compares. */
+export const CUTS = { pasture: true, farSnow: true };
 /** The engine's far band starts here (sceneryLayout.ts BANDS). */
 export const FAR_BAND = 150;
 
@@ -60,7 +66,11 @@ export function pickKind(biome: string, x: number, z: number, h: number, slope: 
   switch (biome) {
     case 'pasture': {
       const patch = vn(x, z, 0.012) * 0.5 + 0.5, clump = vn(x + 517, z - 233, 0.02) * 0.5 + 0.5;
-      w.tussock = 0.7; w.shrub = 0.3 * ss(0.35, 0.7, patch) + 0.05; w.rhodo = 0.6 * ss(0.7, 0.88, clump); w.rock = 0.08 + rocky(x, z, slope) * 0.25; none = 1.2; break;
+      w.tussock = 0.7; w.shrub = 0.3 * ss(0.35, 0.7, patch) + 0.05; w.rhodo = 0.6 * ss(0.7, 0.88, clump); w.rock = 0.08 + rocky(x, z, slope) * 0.25; none = 1.2;
+      // CITY.md 12.3's first two cuts (P7, the windhorse grid's share): in the pasture's far half no rhodo,
+      // and the juniper's weight goes to the tussock, so those scenery cells draw two kinds fewer
+      if (CUTS.pasture && z < PASTURE_CUT_Z) { w.tussock += w.shrub; w.shrub = 0; w.rhodo = 0; }
+      break;
     }
     case 'moraine': w.rock = 0.2 + rocky(x, z, slope) * 0.3; w.tussock = z > -1150 ? 0.14 * (vn(x, z, 0.012) * 0.5 + 0.5) : 0; none = 1.6; break;
     case 'tarn': w.tussock = 0.4; w.rock = 0.2; none = 1.0; break;
@@ -74,7 +84,12 @@ export function pickKind(biome: string, x: number, z: number, h: number, slope: 
   }
   if (high > 0) { w.snowrock += w.rock * high; w.rock *= 1 - high; w.tussock *= 1 - high; w.shrub *= 1 - high; w.rhodo *= 1 - high; }
   if (slope > 0.8) { w.shrub = w.rhodo = w.tussock = 0; w.serac *= 0.4; }
-  if (far) { w.shrub = w.rhodo = w.tussock = 0; w.rock *= 0.6; w.snowrock *= 0.6; none += 0.4; }
+  if (far) {
+    w.shrub = w.rhodo = w.tussock = 0; w.rock *= 0.6; w.snowrock *= 0.6; none += 0.4;
+    // P7 (the High grid's share, DECISIONS): the far band's stones are all snow-capped, so each far cell
+    // draws one stone kind instead of two
+    if (CUTS.farSnow) { w.snowrock += w.rock; w.rock = 0; }
+  }
   // base camp's tent rectangle: boulders only, at a third of the weight
   if (inCamp(x, z)) { w.shrub = w.rhodo = w.tussock = w.serac = w.snowrock = 0; w.rock /= 3; }
   let total = none;

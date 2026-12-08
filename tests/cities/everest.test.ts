@@ -13,7 +13,7 @@ import { placeProps } from '../../src/world/propsLayout';
 import { cityOf } from '../../src/cities';
 import type { GroundSample, SceneryKit } from '../../src/cities/types';
 import { hash2 } from '../../src/core/rng';
-import { SCENERY, KIND_SOURCE, pickKind, inCamp, SCATTER_MIN_Y, type EverestKind } from '../../src/cities/everest/scenery';
+import { SCENERY, KIND_SOURCE, pickKind, inCamp, SCATTER_MIN_Y, CUTS, type EverestKind } from '../../src/cities/everest/scenery';
 import { sceneryGeometry } from '../../src/cities/everest/art/scenery';
 import { paintGround, GROUND, STYLE, caveS } from '../../src/cities/everest/paint';
 import { iceSheetGeometry, onIce, tarnOutline, waterExtras } from '../../src/cities/everest/art/water';
@@ -1025,7 +1025,15 @@ describe('P6 nature and water', () => {
   it('places ATMOSPHERE 3.3\'s Medium counts within 15 % (the far band from E16; the cloud-deck rule aside)', () => {
     // 3.3's table predates the "nothing below y 62" rule: lift it to compare kind by kind
     const lifted: SceneryKit['pick'] = (b, x, z, h, sl, r, rd) => pickKind(b, x, z, Math.max(h, SCATTER_MIN_Y), sl, r, rd);
-    const w = count(placeWith(wTrack, lifted).items);
+    // and it predates P7's budget cuts (CITY.md 12.3): compare without them
+    CUTS.pasture = CUTS.farSnow = false;
+    let w: ReturnType<typeof count>, c: ReturnType<typeof count>;
+    try {
+      w = count(placeWith(wTrack, lifted).items);
+      c = count(placeWith(cTrack, lifted).items);
+    } finally {
+      CUTS.pasture = CUTS.farSnow = true;
+    }
     const table: Record<string, [number, number]> = {
       juniper: [342, 0], rhodo: [103, 0], tussock: [1230, 0], boulder: [1806, 922], serac: [462, 124], snowrock: [412, 1040],
     };
@@ -1034,7 +1042,6 @@ describe('P6 nature and water', () => {
       if (f) expect(near(w[k][1], f), `windhorse ${k} far ${w[k][1]} vs ${f}`).toBe(true);
       else expect(w[k]?.[1] ?? 0, `no far ${k}`).toBe(0);
     }
-    const c = count(placeWith(cTrack, lifted).items);
     const total = Object.values(c).reduce((a, [n, f]) => a + n + f, 0);
     expect(near(total, 2516), `basecamp ${total}`).toBe(true);
     const ct: Record<string, [number, number]> = { juniper: [75, 0], tussock: [528, 0], boulder: [801, 385], serac: [25, 88], snowrock: [10, 578] };
