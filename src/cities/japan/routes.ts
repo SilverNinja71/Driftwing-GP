@@ -8,7 +8,7 @@ import { axisDetour } from '../../world/routeKit';
 import { AXIS_X, BOWL, CHANNEL, INLET, land } from './land';
 
 /** The hump bridge's crest over the boat channel (m): a bump with a brief float at speed. */
-export const HUMP_CREST = 4.2;
+export const HUMP_CREST = 5.5;
 
 /** Lantern Street, Hanamura, north to south (both routes drive it; the circuit northwards). */
 const STREET: RoutePoint[] = [
@@ -45,8 +45,12 @@ export function thousandGates(): RouteDef {
   return {
     id: 'japan-gates', name: 'Thousand Gates', area: 'Akari Shrine', city: 'japan', land, theme: 'shrine', closed: false,
     points, width: 12.5, barrier: 'wood', wingGates: [garden.gate], checkpointSpacing: 300, minY: 2.5, bridgeAbove: 9,
-    // no rail in the torii tunnel and its open approach: the gates' posts are the walls
-    barrierZones: [{ from: 990, to: 1512, kind: 'none' }, { from: 1512, to: 1700, kind: 'stone' }, { from: 2318, to: 2990, kind: 'stone' }],
+    // no rail down Lantern Street (the house fronts and bollards line it) or in the torii tunnel
+    // and its open approach (the gates' posts are the walls)
+    barrierZones: [
+      { from: 0, to: 390, kind: 'none' }, { from: 990, to: 1512, kind: 'none' }, { from: 1512, to: 1700, kind: 'stone' },
+      { from: 2318, to: 2990, kind: 'stone' },
+    ],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
     // every 300 m, but none at the great gate's reveal (1536 m) or in the frame of the Koi Garden's
     // landing (2104 and 2136 m)
@@ -80,8 +84,9 @@ export function mirrorLake(): RouteDef {
   ];
   return {
     id: 'japan-lake', name: 'Mirror Lake', area: 'Hanamura', city: 'japan', land, theme: 'lake', closed: true,
-    points, width: 13, barrier: 'wood', wingGates: [inlet.gate], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
-    barrierZones: [{ from: 1540, to: 2110, kind: 'stone' }],
+    points, width: 13, barrier: 'wood', wingGates: [{ ...inlet.gate, minApex: 16 }], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
+    // no rail down Lantern Street (the house fronts and bollards line it)
+    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }],
   };
 }
 
