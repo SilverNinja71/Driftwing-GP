@@ -370,11 +370,45 @@ void main() {
   #include <fog_fragment>
 }`;
 
+/** The cells (m) the signs are gathered into for the view test, and the slack (m) round each. */
+export const NEON_CELL = 120, NEON_SLACK = 20;
+
+/** Bounding spheres of the quads gathered into NEON_CELL cells (x, z): what the view test checks. */
+export function neonSpheres(qs: SignQuad[]): THREE.Sphere[] {
+  const cells = new Map<string, THREE.Vector3[]>();
+  for (const q of qs) {
+    const key = `${Math.floor(q.c[0] / NEON_CELL)},${Math.floor(q.c[2] / NEON_CELL)}`;
+    let pts = cells.get(key);
+    if (!pts) cells.set(key, (pts = []));
+    for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) {
+      pts.push(new THREE.Vector3(...q.c.map((c, d) => c + q.u[d] * a * q.w + q.v[d] * b * q.h) as [number, number, number]));
+    }
+  }
+  return [...cells.values()].map((pts) => {
+    const s = new THREE.Sphere().setFromPoints(pts);
+    s.radius += NEON_SLACK;
+    return s;
+  });
+}
+
+const _frustum = new THREE.Frustum(), _pv = new THREE.Matrix4();
+
+/** Whether any of the spheres is in the camera's view. */
+export function anyInView(spheres: THREE.Sphere[], camera: THREE.Camera): boolean {
+  camera.updateMatrixWorld();
+  _pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  _frustum.setFromProjectionMatrix(_pv);
+  for (const s of spheres) if (_frustum.intersectsSphere(s)) return true;
+  return false;
+}
+
 /** The neon: one mesh, one draw, the same for either route (each sign is seen from one route or
- *  the other, and all of them cost a few hundred triangles). */
+ *  the other, and all of them cost a few hundred triangles); skipped while no sign is in view. */
 export function nightExtras(track: Track, _ctx: ExtrasContext): CityExtra[] {
   // the hero signs and the houses' blades share one draw
-  const geo = signGeometry([...signQuads(), ...bladeQuads(bladeSigns(track))]);
+  const quads = [...signQuads(), ...bladeQuads(bladeSigns(track))];
+  const geo = signGeometry(quads);
+  const spheres = neonSpheres(quads);
   const tex = neonTexture();
   const mat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uAtlas: { value: null }, uNight: { value: 0 }, uSteam: { value: 1 } }]),
@@ -384,20 +418,24 @@ export function nightExtras(track: Track, _ctx: ExtrasContext): CityExtra[] {
     transparent: true,
     depthWrite: false,
     fog: true,
+    // one draw, not three's back-faces-then-front-faces pair: the posts' sides are one flat dark
+    // colour and the signs stand apart, so the order of the faces shows nowhere
+    forceSinglePass: true,
   });
   mat.uniforms.uAtlas.value = tex;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'bay-neon';
   mesh.renderOrder = 2;
-  mesh.frustumCulled = false; // spread over the whole city; one draw either way
+  mesh.frustumCulled = false; // spread over the whole city: tested by its cells in update instead
   mesh.matrixAutoUpdate = false;
   mesh.updateMatrix();
   const uNight = mat.uniforms.uNight, uSteam = mat.uniforms.uSteam;
   return [{
     object: mesh,
-    update(time, atm) {
+    update(time, atm, camera) {
       uNight.value = neonNight(atm.lights);
       uSteam.value = steamOn(time) ? 1 : 0;
+      mesh.visible = anyInView(spheres, camera);
     },
     dispose() { geo.dispose(); mat.dispose(); tex.dispose(); },
   }];
