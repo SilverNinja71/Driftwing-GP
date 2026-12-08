@@ -51,6 +51,8 @@ export interface EventRecord {
   plays: number;
   /** career events: finishes (and late restarts or quits) that weren't a win, counted until it is won */
   losses?: number;
+  /** career events: the player opened the next event without winning this one (offered after losses) */
+  passed?: boolean;
 }
 
 /** Bumped whenever a route changes shape: best times and ghosts set on an older layout no longer
@@ -125,6 +127,7 @@ function betterRecord(a: EventRecord | undefined, b: EventRecord | undefined): E
     position: Math.min(pos(a.position), pos(b.position)) === 99 ? 0 : Math.min(pos(a.position), pos(b.position)),
     plays: Math.max(a.plays ?? 0, b.plays ?? 0),
     ...(a.losses !== undefined || b.losses !== undefined ? { losses: Math.max(a.losses ?? 0, b.losses ?? 0) } : {}),
+    ...(a.passed || b.passed ? { passed: true } : {}),
   };
 }
 

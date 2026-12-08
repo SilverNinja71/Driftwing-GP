@@ -1,11 +1,13 @@
 // The career's shape: one event after another, and only a win moves you on. Cars unlock as you
-// win, and three losses in a row on one event offer a perfect run to watch. Pure, so it is
-// unit-tested. (career.ts keeps the older medal-count rules for its own tests; the game uses these.)
+// win, and three losses on one event offer a perfect run to watch (or, for a drift, which the AI
+// can't show, the next event anyway). Pure, so it is unit-tested. (career.ts keeps the older
+// medal-count rules for its own tests; the game uses these.)
 
 import { CHAMPIONSHIPS, EVENTS, EVENT_BY_ID, isRace } from './events';
 import type { EventDef, EventType } from './race';
 import type { EventRecord, Progress } from '../core/save';
 import { STARTER_CAR } from './gameplay';
+import { fmtDelta, fmtPoints, fmtTime } from '../ui/dom';
 
 /** Cars earned by winning career events, in career order (the starter is owned from the start). */
 export const UNLOCK_ORDER = ['kittiwake', 'petrel', 'cormorant', 'shearwater', 'gannet', 'skua', 'puffin'];
@@ -58,18 +60,25 @@ export function wonEvent(id: string, p: Progress): boolean {
   return !!def && isWin(def.type, p.events[id]);
 }
 
-/** Open: the first career event, or the one before it won (everything, with unlockAll). */
+/** Passed: opened the next event without winning this one (it can still be won later). */
+export function passedEvent(id: string, p: Progress): boolean {
+  return !!p.events[id]?.passed && !wonEvent(id, p);
+}
+
+/** Open: the first career event, or the one before it won or passed (everything, with unlockAll). */
 export function careerOpen(id: string, p: Progress, all = false): boolean {
   const evs = careerEvents();
   const i = evs.findIndex((e) => e.id === id);
   if (i < 0) return false;
-  return all || i === 0 || wonEvent(evs[i - 1].id, p);
+  return all || i === 0 || wonEvent(evs[i - 1].id, p) || !!p.events[evs[i - 1].id]?.passed;
 }
 
-/** The Drive button's event: the first open career event not yet won. */
+/** The Drive button's event: the first open career event not yet won or passed (else the first
+ *  passed one still to win). */
 export function careerDrive(p: Progress, all = false): string {
   const evs = careerEvents();
-  const e = evs.find((x) => careerOpen(x.id, p, all) && !wonEvent(x.id, p));
+  const open = evs.filter((x) => careerOpen(x.id, p, all) && !wonEvent(x.id, p));
+  const e = open.find((x) => !passedEvent(x.id, p)) ?? open[0];
   return e?.id ?? evs[0]?.id ?? EVENTS[0].id;
 }
 
@@ -136,4 +145,78 @@ export function demoOffered(id: string, p: Progress): boolean {
   const def = EVENT_BY_ID[id];
   if (!def || !demoType(def.type) || !isCareerEvent(id) || wonEvent(id, p)) return false;
   return (p.events[id]?.losses ?? 0) >= DEMO_AFTER;
+}
+
+/** A drift has no perfect run to watch, so after three losses the next event can be opened anyway
+ *  (only while there is a next event and it isn't open yet). */
+export function skipOffered(id: string, p: Progress, all = false): boolean {
+  const def = EVENT_BY_ID[id];
+  if (!def || demoType(def.type) || !isCareerEvent(id) || wonEvent(id, p) || p.events[id]?.passed) return false;
+  if ((p.events[id]?.losses ?? 0) < DEMO_AFTER) return false;
+  const evs = careerEvents();
+  const i = evs.findIndex((e) => e.id === id);
+  return i + 1 < evs.length && !careerOpen(evs[i + 1].id, p, all);
+}
+
+/** Open the next event without winning this one. The event stays unwon: no win, no car, and it
+ *  can be raced and won later. False when it isn't offered. */
+export function passEvent(id: string, p: Progress, all = false): boolean {
+  if (!skipOffered(id, p, all)) return false;
+  p.events[id] = { ...p.events[id], passed: true };
+  return true;
+}
+
+/** What the player did, for the results' verdict. */
+export interface Outcome {
+  type: EventType;
+  /** the event's medal targets, bronze to zenith: times (ms), or points for a drift */
+  targets: number[];
+  position: number;
+  medal: number;
+  finishMs: number;
+  score: number;
+  /** a sunset run that the sun beat */
+  sunsetHit: boolean;
+  /** metres to the line when the run ended */
+  toGo: number;
+  /** a career event not won before this run: only a win moves on */
+  career: boolean;
+}
+
+export interface Verdict {
+  won: boolean;
+  /** the results' headline */
+  title: string;
+  /** after a loss: what a win needs and how far off it was ('' after a win) */
+  need: string;
+}
+
+/** The results' headline and what a win needs: "Gold needed" with "Gold 1:44.00 · you +10.45 s". */
+export function verdict(o: Outcome): Verdict {
+  const won = isWin(o.type, { medal: o.medal, position: o.position, bestMs: o.finishMs, bestScore: o.score, plays: 1 });
+  if (won) return { won, title: 'Victory', need: '' };
+  const gold = o.targets[2];
+  // a solo run short of Gold: "Gold needed" while it holds the career up, else the medal it earned
+  const short = o.career ? 'Gold needed' : ['No medal', 'Bronze', 'Silver'][o.medal] ?? 'Finished';
+  switch (o.type) {
+    case 'sprint':
+    case 'circuit':
+      return { won, title: `P${o.position}`, need: o.career ? 'Only a win opens the next event' : '' };
+    case 'sunset':
+      return o.sunsetHit
+        ? { won, title: 'The sun has set', need: `${fmtPoints(o.toGo)} m short of the line at sunset` }
+        : { won, title: 'Beat the sun', need: `Sunset ${fmtTime(o.targets[0])} · you ${fmtDelta(o.finishMs - o.targets[0])} s` };
+    case 'drift':
+      return { won, title: short, need: `Gold ${fmtPoints(gold)} · you ${fmtPoints(o.score)}` };
+    default:
+      return { won, title: short, need: `Gold ${fmtTime(gold)} · you ${fmtDelta(o.finishMs - gold)} s` };
+  }
+}
+
+/** The crew chief's line at the finish (not a time trial's): a win, a podium, or "only the win
+ *  moves us on" while the event holds the career up. opened: this win opened the next event. */
+export function finishRadio(o: Outcome, opened: boolean): string {
+  if (verdict(o).won) return o.career && opened ? 'careerWin' : 'win';
+  if (isRace(o.type) && o.position <= 3) return 'podium';
+  return o.career ? 'careerRetry' : 'finish';
 }

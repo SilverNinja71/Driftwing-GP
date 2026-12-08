@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   careerEvents, careerRaces, careerRaceIndex, wonEvent, careerOpen, careerDrive, careerNext, careerLockNote,
   carsEarned, grantEarnedCars, demoOffered, addLoss, isWin, careerWins, UNLOCK_ORDER, unlockEventFor, DEMO_AFTER,
+  skipOffered, passEvent, passedEvent, verdict, finishRadio, type Outcome,
 } from '../src/game/careerRules';
 import { CHAMPIONSHIPS, EVENT_BY_ID, isRace } from '../src/game/events';
 import { rivalsFor, RIVAL_BY_ID } from '../src/game/roster';
@@ -166,5 +167,112 @@ describe('rivals', () => {
     }
     expect(rivalsFor({ type: 'sprint', rivals: [] })).toHaveLength(5);
     expect(rivalsFor({ type: 'circuit', rivals: ['pia', 'pia', 'nobody'] })[0]).toBe('pia');
+  });
+});
+
+describe('the verdict after a run', () => {
+  const run = (o: Partial<Outcome>): Outcome => ({
+    type: 'timeattack', targets: [120_000, 110_000, 104_000, 98_000], position: 1, medal: 0, finishMs: 114_450,
+    score: 0, sunsetHit: false, toGo: 0, career: true, ...o,
+  });
+
+  it('a time attack without Gold is a loss: the Gold time and the gap, and the retry line', () => {
+    const o = run({ medal: 1 });
+    expect(verdict(o)).toEqual({ won: false, title: 'Gold needed', need: 'Gold 1:44.00 · you +10.45 s' });
+    expect(finishRadio(o, false)).toBe('careerRetry');
+  });
+
+  it('a drift without Gold is a loss: the Gold score and yours', () => {
+    const o = run({ type: 'drift', targets: [4000, 9000, 14000, 20000], medal: 1, score: 5227 });
+    expect(verdict(o)).toEqual({ won: false, title: 'Gold needed', need: 'Gold 14,000 · you 5,227' });
+    expect(finishRadio(o, false)).toBe('careerRetry');
+    // outside the career (or once it is won) it is just a finish, headed by the medal earned
+    expect(finishRadio({ ...o, career: false }, false)).toBe('finish');
+    expect(verdict({ ...o, career: false }).title).toBe('Bronze');
+  });
+
+  it('Gold or better is a win, and the career line only when it opened the next event', () => {
+    const o = run({ medal: 3, finishMs: 103_000 });
+    expect(verdict(o)).toEqual({ won: true, title: 'Victory', need: '' });
+    expect(finishRadio(o, true)).toBe('careerWin');
+    expect(finishRadio(o, false)).toBe('win');
+  });
+
+  it('a sunset run is won by beating the sun; when the sun wins, how far was left', () => {
+    const sun = run({ type: 'sunset', targets: [130_000, 125_000, 118_000, 112_000] });
+    expect(verdict({ ...sun, medal: 1, finishMs: 128_000 }).won).toBe(true);
+    const hit = verdict({ ...sun, sunsetHit: true, finishMs: 130_000, toGo: 1240 });
+    expect(hit).toEqual({ won: false, title: 'The sun has set', need: '1,240 m short of the line at sunset' });
+  });
+
+  it('a race is won only in first place; second is a podium that still needs the win', () => {
+    const o = run({ type: 'circuit', position: 2, medal: 2 });
+    expect(verdict(o)).toEqual({ won: false, title: 'P2', need: 'Only a win opens the next event' });
+    expect(finishRadio(o, false)).toBe('podium');
+    expect(finishRadio({ ...o, position: 5, medal: 0 }, false)).toBe('careerRetry');
+    expect(verdict({ ...o, career: false }).need).toBe('');
+    expect(verdict({ ...o, position: 1, medal: 3 }).title).toBe('Victory');
+  });
+});
+
+describe('a way past every event', () => {
+  it('after three losses every career event with a next event offers a perfect run or the next event anyway', () => {
+    const evs = careerEvents();
+    evs.forEach((e, i) => {
+      const p = winFirst(i);
+      for (let k = 0; k < DEMO_AFTER - 1; k++) addLoss(e.id, p);
+      expect(demoOffered(e.id, p) || skipOffered(e.id, p)).toBe(false);
+      addLoss(e.id, p);
+      const last = i + 1 >= evs.length;
+      expect(demoOffered(e.id, p) || skipOffered(e.id, p) || last, `${e.id} (${e.type})`).toBe(true);
+      // never both: the drift is the one the AI can't show
+      expect(demoOffered(e.id, p) && skipOffered(e.id, p)).toBe(false);
+    });
+  });
+
+  it('a drift passed after three losses opens the next event but stays unwon, with no car', () => {
+    const evs = careerEvents();
+    const i = evs.findIndex((e, k) => e.type === 'drift' && k + 1 < evs.length);
+    if (i < 0) return;
+    const drift = evs[i], next = evs[i + 1];
+    const p = winFirst(i);
+    p.events[drift.id] = rec({ medal: 2, bestScore: 9000 });
+    expect(passEvent(drift.id, p)).toBe(false);
+    for (let k = 0; k < DEMO_AFTER; k++) addLoss(drift.id, p);
+    const carsBefore = carsEarned(p);
+    expect(passEvent(drift.id, p)).toBe(true);
+    expect(passedEvent(drift.id, p)).toBe(true);
+    expect(wonEvent(drift.id, p)).toBe(false);
+    expect(careerOpen(next.id, p)).toBe(true);
+    expect(careerNext(drift.id, p)).toBe(next.id);
+    expect(careerDrive(p)).toBe(next.id);
+    expect(carsEarned(p)).toEqual(carsBefore);
+    expect(skipOffered(drift.id, p)).toBe(false);
+    // once everything after it is won, Drive comes back for the Gold
+    for (const e of evs.slice(i + 1)) p.events[e.id] = isRace(e.type) ? rec({ position: 1, medal: 3 }) : rec({ medal: 3 });
+    expect(careerDrive(p)).toBe(drift.id);
+    // winning it later counts as a win
+    p.events[drift.id] = { ...p.events[drift.id], medal: 3 };
+    expect(wonEvent(drift.id, p)).toBe(true);
+    expect(passedEvent(drift.id, p)).toBe(false);
+  });
+
+  it('never offers the next event anyway once it is open (Open all events, or already reached)', () => {
+    const evs = careerEvents();
+    const i = evs.findIndex((e, k) => e.type === 'drift' && k + 1 < evs.length);
+    if (i < 0) return;
+    const p = winFirst(i);
+    for (let k = 0; k < DEMO_AFTER; k++) addLoss(evs[i].id, p);
+    expect(skipOffered(evs[i].id, p, true)).toBe(false);
+    expect(passEvent(evs[i].id, p, true)).toBe(false);
+  });
+
+  it('merges a passed event', () => {
+    const a = defaultSave(), b = defaultSave();
+    const id = careerEvents()[0].id;
+    a.progress.events[id] = rec({ losses: 3, passed: true });
+    b.progress.events[id] = rec({ losses: 4 });
+    expect(mergeSaves(a, b).progress.events[id].passed).toBe(true);
+    expect('passed' in mergeSaves(b, b).progress.events[id]).toBe(false);
   });
 });

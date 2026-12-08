@@ -9,7 +9,7 @@ import { RIVAL_BY_ID, rivalsFor } from '../game/roster';
 import {
   clockLabel, medalCount, raceEvents, standings, weatherLabel, championshipDecided, showsChampion,
 } from '../game/career';
-import { careerEvents, careerLockNote, careerOpen, careerWins, wonEvent } from '../game/careerRules';
+import { careerEvents, careerLockNote, careerOpen, careerWins, passedEvent, wonEvent } from '../game/careerRules';
 import type { EventDef } from '../game/race';
 import { drawPostcard } from './postcard';
 import type { Progress } from '../core/save';
@@ -174,7 +174,7 @@ export class CareerPage {
       const meta = el('span', 'event-meta');
       const route = this.ctx.route(def.route).name;
       meta.textContent = here
-        ? `${wonEvent(id, p) ? 'Won · ' : ''}${TYPE_LABEL[def.type]} · ${route}${def.laps > 1 ? ` · ${def.laps} laps` : ''} · ${clockLabel(def.sweep.from)}–${clockLabel(def.sweep.to)}`
+        ? `${wonEvent(id, p) ? 'Won · ' : passedEvent(id, p) ? 'Passed, Gold still to win · ' : ''}${TYPE_LABEL[def.type]} · ${route}${def.laps > 1 ? ` · ${def.laps} laps` : ''} · ${clockLabel(def.sweep.from)}–${clockLabel(def.sweep.to)}`
         : careerLockNote(id, p);
       text.append(name, meta);
       row.append(sky, text, pips(rec?.medal ?? 0));

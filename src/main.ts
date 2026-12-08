@@ -39,6 +39,7 @@ import { CreditsPage } from './ui/credits';
 import { playerAssists } from './core/input';
 import {
   addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
+  finishRadio, passEvent, skipOffered, verdict, type Outcome,
 } from './game/careerRules';
 import { rivalsFor } from './game/roster';
 import { addGrid, demoRunner, demoSeed, DEMO_LINGER, type DemoRunner } from './game/demo';
@@ -202,7 +203,7 @@ class Game {
   private fpsBox!: HTMLElement;
   frames = 0;
   /** what the finish earned beyond the record (career and time trial), for the results */
-  private careerResult: { opened: boolean; cars: string[]; demo: boolean; radio: string } | null = null;
+  private careerResult: { opened: boolean; cars: string[]; demo: boolean; skip: boolean; radio: string; fresh: boolean } | null = null;
   readonly timeTrialPage: TimeTrialPage;
   /** a time trial's start lights, watched for the crew chief's line at the green */
   private greenRaf = 0;
@@ -302,6 +303,7 @@ class Game {
       photo: () => this.enterPhoto(),
       replay: () => this.enterReplay(),
       demo: () => this.watchDemo(),
+      skip: () => this.skipEvent(),
     });
     this.pauseMenu = new PauseMenu(this.ui, {
       resume: () => this.resume(),
@@ -597,6 +599,14 @@ class Game {
     this.beginRace(false);
   }
 
+  /** Results → open the next career event without winning this one (offered on a drift after three
+   *  losses, since there is no perfect run of a drift to watch), and start it. */
+  private skipEvent() {
+    if (!passEvent(this.eventId, this.save.data.progress, this.save.data.settings.unlockAll)) return;
+    this.save.save();
+    this.nextEvent();
+  }
+
   /** Career or time trial: start the chosen event straight from the menu. */
   private startEvent(id: string) {
     if (this.mode !== 'title' || !EVENT_BY_ID[id]) return;
@@ -793,6 +803,8 @@ class Game {
     const factor = [0.25, 0.5, 0.7, 1, 1.3][medal];
     const credits = Math.round(race.def.reward * factor + race.score * 0.05);
     const nextBefore = careerNext(this.eventId, prog, all);
+    // a career event not won before this run: only a win moves on
+    const fresh = isCareerEvent(this.eventId) && !wonEvent(this.eventId, prog);
     prog.events[this.eventId] = {
       ...prev,
       medal: Math.max(prev.medal, medal),
@@ -821,6 +833,7 @@ class Game {
     const cars = grantEarnedCars(prog);
     const opened = !nextBefore && !!careerNext(this.eventId, prog, all);
     const demo = demoOffered(this.eventId, prog);
+    const skip = skipOffered(this.eventId, prog, all);
     // ghosts race only in time trials
     if (race.timeTrial && newRecord && race.ghost.length > 10) {
       const carId = p.car.def.id;
@@ -829,18 +842,25 @@ class Game {
     this.save.save();
     this.lastResult = { medal, newRecord, bestMs: Math.min(prev.bestMs, valid ? p.finishMs : Infinity), credits, title, bonus };
     // the radio's follow-up once the results are up: a new car, else the perfect run's offer
-    this.careerResult = { opened, cars, demo, radio: cars.length ? 'unlockCar' : demo ? 'demoOffer' : '' };
+    this.careerResult = { opened, cars, demo, skip, radio: cars.length ? 'unlockCar' : demo ? 'demoOffer' : '', fresh };
   }
 
-  /** The crew chief's line at the finish: the career's own when it means something. */
+  /** The player's run, for the results' verdict and the finish line. */
+  private outcome(): Outcome {
+    const race = this.race, p = race.player;
+    return {
+      type: race.def.type, targets: race.def.targets, position: p.position, medal: race.medal(), finishMs: p.finishMs,
+      score: race.score, sunsetHit: race.sunsetHit, toGo: Math.max(0, Math.round(race.totalLength - p.progress)),
+      career: !!this.careerResult?.fresh,
+    };
+  }
+
+  /** The crew chief's line at the finish: the career's own when it means something (a solo event
+   *  is a win only with Gold, or the sun beaten). */
   private finishLine(position: number): string {
-    const race = this.race, r = this.careerResult, rec = this.lastResult;
+    const race = this.race, rec = this.lastResult;
     if (race.timeTrial) return rec?.newRecord ? 'ttBest' : 'finish';
-    if (race.careerIndex >= 0 && r) {
-      if (position === 1) return r.opened ? 'careerWin' : 'win';
-      return position <= 3 ? 'podium' : 'careerRetry';
-    }
-    return position === 1 ? 'win' : position <= 3 ? 'podium' : 'finish';
+    return finishRadio({ ...this.outcome(), position }, !!this.careerResult?.opened);
   }
 
   private resultData(): ResultData {
@@ -864,10 +884,12 @@ class Game {
       this.radio.say(c.radio, this.clock, { force: true });
       c.radio = '';
     }
+    const v = verdict(this.outcome());
     return {
-      title: race.sunsetHit ? 'The sun has set' : race.timeTrial ? (r.newRecord ? 'New best' : 'Time trial') : p.position === 1 ? 'Victory' : `P${p.position}`,
+      title: race.timeTrial ? (r.newRecord ? 'New best' : 'Time trial') : v.title,
       event: `${race.def.name} · ${this.track.def.name}`,
       note: notes.join(' · ') || undefined,
+      need: race.timeTrial ? undefined : v.need || undefined,
       medal: r.medal,
       newRecord: r.newRecord,
       timeMs: p.finishMs,
@@ -875,8 +897,12 @@ class Game {
       score: race.score,
       credits: 0,
       rows,
-      nextLabel: next ? 'Next event' : 'Race again',
+      // without a next event the main button runs this one again, so it is the only retry button
+      nextLabel: next ? 'Next event' : v.won || race.timeTrial ? 'Race again' : 'Try again',
+      again: !next,
       demo: !!c?.demo,
+      skip: !!c?.skip,
+      race: isRace(race.def.type),
     };
   }
 

@@ -22,6 +22,8 @@ export interface ResultData {
   event: string;
   /** a line under the event, e.g. a championship won */
   note?: string;
+  /** after a loss: what a win needs and how far off it was ("Gold 1:44.00 · you +10.45 s") */
+  need?: string;
   medal: number;
   newRecord: boolean;
   timeMs: number;
@@ -30,8 +32,14 @@ export interface ResultData {
   credits: number;
   rows: ResultRow[];
   nextLabel: string;
+  /** the main button runs this event again, so there is no separate Restart */
+  again?: boolean;
   /** three losses on this event: offer to show a perfect run of it */
   demo?: boolean;
+  /** three losses on a drift (no perfect run to show): offer to open the next event anyway */
+  skip?: boolean;
+  /** a race (the offers say "race", else "event") */
+  race?: boolean;
 }
 
 export interface ResultActions {
@@ -42,6 +50,8 @@ export interface ResultActions {
   replay: () => void;
   /** watch a perfect run of this event */
   demo?: () => void;
+  /** open the next event without winning this one, and start it */
+  skip?: () => void;
 }
 
 export class ResultsScreen {
@@ -71,6 +81,9 @@ export class ResultsScreen {
     const note = el('div', 'champion');
     note.textContent = d.note ?? '';
     note.classList.toggle('hidden', !d.note);
+    const need = el('div', 'need');
+    need.textContent = d.need ?? '';
+    need.classList.toggle('hidden', !d.need);
     const medals = el('div', 'medals');
     for (let m = 1; m <= 4; m++) {
       const md = el('div', `medal ${MEDAL_CLASS[m]}${d.medal >= m ? ' on' : ''}`);
@@ -100,22 +113,29 @@ export class ResultsScreen {
     const acts = el('div', 'actions');
     const next = button(d.nextLabel, 'btn primary', this.actions.next);
     this.primary = next;
+    acts.append(next);
+    if (!d.again) acts.append(button('Restart', 'btn', this.actions.restart));
     acts.append(
-      next,
-      button('Restart', 'btn', this.actions.restart),
       button('Replay', 'btn', this.actions.replay),
       button('Photo', 'btn', this.actions.photo),
       button('Title', 'btn', this.actions.menu),
     );
-    // stuck: a perfect run of this event to watch (skippable, and nothing is scored)
+    // stuck: a perfect run of this event to watch (skippable, and nothing is scored), or for a
+    // drift, which has no perfect run, the next event anyway
     const offer = el('div', 'demo-offer hidden');
+    const kind = d.race ? 'race' : 'event';
     if (d.demo && this.actions.demo) {
       const line = el('span');
-      line.textContent = 'Stuck? Watch a perfect run of this race.';
+      line.textContent = `Stuck? Watch a perfect run of this ${kind}.`;
       offer.append(line, button('Watch a perfect run', 'btn btn-small btn-demo', this.actions.demo));
       offer.classList.remove('hidden');
+    } else if (d.skip && this.actions.skip) {
+      const line = el('span');
+      line.textContent = 'Stuck? Open the next event now and come back for Gold later.';
+      offer.append(line, button('Open the next event', 'btn btn-small btn-demo', this.actions.skip));
+      offer.classList.remove('hidden');
     }
-    s.append(h1, h2, note, medals, stats, table, offer, acts);
+    s.append(h1, h2, note, need, medals, stats, table, offer, acts);
     this.root.classList.remove('hidden');
     next.focus({ preventScroll: true });
     // gold or better: the winner's trophy stands in the top corner of the sheet
