@@ -207,6 +207,27 @@ describe('ramp flights', () => {
     expect(tr.car.wingDeploy).toBe(0);
   });
 
+  it('driving the wrong way over a kicker throws nothing: no flight, no rescue', () => {
+    for (const v of [25, 35]) {
+      const { race, player, car } = soloRace(kickerRoad, STARTER_CAR);
+      placeAt(race, player, LIP + 60, 0);
+      car.heading += Math.PI;
+      car.vx = Math.sin(car.heading) * v;
+      car.vz = Math.cos(car.heading) * v;
+      const seen: string[] = [];
+      let passed = false;
+      for (let n = 0; n < 5 / DT; n++) {
+        race.step(FLAT_OUT);
+        for (const e of race.events) if (e.type === 'launch' || e.type === 'land' || e.type === 'respawn') seen.push(e.type);
+        if (roadS(kickerRoad, car.x, car.z, car.index) < LIP - 30) passed = true;
+        expect(car.glideGate, `${v} m/s`).toBe(null);
+      }
+      expect(seen, `${v} m/s`).toEqual([]);
+      expect(passed, `${v} m/s: back past the kicker`).toBe(true);
+      expect(race.flights.length).toBe(0);
+    }
+  });
+
   it('full steer lands 3 m or more to that side, with the wing over the asphalt all the way', () => {
     for (const [v, boost] of [[45, false], [90, true]] as const) for (const steer of [-1, 1]) {
       const what = `${v} m/s, steer ${steer}`;

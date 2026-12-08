@@ -869,9 +869,10 @@ export class Race {
     }
   }
 
-  /** A car leaving a ramp's launch window airborne at RAMP.wingSpeed or more flies: the race
-   *  builds its flight line (every car, rivals too, and after the player's finish: ramps throw
-   *  everyone). */
+  /** A car leaving a ramp's launch window airborne at RAMP.wingSpeed or more, travelling down
+   *  the road (within about 45 degrees of it: a drift onto the ramp is fine, the wrong way isn't),
+   *  flies: the race builds its flight line (every car, rivals too, and after the player's
+   *  finish: ramps throw everyone). */
   private updateRamps() {
     if (this.state === 'countdown') return;
     const t = this.track, w = rampWindows(t);
@@ -879,6 +880,8 @@ export class Race {
     for (const r of this.racers) {
       const c = r.car;
       if (r.stop || c.glideGate || !c.airborne || c.airTime >= 0.2 || c.speed < RAMP.wingSpeed) continue;
+      const along = c.vx * t.tx[c.index] + c.vz * t.tz[c.index];
+      if (along < RAMP.wingSpeed || along < 0.7 * Math.hypot(c.vx, c.vz)) continue;
       const k = w.at[c.index];
       if (k < 0 || (k === r.rampSite && Math.abs(r.progress - r.rampAt) < 200) || !onRamp(t, w, k, c.lat)) continue;
       const s = t.sAt(c.index) + t.project(c.x, c.z, c.index).f * t.ds;
