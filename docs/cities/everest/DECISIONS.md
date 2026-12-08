@@ -536,3 +536,39 @@ P5a (camp: `kits/camp.ts`, `art/camp.ts`).
   jokes about any place; the drift line names no site ("Drift zone. The snow forgives a wide line..."). Every
   group ends in an Everest scope (an event, a route, or `_everest`), every id starts `tess_ev_` or `nyx_ev_`, and
   the speakers are voiced (P1's test pins this).
+
+### M3 final (claude/city-everest a70d8c8, then bd7cf45)
+
+- **The whole of `plans/m3.json`** again, on `dist` and `dist-bare`, Japan's views in the same `dist` run
+  (`shots/m3-measure.json`):
+
+  | View (Medium unless named) | Whole frame | Everest's share | Cap | Japan's matching frame |
+  |---|---|---|---|---|
+  | Windhorse grid | 352 / 0.81 M | 74 / 133 k | 90 / 250 k | grid 363 / 1.00 M |
+  | Base Camp grid | 280 / 0.44 M | 45 / 79 k | 90 / 250 k | grid 363 / 1.00 M |
+  | Double Kicker | 163 / 0.52 M | 54 / 75 k | 90 / 250 k | garden 319 / 0.91 M |
+  | Sky Gate (fixed camera) | 130 / 0.37 M | 44 / 100 k | 90 / 250 k | glide 132 / 0.51 M |
+  | Cathedral S | 131 / 0.37 M | 45 / 93 k | 60 / 150 k | tunnel 151 / 0.67 M |
+  | Roof Col finish | 104 / 0.33 M | 28 / 77 k | 90 / 250 k | finish 167 / 0.66 M |
+  | Yak Bends Drift | 148 / 0.37 M | 54 / 96 k | 90 / 250 k | dusk 140 / 0.63 M (+6 % draws) |
+  | Starlight on the Stairs | 149 / 0.47 M | 57 / 88 k | 90 / 250 k | night 142 / 0.41 M (+5 % draws, +15 % triangles) |
+  | Base Camp grid, Low | 263 / 0.35 M | 37 / 44 k | 60 / 150 k | |
+  | Base Camp grid, High | 481 / 0.96 M | 95 / 192 k | 120 / 400 k | |
+  | Base Camp grid, Ultra | 491 / 1.13 M | 105 / 199 k | 150 / 550 k | |
+
+  Every share is within its cap. The cave's own pieces are about 24.9 k triangles on Medium by P2's count (cap
+  25 k), and the Cathedral's whole share is 93 k of its 150 k. Yak and Starlight are at +6 % and +5 % draws over
+  Japan's dusk and night; Starlight's triangles stay +15 %, mostly terrain (its bare frame is 384 k).
+- **Drive to racing** again, the same way (playtest's check, both slots, alternating, best of 3): Japan 12.7 s, Base
+  Camp Dawn 13.7 s (1.08x), Windhorse Ascent 14.4 s (1.14x); all under 15 s. The load part alone (click to race
+  mode): 11.1 / 11.3 / 11.7 s (1.02x, 1.05x); the rest is the countdown at the heavier frame's rate and the shaders
+  compiled on its first frames. Shader programs once racing: Japan 39, Base Camp 47-50, Windhorse 46. Everest's own
+  are seven: `everest-himal` three times (plain, instanced and its third variant), `everest-ice`, `everest-cloth`,
+  and P2's `everest-cave-ice` and `everest-cave-rock`. Folding the cave's two into `M_ICE` and `M_HIMAL` (P2's
+  `art/cave.ts`) would save two programs (about 0.1 s here); left to P2 and the lead, as the ascent is under 15 s and
+  this machine's Japan time moved by 0.8 s between runs.
+- **The 8 shots**, re-taken after the merges: `basecamp-dawn-grid` and `starlight-stairs` after bd7cf45 (the cars
+  read at night now), the others after a70d8c8 (Last Light without the moon, Yak with its snow, the Roof Col, the
+  granite skin under the Sky Gate chase shot). The fixed-camera `sky-gate-glide.jpg` and its `p7.json` row are gone;
+  `sky-gate-glide-chase.jpg` is the Sky Gate shot. All eight JPEG q80, 59-98 kB.
+- **BUILD-BRIEF 6's checks:** typecheck, vitest, check:world, build (size checks) and `playtest.mjs --quick` pass.
