@@ -84,3 +84,15 @@ shadow pass itself) are untouched.
   266 calls / 1.09 M triangles before, 267 / 0.98 M after, with Japan's grid at 265 / 1.04 M on the same build
   (base build: 269 / 1.03 M). Madrid's share at the grid 51 calls / 264 k -> 40 / 154 k; mid-race (s 2000)
   147 / 0.77 M -> 141 / 0.70 M; the stadium crane 209 / 1.03 M -> 198 / 0.92 M. The rest of the swing is the cars.
+
+## M3b polish (8 December 2026)
+
+- **Paved city:** asphalt streets, granite pavements and squares, and kerbs are painted into the ground (no draw calls),
+  from a 2 m grid built once from the building layout (`paving.ts`).
+- **The boulevard** from the grid to La Caldera has 52 plane trees in rows, benches, kiosks and two fountains.
+- **No plain colour boards:** pennant flags carry chevrons, chequer or stripes, never the amber wing that read as a
+  plain yellow board; the tower plaza's three-band pennants lost their plain amber band too.
+- **Softer night towers:** office glass lights about a third of its windows at a dimmer cool white.
+- **Shot 8** is now the player's view of the finish (the road by the canal, the bridge's land arch ahead); the old one
+  was a free camera in the canal, which no player sees.
+- **Rail cutting:** its fine terrain only where the routes cross it.

@@ -321,9 +321,9 @@ function plazas(k: Kit) {
     k.cylinder(0.3, 3.4, 1.6, 8, COPPER, [kx, ky + 3.2, kz]);
     k.cylinder(0.08, 0.3, 0.8, 6, COPPER, [kx, ky + 4.8, kz]);
   }
-  // 16 pennant poles along the start's avenue, each with a plain GP pennant (ink, amber, cream, chevrons)
+  // 16 pennant poles along the start's avenue, each with a plain GP pennant (ink, chequer, cream and chevron bands: no plain amber board)
   const pennants: Paint[] = [
-    city(MAT.STUCCO, CELL_A.FLAT, { tint: '#0e1116', ao: 0 }), city(MAT.STUCCO, CELL_A.FLAT, { tint: '#ffb020', ao: 0 }),
+    city(MAT.STUCCO, CELL_A.FLAT, { tint: '#0e1116', ao: 0 }), city(MAT.STUCCO, CELL_A.GP_CHEQUER, { tile: [1.2, 1.04], ao: 0 }),
     city(MAT.STUCCO, CELL_A.FLAT, { tint: '#f4f1ea', ao: 0 }), city(MAT.STUCCO, CELL_A.GP_CHEVRONS, { tile: [1.2, 3.2], ao: 0 }),
   ];
   for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) {
