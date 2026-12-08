@@ -2,7 +2,9 @@
 // and bus shelters, the GP pennants, the tribunas, the twelve crowd groups, and the boulevard's
 // plane trees and fountain basins. Everything is instanced: one InstancedMesh per shape family
 // (Madrid's instanced materials collapse the variants an instance doesn't use), so the whole
-// furniture is ten draws (and three shadow casters). The lanterns are one
+// furniture is ten draws (and up to three shadow casters: shadow-only copies holding just the
+// lamps, tribunas and trees in reach of the sun's shadow box, see shadowReach.ts). Each draw holds
+// only the instances within the scenery distance of the camera (view.ts). The lanterns are one
 // instanced glow mesh (one box per lantern, lit with the night); the crowd figures are cards in one
 // M_CROWD draw with the material's cheering bounce. No lettering anywhere: the metro disc carries
 // a plain train-front shape, the posters and pennants colour blocks and the game's wing.
@@ -18,7 +20,9 @@ import { createKit, type MadridKit, type MatId, type Paint } from './core';
 import { CELL_A, CELL_C, CELL_D } from './atlas';
 import { CROWD, GLOW, MAT, M_CITY_I, M_CROWD_I, M_GLOW_I } from './materials';
 import { madridColour, madridTree } from './trees';
-import { createSceneryMaterial } from '../../../world/scenery';
+import { createSceneryMaterial, SCENERY_SHADOW_LAYER } from '../../../world/scenery';
+import { ShadowReach, findSun } from './shadowReach';
+import { madridView } from './view';
 
 const FLAT = CELL_A.FLAT;
 const iron = (tint: string): Paint => ({ cls: MAT.IRON, cell: FLAT, tint });
@@ -280,13 +284,31 @@ export function propInstances(items: PropItem[]) {
   return out;
 }
 
+/** The furniture draws within this share of the scenery distance (650 m on Medium, as the scenery's
+ *  trees): beyond it a lamp is a pixel or two in the haze. */
+export const PROPS_SHOW = 1;
+/** Metres the gathered sets reach past that, so they are gathered again only every few seconds. */
+const GATHER_REACH = 60;
+
+/** One family's mesh, every instance's matrix, colour, kind and bounding sphere, and its shadow copy. */
+interface Drawn {
+  mesh: THREE.InstancedMesh;
+  n: number;
+  matrices: Float32Array;
+  colours: Float32Array | null;
+  kinds: Float32Array | null;
+  spheres: Float32Array;
+  shadow: THREE.InstancedMesh | null;
+}
+
 export function buildProps(items: PropItem[], shadows: boolean): PropsBuild {
   const group = new THREE.Group();
   group.name = 'props';
   const all = propInstances(items);
   const geos: THREE.BufferGeometry[] = [];
-  const casters: THREE.InstancedMesh[] = [];
+  const drawn: Drawn[] = [];
   let treeMat: THREE.MeshStandardMaterial | null = null;
+  const sp = new THREE.Sphere();
   for (const fam of FAMILIES) {
     const list = all.filter((i) => i.fam === fam.name);
     if (!list.length) continue;
@@ -303,30 +325,129 @@ export function buildProps(items: PropItem[], shadows: boolean): PropsBuild {
     }
     if (!geo) continue;
     geos.push(geo);
-    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    if (!geo.boundingSphere) geo.computeBoundingSphere();
+    const n = list.length;
+    const mesh = new THREE.InstancedMesh(geo, mat, n);
     mesh.name = `madrid-props-${fam.name}`;
-    const kinds = new Float32Array(list.length);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const kinds = new Float32Array(n);
     const coloured = list.some((i) => i.colour);
     const white = new THREE.Color(1, 1, 1);
-    list.forEach((i, n) => {
-      mesh.setMatrixAt(n, i.m);
-      kinds[n] = i.kind;
-      if (coloured) mesh.setColorAt(n, i.colour ?? white);
+    const spheres = new Float32Array(n * 4);
+    list.forEach((i, k) => {
+      mesh.setMatrixAt(k, i.m);
+      kinds[k] = i.kind;
+      if (coloured) mesh.setColorAt(k, i.colour ?? white);
+      sp.copy(geo!.boundingSphere!).applyMatrix4(i.m);
+      spheres.set([sp.center.x, sp.center.y, sp.center.z, sp.radius], k * 4);
     });
-    if (fam.mat !== 'tree') geo.setAttribute('iKind', new THREE.InstancedBufferAttribute(kinds, 1));
+    let iKind: THREE.InstancedBufferAttribute | null = null;
+    if (fam.mat !== 'tree') {
+      iKind = new THREE.InstancedBufferAttribute(kinds.slice(), 1).setUsage(THREE.DynamicDrawUsage);
+      geo.setAttribute('iKind', iKind);
+    }
     mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (mesh.instanceColor) { mesh.instanceColor.setUsage(THREE.DynamicDrawUsage); mesh.instanceColor.needsUpdate = true; }
     mesh.computeBoundingSphere();
     mesh.receiveShadow = fam.mat === 'city' || fam.mat === 'tree';
-    mesh.castShadow = !!fam.shadow && shadows;
-    if (fam.shadow) casters.push(mesh);
+    mesh.castShadow = false;
     group.add(mesh);
+    let shadow: THREE.InstancedMesh | null = null;
+    if (fam.shadow) {
+      shadow = new THREE.InstancedMesh(geo, mat, n);
+      shadow.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      shadow.name = `${mesh.name}-shadow`;
+      shadow.count = 0;
+      shadow.visible = false;
+      shadow.frustumCulled = false; // it only ever holds instances in reach of the box
+      shadow.castShadow = true;
+      shadow.receiveShadow = false;
+      shadow.layers.set(SCENERY_SHADOW_LAYER);
+      group.add(shadow);
+    }
+    drawn.push({
+      mesh, n, spheres, shadow,
+      matrices: (mesh.instanceMatrix.array as Float32Array).slice(),
+      colours: mesh.instanceColor ? (mesh.instanceColor.array as Float32Array).slice() : null,
+      kinds: iKind ? kinds : null,
+    });
   }
+
+  // the main pass: just the instances within the scenery distance of the camera (madridView),
+  // gathered again once the camera nears the edge of the last gathering's reach
+  const gathered = new THREE.Vector3();
+  let gatheredOnce = false;
+  const gatherView = () => {
+    const v = madridView;
+    if (!v.seen) return;
+    const show = PROPS_SHOW * v.sceneryDistance;
+    if (gatheredOnce && v.pos.distanceTo(gathered) < GATHER_REACH) return;
+    gatheredOnce = true;
+    gathered.copy(v.pos);
+    const reach = show + GATHER_REACH;
+    const cx = v.pos.x, cy = v.pos.y, cz = v.pos.z;
+    for (const d of drawn) {
+      const m = d.mesh, dstM = m.instanceMatrix.array as Float32Array;
+      const dstC = m.instanceColor ? (m.instanceColor.array as Float32Array) : null;
+      const kindAttr = d.kinds ? (m.geometry.getAttribute('iKind') as THREE.InstancedBufferAttribute) : null;
+      const dstK = kindAttr ? (kindAttr.array as Float32Array) : null;
+      const s = d.spheres;
+      let k = 0;
+      for (let i = 0; i < d.n; i++) {
+        const dx = s[i * 4] - cx, dy = s[i * 4 + 1] - cy, dz = s[i * 4 + 2] - cz, r = reach + s[i * 4 + 3];
+        if (dx * dx + dy * dy + dz * dz > r * r) continue;
+        dstM.set(d.matrices.subarray(i * 16, i * 16 + 16), k * 16);
+        if (dstC && d.colours) dstC.set(d.colours.subarray(i * 3, i * 3 + 3), k * 3);
+        if (dstK && d.kinds) dstK[k] = d.kinds[i];
+        k++;
+      }
+      m.count = k;
+      m.visible = k > 0;
+      if (!k) continue;
+      for (const [a, w] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [kindAttr, 1]] as const) {
+        if (!a) continue;
+        a.clearUpdateRanges();
+        a.addUpdateRange(0, k * w);
+        a.needsUpdate = true;
+      }
+    }
+  };
+
+  // the shadow map: just the casters in reach of the sun's shadow box (shadowReach.ts)
+  let shadowsOn = shadows;
+  let sun: THREE.DirectionalLight | null = null;
+  const reach = new ShadowReach();
+  const gatherShadows = () => {
+    sun ??= findSun(group);
+    const state = shadowsOn ? reach.check(sun) : 'off';
+    if (state === 'keep') return;
+    if (state === 'off') reach.reset();
+    for (const d of drawn) {
+      const c = d.shadow;
+      if (!c) continue;
+      let k = 0;
+      if (state === 'rebuild') {
+        const dst = c.instanceMatrix.array as Float32Array, s = d.spheres;
+        for (let i = 0; i < d.n; i++) {
+          if (!reach.inReach(s[i * 4], s[i * 4 + 1], s[i * 4 + 2], s[i * 4 + 3])) continue;
+          dst.set(d.matrices.subarray(i * 16, i * 16 + 16), k * 16);
+          k++;
+        }
+      }
+      c.count = k;
+      c.visible = k > 0;
+      if (!k) continue;
+      c.instanceMatrix.clearUpdateRanges();
+      c.instanceMatrix.addUpdateRange(0, k * 16);
+      c.instanceMatrix.needsUpdate = true;
+    }
+  };
   return {
     group,
-    // the lanterns light with the night and the crowd bounces in the materials' own shaders
-    update() {},
-    setShadows(on: boolean) { for (const m of casters) m.castShadow = on; },
+    // the lanterns light with the night and the crowd bounces in the materials' own shaders; the
+    // sets follow the camera and the shadow box
+    update() { gatherView(); gatherShadows(); },
+    setShadows(on: boolean) { shadowsOn = on; if (!on) gatherShadows(); },
     loadBaked: () => Promise.resolve(),
     dispose() {
       for (const g of geos) g.dispose();

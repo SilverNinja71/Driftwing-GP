@@ -1,5 +1,6 @@
 // Madrid's effects (CITY.md 10.6), one draw each: every fountain's jets merged into one mesh whose
-// vertex shader sets each jet's height (frozen on Low), and the night billboards: one instanced
+// vertex shader sets each jet's height (frozen on Low), drawn over just the fountains within the
+// scenery distance, and the night billboards: one instanced
 // quad per lamp head, bollard cap, aviation beacon and the Puente's globes, hidden by day. Both
 // are visual only: they are in no prop or check list, so nothing can hit them. Spray, flares,
 // confetti and the light dome are Tier 2.
@@ -207,10 +208,31 @@ void main() {
   gl_FragColor = vec4(col * a, a * 0.7);
 }`;
 
-function jetsExtra(track: Track, low: boolean): CityExtra {
+/** The jets' sites in the order jetList gives them (consecutive runs), each with its bounds and its
+ *  range of indices in the merged geometry. */
+export function jetRuns(jets: Jet[]) {
+  const runs: { site: Jet['site']; box: THREE.Box3; start: number; count: number }[] = [];
+  const p = new THREE.Vector3();
+  jets.forEach((j, i) => {
+    let r = runs[runs.length - 1];
+    if (!r || r.site !== j.site) runs.push((r = { site: j.site, box: new THREE.Box3(), start: i * JET_TRIS * 3, count: 0 }));
+    r.count += JET_TRIS * 3;
+    r.box.expandByPoint(p.set(j.x - j.reach, j.y, j.z - j.reach)).expandByPoint(p.set(j.x + j.reach, j.y + j.h0 + j.amp, j.z + j.reach));
+  });
+  return runs;
+}
+
+/** A fountain's jets draw within this share of the scenery distance (650 m on Medium): beyond it
+ *  the 0.1-0.2 m tubes are under a pixel wide. */
+export const JET_SHOW = 1;
+
+function jetsExtra(track: Track, low: boolean, sceneryDistance: number): CityExtra {
   const land = track.def.land;
   const jets = jetList((x, z) => land.height(x, z), low);
   const geo = jetGeometry(jets);
+  const runs = jetRuns(jets);
+  const show = JET_SHOW * sceneryDistance;
+  const cam = new THREE.Vector3();
   const mat = new THREE.ShaderMaterial({
     vertexShader: jetVert, fragmentShader: jetFrag,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
@@ -227,7 +249,17 @@ function jetsExtra(track: Track, low: boolean): CityExtra {
   const u = mat.uniforms;
   return {
     object: mesh,
-    update(time: number, atm: Atmosphere) {
+    update(time: number, atm: Atmosphere, camera: THREE.Camera) {
+      // one draw over the runs from the first to the last fountain in sight distance
+      cam.setFromMatrixPosition(camera.matrixWorld);
+      let a = Infinity, b = -Infinity;
+      for (const r of runs) {
+        if (r.box.distanceToPoint(cam) > show) continue;
+        a = Math.min(a, r.start);
+        b = Math.max(b, r.start + r.count);
+      }
+      mesh.visible = b > a;
+      if (b > a) geo.setDrawRange(a, b - a);
       // Low freezes the jets: static heights, no scroll
       if (!low) u.uTime.value = time;
       // unlit water follows the daylight; the nozzles light it at night
@@ -357,5 +389,5 @@ function glowsExtra(track: Track): CityExtra {
 /** The effects for a route: the jets and the night billboards (one draw each). */
 export function fx(track: Track, ctx: ExtrasContext): CityExtra[] {
   const low = ctx.preset.name === 'low';
-  return [jetsExtra(track, low), glowsExtra(track)];
+  return [jetsExtra(track, low, ctx.preset.sceneryDistance), glowsExtra(track)];
 }

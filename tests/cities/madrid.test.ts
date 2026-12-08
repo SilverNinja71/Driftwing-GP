@@ -43,8 +43,9 @@ import type { ExtrasContext, CityExtra } from '../../src/cities/artTypes';
 import { placeProps } from '../../src/world/propsLayout';
 import { furnitureFixed, crowdGroups, figuresOf, POST_KINDS, CROWD_KINDS, FURNITURE_SIZES, furnitureWants } from '../../src/cities/madrid/furniture';
 import { buildProps, propInstances } from '../../src/cities/madrid/art/props';
+import { madridView } from '../../src/cities/madrid/art/view';
 import { horizon, ringGeometry, ringCrest, ringTone, paintStrip, sierraMask, RING_QUADS, RING_FAR } from '../../src/cities/madrid/art/horizon';
-import { fx, jetList, jetGeometry, glowList, JET_TRIS, LAMP_HEADS } from '../../src/cities/madrid/art/fx';
+import { fx, jetList, jetGeometry, jetRuns, glowList, JET_TRIS, LAMP_HEADS } from '../../src/cities/madrid/art/fx';
 
 /** A plain atmosphere for the look-core tests (the districts' update only passes it through). */
 const atmosphereFor = () => ({ lights: 0 } as unknown as Atmosphere);
@@ -487,12 +488,12 @@ describe('P2 look core and La Caldera', () => {
 
     it('picks LODs by distance with 10 % hysteresis', () => {
       expect(lodEdges(650)).toEqual([390, 1300]);
-      // Medium, Tier 1 (LOD0 and LOD2 built): LOD0 out to the LOD1 edge
-      expect(pickLod(1000, 0, 650, false)).toBe(0);
-      expect(pickLod(1350, 0, 650, false)).toBe(0); // inside 1300 x 1.1
-      expect(pickLod(1440, 0, 650, false)).toBe(2);
-      expect(pickLod(1350, 2, 650, false)).toBe(2);
-      expect(pickLod(1290, 2, 650, false)).toBe(0);
+      // Medium, Tier 1 (LOD0 and LOD2 built): LOD0 out to half way to the LOD1 edge (845 m)
+      expect(pickLod(800, 0, 650, false)).toBe(0);
+      expect(pickLod(900, 0, 650, false)).toBe(0); // inside 845 x 1.1
+      expect(pickLod(940, 0, 650, false)).toBe(2);
+      expect(pickLod(900, 2, 650, false)).toBe(2);
+      expect(pickLod(840, 2, 650, false)).toBe(0);
       // Low: LOD2 beyond the LOD0 edge (228 m)
       expect(pickLod(240, 0, 380, true)).toBe(0);
       expect(pickLod(260, 0, 380, true)).toBe(2);
@@ -530,16 +531,16 @@ describe('P2 look core and La Caldera', () => {
       const cam = new THREE.PerspectiveCamera();
       const at = (px: number, pz: number) => { cam.position.set(px, 5, pz); cam.updateMatrixWorld(); x.update!(0, atmosphereFor(), cam); };
       const shown = () => groups.findIndex((g) => g.visible);
-      at(1200, 0); // 900 m from the box's end, though 1200 from its centre
+      at(1100, 0); // 800 m from the box's end, though 1100 from its centre
       expect(shown()).toBe(0);
       expect(groups[0].children.map((m) => (m as THREE.Mesh).receiveShadow)).toEqual([true, false]);
-      at(300 + 1400, 0);
-      expect(shown()).toBe(0); // hysteresis
-      at(300 + 1500, 0);
+      at(300 + 900, 0);
+      expect(shown()).toBe(0); // hysteresis (845 x 1.1)
+      at(300 + 940, 0);
       expect(shown()).toBe(1); // LOD2's group
-      at(300 + 1350, 0);
+      at(300 + 880, 0);
       expect(shown()).toBe(1);
-      at(300 + 1200, 0);
+      at(300 + 830, 0);
       expect(shown()).toBe(0);
       x.setShadows!(false);
       expect(shadow.visible).toBe(false);
@@ -1660,6 +1661,22 @@ describe('P4 fabric, nature and light', () => {
       // far away everything is a shell
       at(0, -6000);
       expect(near.some((m) => m.visible)).toBe(false);
+      // the shadow copy holds only the shells in reach of the sun's 120 m shadow box
+      expect(shadow).toHaveLength(1);
+      expect(shadow[0].visible).toBe(false);
+      const scene = new THREE.Scene();
+      const sun = new THREE.DirectionalLight();
+      sun.castShadow = true;
+      Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 600 });
+      sun.target.position.set(0, 50, -400);
+      sun.position.set(150, 250, -350);
+      scene.add(sun, sun.target, x[0].object);
+      at(0, -400);
+      const held = shadow[0].count;
+      expect(held).toBeGreaterThan(10);
+      expect(held).toBeLessThan(L.buildings.length / 5);
+      expect(shadow[0].visible).toBe(true);
+      scene.remove(x[0].object);
       x[0].setShadows!(false);
       expect(shadow.every((m) => !m.visible)).toBe(true);
       expect(churches.castShadow).toBe(false);
@@ -1879,6 +1896,14 @@ describe('P4 fabric, nature and light', () => {
         // the water covers the middle of every lobe
         for (const l of body.ellipses!) expect(madridHeight(l.x, l.z)).toBeLessThan(body.level);
         geo.dispose();
+        // hidden beyond twice the scenery distance (1,300 m on Medium)
+        const cam = new THREE.PerspectiveCamera();
+        cam.position.set(cx + 1200, 60, cz); cam.updateMatrixWorld();
+        extras[k].update!(0, atmosphereFor(), cam);
+        expect(mesh.visible).toBe(true);
+        cam.position.set(cx, 60, cz - 1500); cam.updateMatrixWorld();
+        extras[k].update!(0, atmosphereFor(), cam);
+        expect(mesh.visible).toBe(false);
       }
       for (const e of extras) e.dispose();
       vi.unstubAllGlobals();
@@ -1966,8 +1991,14 @@ describe('P4 fabric, nature and light', () => {
     it('draws everything instanced in ten draws, skipping the check-only kinds', () => {
       const items = placeProps(tracks[0]);
       const build = buildProps(items, true);
-      const meshes = build.group.children as THREE.InstancedMesh[];
+      const all = build.group.children as THREE.InstancedMesh[];
+      // the main pass's meshes, and the shadow-only copies (the lamps, tribunas and trees in reach of the shadow box)
+      const meshes = all.filter((m) => m.layers.mask === 1);
+      const copies = all.filter((m) => m.layers.mask === 1 << SCENERY_SHADOW_LAYER);
       expect(meshes.length).toBeLessThanOrEqual(10);
+      expect(copies.map((m) => m.name).sort()).toEqual(['madrid-props-baculo-shadow', 'madrid-props-trees-shadow', 'madrid-props-tribunas-shadow']);
+      for (const m of meshes) expect(m.castShadow).toBe(false);
+      for (const m of copies) expect([m.castShadow, m.count, m.visible]).toEqual([true, 0, false]);
       let tris = 0;
       for (const m of meshes) {
         expect(m).toBeInstanceOf(THREE.InstancedMesh);
@@ -1984,6 +2015,19 @@ describe('P4 fabric, nature and light', () => {
       expect(crowd.count).toBe(480 + pennants);
       // no check-only kind turns into instances
       expect(propInstances(items.filter((p) => CHECK_KINDS.has(p.kind) || p.kind === 'church')).length).toBe(0);
+      // once the camera is known, each draw holds just the instances within the scenery distance
+      const full = meshes.map((m) => m.count);
+      Object.assign(madridView, { seen: true, sceneryDistance: 650 });
+      madridView.pos.set(-2, 60, -1526);
+      build.update(0, 0);
+      const near = meshes.map((m) => m.count);
+      near.forEach((n, i) => expect(n).toBeLessThanOrEqual(full[i]));
+      expect(near.reduce((a, b) => a + b, 0)).toBeLessThan(full.reduce((a, b) => a + b, 0) * 0.7);
+      expect(meshes.filter((m) => m.visible).length).toBeGreaterThan(3);
+      madridView.pos.set(4000, 60, 4000);
+      build.update(0, 0);
+      expect(meshes.every((m) => !m.visible && m.count === 0)).toBe(true);
+      madridView.seen = false;
       build.dispose();
     });
 
@@ -2179,6 +2223,31 @@ describe('P4 fabric, nature and light', () => {
         expect(ex.every((x) => !x.bands || x.bands.length === 0)).toBe(true);
         ex.forEach((x) => x.dispose());
       }
+    });
+
+    it('draws just the fountains within the scenery distance', () => {
+      const all = jetList((x, z) => land.height(x, z), false);
+      const runs = jetRuns(all);
+      expect(runs.map((r) => r.site)).toEqual(['curtain', 'beach', 'diosa', 'jinetes', 'glorieta', 'columna', 'paseo']);
+      expect(runs.reduce((n, r) => n + r.count, 0)).toBe(all.length * JET_TRIS * 3);
+      const [jets] = fx(tracks[0], { shadows: false, preset: PRESETS.medium, renderer: null });
+      const mesh = jets.object as THREE.Mesh;
+      const cam = new THREE.PerspectiveCamera();
+      const at = (x: number, z: number) => { cam.position.set(x, 60, z); cam.updateMatrixWorld(); jets.update!(0, createAtmosphere(), cam); };
+      // at the grid: the Glorieta's and the boulevard's fountains, not the promenade's or the Diosa's
+      at(-2, -1526);
+      const paseo = runs[6];
+      expect(mesh.visible).toBe(true);
+      expect(mesh.geometry.drawRange.start).toBeGreaterThanOrEqual(runs[4].start);
+      expect(mesh.geometry.drawRange.start + mesh.geometry.drawRange.count).toBe(paseo.start + paseo.count);
+      // on the promenade: its curtain and beach
+      at(-1420, 300);
+      expect(mesh.geometry.drawRange.start).toBe(0);
+      expect(mesh.geometry.drawRange.count).toBeLessThan(runs[2].start + runs[2].count);
+      // out on the meseta: none
+      at(3000, 3000);
+      expect(mesh.visible).toBe(false);
+      jets.dispose();
     });
 
     it('keeps the jets out of every collision list and off both roads', () => {

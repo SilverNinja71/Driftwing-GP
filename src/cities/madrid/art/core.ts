@@ -10,6 +10,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { SCENERY_SHADOW_LAYER } from '../../../world/scenery';
 import { cellRect, tileA, type AtlasId } from './atlas';
 import { M_CITY, M_CROWD, M_GLOW, ensureAtlasA, ensureAtlasC, ensureAtlasD } from './materials';
+import { madridView } from './view';
 
 export type Lod = 0 | 1 | 2;
 export type MatId = 'city' | 'glow' | 'crowd';
@@ -292,17 +293,22 @@ export function lodEdges(sceneryDistance: number): [number, number] {
   return [0.6 * sceneryDistance, 2 * sceneryDistance];
 }
 
+/** With LOD1 not built (Medium and up), LOD0 shows out to this share of the way from the LOD0
+ *  edge to the LOD1 edge (845 m on Medium), LOD2 beyond: the far districts' detail is sub-pixel
+ *  there, and LOD0 all the way to the LOD1 edge kept every landmark in full in most views. */
+export const NO_LOD1_SPAN = 0.5;
+
 /**
  * The LOD to show at a distance, given the one showing now. A coarser LOD switches in once the
  * distance passes its edge x 1.1; a finer one switches back once it is inside the edge again.
- * With LOD1 not built, it shows LOD0 out to the LOD1 edge (Medium and up) or LOD2 from the LOD0
- * edge (Low).
+ * With LOD1 not built, it shows LOD0 out to NO_LOD1_SPAN of the way to the LOD1 edge (Medium and
+ * up) or LOD2 from the LOD0 edge (Low).
  */
 export function pickLod(dist: number, current: Lod, sceneryDistance: number, low: boolean, built: readonly Lod[] = BUILT_LODS): Lod {
   const has1 = built.includes(1);
   let [e0, e1] = lodEdges(sceneryDistance);
   if (!has1) {
-    if (low) e1 = e0; else e0 = e1;
+    if (low) e1 = e0; else e0 = e1 = e0 + (e1 - e0) * NO_LOD1_SPAN;
   }
   // the level wanted with hysteresis round the current one
   const want = (d: number): Lod => (d <= e0 ? 0 : d <= e1 ? 1 : 2);
@@ -397,6 +403,10 @@ export function districtsExtra(defs: DistrictDef[], ctx: ExtrasContext): CityExt
     else if (frames === 3) ensureAtlasD();
     camPos.setFromMatrixPosition(camera.matrixWorld);
     const sd = ctx.preset.sceneryDistance;
+    // for the props, which the engine updates without the camera
+    madridView.pos.copy(camPos);
+    madridView.sceneryDistance = sd;
+    madridView.seen = true;
     for (const b of built) {
       const d = b.box.distanceToPoint(camPos);
       const avail = b.avail;
@@ -412,7 +422,7 @@ export function districtsExtra(defs: DistrictDef[], ctx: ExtrasContext): CityExt
     object: root,
     update,
     setShadows(on: boolean) { for (const b of built) if (b.shadow) b.shadow.visible = on; },
-    dispose() { for (const g of owned) g.dispose(); root.clear(); },
+    dispose() { for (const g of owned) g.dispose(); root.clear(); madridView.seen = false; },
     bands: defs.flatMap((d) => d.bands ?? []),
   };
 }
