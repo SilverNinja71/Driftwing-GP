@@ -1,0 +1,82 @@
+[
+ {
+  "name": "grid-medium",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "pause": true,
+  "frames": 4
+ },
+ {
+  "name": "mid-medium",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "s": 1500
+ },
+ {
+  "name": "title-low",
+  "quality": "low",
+  "event": "japan-golden-gates",
+  "at": "title"
+ },
+ {
+  "name": "title-medium",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "title"
+ },
+ {
+  "name": "title-high",
+  "quality": "high",
+  "event": "japan-golden-gates",
+  "at": "title"
+ },
+ {
+  "name": "grid-low",
+  "quality": "low",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "pause": true,
+  "frames": 4
+ },
+ {
+  "name": "grid-high",
+  "quality": "high",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "pause": true,
+  "frames": 4
+ },
+ {
+  "name": "mid-low",
+  "quality": "low",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "s": 1500
+ },
+ {
+  "name": "mid-high",
+  "quality": "high",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "s": 1500
+ },
+ {
+  "name": "grid-medium-night",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "pause": true,
+  "frames": 4,
+  "hour": 22
+ },
+ {
+  "name": "mid-medium-night",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "s": 1500,
+  "hour": 22
+ }
+]
