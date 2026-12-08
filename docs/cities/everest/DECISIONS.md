@@ -196,6 +196,17 @@ another package or the integrator.
   - *Massif dispose*: the extra frees only its material; the geometry stays in the module's per-LOD cache for the
     page's life (built once per LOD, at most ~16.4 k triangles and ~1 MB for all three), so a route change or
     reload of the same preset costs nothing.
+- **M3 draw cuts** (Yak 152 → 148, Starlight Stairs 153 → 149 on Medium):
+  - CITY.md 12.3 cut 4: the mist banks are off on Medium (as on Low). Cut 5: no birds are built (Tier 2).
+  - The plume now rides in the massif's draw (last in its index, both windings, so it still paints over the summit
+    as renderOrder −8 did). High and Ultra take Medium's 24 × 6 segments (Ultra's 32 × 8 dropped). −1 draw in every
+    outdoor view.
+  - Medium drops the spindrift (banners and snakes) at night (`lights` > 0.5) and while snow is falling, when blown
+    snow can't be seen anyway (`spindriftCut`): −2 in both views.
+  - The massif isn't drawn when cloud leaves it under 15 % (`MASSIF_MIN_VIS`): in Yak Bends Drift (0.86-0.9 cover,
+    about 10 %) it was an invisible ghost costing a draw.
+  - Yak's remaining P3 draws are the deck and the snow; 148 is one over the ~147 target. Hiding the deck where the
+    valley walls hide it would need a visibility test; not done.
 - **Tests** import beside their block with `P3`-suffixed names (`expectP3`, `T3`, `TrackP3`...) so the test file's
   top lines and other blocks never conflict; the block stubs `document` (the shared noise texture paints sprites).
 - Unrelated: `tests/finishStop.test.ts` (Golden Gates seed 1234) failed once under load (a browser running) and passes

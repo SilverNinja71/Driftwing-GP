@@ -19,6 +19,7 @@ import { Simplex } from '../../../core/rng';
 import { summitH, wallH, spireH, lanternH, SUMMIT, WALL, WEST_SPIRE, LANTERN, SUMMIT_FACES, SPIRE_FACES } from '../massif';
 import { CLOUD_Y } from '../places';
 import { ALPENGLOW } from '../sky';
+import { plumeGeometry, plumeVisibility } from './sky';
 import { CAVE_VIEW } from '../tunnel';
 
 const R = Math.PI / 180;
@@ -284,19 +285,26 @@ export function massifGeometry(lod: MassifLod): MassifBuild {
   // first in the index, so the mountains always paint over it
   const way = milkyWay();
   const nb = way.col.length / 9;
+  // the plume rides in the same draw too, last in the index so it paints over the summit (it was
+  // renderOrder -8 after the massif's -9); both windings, since its ribbons are seen from either side
+  const plume = plumeTriangles(lod);
+  const np = plume.col.length / 9;
   const cp = g.getAttribute('position').array as Float32Array, cn = g.getAttribute('normal').array as Float32Array;
-  const pos = new Float32Array((n + nb) * 9), nor = new Float32Array((n + nb) * 9), cols = new Float32Array((n + nb) * 9);
-  pos.set(cp); pos.set(way.pos, n * 9);
-  nor.set(cn); nor.set(way.nor, n * 9);
-  cols.set(col); cols.set(way.col, n * 9);
+  const all = n + nb + np;
+  const pos = new Float32Array(all * 9), nor = new Float32Array(all * 9), cols = new Float32Array(all * 9);
+  pos.set(cp); pos.set(way.pos, n * 9); pos.set(plume.pos, (n + nb) * 9);
+  nor.set(cn); nor.set(way.nor, n * 9); nor.set(plume.nor, (n + nb) * 9);
+  cols.set(col); cols.set(way.col, n * 9); cols.set(plume.col, (n + nb) * 9);
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('aCol', new THREE.BufferAttribute(cols, 3));
-  const index = new Uint32Array((n + nb) * 3);
+  const index = new Uint32Array(all * 3);
   for (let i = 0; i < nb * 3; i++) index[i] = n * 3 + i;
+  for (let i = 0; i < np * 3; i++) index[(nb + n) * 3 + i] = (n + nb) * 3 + i;
   g.setIndex(new THREE.BufferAttribute(index, 1));
   g.userData.massifTris = n;
   g.userData.skyTris = nb;
+  g.userData.plumeTris = np;
   sortMassif(g, SORT_FROM[0], SORT_FROM[1], SORT_FROM[2]);
   g.computeBoundingSphere();
   const [summit, wall, spire, lantern] = counts;
@@ -336,6 +344,24 @@ function milkyWay() {
       tri([[i + 1, a], [i + 1, b], [i, b]]);
     }
   }
+  return { pos, nor, col };
+}
+
+/** The plume's triangles (art/sky.ts's two crossed ribbons, Low's or Medium's segments; High and
+ *  Ultra take Medium's), each in both windings, flagged by aCol = (-2, along, across). */
+function plumeTriangles(lod: MassifLod) {
+  const g = plumeGeometry(lod === 'low' ? 'low' : 'medium');
+  const P = g.getAttribute('position'), N = g.getAttribute('normal'), U = g.getAttribute('uv'), I = g.getIndex()!;
+  const pos: number[] = [], nor: number[] = [], col: number[] = [];
+  for (let t = 0; t < I.count; t += 3) {
+    for (const order of [[0, 1, 2], [0, 2, 1]]) for (const k of order) {
+      const v = I.getX(t + k);
+      pos.push(P.getX(v), P.getY(v), P.getZ(v));
+      nor.push(N.getX(v), N.getY(v), N.getZ(v));
+      col.push(-2, U.getX(v), U.getY(v));
+    }
+  }
+  g.dispose();
   return { pos, nor, col };
 }
 
@@ -471,7 +497,7 @@ void main() {
   vCol = aCol;
   vN = normal;
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  if (aCol.x < -0.5) wp.xyz = cameraPosition + position; // the Milky Way: a direction, round the camera
+  if (aCol.x < -0.5 && aCol.x > -1.5) wp.xyz = cameraPosition + position; // the Milky Way: a direction, round the camera
   vWP = wp.xyz;
   vec4 p = projectionMatrix * viewMatrix * wp;
   p.z = p.w; // at the far plane: never clipped; nearer land hides it with real depth
@@ -480,7 +506,8 @@ void main() {
 
 const frag = /* glsl */ `
 uniform vec3 uMoonDir, uZenith, uHorizon, uAway, uAlpen, uDeck, uSunColor;
-uniform float uSunI, uEnv, uMoon, uAlpK, uGlow, uVis, uNight;
+uniform float uSunI, uEnv, uMoon, uAlpK, uGlow, uVis, uNight, uPlumeVis, uTime;
+uniform vec3 uLit, uShade;
 uniform sampler2D uNoise;
 varying vec3 vWP;
 varying vec3 vN;
@@ -488,6 +515,22 @@ varying vec3 vCol;
 ${sunSideGLSL}
 ${HAZE_GLSL}
 void main() {
+  if (vCol.x < -1.5) {
+    // the plume (ATMOSPHERE 5.6): an fbm alpha racing along the ribbons, between the cloud colours
+    vec2 uv = vCol.yz;
+    vec2 q = uv * vec2(6.0, 1.6) - vec2(uTime * 0.09, 0.0);
+    float f = texture2D(uNoise, q * 0.25).r * 0.6 + texture2D(uNoise, q * 0.61 + 0.3).g * 0.4;
+    float u = uv.x;
+    float pa = smoothstep(0.28, 0.62, f) * sin(3.14159 * uv.y) * pow(1.0 - u, 0.7) * smoothstep(0.0, 0.03, u);
+    vec3 V = normalize(vWP - cameraPosition);
+    float lit = 0.5 + 0.5 * abs(dot(uSunDir, normalize(vN)));
+    float pday = smoothstep(-0.04, 0.06, uSunDir.y);
+    vec3 pc = mix(uShade, uLit, lit) * (0.6 + 0.4 * pday);
+    pc += uFogSun * pow(max(dot(V, uSunDir), 0.0), 6.0) * 0.5;
+    pc += uAlpen * uAlpK * 0.5;
+    gl_FragColor = vec4(evHaze(pc, vWP), clamp(pa * 1.1, 0.0, 0.9) * uPlumeVis);
+    return;
+  }
   if (vCol.x < -0.5) {
     // the Milky Way: a soft glow with dark dust lanes, only on clear nights (the sky's stars do the rest)
     float v = vCol.y, u = vCol.z;
@@ -543,10 +586,14 @@ function massifMaterial() {
       uHorizon: { value: new THREE.Color() }, uAway: { value: new THREE.Color() },
       uAlpen: { value: new THREE.Color(ALPENGLOW) }, uDeck: { value: new THREE.Color() },
       uEnv: { value: 1 }, uMoon: { value: 0 }, uAlpK: { value: 0 }, uGlow: { value: 1 }, uVis: { value: 1 }, uNight: { value: 0 },
+      uPlumeVis: { value: 1 }, uTime: { value: 0 }, uLit: { value: new THREE.Color() }, uShade: { value: new THREE.Color() },
       uNoise: { value: getTextures().noise },
     },
   });
 }
+
+/** Under this cloud visibility the massif is not drawn at all. */
+export const MASSIF_MIN_VIS = 0.15;
 
 /** Re-sort High and Ultra's massif from the camera after this much travel (m). */
 export const RESORT_DIST = 300;
@@ -565,7 +612,7 @@ export function massifExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const sortedAt = new THREE.Vector3(...SORT_FROM);
   return [{
     object: mesh,
-    update(_time, a, camera) {
+    update(time, a, camera) {
       setHaze(u, a);
       (u.uMoonDir.value as THREE.Vector3).copy(a.moonDir);
       (u.uZenith.value as THREE.Color).copy(a.zenith);
@@ -576,9 +623,15 @@ export function massifExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       u.uMoon.value = a.stars;
       u.uGlow.value = a.glow;
       u.uAlpK.value = alpenglowK(Math.asin(THREE.MathUtils.clamp(a.sunDir.y, -1, 1)) / R);
-      u.uVis.value = massifVisibility(a.cloudCover);
+      // below 0.15 the massif is only a ghost in thick snow cloud: drop it (CITY.md 12.3, the Yak view)
+      const vis = massifVisibility(a.cloudCover);
+      u.uVis.value = vis > MASSIF_MIN_VIS ? vis : 0;
       u.uNight.value = nightness(a);
-      mesh.visible = !CAVE_VIEW.hideOutside && u.uVis.value > 0.004;
+      u.uPlumeVis.value = plumeVisibility(a.cloudCover);
+      u.uTime.value = time % 10000;
+      (u.uLit.value as THREE.Color).copy(a.cloudLit);
+      (u.uShade.value as THREE.Color).copy(a.cloudShade);
+      mesh.visible = !CAVE_VIEW.hideOutside && (u.uVis.value > 0 || u.uPlumeVis.value > 0.004 || u.uNight.value > 0.004);
       if (resort && mesh.visible && camera.position.distanceToSquared(sortedAt) > RESORT_DIST * RESORT_DIST) {
         sortedAt.copy(camera.position);
         sortMassif(b.geometry, sortedAt.x, sortedAt.y, sortedAt.z);

@@ -331,7 +331,8 @@ function bannersExtra(preset: string): CityExtra | null {
   return {
     object: mesh,
     update(time, a) {
-      mesh.visible = !CAVE_VIEW.hideOutside;
+      mesh.visible = !CAVE_VIEW.hideOutside && !spindriftCut(preset, a);
+      if (!mesh.visible) return;
       setHaze(u, a);
       driftColour(a, u.uCol.value as THREE.Color);
       u.uTime.value = time % 1000;
@@ -341,6 +342,12 @@ function bannersExtra(preset: string): CityExtra | null {
     },
     dispose() { geometry.dispose(); material.dispose(); },
   };
+}
+
+/** Medium drops the spindrift where it can't be seen anyway (CITY.md 12.3, the Yak and Starlight views):
+ *  at night, when blown snow is dark on dark, and while snow is falling, when it hides in the fall. */
+export function spindriftCut(preset: string, a: Atmosphere) {
+  return preset === 'medium' && (a.lights > 0.5 || snowAmount(a.wetness) > 0);
 }
 
 /** Blown snow's colour: lit snow, by the sun and the sky. */
@@ -434,7 +441,8 @@ function snakesExtra(track: Track, preset: string): CityExtra | null {
   return {
     object: mesh,
     update(time, a) {
-      mesh.visible = !CAVE_VIEW.hideOutside;
+      mesh.visible = !CAVE_VIEW.hideOutside && !spindriftCut(preset, a);
+      if (!mesh.visible) return;
       setHaze(u, a);
       driftColour(a, u.uCol.value as THREE.Color);
       u.uTime.value = time % 1000;

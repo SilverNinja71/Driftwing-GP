@@ -425,8 +425,8 @@ import { SUMMIT } from '../../src/cities/everest/massif';
 import { EV } from '../../src/cities/everest/art/materials';
 import { triCount } from '../../src/cities/everest/art/core';
 import { massifExtras, massifGeometry, massifLod, nightness, type MassifLod } from '../../src/cities/everest/art/massif';
-import { skyExtras, DECK, DECK_FADE, deckFade } from '../../src/cities/everest/art/sky';
-import { weatherExtras, snowAmount, snowDensity, flakeCount, writeWind, windSpeed, sprintPoint } from '../../src/cities/everest/art/weather';
+import { skyExtras, plumeGeometry, DECK, DECK_FADE, deckFade } from '../../src/cities/everest/art/sky';
+import { weatherExtras, spindriftCut, snowAmount, snowDensity, flakeCount, writeWind, windSpeed, sprintPoint } from '../../src/cities/everest/art/weather';
 import { pointsExtras, pointCounts, headlampSpots, ICEFALL } from '../../src/cities/everest/art/points';
 import { postcard } from '../../src/cities/everest/art/postcard';
 
@@ -463,7 +463,7 @@ describe('P3 massif, sky and weather', () => {
       const b = massifGeometry(lod);
       expectP3(Math.abs(b.tris.total - want[lod]) / want[lod]).toBeLessThanOrEqual(0.05);
       // the Milky Way rides in the same draw, ahead of the massif in the index
-      expectP3(b.geometry.getIndex()!.count).toBe((b.tris.total + b.geometry.userData.skyTris) * 3);
+      expectP3(b.geometry.getIndex()!.count).toBe((b.tris.total + b.geometry.userData.skyTris + b.geometry.userData.plumeTris) * 3);
       expectP3(b.geometry.userData.skyTris).toBeGreaterThan(0);
       if (lod === 'medium') console.log(`everest massif (medium): ${b.tris.total} triangles built in ${b.ms.toFixed(1)} ms (target < 75)`);
     }
@@ -471,7 +471,7 @@ describe('P3 massif, sky and weather', () => {
     const g = massifGeometry('medium').geometry, pa = g.getAttribute('position').array, ix = g.getIndex()!.array;
     const sky = g.userData.skyTris as number;
     let last = Infinity;
-    for (let t = sky; t < ix.length / 3; t++) {
+    for (let t = sky; t < ix.length / 3 - g.userData.plumeTris; t++) {
       const o = ix[t * 3] * 3;
       const d = Math.hypot((pa[o] + pa[o + 3] + pa[o + 6]) / 3 - 150, (pa[o + 1] + pa[o + 4] + pa[o + 7]) / 3 - 200, (pa[o + 2] + pa[o + 5] + pa[o + 8]) / 3 + 1500);
       expectP3(d).toBeLessThanOrEqual(last + 6);
@@ -528,8 +528,8 @@ describe('P3 massif, sky and weather', () => {
   it('gives the massif, plume and deck the outside haze from CAVE_VIEW while it is valid, and hides every extra inside', () => {
     const xs = [...massifExtras(windhorse(), ctx3('medium')), ...skyExtras(windhorse(), ctx3('medium')),
       ...weatherExtras(windhorse(), ctx3('medium')), ...pointsExtras(windhorse(), ctx3('medium'))];
-    const far = xs.filter((x) => ['everest-massif', 'everest-plume', 'everest-cloud-deck'].includes(x.object.name));
-    expectP3(far.length).toBe(3);
+    const far = xs.filter((x) => ['everest-massif', 'everest-cloud-deck'].includes(x.object.name)); // the plume is in the massif's draw
+    expectP3(far.length).toBe(2);
     const a = atm3(15.4);
     const cam = cam3(0, 102, 30);
     const saved = { ...CAVE_VIEW.outside };
@@ -591,6 +591,11 @@ describe('P3 massif, sky and weather', () => {
     for (const h of [18.4, 18.9, 19.1]) expectP3(atm3(h, { cloud: 0.2 }, 0, 0.2).stars).toBeLessThan(0.02);
     expectP3(nightness(atm3(21.6, { cloud: 0.05 }, -1.53, 0.05))).toBeGreaterThan(0.8);
     expectP3(nightness(atm3(15.4))).toBe(0);
+    // Medium drops the spindrift at night and in falling snow
+    expectP3(spindriftCut('medium', atm3(21.6, { cloud: 0.05 }, -1.53, 0.05))).toBe(true);
+    expectP3(spindriftCut('medium', atm3(15.2, { wet: 0.15 }))).toBe(true);
+    expectP3(spindriftCut('medium', atm3(15.4))).toBe(false);
+    expectP3(spindriftCut('high', atm3(21.6, { cloud: 0.05 }, -1.53, 0.05))).toBe(false);
   });
 
   it('draws no flakes with the camera inside the cave', () => {
@@ -630,9 +635,12 @@ describe('P3 massif, sky and weather', () => {
       const xs = [...massifExtras(windhorse(), ctx3(p)), ...skyExtras(windhorse(), ctx3(p)),
         ...weatherExtras(windhorse(), ctx3(p)), ...pointsExtras(windhorse(), ctx3(p))];
       expectP3(meshes(xs).length, p).toBeLessThanOrEqual(9);
-      const plume = xs.find((x) => x.object.name === 'everest-plume')!;
-      // under 1 k (Ultra's 32 x 8 segments make exactly 1,024)
-      expectP3(triCount((plume.object as T3.Mesh).geometry)).toBeLessThanOrEqual(1024);
+      // the plume (under 1 k triangles a side) rides in the massif's draw
+      expectP3(triCount(plumeGeometry(p))).toBeLessThanOrEqual(1024);
+      expectP3(xs.some((x) => x.object.name === 'everest-plume')).toBe(false);
+      expectP3(massifGeometry(massifLod(p)).geometry.userData.plumeTris).toBeGreaterThan(0);
+      // Medium's cuts (CITY.md 12.3): no mist banks
+      expectP3(xs.some((x) => x.object.name === 'everest-mist')).toBe(p === 'high' || p === 'ultra');
       for (const x of xs) x.dispose();
     }
   });

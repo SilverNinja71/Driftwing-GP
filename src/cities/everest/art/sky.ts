@@ -1,5 +1,6 @@
-// The plume, the cloud deck at CLOUD_Y and the mist banks (CITY.md 7.4, 7.5, 7.6; ATMOSPHERE 4.4,
-// 5.6, 7.3). Each is one draw:
+// The plume's geometry, the cloud deck at CLOUD_Y and the mist banks (CITY.md 7.4, 7.5, 7.6;
+// ATMOSPHERE 4.4, 5.6, 7.3). The plume is drawn inside the massif's draw (art/massif.ts); the others are
+// one draw each:
 //   the plume   two crossed ribbons from the summit's lee toward bearing 100, an fbm alpha racing along
 //               them; at far depth like the massif (renderOrder -8), with its haze
 //   the deck    one 24 km quad at y 60, opaque and writing depth (it hides everything below), fbm tops
@@ -68,76 +69,6 @@ export function plumeGeometry(preset: string): THREE.BufferGeometry {
 /** The plume's strength from cloud cover: it fades out as the cloud passes 0.6. */
 export function plumeVisibility(cloud: number) {
   return 1 - THREE.MathUtils.smoothstep(cloud, 0.5, 0.68);
-}
-
-const plumeVert = /* glsl */ `
-varying vec2 vUv;
-varying vec3 vWP;
-varying vec3 vN;
-void main() {
-  vUv = uv;
-  vN = normal;
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWP = wp.xyz;
-  vec4 p = projectionMatrix * viewMatrix * wp;
-  p.z = p.w;
-  gl_Position = p;
-}`;
-
-const plumeFrag = /* glsl */ `
-uniform vec3 uLit, uShade, uAlpen, uSunColor;
-uniform float uTime, uVis, uAlpK, uSunI;
-uniform sampler2D uNoise;
-varying vec2 vUv;
-varying vec3 vWP;
-varying vec3 vN;
-${sunSideGLSL}
-${HAZE_GLSL}
-void main() {
-  vec2 q = vUv * vec2(6.0, 1.6) - vec2(uTime * 0.09, 0.0);
-  float f = texture2D(uNoise, q * 0.25).r * 0.6 + texture2D(uNoise, q * 0.61 + 0.3).g * 0.4;
-  float u = vUv.x;
-  float a = smoothstep(0.28, 0.62, f) * sin(3.14159 * vUv.y) * pow(1.0 - u, 0.7) * smoothstep(0.0, 0.03, u);
-  vec3 V = normalize(vWP - cameraPosition);
-  vec3 n = normalize(vN);
-  float lit = 0.5 + 0.5 * abs(dot(uSunDir, n));
-  float day = smoothstep(-0.04, 0.06, uSunDir.y);
-  vec3 col = mix(uShade, uLit, lit) * (0.6 + 0.4 * day);
-  col += uFogSun * pow(max(dot(V, uSunDir), 0.0), 6.0) * 0.5;
-  col += uAlpen * uAlpK * 0.5;
-  col = evHaze(col, vWP);
-  gl_FragColor = vec4(col, clamp(a * 1.1, 0.0, 0.9) * uVis);
-}`;
-
-function plumeExtra(preset: string): CityExtra {
-  const geometry = plumeGeometry(preset);
-  const material = new THREE.ShaderMaterial({
-    vertexShader: plumeVert, fragmentShader: plumeFrag, transparent: true, depthWrite: false, fog: false,
-    side: THREE.DoubleSide,
-    uniforms: {
-      ...hazeUniforms(),
-      uLit: { value: new THREE.Color() }, uShade: { value: new THREE.Color() }, uAlpen: { value: new THREE.Color(ALPENGLOW) },
-      uTime: { value: 0 }, uVis: { value: 1 }, uAlpK: { value: 0 }, uNoise: { value: getTextures().noise },
-    },
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'everest-plume';
-  mesh.frustumCulled = false;
-  mesh.renderOrder = -8;
-  const u = material.uniforms;
-  return {
-    object: mesh,
-    update(time, a) {
-      setHaze(u, a);
-      (u.uLit.value as THREE.Color).copy(a.cloudLit);
-      (u.uShade.value as THREE.Color).copy(a.cloudShade);
-      u.uTime.value = time;
-      u.uAlpK.value = alpenglowK(Math.asin(THREE.MathUtils.clamp(a.sunDir.y, -1, 1)) / R);
-      u.uVis.value = plumeVisibility(a.cloudCover);
-      mesh.visible = !CAVE_VIEW.hideOutside && u.uVis.value > 0.004;
-    },
-    dispose() { geometry.dispose(); material.dispose(); },
-  };
 }
 
 // ---------------------------------------------------------------- the cloud deck (ATMOSPHERE 4.4)
@@ -404,7 +335,9 @@ function mistExtra(): CityExtra {
 export function skyExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   void track;
   const p = ctx.preset.name;
-  const out = [plumeExtra(p), deckExtra(p)];
-  if (p !== 'low') out.push(mistExtra());
+  // the plume is drawn by the massif's extra, in its draw; mist banks are off on Low and Medium
+  // (CITY.md 12.3 cut 4)
+  const out = [deckExtra(p)];
+  if (p !== 'low' && p !== 'medium') out.push(mistExtra());
   return out;
 }
