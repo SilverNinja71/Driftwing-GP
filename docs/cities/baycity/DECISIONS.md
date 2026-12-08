@@ -63,3 +63,7 @@ Choices made while building, so the lead can check or reverse them.
   on the new corner's inside edge (the `p6b` hero-sign test fails until it moves with the road), and the
   palm row `{ from: 2950, to: 3213 }` in `furniture.ts` now runs 8 m past the lap end and wraps one palm 2 m
   from a start-row palm (`to: 3205`).
+- **Fabric L1 reach on Medium: 500 m** (CITY.md 12.5 triangle cut 4): Lantern mid-race at night went from 58 to
+  39 draws of the city's share, the drop view from 268 k to 234 k triangles.
+- **Known overage:** `row-medium` (Painted Row by day) is 262 k triangles of share against the 250 k line. Shorter
+  fabric reaches (D0 100 m, D1 450 m) don't move it: it is the near detail. To fix in M3.

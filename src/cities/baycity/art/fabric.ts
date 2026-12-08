@@ -83,6 +83,8 @@ function meshOf(g: THREE.BufferGeometry, name: string, cast: boolean, receive: b
 }
 
 /** Tiles per L1 piece, along x and z. */
+/** The fabric's L1 reach on Medium: 500 m, not the scenery's 650 (CITY.md 12.5, triangle cut 4). */
+export const FABRIC_D1: Partial<Record<keyof typeof D0, number>> = { medium: 500 };
 export const L1_GROUP = { x: 2, z: 1 };
 
 const boxOf = (tile: number): [number, number, number, number] => { const b = tileBox(tile); return [b.x0, b.x1, b.z0, b.z1]; };
@@ -90,7 +92,7 @@ const boxOf = (tile: number): [number, number, number, number] => { const b = ti
 /** Build the fabric's far mesh now and prepare its tiles (built by `step`). */
 export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   const F = fabric(track);
-  const near = [FABRIC_D0[ctx.preset.name], ctx.preset.sceneryDistance];
+  const near = [FABRIC_D0[ctx.preset.name], FABRIC_D1[ctx.preset.name] ?? ctx.preset.sceneryDistance];
   const group = new THREE.Group();
   group.name = 'bay-fabric';
   const nb = F.blocks.length + 1;
