@@ -36,13 +36,13 @@ const hash = (k: number) => hash3(k, 0.5, 7.3);
 
 /** Rock cells by height over the road: the arch's strata, red first (the lead's note: Madrid already
  *  has a meseta sunset, so Sundown's must read as red rock). */
-function archCell(h: number, dirN: number, dirX: number, streak: number): CellId {
+function archCell(h: number, dirN: number, dirX: number, streak: number): CellId | 'strata' {
   if (h > 38 && dirN > 0.35) return 'R13'; // the caprock lip catches the light
   if (Math.abs(dirX) > 0.55 && streak > 0.42 && h > 8 && h < 32) return 'R15'; // desert varnish
   if (h < 3) return 'R9';
-  if (h < 17.5) return 'R10';
-  if (h < 21) return 'R11'; // the pale contact band, with its notch at 20.3 m (170 m)
-  return 'R12';
+  // R10, R11 (the pale contact band, with its notch at 170 m) and R12: the shader picks per fragment
+  // from world height (atlas.ts STRATA), so the band is a level line, not each quad's corner cell
+  return 'strata';
 }
 
 /** The arch's sweep (LANDMARKS 2.1), ported from lm/kit.ts sundownArch(): local frame (x along the
@@ -57,7 +57,7 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
   const W = (u: number) => 8.0 - 1.7 * Math.sin(Math.PI * u) + (u < 0.5 ? 0.5 : 0);
   const se = (c: number, e: number) => Math.sign(c) * Math.pow(Math.abs(c), e);
   const rows: THREE.Vector3[][] = [];
-  const cells: CellId[][] = [];
+  const cells: (CellId | 'strata')[][] = [];
   const ia = new THREE.Vector2(), ob = new THREE.Vector2(), mid = new THREE.Vector2(), n = new THREE.Vector2(), yz = new THREE.Vector2();
   for (let i = 0; i <= nu; i++) {
     const u = i / nu;
@@ -70,7 +70,7 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
     const hFoot = Math.max(0, 1 - Math.max(0, mid.y) / 9);
     const flare = 1 + 0.4 * hFoot * hFoot; // the feet widen outward and along the road only
     const ring: THREE.Vector3[] = [];
-    const rc: CellId[] = [];
+    const rc: (CellId | 'strata')[] = [];
     for (let j = 0; j < nv; j++) {
       const th = (j / nv) * Math.PI * 2;
       const cn = se(Math.cos(th), 0.6), cx = se(Math.sin(th), 0.7);
@@ -79,7 +79,8 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
       const dirN = Math.cos(th), dirX = Math.sin(th);
       const wy = yz.y + base;
       // bedding: soft layers recessed every 3.4 m, a deeper notch at the 170 m contact; fbm on top
-      const bed = 0.45 * Math.pow(0.5 + 0.5 * Math.sin((wy / 3.4) * Math.PI * 2), 4) + (Math.abs(wy - 170) < 0.9 ? 0.6 : 0);
+      const notch = 1 - Math.min(1, Math.abs(wy - 170) / 2.2); // a smooth 0.6 m groove, not a step
+      const bed = 0.45 * Math.pow(0.5 + 0.5 * Math.sin((wy / 3.4) * Math.PI * 2), 4) + 0.6 * notch * notch * (3 - 2 * notch);
       const nz = fbm3(x * 0.09 + 3.1, wy * 0.07, yz.x * 0.09, lod === 0 ? 4 : 2);
       const d = 0.9 * nz - bed + (lod === 0 ? 0.18 * fbm3(x * 0.6, wy * 0.6, yz.x * 0.6, 2) : 0);
       // the legs' inner faces are never pushed toward the road below 20 m
@@ -92,7 +93,7 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
     rows.push(ring);
     cells.push(rc);
   }
-  const buckets = new Map<CellId, number[]>();
+  const buckets = new Map<CellId | 'strata', number[]>();
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
     const j2 = (j + 1) % nv;
     const a = rows[i][j], b = rows[i + 1][j], c = rows[i + 1][j2], d = rows[i][j2];
@@ -105,7 +106,7 @@ export function sundownArch(lod = 0, place?: THREE.Matrix4) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
     if (place) g.applyMatrix4(place);
     g.computeVertexNormals();
-    m.add(g, cell, { tile: [6.8, 6.8] });
+    m.add(g, cell === 'strata' ? 'R12' : cell, { tile: [6.8, 6.8], strata: cell === 'strata' });
   }
   // angular talus at the feet: flat-topped faceted blocks fallen from the bedding
   if (lod < 2) {

@@ -314,6 +314,27 @@ const SAMPLE = `
   vec2 wwUv = vWwTile.xy + wwD * vWwTile.zw;
   vec4 wwTex = textureGrad(map, wwUv, dFdx(vMapUv) * vWwTile.zw, dFdy(vMapUv) * vWwTile.zw);`;
 
+/** Strata parts (Model's `strata` option, the arch: LANDMARKS 2.1) carry a negative cell width and take
+ *  their cell per fragment from world height: R10 below 167.2 m, R11 (the cream contact band) to 170.7 m,
+ *  R12 above, each edge blended over a few centimetres plus a pixel so the band is a level line. */
+export const STRATA = { r11: 167.2, r12: 170.7 } as const;
+const vec4Of = (id: CellId) => `vec4(${cellRect(id).map((x) => x.toFixed(7)).join(', ')})`;
+const SAMPLE_ARCH = () => `
+  vec2 wwD = fract(vMapUv);
+  vec2 wwDx = dFdx(vMapUv), wwDy = dFdy(vMapUv);
+  float wwEdge = 0.08 + fwidth(vWwY);
+  vec4 wwTex;
+  if (vWwTile.z < 0.0) {
+    const vec4 wwR10 = ${vec4Of('R10')}, wwR11 = ${vec4Of('R11')}, wwR12 = ${vec4Of('R12')};
+    vec4 wwLo = textureGrad(map, wwR10.xy + wwD * wwR10.zw, wwDx * wwR10.zw, wwDy * wwR10.zw);
+    vec4 wwMid = textureGrad(map, wwR11.xy + wwD * wwR11.zw, wwDx * wwR11.zw, wwDy * wwR11.zw);
+    vec4 wwHi = textureGrad(map, wwR12.xy + wwD * wwR12.zw, wwDx * wwR12.zw, wwDy * wwR12.zw);
+    wwTex = mix(mix(wwLo, wwMid, smoothstep(${STRATA.r11.toFixed(2)} - wwEdge, ${STRATA.r11.toFixed(2)} + wwEdge, vWwY)),
+      wwHi, smoothstep(${STRATA.r12.toFixed(2)} - wwEdge, ${STRATA.r12.toFixed(2)} + wwEdge, vWwY));
+  } else {
+    wwTex = textureGrad(map, vWwTile.xy + wwD * vWwTile.zw, wwDx * vWwTile.zw, wwDy * vWwTile.zw);
+  }`;
+
 function replaceOrThrow(src: string, find: string, put: string, what: string) {
   if (!src.includes(find)) throw new Error(`wildwest atlas: ${what} has no ${find}`);
   return src.replace(find, put);
@@ -327,8 +348,12 @@ export function patchShader(sh: ShaderLike, kind: 'arch' | 'cutout' | 'depth', u
   v = replaceOrThrow(v, '#include <uv_vertex>', `#include <uv_vertex>\n${VERT_BODY}`, 'vertex');
   f = replaceOrThrow(f, '#include <common>', '#include <common>\nuniform float uLights;\nvarying vec4 vWwTile;\nvarying vec3 vWwGlow;', 'fragment');
   if (kind === 'arch') {
+    // the world height, for strata parts
+    v = replaceOrThrow(v, '#include <common>', '#include <common>\nvarying float vWwY;', 'vertex');
+    v = replaceOrThrow(v, '#include <project_vertex>', '#include <project_vertex>\nvWwY = (modelMatrix * vec4(transformed, 1.0)).y;', 'vertex');
+    f = replaceOrThrow(f, '#include <common>', '#include <common>\nvarying float vWwY;', 'fragment');
     // opaque: alpha is the glow mask, never transparency
-    f = replaceOrThrow(f, '#include <map_fragment>', `${SAMPLE}\n  diffuseColor.rgb *= wwTex.rgb;\n  float wwMask = wwTex.a;`, 'fragment');
+    f = replaceOrThrow(f, '#include <map_fragment>', `${SAMPLE_ARCH()}\n  diffuseColor.rgb *= wwTex.rgb;\n  float wwMask = wwTex.a;`, 'fragment');
     f = replaceOrThrow(f, '#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance += vWwGlow * (1.0 - wwMask) * uLights * ${GLOW_GAIN.toFixed(3)};`, 'fragment');
   } else {

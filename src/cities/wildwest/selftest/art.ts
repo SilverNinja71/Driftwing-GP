@@ -76,6 +76,10 @@ export function checkBake() {
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < 6; i++) { lo = Math.min(lo, uv.getX(i)); hi = Math.max(hi, uv.getX(i)); }
   check(Math.abs(hi - lo - 3) < 1e-5 || Math.abs(hi - lo - 4) < 1e-5, `wall uv spans its length in repeats (${hi - lo})`);
+  // a strata part carries its cell's rect with the width negated (the arch shader's flag)
+  const st = new Model('strata').add(box(2, 2, 2), 'R12', { tile: [6.8, 6.8], strata: true }).bake().opaque.getAttribute('aTile');
+  const r12 = cellRect('R12');
+  check(Math.abs(st.getZ(0) + r12[2]) < 1e-3 && Math.abs(st.getX(0) - r12[0]) < 1e-3, 'strata: negative cell width');
   // Low: one geometry
   const low = m.bake({ cutoutAsOpaque: true });
   check(!low.cutout && (low.opaque.index!.count / 3) === tris, 'cutoutAsOpaque merges everything');
@@ -152,6 +156,7 @@ export function checkShaders() {
     patchShader(sh, kind, u);
     check(sh.uniforms.uLights === u && sh.fragmentShader.includes('textureGrad') && sh.vertexShader.includes('aTile'), `${kind} shader`);
     check(sh.fragmentShader.includes('uLights *') === (kind === 'arch'), `${kind}: glow only on arch`);
+    check(sh.fragmentShader.includes('if (vWwTile.z < 0.0)') === (kind === 'arch') && sh.vertexShader.includes('vWwY = ') === (kind === 'arch'), `${kind}: strata by world height only on arch`);
   }
   const d = { uniforms: {} as Record<string, THREE.IUniform>, vertexShader: THREE.ShaderLib.depth.vertexShader, fragmentShader: THREE.ShaderLib.depth.fragmentShader };
   patchShader(d, 'depth', u);

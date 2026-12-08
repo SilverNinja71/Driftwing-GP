@@ -11,7 +11,10 @@
 //                                         glow?: '#ffb060'  glows by this colour at night where the cell's
 //                                                          alpha is low (glass cells F14, F15, F40),
 //                                         cutout?: true     alpha-tested part (F24–F26: balusters, pickets,
-//                                                          spokes, laundry): drawn by `ww.cutout` }
+//                                                          spokes, laundry): drawn by `ww.cutout`,
+//                                         strata?: true     rock whose cell the arch shader picks per fragment
+//                                                          from world height (R10 / R11 / R12, atlas.ts
+//                                                          STRATA; the cell given is ignored): opaque only }
 //   m.addModel(other, matrix?)     copy another model's parts in (placed by matrix: geo.ts mat4())
 //   m.triangles()                  triangles in all parts (what §9.3's ceilings count)
 //   m.bake({ cutoutAsOpaque? })    -> { opaque, cutout? }: merged BufferGeometries with position, normal,
@@ -27,6 +30,7 @@ export interface PartOptions {
   repeat?: [number, number];
   glow?: string;
   cutout?: boolean;
+  strata?: boolean;
 }
 
 interface Part {
@@ -36,6 +40,7 @@ interface Part {
   repeat?: [number, number];
   glow: [number, number, number];
   cutout: boolean;
+  strata: boolean;
 }
 
 export interface Baked {
@@ -60,8 +65,9 @@ export class Model {
   add(geo: THREE.BufferGeometry | THREE.BufferGeometry[], cell: CellId, o: PartOptions = {}): this {
     if (!isCellId(cell)) throw new Error(`wildwest Model ${this.name}: no atlas cell ${cell}`);
     const glow = glowBytes(o.glow);
+    if (o.strata && o.cutout) throw new Error(`wildwest Model ${this.name}: a strata part cannot be a cut-out`);
     for (const g of Array.isArray(geo) ? geo : [geo]) {
-      this.parts.push({ geo: g, cell, tile: o.tile, repeat: o.repeat, glow, cutout: !!o.cutout });
+      this.parts.push({ geo: g, cell, tile: o.tile, repeat: o.repeat, glow, cutout: !!o.cutout, strata: !!o.strata });
     }
     return this;
   }
@@ -139,7 +145,8 @@ function merge(parts: Part[], name: string): THREE.BufferGeometry {
     const n = P.count;
     const [ru, rv] = p.repeat ?? [1, 1];
     const r = cellRect(p.cell);
-    const h0 = half(r[0]), h1 = half(r[1]), h2 = half(r[2]), h3 = half(r[3]);
+    // a strata part says so by a negative cell width (the arch shader reads the sign)
+    const h0 = half(r[0]), h1 = half(r[1]), h2 = half(p.strata ? -r[2] : r[2]), h3 = half(r[3]);
     for (let i = 0; i < n; i++) {
       const v = vo + i;
       pos[v * 3] = P.getX(i); pos[v * 3 + 1] = P.getY(i); pos[v * 3 + 2] = P.getZ(i);
