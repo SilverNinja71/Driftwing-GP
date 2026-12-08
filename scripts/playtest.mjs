@@ -110,7 +110,7 @@ async function openPage(query, size = { width: 1280, height: 720 }) {
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
   const t0 = Date.now();
-  await page.goto(`${origin}/?test&maxdt=1&${query}`);
+  await page.goto(`${origin}/?test&maxdt=1&${query}`, { timeout: 180000 });
   await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
   await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
   return { page, context, bootMs: Date.now() - t0 };
@@ -207,7 +207,8 @@ try {
     && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
   const tClick = Date.now();
-  await page.click('.btn-drive');
+  // a click waits for drawn frames: on a busy machine it can take over 30 s
+  await page.click('.btn-drive', { timeout: 180000 });
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   const toRacing = Date.now() - tClick;
   // the most smoke in the air at once from here on
@@ -379,7 +380,7 @@ try {
   // ---------- 6. the autopilot finishes a race ----------
   if (!quick) {
     const { page: ap } = await openPage('quality=low&autopilot=1');
-    await ap.click('.btn-drive');
+    await ap.click('.btn-drive', { timeout: 180000 });
     const t0 = Date.now();
     let last = null;
     while (Date.now() - t0 < 12 * 60 * 1000) {

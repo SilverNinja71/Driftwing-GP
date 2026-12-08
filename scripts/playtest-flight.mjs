@@ -98,7 +98,7 @@ async function openPage(query) {
   page.on('response', (r) => { if (r.status() >= 400) report.errors.push(`[missing ${query}] ${r.status()} ${r.url().replace(origin, '')}`); });
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
-  await page.goto(`${origin}/?test&quality=medium&maxdt=0.5&autopilot=1${query ? `&${query}` : ''}`);
+  await page.goto(`${origin}/?test&quality=medium&maxdt=0.5&autopilot=1${query ? `&${query}` : ''}`, { timeout: 180000 });
   await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
   await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
   return { page, context };
@@ -216,7 +216,8 @@ try {
   const event = await page.evaluate(() => ({ id: window.__dw.eventId, kicker: !!window.__dw.placementsView?.kickers }));
   console.log(`     first career race: ${event.id}`);
   await hook(page, ['grid', 'hint', 'boost', 'launch', 'flight', 'landing', 'rivalFlight', 'rivalBoost', 'fill']);
-  await page.click('.btn-drive');
+  // a click waits for drawn frames: on a busy machine it can take over 30 s (see Watch replay)
+  await page.click('.btn-drive', { timeout: 180000 });
   let shotNo = 0, gridCalls = null;
   const callsSeen = [];
   const deadline = Date.now() + 10 * 60000;
@@ -306,7 +307,7 @@ try {
   // ---------- 3. the same race with the placements switched off ----------
   const off = await openPage('noPlacements');
   await hook(off.page, ['grid']);
-  await off.page.click('.btn-drive');
+  await off.page.click('.btn-drive', { timeout: 180000 });
   await off.page.waitForFunction(() => window.__fl.hold === 'grid', null, { timeout: 120000 });
   await waitFrames(off.page, 2);
   const base = await drawCalls(off.page);
