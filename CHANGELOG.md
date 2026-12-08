@@ -24,6 +24,7 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **Your money, cars, upgrades and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
 
 ### Fixes
+- Cars are easier to see at night: their paint keeps its shine after dark instead of turning almost black.
 - Rivals no longer ride the outside wall through fast bends: running wide with the wheel at full lock, they lift off the throttle until the nose comes back, as a driver would.
 - A car slowing to a stop by itself (past the line, or when the sun sets on a point-to-point run) now brakes hard enough for a tight bend ahead instead of running into the wall.
 - Rocks and bushes on slopes sit into the ground instead of hanging off it.
