@@ -327,19 +327,81 @@ export function foglineTrack(track: Track): Track {
   return fogCache;
 }
 
-/** The bridge district: L0 within 0.9 D1 of its bounding sphere (Low 190 m), L1 to the far plane. */
+/** The cells (m) the bridge's near level is gathered into for the shadow test. */
+export const SHADOW_CELL = 40;
+
+/** Bounding spheres of the geometries' triangles gathered into SHADOW_CELL cells (by centroid):
+ *  every triangle lies wholly inside its cell's sphere. */
+export function triangleCells(geos: THREE.BufferGeometry[], cell = SHADOW_CELL): THREE.Sphere[] {
+  const cells = new Map<string, number[]>();
+  for (const g of geos) {
+    const p = g.getAttribute('position'), idx = g.index;
+    const n = idx ? idx.count : p.count;
+    for (let t = 0; t + 2 < n; t += 3) {
+      const v = [0, 1, 2].map((k) => (idx ? idx.getX(t + k) : t + k));
+      const cx = (p.getX(v[0]) + p.getX(v[1]) + p.getX(v[2])) / 3, cy = (p.getY(v[0]) + p.getY(v[1]) + p.getY(v[2])) / 3, cz = (p.getZ(v[0]) + p.getZ(v[1]) + p.getZ(v[2])) / 3;
+      const key = `${Math.floor(cx / cell)},${Math.floor(cy / cell)},${Math.floor(cz / cell)}`;
+      let pts = cells.get(key);
+      if (!pts) cells.set(key, (pts = []));
+      for (const i of v) pts.push(p.getX(i), p.getY(i), p.getZ(i));
+    }
+  }
+  return [...cells.values()].map((pts) => {
+    const box = new THREE.Box3();
+    const v = new THREE.Vector3();
+    for (let i = 0; i < pts.length; i += 3) box.expandByPoint(v.set(pts[i], pts[i + 1], pts[i + 2]));
+    const sp = box.getBoundingSphere(new THREE.Sphere());
+    let r = 0;
+    for (let i = 0; i < pts.length; i += 3) r = Math.max(r, sp.center.distanceTo(v.set(pts[i], pts[i + 1], pts[i + 2])));
+    sp.radius = r + 0.5;
+    return sp;
+  });
+}
+
+/** Whether any of the spheres lies in the sun's shadow box this frame. */
+export function inShadowBox(sun: THREE.DirectionalLight, spheres: THREE.Sphere[]): boolean {
+  sun.updateWorldMatrix(true, false);
+  sun.target.updateWorldMatrix(true, false);
+  sun.shadow.updateMatrices(sun);
+  const f = sun.shadow.getFrustum();
+  for (const s of spheres) if (f.intersectsSphere(s)) return true;
+  return false;
+}
+
+/** The bridge district: L0 within 0.9 D1 of its bounding sphere (Low 190 m), L1 to the far plane.
+ *  Its near level casts shadows only while some part of it is in the sun's shadow box (the
+ *  district's one sphere, 560 m across, would put it in the shadow pass from far beyond). */
 export function bridgeExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   if (track.def.id !== 'baycity-fogline' && track.def.id !== 'baycity-lantern') return [];
   const deck = deckOf(foglineTrack(track));
   const low = ctx.preset.name === 'low';
   const l0 = buildBridge(deck, 0, !low), l1 = buildBridge(deck, 1, false);
   bridgeLights(glowFor(track), deck);
-  return [district({
+  const near = { solid: l0.solid.build(), cut: l0.cut.build() };
+  const cells = triangleCells([near.solid, near.cut]);
+  const ex = district({
     name: 'bridge',
     centre: [BX, 80, zMid],
     radius: 560,
-    lods: [{ solid: l0.solid.build(), cut: l0.cut.build() }, { solid: l1.solid.build(), cut: l1.cut.build() }],
+    lods: [near, { solid: l1.solid.build(), cut: l1.cut.build() }],
     near: (p) => [p.name === 'low' ? 190 : 0.9 * p.sceneryDistance, p.far + 1000],
     shadows: 'near',
-  }, ctx)];
+  }, ctx);
+  const casters = ex.object.children.filter((o) => o.name.startsWith('bridge-L0-')) as THREE.Mesh[];
+  let shadows = ctx.shadows, sun: THREE.DirectionalLight | null = null;
+  const findSun = () => {
+    let root: THREE.Object3D = ex.object;
+    while (root.parent) root = root.parent;
+    root.traverse((o) => { if (!sun && (o as THREE.DirectionalLight).isDirectionalLight && o.castShadow) sun = o as THREE.DirectionalLight; });
+  };
+  const districtUpdate = ex.update!.bind(ex), districtShadows = ex.setShadows!.bind(ex);
+  ex.update = (time, atm, camera) => {
+    districtUpdate(time, atm, camera);
+    if (!shadows || ex.level !== 0) return;
+    if (!sun) findSun();
+    const cast = !sun || inShadowBox(sun, cells);
+    for (const m of casters) m.castShadow = cast;
+  };
+  ex.setShadows = (on: boolean) => { shadows = on; districtShadows(on); };
+  return [ex];
 }
