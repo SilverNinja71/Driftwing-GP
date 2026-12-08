@@ -47,8 +47,10 @@ export const EVENTS: EventDef[] = [
   },
 ];
 
-/** The cup's order through the day. */
-export const CUP_ORDER = EVENTS.map((e) => e.id);
+/** The cup's order. The first event must fly in its first 150-600 m: Fogline has no legal kicker or
+ *  crest there (gate 1's landing and Fogline Bend leave no room), so the cup opens with Lamplighter
+ *  (the promenade kicker, 200 m in) and closes with Above the Fog (the design's fallback, L2). */
+export const CUP_ORDER = ['baycity-lamplighter', 'baycity-marine-layer', 'baycity-squall', 'baycity-between-the-towers', 'baycity-above-the-fog'];
 export const FIRST_EVENT = CUP_ORDER[0];
 
 export const CHAMPIONSHIPS: Championship[] = [{
