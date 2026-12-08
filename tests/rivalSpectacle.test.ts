@@ -12,12 +12,14 @@ import { defaultCarSetup } from '../src/core/save';
 import { mulberry32 } from '../src/core/rng';
 import type { DriveInput } from '../src/core/input';
 
-// Rivals use all of it (A6). In a full race on the first race event whose route has a kicker, with
-// the rivals' tune at DEFAULT_TUNE: every rival boosts at least twice, flies the kicker on every
-// pass, and (airWill 1) at least one glides a wing gate if the route has one; no flight ends in a
-// respawn. B's tuneRival sets the tune in the game, so it is mocked here.
+// Rivals use all of it (A6). In full races (three seeds) on the first race event whose route has a
+// kicker, with the rivals' tune at DEFAULT_TUNE: every rival boosts at least twice, flies the
+// kicker on every pass, and (airWill 1) at least one glides a wing gate if the route has one; no
+// flight ends in a respawn. And the boost is worth something: alone on that route, a rival that
+// boosts finishes well ahead of the same rival never boosting. B's tuneRival sets the tune in the
+// game, so it is mocked here.
 
-const pace = vi.hoisted(() => ({ tune: {} as Partial<import('../src/game/gameplay').RivalTune> }));
+const pace = vi.hoisted(() => ({ tune: {} as Partial<import('../src/game/gameplay').RivalTune>, ai: 0 }));
 vi.mock('../src/game/rivalPace', async (importOriginal) => {
   const real = await importOriginal<typeof import('../src/game/rivalPace')>();
   const { DEFAULT_TUNE } = await import('../src/game/gameplay');
@@ -26,6 +28,8 @@ vi.mock('../src/game/rivalPace', async (importOriginal) => {
     tuneRival: (...a: Parameters<typeof real.tuneRival>) => {
       real.tuneRival(...a);
       Object.assign(a[1].tune, DEFAULT_TUNE, pace.tune);
+      // (a fixed pace, set by the solo runs: no rubber band round a player parked on the grid)
+      if (pace.ai > 0) a[1].ai!.pace = pace.ai;
     },
   };
 });
@@ -105,42 +109,92 @@ function fullRace(seed: number) {
   }
 }
 
+// the seed the finish tests race on, and two more
+const SEEDS = [1234, 7, 99];
+
 describe('rivals use the boost, the ramps and the wing', () => {
-  let run: ReturnType<typeof fullRace>;
-  const rivals = () => run.race.racers.filter((r) => r.ai);
+  let runs: { seed: number; run: ReturnType<typeof fullRace> }[] = [];
+  const rivals = (run: ReturnType<typeof fullRace>) => run.race.racers.filter((r) => r.ai);
   beforeAll(() => {
-    // the seed the finish tests race on
-    if (def) run = fullRace(1234);
-  }, 60_000);
+    if (def) runs = SEEDS.map((seed) => ({ seed, run: fullRace(seed) }));
+  }, 180_000);
 
   it('a race event has a kicker to race over', () => {
     expect(def, 'no race event\'s route has a kicker').toBeTruthy();
-    expect(run.race.racers.every((r) => r.finished), 'every car finished').toBe(true);
+    for (const { seed, run } of runs) expect(run.race.racers.every((r) => r.finished), `seed ${seed}: every car finished`).toBe(true);
   });
 
   it('every rival boosts at least twice', () => {
-    for (const r of rivals()) expect(run.log.get(r.id)!.boosts, r.id).toBeGreaterThanOrEqual(2);
+    for (const { seed, run } of runs) for (const r of rivals(run)) expect(run.log.get(r.id)!.boosts, `seed ${seed}: ${r.id}`).toBeGreaterThanOrEqual(2);
   });
 
   it('every rival flies the kicker on every pass', () => {
-    for (const r of rivals()) {
-      const l = run.log.get(r.id)!;
-      expect(l.passes, `${r.id} passes`).toBeGreaterThanOrEqual(1);
-      expect(l.kickerFlights, `${r.id} kicker flights`).toBe(l.passes);
+    for (const { seed, run } of runs) {
+      for (const r of rivals(run)) {
+        const l = run.log.get(r.id)!;
+        expect(l.passes, `seed ${seed}: ${r.id} passes`).toBeGreaterThanOrEqual(1);
+        expect(l.kickerFlights, `seed ${seed}: ${r.id} kicker flights`).toBe(l.passes);
+      }
     }
   });
 
   it('with airWill 1, at least one rival glides a wing gate (if the route has one)', () => {
-    const track = run.race.track;
-    if (!track.gates.length) return;
-    expect(rivals().some((r) => run.log.get(r.id)!.glides > 0)).toBe(true);
+    for (const { seed, run } of runs) {
+      if (!run.race.track.gates.length) return;
+      expect(rivals(run).some((r) => run.log.get(r.id)!.glides > 0), `seed ${seed}`).toBe(true);
+    }
   });
 
   it('no flight ends in a rescue or a respawn', () => {
-    for (const r of run.race.racers) {
-      const l = run.log.get(r.id)!;
-      expect(l.rescued, `${r.id} rescued`).toBe(0);
-      expect(l.flightRespawns, `${r.id} respawns after a flight`).toBe(0);
+    for (const { seed, run } of runs) {
+      for (const r of run.race.racers) {
+        const l = run.log.get(r.id)!;
+        expect(l.rescued, `seed ${seed}: ${r.id} rescued`).toBe(0);
+        expect(l.flightRespawns, `seed ${seed}: ${r.id} respawns after a flight`).toBe(0);
+      }
     }
   });
+});
+
+/** One rival alone on the route (the player parked on the grid as a ghost), at a fixed pace and
+ *  driving the whole road (no glides: a gate can skip the tight corners where it drifts and fills
+ *  its bar); with `boost` false it never spends the bar (it drifts and fills it just the same).
+ *  Its time (s). */
+function soloTime(id: string, boost: boolean) {
+  const proto = AIDriver.prototype as unknown as { wantsBoost: (...a: unknown[]) => boolean };
+  const realRandom = Math.random, realWants = proto.wantsBoost;
+  Math.random = mulberry32(7);
+  if (!boost) proto.wantsBoost = () => false;
+  pace.ai = 1;
+  pace.tune = { airWill: 0 };
+  try {
+    const d = def!;
+    const track = new Track(ROUTES[d.route]());
+    const race = new Race({ ...d, rivals: [id] }, track);
+    race.difficulty = 'normal';
+    const car = playerCar(CARS.map((c) => c.id), 'albatross', d.classes).id;
+    const rv = RIVAL_BY_ID[id];
+    const r = race.addRacer(rv.id, rv.short, CAR_BY_ID[rivalCar(rv, d.classes, CAR_BY_ID[car].cls)], defaultCarSetup(rv.colour), rv.colour, rv.style, 0);
+    const player = race.addRacer('player', 'You', CAR_BY_ID[car], defaultCarSetup(), '#ffffff', null, 5);
+    for (let n = 0; n < 300 / DT && !r.finished; n++) {
+      player.ghostTimer = 1;
+      race.step(IDLE);
+    }
+    expect(r.finished, `${id} finished alone`).toBe(true);
+    return r.finishMs / 1000;
+  } finally {
+    Math.random = realRandom;
+    proto.wantsBoost = realWants;
+    pace.ai = 0;
+    pace.tune = {};
+  }
+}
+
+describe('a rival\'s boost is worth something', () => {
+  it('alone on the route, boosting saves every rival 0.25 s or more, and half a second on average', () => {
+    const gains = def!.rivals.map((id) => ({ id, gain: soloTime(id, false) - soloTime(id, true) }));
+    for (const { id, gain } of gains) expect(gain, `${id}'s gain (s)`).toBeGreaterThanOrEqual(0.25);
+    const mean = gains.reduce((a, g) => a + g.gain, 0) / gains.length;
+    expect(mean, `mean gain (s): ${gains.map((g) => `${g.id} ${g.gain.toFixed(2)}`).join(', ')}`).toBeGreaterThanOrEqual(0.5);
+  }, 120_000);
 });

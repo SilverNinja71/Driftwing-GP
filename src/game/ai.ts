@@ -20,8 +20,11 @@ export interface AIStyle {
   drift: number; // 0..1: how keenly it flicks the car sideways into tight corners
 }
 
-/** Seconds an AI driver waits after a boost before it starts another. */
-const AI_BOOST_REST = 1;
+/** Seconds an AI driver waits after a boost before it starts another (so the flames don't
+ *  flicker). */
+const AI_BOOST_REST = 0.6;
+/** Metres of road ahead an AI driver needs clear of braking before it boosts. */
+const AI_BOOST_CLEAR = 80;
 
 /** The test pilot that drives the player's car in automated runs. */
 export const PILOT: AIStyle = { id: 'pilot', name: 'Pilot', skill: 1, aggression: 0.6, line: 1, consistency: 1, drift: 0.6 };
@@ -90,12 +93,12 @@ export class AIDriver {
 
   /** Spend the boost here? All of these hold (a boost runs on until the bar is empty or one fails):
    *  the bar has at least 0.25 (to start one); the car is on the ground and not lining up for a
-   *  gate; over the next 120 m (from its own look-ahead point) the speeds it aims for never fall
-   *  below its speed now (no braking zone) and the last is at least 4 m/s above it; it isn't
+   *  gate; over the next AI_BOOST_CLEAR m (from its own look-ahead point) the speeds it aims for
+   *  never fall below its speed now (no braking point: a corner exit or a straight); it isn't
    *  slowing for traffic, fair play or its cap (vt, its target now); and nobody is close in front.
    *  A boost under way has some slack on the speeds, and from a bar of half or more it spends
-   *  half (so a good drift pays for two); a new one waits AI_BOOST_REST seconds after the last (so
-   *  the flames don't flicker). A boostWill below 1 takes a repeatable share of the straights. */
+   *  half (so a good drift pays for two); a new one waits AI_BOOST_REST seconds after the last. A
+   *  boostWill below 1 takes a repeatable share of the straights. */
   private wantsBoost(i: number, speed: number, scale: number, vt: number, others: Vehicle[]) {
     const car = this.car, t = this.track, on = car.boosting;
     if (this.boostWill <= 0 || car.airborne || this.committed >= 0) return false;
@@ -104,11 +107,10 @@ export class AIDriver {
     if (this.boostWill < 1 && roll(this.seed, Math.floor((i * t.ds) / 150)) >= this.boostWill) return false;
     const slack = on ? 2 : 1;
     if (vt < speed - slack) return false;
-    const from = Math.round((6 + speed * 0.25) / t.ds), n = Math.round(120 / t.ds);
+    const from = Math.round((6 + speed * 0.25) / t.ds), n = Math.round(AI_BOOST_CLEAR / t.ds);
     let lo = Infinity;
     for (let d = from; d <= n; d += 2) lo = Math.min(lo, t.speed[t.raceIdx(i + d)]);
     if (Math.min(lo * scale, this.speedCap) < speed - slack) return false;
-    if (Math.min(t.speed[t.raceIdx(i + n)] * scale, this.speedCap) - speed < (on ? 1 : 4)) return false;
     if (this.boostInPack) return true;
     const sinH = Math.sin(car.heading), cosH = Math.cos(car.heading);
     for (const o of others) {

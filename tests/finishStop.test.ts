@@ -214,7 +214,7 @@ describe('finish stop: the race before the line is unchanged', () => {
     for (let n = 0; n < 300 / DT && !race.racers.every((r) => r.finished); n++) race.step(idle);
     // measured on the same seed with the road ending 30 m past the line (the route without its
     // run-off), since boosting and ramp flights joined the race
-    const want: Record<string, number> = { mags: 110950, nyx: 112350, dario: 102366.667, celeste: 111616.667, rook: 114233.333, player: 94408.333 };
+    const want: Record<string, number> = { mags: 110825, nyx: 111983.333, dario: 102300, celeste: 111316.667, rook: 114316.667, player: 94633.333 };
     for (const r of race.racers) expect(r.finishMs, r.id).toBeCloseTo(want[r.id], 2);
   }, 60_000);
 });
