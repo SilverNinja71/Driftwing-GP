@@ -381,15 +381,15 @@ function campModel(m: Model, track: Track, lod: number) {
   const cx = CAMP.x, cz = CAMP.z, g0 = ground(track, cx, cz);
   // the firelight on the ground, under the playa's glow sheet (GLOW.lift 0.05): brightest at the fire
   const pools: [number, number, string][] = lod === 0
-    ? [[0, 1.4, '#a8461a'], [1.4, 2.8, '#6a2a0e'], [2.8, 4.4, '#3a1606'], [4.4, 6.2, '#1a0a03']]
-    : [[0, 2.2, '#8a3814'], [2.2, 4.8, '#3a1606']];
+    ? [[0, 1.4, '#ff8a3a'], [1.4, 2.8, '#c0501a'], [2.8, 4.4, '#6a260c'], [4.4, 6.2, '#2a1006']]
+    : [[0, 2.2, '#e0702a'], [2.2, 4.8, '#6a260c']];
   for (const [r0, r1, glow] of pools) {
     const g = r0 > 0 ? new THREE.RingGeometry(r0, r1, lod === 0 ? 20 : 10, 1) : new THREE.CircleGeometry(r1, lod === 0 ? 14 : 8);
     g.rotateX(-Math.PI / 2);
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i) + cx, z = p.getZ(i) + cz;
-      p.setXYZ(i, x, ground(track, x, z) + 0.025, z);
+      p.setXYZ(i, x, ground(track, x, z) + 0.045, z);
     }
     m.add(midUv(g), 'F40', { glow, repeat: [1, 1] });
   }
