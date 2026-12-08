@@ -13,7 +13,7 @@ import { ROUTES } from '../routes';
 import { mailState, extras as railExtras, idlerSteam } from '../art/rail';
 import {
   extras, Halos, HALO_ON, HIT_HIDE, inGallery, lanes, laneCounts, PUFF, Puffs, STEAM_SLOTS, TUMBLE_COUNT, Tumbleweeds,
-  tumbleweedGeometry, GLIDE_CLEAR, keepOuts, keptOut, KEEP_MAX, GLIDE_KEEP, Motes, MOTE_MAX, MOTE_COUNT, MOTHS_PER_LAMP,
+  tumbleweedGeometry, twigTexture, TWIG_COVER, GLIDE_CLEAR, keepOuts, keptOut, KEEP_MAX, GLIDE_KEEP, Motes, MOTE_MAX, MOTE_COUNT, MOTHS_PER_LAMP,
   Birds, BIRD, BIRD_COUNT, birdGeometry, Mist, mistSheets, mistOpacity,
 } from '../art/life';
 import { cityLights } from '../lights';
@@ -70,6 +70,33 @@ export const TESTS: [string, () => void][] = [
       expect(ls[0].id).toBe('main');
       expect(laneCounts(ls, 12)[0]).toBeGreaterThanOrEqual(6);
     }
+  }],
+
+  ['the tumbleweed shades round, its UVs cross the seam, its core is small and its twigs hold at every mip (L9)', () => {
+    const g = tumbleweedGeometry();
+    const p = g.getAttribute('position'), nr = g.getAttribute('normal'), uv = g.getAttribute('uv');
+    const half = p.count / 2; // the shell, then the core
+    for (let i = 0; i < p.count; i++) {
+      const n = [nr.getX(i), nr.getY(i), nr.getZ(i)];
+      expect(Math.hypot(n[0], n[1], n[2])).toBeCloseTo(1, 5);
+      // the normal is the vertex's direction from the centre, give or take the ellipsoid's squash and lumps
+      const d = Math.hypot(p.getX(i), p.getY(i), p.getZ(i));
+      expect((n[0] * p.getX(i) + n[1] * p.getY(i) + n[2] * p.getZ(i)) / d).toBeGreaterThan(0.97);
+      if (i >= half) expect(d).toBeLessThanOrEqual(0.25);
+    }
+    // no shell triangle spans more than half a turn of u (the seam once smeared the texture across one)
+    for (let t = 0; t < half; t += 3) {
+      const us = [uv.getX(t), uv.getX(t + 1), uv.getX(t + 2)];
+      expect(Math.max(...us) - Math.min(...us)).toBeLessThan(0.6);
+    }
+    const tex = twigTexture();
+    for (const m of tex.mipmaps as unknown as { data: Uint8Array; width: number }[]) {
+      if (m.width < 4) continue;
+      let pass = 0;
+      for (let i = 0; i < m.width * m.width; i++) if (m.data[i * 4 + 3] >= 0.4 * 255) pass++;
+      expect(pass / (m.width * m.width), `mip ${m.width}`).toBeCloseTo(TWIG_COVER, 1);
+    }
+    tex.dispose(); g.dispose();
   }],
 
   ['no tumbleweed lane comes within 40 m of the church yard or Boot Hill (D34)', () => {

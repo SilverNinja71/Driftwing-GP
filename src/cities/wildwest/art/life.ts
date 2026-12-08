@@ -70,24 +70,54 @@ function glideDist(g: Glide, x: number, z: number) {
   return Math.hypot(x - g.ax - dx * t, z - g.az - dz * t);
 }
 
-/** A white-on-transparent RGBA DataTexture with a mip chain built here (`reduce` picks each texel's
- *  alpha from its four parents), so thin strokes survive at a distance. */
-function dataTexture(size: number, px: Uint8Array, reduce: 'avg' | 'keep'): THREE.DataTexture {
+/** The alpha-test cut of the tumbleweeds' material (0..255 in the texture). */
+const TWIG_CUT = 0.4 * 255;
+
+const TENT = [1 / 8, 3 / 8, 3 / 8, 1 / 8];
+
+/** The share of the twig texture's texels that pass the cut, at every mip level (L9). */
+export const TWIG_COVER = 0.3;
+
+/** Scale a mip's alpha so `share` of its texels pass the alpha test: averaged twigs would otherwise fade
+ *  below the cut and vanish with distance (or, kept at their max, clot into a solid shell). */
+function holdCover(out: Uint8Array, share: number) {
+  const n = out.length / 4, a = new Uint8Array(n);
+  for (let i = 0; i < n; i++) a[i] = out[i * 4 + 3];
+  a.sort();
+  // the cut goes at the alpha that lets through the count nearest the share (ties pass together)
+  const want = n * share, passing = (v: number) => n - a.findIndex((x) => x >= v);
+  let at = a[Math.max(0, Math.min(n - 1, n - Math.round(want)))];
+  const above = a.find((x) => x > at);
+  if (above !== undefined && Math.abs(passing(above) - want) < Math.abs(passing(at) - want)) at = above;
+  if (at <= 0) return;
+  const k = TWIG_CUT / at;
+  for (let i = 0; i < n; i++) out[i * 4 + 3] = Math.min(255, Math.ceil(out[i * 4 + 3] * k - 1e-3));
+}
+
+/** A white-on-transparent RGBA DataTexture with a mip chain built here: each texel's alpha averages its
+ *  four parents, and 'cover' then rescales the level so thin strokes survive at a distance. */
+function dataTexture(size: number, px: Uint8Array, reduce: 'avg' | 'cover'): THREE.DataTexture {
   const tex = new THREE.DataTexture(px, size, size, THREE.RGBAFormat);
   const mips: { data: Uint8Array; width: number; height: number }[] = [{ data: px, width: size, height: size }];
   let prev = px, s = size;
   while (s > 1) {
     const n = s >> 1, out = new Uint8Array(n * n * 4);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      let sum = 0, max = 0;
-      for (let k = 0; k < 4; k++) {
-        const a = prev[(((y * 2 + (k >> 1)) * s) + x * 2 + (k & 1)) * 4 + 3];
-        sum += a; if (a > max) max = a;
+      let sum = 0;
+      if (reduce === 'avg') {
+        for (let k = 0; k < 4; k++) sum += prev[(((y * 2 + (k >> 1)) * s) + x * 2 + (k & 1)) * 4 + 3] / 4;
+      } else {
+        // a 4 × 4 tent over the wrapped parent: finer steps than a box, so the cut can be placed
+        for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+          const py = (y * 2 - 1 + j + s) % s, px2 = (x * 2 - 1 + i + s) % s;
+          sum += prev[(py * s + px2) * 4 + 3] * TENT[i] * TENT[j];
+        }
       }
       const o = (y * n + x) * 4;
       out[o] = out[o + 1] = out[o + 2] = 255;
-      out[o + 3] = reduce === 'avg' ? sum / 4 : (max + sum / 4) / 2;
+      out[o + 3] = sum;
     }
+    if (reduce === 'cover') holdCover(out, TWIG_COVER);
     mips.push({ data: out, width: n, height: n });
     prev = out; s = n;
   }
@@ -221,30 +251,50 @@ class LaneGround {
   }
 }
 
-/** One tumbleweed's shape: a lumpy twig shell around a denser core, 160 triangles, 0.96 m across at scale 1
- *  (ATMOSPHERE 8.1). The shell's UVs are spherical over the twig texture; the core's all point at the
- *  texture's solid block, so one alpha-tested material serves both. */
+/** One tumbleweed's shape: a lumpy twig shell around a small dark core, 160 triangles, 0.96 m across at
+ *  scale 1 (ATMOSPHERE 8.1). The shell's UVs are spherical over the twig texture (two tiles round, with
+ *  the seam's triangles carried onto the next tile); the core's all point at the texture's solid block,
+ *  so one alpha-tested material serves both. Normals are the sphere's own directions, so the ball shades
+ *  round rather than as facets. */
 export function tumbleweedGeometry(): THREE.BufferGeometry {
   const part = (sx: number, sy: number, sz: number, lump: number, colour: string, core: boolean, seed: number) => {
     const g = new THREE.IcosahedronGeometry(1, 1); // 80 triangles, not indexed
     const p = g.getAttribute('position') as THREE.BufferAttribute;
+    const nr = g.getAttribute('normal') as THREE.BufferAttribute;
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     const col = new Float32Array(p.count * 3);
     const c = new THREE.Color(colour);
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const k = 1 + lump * vnoise(x * 1.7 + seed, y * 1.7, z * 1.7 - seed);
-      p.setXYZ(i, x * sx * k, y * sy * k, z * sz * k);
-      if (core) uv.setXY(i, 0.045, 0.045);
-      else uv.setXY(i, (Math.atan2(z, x) / (2 * Math.PI) + 0.5) * 2, (Math.asin(Math.max(-1, Math.min(1, y))) / Math.PI + 0.5) * 1.5);
-      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    const u = [0, 0, 0], pole = [false, false, false];
+    for (let t = 0; t < p.count; t += 3) {
+      for (let k = 0; k < 3; k++) {
+        const i = t + k, x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const l = Math.hypot(x, y, z);
+        nr.setXYZ(i, x / l, y / l, z / l);
+        const kk = 1 + lump * vnoise(x * 1.7 + seed, y * 1.7, z * 1.7 - seed);
+        p.setXYZ(i, x * sx * kk, y * sy * kk, z * sz * kk);
+        pole[k] = Math.hypot(x, z) < 1e-6 * l;
+        u[k] = (Math.atan2(z, x) / (2 * Math.PI) + 0.5) * 2;
+        uv.setY(i, (Math.asin(Math.max(-1, Math.min(1, y / l))) / Math.PI + 0.5) * 1.5);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      // a triangle across the seam (u runs 0..2) takes its low side onto the next tile
+      let lo = Infinity, hi = -Infinity;
+      for (let k = 0; k < 3; k++) if (!pole[k]) { lo = Math.min(lo, u[k]); hi = Math.max(hi, u[k]); }
+      if (hi - lo > 1) for (let k = 0; k < 3; k++) if (!pole[k] && u[k] < 1) u[k] += 2;
+      let mean = 0, m = 0;
+      for (let k = 0; k < 3; k++) if (!pole[k]) { mean += u[k]; m++; }
+      for (let k = 0; k < 3; k++) {
+        if (pole[k]) u[k] = m ? mean / m : 0;
+        if (core) uv.setXY(t + k, 0.045, 0.045);
+        else uv.setX(t + k, u[k]);
+      }
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    g.computeVertexNormals();
     return g;
   };
   const shell = part(0.55, 0.5, 0.55, 0.25, '#b89a6e', false, 3.1);
-  const core = part(0.36, 0.32, 0.36, 0.4, '#8a6f4c', true, 9.7);
+  // the core: at most 0.25 m from the centre, darker than the twigs, so it reads as shade inside the ball
+  const core = part(0.2, 0.18, 0.2, 0.2, '#5c4630', true, 9.7);
   const out = new THREE.BufferGeometry();
   for (const name of ['position', 'normal', 'uv', 'color']) {
     const a = shell.getAttribute(name) as THREE.BufferAttribute, b = core.getAttribute(name) as THREE.BufferAttribute;
@@ -257,14 +307,14 @@ export function tumbleweedGeometry(): THREE.BufferGeometry {
   return out;
 }
 
-/** The twig texture: 60 one-pixel strokes, white on transparent, and a solid 6 × 6 block in one corner. */
-function twigTexture() {
+/** The twig texture: 68 one-pixel strokes, white on transparent, and a solid 6 × 6 block in one corner. */
+export function twigTexture() {
   const S = 64, px = new Uint8Array(S * S * 4);
   const plot = (x: number, y: number) => {
     const o = ((((y % S) + S) % S) * S + (((x % S) + S) % S)) * 4;
     px[o] = px[o + 1] = px[o + 2] = 255; px[o + 3] = 255;
   };
-  for (let s = 0; s < 60; s++) {
+  for (let s = 0; s < 68; s++) {
     const x0 = hash3(s, 1, 2) * S, y0 = hash3(s, 3, 4) * S;
     const ang = hash3(s, 5, 6) * Math.PI * 2, len = 8 + hash3(s, 7, 8) * 22;
     const steps = Math.ceil(len);
@@ -274,7 +324,7 @@ function twigTexture() {
     for (let k = 0; k < steps; k++) { plot(Math.round(x), Math.round(y)); x += Math.cos(a); y += Math.sin(a); a += bend; }
   }
   for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) plot(x, y);
-  return dataTexture(S, px, 'keep');
+  return dataTexture(S, px, 'cover');
 }
 
 /** Shared between the tumbleweeds (which write it) and the puffs (whose shader reads it). */
