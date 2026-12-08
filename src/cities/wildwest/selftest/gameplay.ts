@@ -209,6 +209,8 @@ export const TESTS: [string, () => void][] = [
       const look = camLook(t, c);
       expect(look.every(Number.isFinite)).toBe(true);
       expect(Math.hypot(look[0] - x, look[2] - z), c.id).toBeLessThan(400);
+      // no spectator stands in the lens (S3 once stood inside one on R1's ledge)
+      for (const f of gp.figures(t, 'ultra')) if (y < f.y + 1.9) expect(Math.hypot(f.x - x, f.z - z), `${c.id} inside a figure`).toBeGreaterThan(1.2);
     }
   }],
 ];

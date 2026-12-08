@@ -24,7 +24,8 @@ export interface CamSpot {
 export const CAMS: CamSpot[] = [
   { id: 'S1', name: 'Depot Corner crane (LANDMARKS P3)', route: 'wildwest-sundown', at: [16, 142, -214], look: ['road:190', 'road:215', 'road:240'] },
   { id: 'S2', name: 'Tie-Pile side, south verge', route: 'wildwest-sundown', at: [-122, 121.6, -147], look: ['road:310', 'road:330', [-140, 128, -160], [-165, 122, -161]] },
-  { id: 'S3', name: 'Washout Trestle low (LANDMARKS P3)', route: 'wildwest-sundown', at: [-626, 117.6, -280], look: ['road:850', 'road:870', 'road:890'] },
+  // S3 stood at (-626, 117.6, -280), on R1's slickrock ledge, inside one of its spectators (fix1): moved 22 m on, off the ledges
+  { id: 'S3', name: 'Washout Trestle low (LANDMARKS P3)', route: 'wildwest-sundown', at: [-623, 116.2, -258], look: ['road:850', 'road:870', 'road:890'] },
   { id: 'S4', name: 'Slickrock side, east cutbank', route: 'wildwest-sundown', at: [-594, 118.5, -300], look: ['road:910', 'road:922', [-607.5, 124, -327], 'road:960'] },
   { id: 'S5', name: 'tunnel set piece (LAYOUT), 11 m past the west portal, north verge', route: 'wildwest-sundown', at: [-1452, 156.5, -570], look: ['road:1940', 'road:1966', 'road:1990'] },
   { id: 'S6', name: 'lip side, north verge 19 m before the lip (outside the wall line)', route: 'wildwest-sundown', at: [-1536, 160.5, -572], look: ['road:2066', 'glide:0.05', 'glide:0.15', 'glide:0.3'] },
