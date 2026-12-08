@@ -11,6 +11,9 @@
 //                                the driver (§9.6), pure: the selftest and the scripts run it in Node
 //   washModel(track, lod), sundownTrestleModel(track, lod), mailModels(lod), trestleBent(h, lod)
 //                                the models, for the selftests' triangle counts
+//   Tier 1b: the telegraph (one InstancedMesh of poles, and the wires as one LineSegments, off on Low) on
+//   both routes; the idling engine (idlerModel(track): the loco and tender at LOD1 on the siding), merged
+//   into the depot's ribbon chunk; idlerSteam(track) is its stack's top, for the puffs (P7).
 // The Mail is one body mesh (5 cars, each moved by its own matrix in the shader: `uCar[5]`, with the
 // side rods turned by `uCrank`) plus one InstancedMesh of 40 wheels and, at dusk, one headlamp sprite.
 import * as THREE from 'three';
@@ -24,8 +27,8 @@ import { NEAR, presetIndex } from './zone';
 import { deferZones } from './defer';
 import type { ZoneSpec } from './zone';
 import {
-  LINE, LINE_CUM, LINE_LEN, railAt, isSprint, WASHOUT, SUNDOWN_TRESTLE, CAP_DROP, BENT_TOP, BENT_BATTER,
-  washoutBents, sundownBents, type Bent, type RailPoint,
+  LINE, LINE_CUM, LINE_LEN, LINE_ZERO, railAt, isSprint, yawOf, WASHOUT, SUNDOWN_TRESTLE, CAP_DROP, BENT_TOP, BENT_BATTER,
+  washoutBents, sundownBents, telegraphPoles, TELEGRAPH, IDLER, sidingRail, type Bent, type RailPoint,
 } from '../fixed/rail';
 
 const T: PartOptions = { tile: [2, 2] };
@@ -242,7 +245,10 @@ export function ribbonModels(L0: number, L1: number): [Model, Model] {
   return [near, far];
 }
 
-function ribbon(ctx: ExtrasContext): CityExtra {
+/** The ribbon chunk (its first cumulative metre) that holds the idling engine: the depot's. */
+export const IDLER_CHUNK = Math.floor((LINE_ZERO + (100 - IDLER.x)) / CHUNK) * CHUNK;
+
+function ribbon(track: Track, ctx: ExtrasContext): CityExtra {
   const mats = wwMaterials(ctx.preset);
   const object = new THREE.Group();
   object.name = 'wildwest-rail-ribbon';
@@ -250,6 +256,7 @@ function ribbon(ctx: ExtrasContext): CityExtra {
   const geos: THREE.BufferGeometry[] = [];
   for (let L0 = 0; L0 < LINE_LEN; L0 += CHUNK) {
     const [n, f] = ribbonModels(L0, Math.min(LINE_LEN, L0 + CHUNK));
+    if (L0 === IDLER_CHUNK) { const idler = idlerModel(track); n.addModel(idler); f.addModel(idler); }
     if (!n.parts.length) continue;
     const near = new THREE.Mesh(n.bake().opaque, mats.arch);
     const far = new THREE.Mesh(f.bake().opaque, mats.arch);
@@ -273,6 +280,74 @@ function ribbon(ctx: ExtrasContext): CityExtra {
     },
     dispose() {
       for (const g of geos) g.dispose();
+      object.clear();
+      mats.release();
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the telegraph (LANDMARKS 4.5; Tier 1b)
+
+/** the insulators' offsets along the crossarm, and their tops over the ground */
+const INSULATORS = [-0.65, -0.25, 0.25, 0.65];
+const INSULATOR_Y = 7.2;
+
+/** A telegraph pole (LANDMARKS 4.5), ground at y = 0, crossarm along local z: a 7.5 m six-sided pole, one
+ *  crossarm and four green glass insulators. 72 triangles. */
+export function telegraphPole() {
+  const m = new Model('Telegraph pole');
+  m.add(cyl(0.11, 0.15, TELEGRAPH.height, 6, 0, TELEGRAPH.height / 2 - 0.2, 0, true), 'R1');
+  m.add(box(0.1, 0.12, 1.6, 0, 7.0, 0), 'R1', T);
+  for (const z of INSULATORS) m.add(box(0.08, 0.14, 0.08, 0, 7.13, z), 'F13b');
+  return m;
+}
+
+/** The poles as one InstancedMesh (1 draw, no shadow); the wires, four a span sagging 0.4 m in 6 segments,
+ *  as one LineSegments (1 draw), off on Low. The same line on both routes. */
+function telegraph(track: Track, ctx: ExtrasContext): CityExtra {
+  const mats = wwMaterials(ctx.preset);
+  const list = telegraphPoles();
+  const geo = telegraphPole().bake().opaque;
+  const mesh = new THREE.InstancedMesh(geo, mats.arch, list.length);
+  mesh.name = 'wildwest-telegraph-poles';
+  mesh.receiveShadow = true;
+  const ys = list.map((p) => track.terrainHeight(p.x, p.z) - 0.1);
+  list.forEach((p, k) => mesh.setMatrixAt(k, mat4(p.x, ys[k], p.z, yawOf(p.dx, p.dz))));
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  const object = new THREE.Group();
+  object.name = 'wildwest-telegraph';
+  object.add(mesh);
+  let wires: THREE.LineSegments | null = null;
+  if (presetIndex(ctx.preset) > 0) {
+    const pos: number[] = [];
+    const SEG = 6, DIP = 0.4;
+    const at = (k: number, c: number): [number, number, number] => {
+      const p = list[k];
+      return [p.x - p.dz * c, ys[k] + INSULATOR_Y, p.z + p.dx * c];
+    };
+    for (let k = 0; k + 1 < list.length; k++) {
+      if (!list[k].wired) continue;
+      for (const c of INSULATORS) {
+        const a = at(k, c), b = at(k + 1, c);
+        for (let j = 0; j < SEG; j++) for (const t of [j / SEG, (j + 1) / SEG]) {
+          pos.push(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - DIP * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    wires = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#2b2826' }));
+    wires.name = 'wildwest-telegraph-wires';
+    object.add(wires);
+  }
+  return {
+    object,
+    update(_t, atm) { mats.uLights.value = atm.lights; },
+    dispose() {
+      geo.dispose();
+      mesh.dispose();
+      if (wires) { wires.geometry.dispose(); (wires.material as THREE.Material).dispose(); }
       object.clear();
       mats.release();
     },
@@ -492,6 +567,27 @@ function mailMaterials(uLights: THREE.IUniform<number>, uCar: THREE.IUniform<THR
   };
   depth.customProgramCacheKey = () => 'ww.mail-depth';
   return { body, depth };
+}
+
+// ---------------------------------------------------------------- the idling engine (§9.6; Tier 1b)
+
+/** The idling engine on the siding, in world space: the Mail's loco and tender at LOD1 with their wheels
+ *  (6-sided discs, in the body: the engine never moves) and the side rods, facing west. */
+export function idlerModel(track: Track) {
+  const m = new Model('Idling engine');
+  const y = sidingRail(track), front = IDLER.x - IDLER.half;
+  for (const i of [0, 1]) {
+    const c = CARS[i], car = c.body(1);
+    for (const w of c.wheels) car.add(discWheel(w.r, w.w, 6).translate(w.x, w.r, w.z), w.red ? 'F32' : 'F31');
+    if (i === 0) car.addModel(locoRods(), mat4(0.22, 0, 0));
+    m.addModel(car, mat4(front + CAR_BACK[i], y, IDLER.z, Math.PI));
+  }
+  return m;
+}
+
+/** The idling engine's stack top (world): where its steam rises (for P7's puffs). */
+export function idlerSteam(track: Track) {
+  return { x: IDLER.x - IDLER.half + CAR_BACK[0] - STACK.x, y: sidingRail(track) + STACK.y, z: IDLER.z };
 }
 
 // ---------------------------------------------------------------- the driver (§9.6, D17, retuned by the critic)
@@ -772,7 +868,7 @@ function mail(track: Track, ctx: ExtrasContext): CityExtra {
 // ---------------------------------------------------------------- the area's extras
 
 export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
-  const out: CityExtra[] = [ribbon(ctx), mail(track, ctx)];
+  const out: CityExtra[] = [ribbon(track, ctx), telegraph(track, ctx), mail(track, ctx)];
   if (isSprint(track)) {
     out.push(deferZones('wildwest-rail-zones', ctx, [
       (): ZoneSpec => ({ id: 'wildwest-zone-wash', lods: [washModel(track, 0), washModel(track, 1)], near: NEAR.works, shadows: 'lod0' }),

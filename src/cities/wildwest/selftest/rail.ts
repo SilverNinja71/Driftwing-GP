@@ -14,8 +14,9 @@ import { corridorGap } from '../fixed/util';
 import * as rail from '../fixed/rail';
 import {
   washModel, sundownTrestleModel, mailTriangles, ribbonModels, MailDriver, mailTarget, focusProgress, MAIL_DRIVE,
-  CARS, CAR_BACK, TRAIN_LENGTH,
+  CARS, CAR_BACK, TRAIN_LENGTH, telegraphPole, idlerModel, idlerSteam, IDLER_CHUNK, RAIL_NEAR,
 } from '../art/rail';
+import { LINE_CUM as CUM } from '../fixed/rail';
 import { tracks } from './routes';
 
 const sprint = () => tracks()['wildwest-sundown'];
@@ -158,8 +159,47 @@ export const TESTS: [string, () => void][] = [
     expect(survivors(t, f)).toEqual([]);
     // the bents' feet in the river stand in the water, as their footprints say
     expect(f.filter((p) => p.water).length).toBeGreaterThan(10);
-    expect(rail.fixed(loop())).toEqual([]);
-    expect(rail.lights(t)).toEqual([]);
+    // the loop builds only the line's own: the telegraph poles and the idling engine
+    const lf = rail.fixed(loop());
+    expect(lf.every((p) => p.kind === 'ww-telegraph' || p.kind === 'ww-idler')).toBe(true);
+    expect(lf.length).toBe(f.filter((p) => p.kind === 'ww-telegraph' || p.kind === 'ww-idler').length);
+    for (const p of lf) expect(corridorGap(loop(), p.x, p.z, p.radius ?? 0)).toBeGreaterThanOrEqual(4.5);
+    expect(survivors(loop(), lf)).toEqual([]);
+    // one light: the idling engine's headlamp
+    expect(rail.lights(t).map((l) => l.kind)).toEqual(['lantern']);
+  }],
+  ['the telegraph: about 86 poles of 72 triangles every 50 m, away from the road, none on a trestle (LANDMARKS 4.5)', () => {
+    const poles = rail.telegraphPoles();
+    expect(poles.length).toBeGreaterThanOrEqual(80);
+    expect(poles.length).toBeLessThanOrEqual(86);
+    expect(telegraphPole().triangles()).toBe(72);
+    for (const p of poles) {
+      const q = rail.railAt(p.m);
+      expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeCloseTo(rail.TELEGRAPH.off, 3);
+      for (const v of [p.m - 4, p.m, p.m + 4]) expect(rail.LINE[rail.railAt(v).seg].kind).not.toBe('trestle');
+      // on the side away from the sprint's road: the mirrored spot would be nearer it
+      const mx = 2 * q.x - p.x, mz = 2 * q.z - p.z;
+      expect(corridorGap(sprint(), p.x, p.z), `pole at line metre ${p.m}`).toBeGreaterThan(corridorGap(sprint(), mx, mz));
+      expect(corridorGap(sprint(), p.x, p.z)).toBeGreaterThan(30);
+      expect(corridorGap(loop(), p.x, p.z)).toBeGreaterThan(30);
+    }
+    // the wires break over both trestles and at the end
+    expect(poles.filter((p) => !p.wired).length).toBe(3);
+  }],
+  ['the idling engine: the loco and tender at LOD1 on the siding, in the depot\'s ribbon chunk (§9.6)', () => {
+    const t = sprint();
+    expect(idlerModel(t).triangles()).toBeLessThanOrEqual(1472);
+    expect((CAR_BACK[1] - CARS[1].back) / 2).toBeCloseTo(rail.IDLER.half, 6);
+    // the chunk holding x 150 is the depot's
+    const L = rail.LINE_ZERO - (rail.IDLER.x - 100);
+    expect(L).toBeGreaterThanOrEqual(IDLER_CHUNK);
+    expect(L).toBeLessThan(IDLER_CHUNK + 1000);
+    expect(CUM[CUM.length - 1]).toBeGreaterThan(IDLER_CHUNK);
+    // the steam rises from its stack, over the siding
+    const st = idlerSteam(t);
+    expect(st.z).toBe(rail.IDLER.z);
+    expect(st.y - rail.sidingRail(t)).toBeCloseTo(4.2, 6);
+    expect(RAIL_NEAR).toBe(400);
   }],
   ['the line: metre 0 at x +100, and the train never comes within 30 m of a corridor except over the Washout', () => {
     const p = rail.railAt(0);
