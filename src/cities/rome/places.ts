@@ -61,7 +61,9 @@ export const LANDMARKS_AT: Landmark[] = [
   { kind: 'rome-lm-dome-loreto', x: 118, z: 28, footprint: rect(20, 20), height: 42, y: null, group: 'g1' },
   { kind: 'rome-lm-dome-nome-maria', x: 178, z: 46, footprint: rect(20, 20), height: 42, y: null, group: 'g1' },
   { kind: 'rome-lm-campidoglio', x: -10, z: 245, footprint: rect(80, 28), height: 52, y: null, group: 'g1' },
-  { kind: 'rome-lm-aracoeli', x: -136, z: 186, footprint: rect(36, 26), height: 25, y: 35, group: 'g1', reserved: true },
+  { kind: 'rome-lm-aracoeli', x: -136, z: 186, footprint: rect(36, 26), height: 25, y: 35, group: 'g1' },
+  // its long stair and the apron in front of the door: kept clear (nothing stands on a church's steps)
+  { kind: 'rome-lm-aracoeli-stair', x: -174.25, z: 186, footprint: rect(39.5, 16), height: 21, y: null, group: 'g1' },
   // G2: the Fori
   { kind: 'rome-lm-maxentius', x: 352.4, z: 290.6, footprint: rect(100, 64, 0.4363), height: 35, y: null, group: 'g2' },
   { kind: 'rome-lm-venus-roma', x: 436.2, z: 350.0, footprint: rect(90, 54, 0.4363), height: 38, y: null, group: 'g2' },

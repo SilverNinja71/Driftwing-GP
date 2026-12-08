@@ -312,3 +312,4 @@ export const PENDING: Record<string, () => string[]> = {
     return out;
   },
 };
+Object.assign(CHECKS, PENDING);

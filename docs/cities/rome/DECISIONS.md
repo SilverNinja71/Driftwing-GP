@@ -106,3 +106,12 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     rounds its inputs, since an interpolated per-instance seed wobbled per pixel and made the panes
     sparkle like static. The quay's cut banks are grass with ivy, pines on the steeper banks; the
     arena's piazza is rings of 7 m slabs in two travertine tones, readable from the glide.
+16. **Tier 1b.** Built: the hill church on its podium with its long stair (full podium, not the
+    fallback card; 10.1 m in plan from the tube's outer wall), the extra river buildings (Portunus,
+    Cosmedin with its bell tower, the Portico of Octavia, the island's prow, Ponte Rotto and Ponte
+    Palatino), the gladiator school (its oval sunk by a small basin), the baths' exedra, a generic brick
+    tower at the markets, the far cathedral front and great baths (the baths at (760, 1400): (730,
+    1340) is inside the far group's 290 m), birds (two dusk murmurations and day birds), pictogram
+    shop signs, café umbrellas, generic boxy scooters and cats (High and up). The church's stair and
+    the apron at its door have their own footprint, so no palazzo, tree or prop stands on them. Not
+    built from ATMOSPHERE 8.1: leaves, spray, steam and moths (the 2-draw particle budget).
