@@ -19,7 +19,7 @@ import { Radio, RADIO } from './game/radio';
 import { AudioEngine } from './audio/audio';
 import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
-import { buildCar } from './car/carModel';
+import { buildCar, type MergeLevel } from './car/carModel';
 import { CAR_BY_ID, type CarDef } from './car/carDefs';
 import { DT, type Vehicle } from './car/physics';
 import { Race, type RaceEvent } from './game/race';
@@ -367,6 +367,13 @@ class Game {
     return p.cars[carId] ?? defaultCarSetup(CAR_BY_ID[carId].paint);
   }
 
+  /** How the racers' cars are drawn: in as few calls as keep the picture as it is. Merged wheels
+   *  can land a rounding step away from their own draws (now and then a pixel moves by one level
+   *  in 255), which SSAO turns into speckles; return 1 here to keep every pixel on every preset. */
+  private carMerge(): MergeLevel {
+    return this.preset.ssao ? 1 : 2;
+  }
+
   /** A view for this car; reuses a pooled one with the same model and paint. */
   private takeView(def: CarDef, setup: CarSetup, number: number, car: Vehicle, spare: Map<string, CarView[]>) {
     const key = `${def.id}|${setup.paint}|${setup.accent}|${setup.finish}|${setup.decal}|${setup.wheels}|${number}`;
@@ -380,6 +387,7 @@ class Game {
       view = new CarView(buildCar(def, setup, number), car);
       (view as CarView & { key?: string }).key = key;
     }
+    view.vis.setMerge(this.carMerge());
     this.world.scene.add(view.root);
     view.snap();
     view.sync(1, 0);
@@ -1685,6 +1693,7 @@ class Game {
 
   applyPreset(p: QualityPreset) {
     this.preset = p;
+    for (const v of this.views) v.vis.setMerge(this.carMerge());
     this.world.applyPreset(p);
     this.tyreFx.setDensity(p.particles);
     this.planner = null; // the trees may stand elsewhere now
