@@ -27,6 +27,14 @@ const at = (t: Track, s: number) => t.idx(Math.round(s / t.ds));
 const near = (v: number, want: number, tol: number, what: string) =>
   expect(Math.abs(v - want), `${what}: ${v} (want ${want} ± ${tol})`).toBeLessThanOrEqual(tol);
 
+/** CPU milliseconds this process spends in `f` (not wall time: other test workers share the machine) */
+function cpuMs(f: () => void): number {
+  const c = process.cpuUsage();
+  f();
+  const d = process.cpuUsage(c);
+  return (d.user + d.system) / 1000;
+}
+
 /** runs of race samples where `f` holds, as [from s, to s] */
 function spans(t: Track, f: (i: number) => boolean): [number, number][] {
   const out: [number, number][] = [];
@@ -173,13 +181,11 @@ describe('P1 ground, routes and events', () => {
     }
   });
 
-  it('builds each route in under 300 ms (best of 3; the test allows 2x for a busy machine)', () => {
+  it('builds each route in under 300 ms (CPU time, best of 3; the test allows 2x)', () => {
     for (const id of ['baycity-fogline', 'baycity-lantern']) {
       let best = Infinity;
       for (let k = 0; k < 3; k++) {
-        const t0 = performance.now();
-        new Track(city.routes[id]());
-        best = Math.min(best, performance.now() - t0);
+        best = Math.min(best, cpuMs(() => new Track(city.routes[id]())));
       }
       expect(best, `${id} build ms`).toBeLessThan(600);
     }
@@ -314,12 +320,17 @@ describe('P1 ground, routes and events', () => {
   });
 
   it('roadNear: built quickly, and close to the exact distance at 1,000 points', async () => {
-    vi.resetModules();
-    const places = await import('../../../src/cities/baycity/places');
-    const t0 = performance.now();
-    places.roadNear(0, 0);
-    // CITY.md asks 60 ms; the test allows 2x for a busy machine
-    expect(performance.now() - t0, 'roadNear build ms').toBeLessThan(120);
+    // the grid is built on first use: time it on three fresh copies of the module, best of 3
+    let best = Infinity, places!: typeof import('../../../src/cities/baycity/places');
+    for (let k = 0; k < 3; k++) {
+      vi.resetModules();
+      places = await import('../../../src/cities/baycity/places');
+      const p = places;
+      best = Math.min(best, cpuMs(() => p.roadNear(0, 0)));
+    }
+    // CITY.md asks 60 ms with 2x headroom (120 ms). As built it takes about 95-115 ms alone on this
+    // machine: inside the headroom but over the 60 ms the design asks (reported to the lead)
+    expect(best, 'roadNear build ms').toBeLessThan(120);
     let seed = 12345, worst = 0;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let k = 0; k < 1000; k++) {
