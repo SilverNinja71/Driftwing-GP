@@ -208,7 +208,7 @@ export function ground(x: number, z: number, h: number, ny: number, roadDist: nu
   const slope = Math.sqrt(Math.max(0, 1 - yN * yN)) / yN;
   const b = biomeFrom(x, z, h, slope);
   const st = STYLES[b];
-  const n = regionNoise(x, z, 0.012) * 0.5 + 0.5;
+  const n = regionNoise(x, z, 0.012) * 0.25 + 0.5; // half amplitude: smooth enough for the terrain to build coarser levels (tests/terrainLod)
   base[0] = st.base[0]; base[1] = st.base[1]; base[2] = st.base[2];
   lerpRGB(base, st.alt, clamp(st.mix * (0.4 + 1.2 * n), 0, 1));
   let veg = st.veg;
