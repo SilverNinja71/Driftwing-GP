@@ -1,0 +1,23 @@
+# P2 districts (lots and buildings): decisions
+
+- Lots come in two passes: frontage rows walked along both race roads (both sides, facing the road, building line 5.5 m behind the corridor; 5 m on Ropewalk; Iron Avenue's shops clear of the El band), then the zone grids from LANDMARKS 5 behind them. Every candidate must pass the rules and not overlap a placed lot (1 m gap).
+- Rule 8's count (4,953 ± 5 %) is void: the brief caps the fill at 1.6 km from either road (L0 only within 900 m). The city has about 6,550 lots (open yards included); the audit holds it to 5,500-7,500.
+- Frontage lots stop at bridge samples, cross streets every block (not in the canyon), and shrink to 60 % once on curves before giving up.
+- The canyon (sprint s 0-502) is all warehouses, built (no open yards); the start crowd's loading dock, the canyon crowds and the work zone keep the sidewalks: lots keep 0.5 m from the CROWD_GROUPS footprints (not the 6 m structure clearance).
+- Structures kept 6 m clear: CHECK_RECTS, PLACES (lighthouse excepted), the Lumen Gate towers, the El band x -657..-623 (z -1700..1150), the bridge band |z| < 20 x -520..790, the Quay spur (285, 30, 10 x 120), Cedar Lane's cab queues (x -840, z 260-340); decks and arches by a corridor +6 m on bridge samples; water, quays and the canal by probing the land 6 m round every lot.
+- Lumen zone (the square) gets no lots: its edges are P4's screen blocks and theatres.
+- Sightline cones (rule 5) built: grid to the Aurelian, crown to the Lumen Gate, Lantern Avenue to the Clockworks and Vela (cap = cone floor - 5 m; lots under 8 m of cap are dropped). The sweep and Quay cones look over water only, so they are not coded.
+- Iron Avenue = the El's line (|x + 640| < 45 for the El's length): shops 7.5-15 m, frontage set back to clear the El band by 6 m (more than the "2 m more" asked).
+- Wharf yards: 55 % of the grid wharf lots are returned `open` (type 'yard'); trees.ts stamps them as yards.
+- Lot extra optional fields: y (ground: lowest corner - 0.3), roadDist, canyon. Lots on slopes over 3 m (the Heights' bluff face) are dropped.
+- Archetypes: warehouse, tenement, castiron, brownstone, limestone, deco, glass, shop ('yard' for open lots).
+- Tiles: L0 only for lots within this route's near radius + 220 m (a lot is at most ~215 m from its 300 m tile's centre), so each route builds its own L0 set; every lot gets an L1 frustum (10 triangles, deco tapers to 60 %, tall limestone 75 %), hidden by its tile only when that lot has L0.
+- Water towers (about half the frontage brick lots under 45 m), fire escapes (lattice pattern 3: one grating face and a landing quad a floor, at most two per lot), parapets, modillion strips, awnings, dock canopies and stoops: frontage lots only (max about 200 triangles). Back lots: a block and a cornice (22-30 triangles; deco/limestone towers up to ~170).
+- Lit shopfronts are glow quads (`glow` 0.45-0.6), because the shader's shop windows (type 3) light only world y 0-4.5 (id.y == 0) while the street is at y 5: REQUEST to the core owner: make type 3 test the storey above the ground, e.g. id.y == 1, or use a per-vertex base. Shop ground floors still pass windows 3.
+- Glass towers over 150 m get a blinking red aviation glow (c.glows, kind 'aviation').
+- c.bands: circles along each L0 lot within 40 m of a corridor (r = half the short side), ground to roof.
+- districts.ts builds both routes' Tracks once (cached in roadIndex()); trees.ts still builds its own copies (not mine to change).
+- L1 sectors: all L1 lots go into two sectors (east and west of the river) instead of the sink's 1,200 m grid: at most 2 draws; since every vertex of a sector is submitted, the L1 set per route is thinned to stay <= 45 k (rainlight ~44 k, lumen ~27 k): lots this route never sees at L0 that are under 26 m and over 1.1 km from it are skipped, and under 30 m and over 600 m lose their roof. The audit checks both.
+- Lots keep 3 m off the far skyline's tower footprints (skylinePlan().towers, imported from art/skyline.ts: districts.ts now pulls three.js in through it, which is harmless in Node and the game; the lead may move skylinePlan to a pure file).
+- Measured (Medium, same camera, tiles stubbed vs on, 1,200 m sectors at the time): grid +4 draws / +49 k counted triangles; Lantern Avenue at night +17 draws / +50 k. With two L1 sectors the Lantern view drops about 3 draws (estimate ~14). Node estimate of L0 in view: ~4.5-6 k triangles at both views.
+- Shots: /tmp/ny-districts-shots (grid, lantern, canyon-high, bends), /tmp/ny-districts-shots3.
