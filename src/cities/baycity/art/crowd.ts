@@ -10,6 +10,11 @@
 // allocation. Groups beyond 150 m draw half their figures (a few pixels each by then), which holds
 // Lantern's crowded start and finish to about 300 figures. Low keeps every other figure. 1 draw,
 // + 1 shadow draw on High and Ultra.
+//
+// The city's birds (life.ts) ride in the same draw as its first instances: each vertex also carries
+// the bird's shape (12 triangles of it; the figure's other vertices collapse on a bird), a bird's
+// path is worked out in the vertex shader from its aFlock / aBird, and its colour replaces the lit
+// one, unlit as the birds are. Their instance matrices are zero, so they cast no shadow.
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
@@ -18,6 +23,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { worldUniforms } from '../../../world/terrainMesh';
 import { crowdSpots, type CrowdGroup } from '../crowds';
 import { LM } from '../places';
+import { BIRD_FRAG, BIRD_FRAG_PARS, BIRD_VERT, BIRD_VERT_PARS, birdInstances, birdShape, birdUniforms, birdUpdate, type BirdUniforms } from './life';
 
 /** The drawn crowd's rules (CITY.md 11.4). */
 export const CROWD_DRAW = {
@@ -241,6 +247,22 @@ export function figureGeometry(): THREE.BufferGeometry {
   return g;
 }
 
+/** The figure with each vertex also carrying a bird's shape: aBPos (the bird's vertex) and aBPart
+ *  (part, tip; part -1 where the bird has no vertex, which collapses on a bird). */
+export function figureAndBirdGeometry(): THREE.BufferGeometry {
+  const g = figureGeometry();
+  const n = g.getAttribute('position').count;
+  const b = birdShape();
+  const nb = b.part.length;
+  if (nb > n) throw new Error('the bird has more vertices than the figure');
+  const pos = new Float32Array(n * 3), part = new Float32Array(n * 2);
+  pos.set(b.pos);
+  for (let i = 0; i < n; i++) { part[i * 2] = i < nb ? b.part[i] : -1; part[i * 2 + 1] = i < nb ? b.tip[i] : 0; }
+  g.setAttribute('aBPos', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aBPart', new THREE.BufferAttribute(part, 2));
+  return g;
+}
+
 // ------------------------------------------------------------------------------- the material
 
 const VERT_PARS = /* glsl */ `
@@ -252,10 +274,21 @@ attribute vec4 aAnim;
 uniform float uCrTime;
 uniform float uCrWave[${CROWD_DRAW.maxGroups}];
 varying vec3 vCrCol;
+attribute vec3 aBPos;
+attribute vec2 aBPart;
+varying float vCrBird;
+${BIRD_VERT_PARS}
 `;
 
 const VERT = /* glsl */ `
-{
+// a bird (aBird.x, its speed, is 0 on a figure)
+vCrBird = step(0.5, aBird.x);
+float crDrop = vCrBird * step(aBPart.x, -0.5);
+if (vCrBird > 0.5) {
+  vec3 lfPos = aBPos; float lfPart = aBPart.x, lfTip = aBPart.y;
+  ${BIRD_VERT}
+  vCrCol = vec3(1.0);
+} else {
   float ph = aAnim.x * 6.2832;
   float w = uCrWave[int(aAnim.w + 0.5)];
   float t = uCrTime;
@@ -283,7 +316,15 @@ const VERT = /* glsl */ `
 }
 `;
 
-type CrowdUniforms = { uCrTime: { value: number }; uCrWave: { value: Float32Array } };
+/** A bird's vertex is in world space already (its instance matrix is zero, for the shadow pass). */
+const VERT_BIRD_PROJECT = /* glsl */ `
+if (vCrBird > 0.5) {
+  mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+  gl_Position = crDrop > 0.5 ? vec4(0.0, 0.0, 2.0, 1.0) : projectionMatrix * mvPosition;
+}
+`;
+
+type CrowdUniforms = { uCrTime: { value: number }; uCrWave: { value: Float32Array } } & BirdUniforms;
 
 function crowdMaterial(uniforms: CrowdUniforms): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
@@ -291,23 +332,27 @@ function crowdMaterial(uniforms: CrowdUniforms): THREE.MeshLambertMaterial {
     Object.assign(sh.uniforms, uniforms, { uLights: worldUniforms.uLights });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT}`);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_BIRD_PROJECT}`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCrCol;\nuniform float uLights;')
+      .replace('#include <common>', `#include <common>\nvarying vec3 vCrCol;\nvarying float vCrBird;\nuniform float uLights;\n${BIRD_FRAG_PARS}`)
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vCrCol;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.16 * uLights;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.16 * uLights;')
+      .replace('#include <opaque_fragment>', `if (vCrBird > 0.5) {\n${BIRD_FRAG}\n  outgoingLight = lfCol;\n}\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'bay-crowd-1';
+  m.customProgramCacheKey = () => 'bay-crowd-2';
   return m;
 }
 
 // ------------------------------------------------------------------------------- the extra
 
-/** The route's drawn crowd: one InstancedMesh, refilled from the nearby groups every 0.25 s. */
+/** The route's drawn crowd and the city's birds: one InstancedMesh, the birds first, then the
+ *  figures, refilled from the nearby groups every 0.25 s. */
 export function crowdExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const preset = ctx.preset.name;
   const F = placeCrowd(track, preset);
-  if (!F.n) return [];
+  const B = birdInstances(preset), NB = B.n;
+  if (!F.n && !NB) return [];
   const G = Math.min(F.groups.length, CROWD_DRAW.maxGroups);
   const reach = preset === 'low' ? CROWD_DRAW.reachLow : CROWD_DRAW.reach;
   const shadowsAllowed = preset === 'high' || preset === 'ultra';
@@ -332,17 +377,25 @@ export function crowdExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   circFrom[G] = circ.length / 3;
   const circles = new Float32Array(circ);
 
-  const geo = figureGeometry();
-  const attr = (w: number) => new THREE.InstancedBufferAttribute(new Float32Array(F.n * w), w).setUsage(THREE.DynamicDrawUsage);
+  const geo = figureAndBirdGeometry();
+  const N = NB + F.n;
+  const attr = (w: number) => new THREE.InstancedBufferAttribute(new Float32Array(N * w), w).setUsage(THREE.DynamicDrawUsage);
   const iCoat = attr(3), iScarf = attr(3), iSkin = attr(3), iAnim = attr(4);
   geo.setAttribute('aCoat', iCoat); geo.setAttribute('aScarf', iScarf); geo.setAttribute('aSkin', iSkin); geo.setAttribute('aAnim', iAnim);
-  const uniforms: CrowdUniforms = { uCrTime: { value: 0 }, uCrWave: { value: new Float32Array(CROWD_DRAW.maxGroups) } };
+  // the birds' paths (zero on the figures' instances, which marks them as figures)
+  const fl = new Float32Array(N * 4), bd = new Float32Array(N * 4);
+  fl.set(B.flock); bd.set(B.bird);
+  geo.setAttribute('aFlock', new THREE.InstancedBufferAttribute(fl, 4));
+  geo.setAttribute('aBird', new THREE.InstancedBufferAttribute(bd, 4));
+  const uniforms: CrowdUniforms = { uCrTime: { value: 0 }, uCrWave: { value: new Float32Array(CROWD_DRAW.maxGroups) }, ...birdUniforms() };
   const mat = crowdMaterial(uniforms);
-  const mesh = new THREE.InstancedMesh(geo, mat, F.n);
+  // the instance matrices start at zero: the birds' stay so (no shadow), the figures' are refilled
+  const mesh = new THREE.InstancedMesh(geo, mat, N);
+  (mesh.instanceMatrix.array as Float32Array).fill(0);
   mesh.name = 'bay-crowd';
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.count = 0;
-  mesh.visible = false;
+  mesh.count = NB;
+  mesh.visible = NB > 0;
   // the groups are spread over the city and only the near ones are in the buffers: never culled
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
@@ -369,7 +422,7 @@ export function crowdExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
     }
     if (!changed) return;
     wasWet = wet ? 1 : 0;
-    let w = 0;
+    let w = NB;
     const m = mesh.instanceMatrix.array as Float32Array;
     for (let g = 0; g < G; g++) {
       shown[g] = want[g];
@@ -399,6 +452,7 @@ export function crowdExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       const dt = lastT < 0 ? 0 : Math.max(0, Math.min(0.5, time - lastT));
       lastT = time;
       uniforms.uCrTime.value = time;
+      birdUpdate(uniforms, time, atm);
       // each shown group waves while the camera (riding with the cars) is near, easing in and out
       const k = Math.min(1, dt * 2.5);
       for (let g = 0; g < G; g++) {

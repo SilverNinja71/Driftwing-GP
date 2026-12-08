@@ -1,8 +1,9 @@
 // The bay city's small life (CITY.md 10.6, ATMOSPHERE 8.1-8.2; Tier 1b): gulls circling the
 // bridge's towers, the marina and the clock pier, gliding along the headland's cliffs, and the
-// pelicans' low lines over the water at dawn and dusk (one instanced draw, every path in the vertex
-// shader, no CPU work per bird); and the sea lions on their float in the marina (Medium and up, one
-// draw), one of them lifting its head now and then.
+// pelicans' low lines over the water at dawn and dusk (every path in the vertex shader, no CPU work
+// per bird; they ride in the drawn crowd's instanced draw, crowd.ts, as its first instances); and
+// the sea lions on their float in the marina (Medium and up, one draw), one of them lifting its head
+// now and then.
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
@@ -30,28 +31,62 @@ export const pelicansOut = (hour: number) => (hour >= 5.6 && hour <= 8) || (hour
 
 // ---------------------------------------------------------------- birds
 
-/** One bird: a body quad and two wing quads hinged at it (6 triangles), span 1.3 m. aPart: 0 body,
- *  1 left wing, 2 right wing; aTip: 0 at the hinge .. 1 at the tip. */
-function birdGeometry(): THREE.BufferGeometry {
+/** One bird: a body quad and two wing quads hinged at it (6 triangles), span 1.3 m, then the same
+ *  six facing the other way (the crowd's material draws front faces only). part: 0 body, 1 left
+ *  wing, 2 right wing; tip: 0 at the hinge .. 1 at the tip. */
+export function birdShape(): { pos: number[]; part: number[]; tip: number[] } {
   const p: number[] = [], part: number[] = [], tip: number[] = [];
-  const quad = (pts: number[][], k: number, t: number[]) => {
-    for (const i of [0, 1, 2, 0, 2, 3]) { p.push(...pts[i]); part.push(k); tip.push(t[i]); }
+  const quad = (pts: number[][], k: number, t: number[], flip: boolean) => {
+    for (const i of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { p.push(...pts[i]); part.push(k); tip.push(t[i]); }
   };
-  // body along +z (forward), 0.55 x 0.12
-  quad([[-0.06, 0, -0.3], [0.06, 0, -0.3], [0.06, 0, 0.25], [-0.06, 0, 0.25]], 0, [0, 0, 0, 0]);
-  // wings out along x from the body's sides, swept back a little at the tip
-  quad([[-0.06, 0, -0.05], [-0.06, 0, 0.12], [-0.65, 0, -0.08], [-0.65, 0, -0.18]], 1, [0, 0, 1, 1]);
-  quad([[0.06, 0, 0.12], [0.06, 0, -0.05], [0.65, 0, -0.18], [0.65, 0, -0.08]], 2, [0, 0, 1, 1]);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  g.setAttribute('aPart', new THREE.Float32BufferAttribute(part, 1));
-  g.setAttribute('aTip', new THREE.Float32BufferAttribute(tip, 1));
-  return g;
+  for (const flip of [false, true]) {
+    // body along +z (forward), 0.55 x 0.12
+    quad([[-0.06, 0, -0.3], [0.06, 0, -0.3], [0.06, 0, 0.25], [-0.06, 0, 0.25]], 0, [0, 0, 0, 0], flip);
+    // wings out along x from the body's sides, swept back a little at the tip
+    quad([[-0.06, 0, -0.05], [-0.06, 0, 0.12], [-0.65, 0, -0.08], [-0.65, 0, -0.18]], 1, [0, 0, 1, 1], flip);
+    quad([[0.06, 0, 0.12], [0.06, 0, -0.05], [0.65, 0, -0.18], [0.65, 0, -0.08]], 2, [0, 0, 1, 1], flip);
+  }
+  return { pos: p, part, tip };
 }
 
-const BIRD_VERT_PARS = /* glsl */ `
-attribute float aPart;
-attribute float aTip;
+/** The birds' per-instance data for a preset: aFlock (centre x, z, height, radius) and aBird
+ *  (speed m/s, phase, kind, direction), 4 floats each per bird. */
+export function birdInstances(preset: string): { n: number; flock: Float32Array; bird: Float32Array } {
+  const pi = PRESET_INDEX[preset] ?? 1;
+  const N = birdCount(preset);
+  const fl = new Float32Array(N * 4), bd = new Float32Array(N * 4);
+  let seed = 0xb1d5;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  let k = 0;
+  for (const f of FLOCKS) {
+    for (let i = 0; i < f.n[pi]; i++, k++) {
+      if (f.kind === 2) {
+        fl.set([f.x, f.z, f.y0 + (f.y1 - f.y0) * rnd(), f.r0], k * 4);
+        bd.set([9, i * 4 + 600 * (f.dir === 1 ? 0 : 1), 2, f.dir ?? 1], k * 4);
+      } else {
+        fl.set([f.x, f.z, f.y0 + (f.y1 - f.y0) * rnd(), f.r0 + (f.r1 - f.r0) * rnd()], k * 4);
+        bd.set([f.kind === 1 ? 9 + 3 * rnd() : 7 + 4 * rnd(), rnd(), f.kind, rnd() < 0.5 ? 1 : -1], k * 4);
+      }
+    }
+  }
+  return { n: N, flock: fl, bird: bd };
+}
+
+/** The birds' uniforms: the clock, whether the pelicans are out, the day's light on them. */
+export function birdUniforms() {
+  return { uLfTime: { value: 0 }, uLfPelican: { value: 0 }, uLfLight: { value: 1 } };
+}
+export type BirdUniforms = ReturnType<typeof birdUniforms>;
+
+/** Set the birds' uniforms for the frame. */
+export function birdUpdate(u: BirdUniforms, time: number, atm: Atmosphere) {
+  u.uLfTime.value = time;
+  u.uLfPelican.value = pelicansOut(atm.hour) ? 1 : 0;
+  // lit by the day: dim at night, a little light from the city below
+  u.uLfLight.value = 0.18 + 0.82 * Math.min(1, Math.max(0, atm.sunIntensity / 3));
+}
+
+export const BIRD_VERT_PARS = /* glsl */ `
 attribute vec4 aFlock; // centre x, z, height, radius
 attribute vec4 aBird;  // speed (m/s), phase, kind (0 circling, 1 gliding, 2 pelican), direction
 uniform float uLfTime;
@@ -60,7 +95,8 @@ varying float vLfPart;
 varying float vLfTip;
 varying float vLfKind;`;
 
-const BIRD_VERT = /* glsl */ `
+/** A bird's vertex: from `lfPos`, `lfPart`, `lfTip` (the shape) to `transformed` in world space. */
+export const BIRD_VERT = /* glsl */ `
 {
   float t = uLfTime;
   float kind = aBird.z;
@@ -87,9 +123,9 @@ const BIRD_VERT = /* glsl */ `
   }
   float scale = kind > 1.5 ? 2.0 / 1.3 : 1.0;
   // the wing's hinge angle
-  vec3 lp = position * scale;
-  if (aPart > 0.5) {
-    float sgn = aPart < 1.5 ? -1.0 : 1.0;
+  vec3 lp = lfPos * scale;
+  if (lfPart > 0.5) {
+    float sgn = lfPart < 1.5 ? -1.0 : 1.0;
     float a = flap;
     float wx = lp.x * cos(a) * 1.0;
     float wy = abs(lp.x) * sin(a);
@@ -100,75 +136,24 @@ const BIRD_VERT = /* glsl */ `
   vec3 up = normalize(vec3(0.0, 1.0, 0.0) + side * 0.25 * step(kind, 1.5));
   side = normalize(cross(up, fwd));
   transformed = c - side * lp.x + up * lp.y + fwd * lp.z;
-  vLfPart = aPart; vLfTip = aTip; vLfKind = kind;
+  vLfPart = lfPart; vLfTip = lfTip; vLfKind = kind;
 }`;
 
-const BIRD_FRAG_PARS = /* glsl */ `
+export const BIRD_FRAG_PARS = /* glsl */ `
 uniform float uLfLight;
 varying float vLfPart;
 varying float vLfTip;
 varying float vLfKind;`;
 
-const BIRD_FRAG = /* glsl */ `
+/** A bird's colour, unlit (`lfCol`). */
+export const BIRD_FRAG = /* glsl */ `
+vec3 lfCol;
 {
   vec3 col;
   if (vLfKind > 1.5) col = vLfPart < 0.5 ? vec3(0.42, 0.37, 0.32) : vec3(0.29, 0.25, 0.22);
   else col = vLfPart < 0.5 ? vec3(0.95, 0.95, 0.94) : (vLfTip > 0.75 ? vec3(0.13, 0.15, 0.16) : vec3(0.56, 0.59, 0.62));
-  diffuseColor.rgb = col * col * uLfLight;
+  lfCol = col * col * uLfLight;
 }`;
-
-function birdExtra(ctx: ExtrasContext): CityExtra | null {
-  const pi = PRESET_INDEX[ctx.preset.name] ?? 1;
-  const N = birdCount(ctx.preset.name);
-  if (!N) return null;
-  const base = birdGeometry();
-  const geo = new THREE.InstancedBufferGeometry();
-  for (const k of ['position', 'aPart', 'aTip']) geo.setAttribute(k, base.getAttribute(k));
-  const fl = new Float32Array(N * 4), bd = new Float32Array(N * 4);
-  let seed = 0xb1d5;
-  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  let k = 0;
-  for (const f of FLOCKS) {
-    for (let i = 0; i < f.n[pi]; i++, k++) {
-      if (f.kind === 2) {
-        fl.set([f.x, f.z, f.y0 + (f.y1 - f.y0) * rnd(), f.r0], k * 4);
-        bd.set([9, i * 4 + 600 * (f.dir === 1 ? 0 : 1), 2, f.dir ?? 1], k * 4);
-      } else {
-        fl.set([f.x, f.z, f.y0 + (f.y1 - f.y0) * rnd(), f.r0 + (f.r1 - f.r0) * rnd()], k * 4);
-        bd.set([f.kind === 1 ? 9 + 3 * rnd() : 7 + 4 * rnd(), rnd(), f.kind, rnd() < 0.5 ? 1 : -1], k * 4);
-      }
-    }
-  }
-  geo.setAttribute('aFlock', new THREE.InstancedBufferAttribute(fl, 4));
-  geo.setAttribute('aBird', new THREE.InstancedBufferAttribute(bd, 4));
-  geo.instanceCount = N;
-  const uniforms = { uLfTime: { value: 0 }, uLfPelican: { value: 0 }, uLfLight: { value: 1 } };
-  const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, fog: true });
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\n${BIRD_VERT_PARS}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${BIRD_VERT}`);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${BIRD_FRAG_PARS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${BIRD_FRAG}`);
-  };
-  mat.customProgramCacheKey = () => 'bay-birds-1';
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'bay-birds';
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  return {
-    object: mesh,
-    update(time: number, atm: Atmosphere) {
-      uniforms.uLfTime.value = time;
-      uniforms.uLfPelican.value = pelicansOut(atm.hour) ? 1 : 0;
-      // lit by the day: dim at night, a little light from the city below
-      uniforms.uLfLight.value = 0.18 + 0.82 * Math.min(1, Math.max(0, atm.sunIntensity / 3));
-    },
-    dispose() { base.dispose(); geo.dispose(); mat.dispose(); },
-  };
-}
 
 // ---------------------------------------------------------------- sea lions
 
@@ -241,10 +226,9 @@ function sealExtra(ctx: ExtrasContext): CityExtra | null {
   };
 }
 
+/** The sea lions (the birds are drawn with the crowd, crowd.ts). */
 export function lifeExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
   const out: CityExtra[] = [];
-  const b = birdExtra(ctx);
-  if (b) out.push(b);
   const s = sealExtra(ctx);
   if (s) out.push(s);
   return out;

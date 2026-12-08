@@ -11,6 +11,7 @@ import {
   placeCrowd, figureGeometry, crowdExtras, corridorGap, glideOff, CROWD_DRAW, COATS, SLICKER, SKINS,
 } from '../../../src/cities/baycity/art/crowd';
 import type { ExtrasContext } from '../../../src/cities/artTypes';
+import { birdCount } from '../../../src/cities/baycity/art/life';
 import type { Atmosphere } from '../../../src/render/tod';
 
 const city = CITY_BY_ID.baycity;
@@ -138,6 +139,7 @@ describe('bay city crowds: the figure and the draw', () => {
         const reach = name === 'low' ? CROWD_DRAW.reachLow : CROWD_DRAW.reach;
         const ex = crowdExtras(t, ctx(name))[0];
         const mesh = ex.object as THREE.InstancedMesh;
+        const NB = birdCount(name);
         const cam = new THREE.PerspectiveCamera();
         let time = 0, busiest = 0;
         for (let s = 0; s < t.raceEnd * t.ds; s += 50) {
@@ -152,16 +154,17 @@ describe('bay city crowds: the figure and the draw', () => {
             if (d <= Math.min(reach, CROWD_DRAW.full)) want += F.count[gi];
             else if (d <= reach) want += Math.ceil(F.count[gi] / 2);
           });
-          expect(mesh.count, `${id} ${name} s ${s}`).toBe(want);
-          expect(mesh.visible).toBe(want > 0);
+          // the city's birds ride first in the same draw
+          expect(mesh.count, `${id} ${name} s ${s}`).toBe(NB + want);
+          expect(mesh.visible).toBe(NB + want > 0);
           // every drawn instance belongs to a group within reach, and stands in one of its circles
           const m = mesh.instanceMatrix.array, an = mesh.geometry.getAttribute('aAnim').array;
-          for (let k = 0; k < mesh.count; k++) {
+          for (let k = NB; k < mesh.count; k++) {
             const g = F.groups[an[k * 4 + 3]];
             expect(Math.min(...g.circles.map((c) => Math.hypot(cam.position.x - c.x, cam.position.z - c.z) - c.r))).toBeLessThanOrEqual(reach);
             expect(g.circles.some((c) => Math.hypot(m[k * 16 + 12] - c.x, m[k * 16 + 14] - c.z) <= c.r)).toBe(true);
           }
-          busiest = Math.max(busiest, mesh.count);
+          busiest = Math.max(busiest, mesh.count - NB);
         }
         // CITY.md 11.4: about 300 figures (12 k triangles) at the busiest views
         expect(busiest).toBeLessThanOrEqual(name === 'low' ? 200 : 345);
@@ -171,30 +174,61 @@ describe('bay city crowds: the figure and the draw', () => {
     }
   });
 
+  it('carries the city\'s birds as its first instances: their own paths, no matrix (no shadow), unlit', () => {
+    for (const name of ['low', 'medium', 'high'] as const) {
+      const t = track('baycity-lantern');
+      const ex = crowdExtras(t, ctx(name))[0];
+      const mesh = ex.object as THREE.InstancedMesh;
+      const NB = birdCount(name);
+      const cam = new THREE.PerspectiveCamera();
+      cam.position.set(1e5, 0, 1e5); cam.updateMatrixWorld();
+      ex.update!(1, { ...atm(), hour: 18.2, sunIntensity: 3 } as unknown as Atmosphere, cam);
+      expect(mesh.count).toBe(NB);
+      const bird = mesh.geometry.getAttribute('aBird').array, m = mesh.instanceMatrix.array;
+      for (let k = 0; k < mesh.instanceMatrix.count; k++) {
+        expect(bird[k * 4] > 0, `instance ${k}`).toBe(k < NB);
+        if (k < NB) for (let j = 0; j < 16; j++) expect(m[k * 16 + j]).toBe(0);
+      }
+      // the bird's shape: its 12 triangles (both faces of 6) at the front of the figure's vertices
+      const part = mesh.geometry.getAttribute('aBPart');
+      let used = 0;
+      for (let i = 0; i < part.count; i++) if (part.getX(i) > -0.5) used++;
+      expect(used).toBe(36);
+      const sh = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+      (mesh.material as THREE.Material).onBeforeCompile(sh as unknown as THREE.WebGLProgramParametersWithUniforms, null as unknown as THREE.WebGLRenderer);
+      expect(sh.vertexShader).toContain('aFlock');
+      expect(sh.fragmentShader).toContain('outgoingLight = lfCol');
+      expect(sh.uniforms.uLfPelican.value).toBe(1);
+      ex.dispose();
+    }
+  });
+
   it('waits 0.25 s between refills, waves near the camera, and swaps in slickers when it rains', () => {
     const t = track('baycity-fogline');
     const ex = crowdExtras(t, ctx('medium'))[0];
     const mesh = ex.object as THREE.InstancedMesh;
+    const NB = birdCount('medium');
     const cam = new THREE.PerspectiveCamera();
     cam.position.set(t.x[3], t.y[3] + 3, t.z[3]);
     cam.updateMatrixWorld();
     ex.update!(10, atm(), cam);
     const n0 = mesh.count;
-    expect(n0).toBeGreaterThan(0);
+    expect(n0).toBeGreaterThan(NB);
     // far away, but within 0.25 s: nothing changes yet
     cam.position.set(1e5, 0, 1e5); cam.updateMatrixWorld();
     ex.update!(10.1, atm(), cam);
     expect(mesh.count).toBe(n0);
     ex.update!(10.3, atm(), cam);
-    expect(mesh.count).toBe(0);
-    expect(mesh.visible).toBe(false);
+    // only the birds are left
+    expect(mesh.count).toBe(NB);
+    expect(mesh.visible).toBe(true);
     // back at the grid: the viewpoint waves (its uniform reaches 1), in the rain some coats turn yellow
     cam.position.set(t.x[3], t.y[3] + 3, t.z[3]); cam.updateMatrixWorld();
     const coat = mesh.geometry.getAttribute('aCoat').array as Float32Array;
     ex.update!(11, atm(), cam);
-    const dry = Array.from(coat.subarray(0, mesh.count * 3));
+    const dry = Array.from(coat.subarray(NB * 3, mesh.count * 3));
     for (let k = 1; k <= 40; k++) ex.update!(11 + k * 0.1, atm(0.8), cam);
-    const wet = Array.from(coat.subarray(0, mesh.count * 3));
+    const wet = Array.from(coat.subarray(NB * 3, mesh.count * 3));
     expect(wet).not.toEqual(dry);
     const mat = mesh.material as THREE.Material;
     const sh = { uniforms: {} as Record<string, { value: unknown }>, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
