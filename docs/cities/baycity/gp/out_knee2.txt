@@ -1,0 +1,23 @@
+
+-- lantern: the Leap + Drop crest 1: ramps ok, rings ok
+   ring 0 {"gate":0,"t":0.5}: (-190.6, 64.8, -77.7) yaw 91 deg
+   ring 1 {"ramp":0,"t":0.5}: (-335.1, 14.3, -605.0) yaw -90 deg
+   ring 2 {"ramp":1,"t":0.5}: (300.0, 45.5, -342.1) yaw 180 deg
+   ramp 0 s 340: nominal (-300.1, 6.5, -605.0) -> (-370.1, 5.3, -605.0), apex 8.4, zone {"from":325,"to":445,"top":12}
+   ramp 1 s 2681: nominal (300.0, 43.7, -307.1) -> (300.0, 30.5, -377.1), apex 8.4, zone {"from":2641,"to":2806,"top":12}
+
+-- lantern: the Leap + Drop crest 2: ramps FAIL
+   lantern ramp 1 (s 2791): a car arriving at 52 m/s would have to brake in the air
+
+-- fogline: Fort Hill bottom crest + the Leap: ramps ok, rings ok
+   ring 0 {"gate":0,"t":0.5}: (-1305.6, 108.6, -1937.7) yaw -91 deg
+   ring 1 {"gate":1,"t":0.5}: (-1324.7, 56.8, -502.3) yaw 89 deg
+   ring 2 {"ramp":0,"t":0.5}: (-840.0, 22.9, -581.6) yaw 104 deg
+   ring 3 {"ramp":1,"t":0.5}: (-264.6, 14.3, -605.0) yaw 90 deg
+   ramp 0 s 2890: nominal (-873.9, 18.7, -572.9) -> (-806.1, 10.3, -590.3), apex 8.4, zone {"from":2850,"to":3015,"top":12}
+   ramp 1 s 3468: nominal (-299.6, 6.5, -605.0) -> (-229.6, 5.3, -605.0), apex 8.4, zone {"from":3453,"to":3573,"top":12}
+
+-- fogline: Fort Hill top crest 2580 + the Leap: ramps FAIL
+   fogline ramp 0 (s 2580): the road turns more than 0.25 rad under the flight
+   fogline ramp 0 (s 2580): within 60 m of a wing gate
+   fogline ramp 0 (s 2580): the crest throws cars only above 33 m/s (needs 29: a sharper top)

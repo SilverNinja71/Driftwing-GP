@@ -1,0 +1,5 @@
+R < 40 m, grade < -0.04
+seed 1: nyx@1562 dario@1793 player@3011 dario@2983 pia@2987 celeste@1518 dario@1642 nyx@1797 dario@1799 player@3011
+seed 2: dario@1558 dario@1797 mags@1793 player@3011 dario@2987 pia@2987 dario@1518 pia@1564 player@3011
+seed 3: dario@1560 dario@1793 celeste@3011 pia@2983 dario@2983 celeste@1518 nyx@1803 player@3011
+cut 2 m/s (344.1002362074808 m of road) gannet    hard hits per lap: pilot 0.83, each rival 0.73; pilot 2 laps 179.0 s; reservoir 15, elsewhere 6, drop+plaza 6

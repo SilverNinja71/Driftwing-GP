@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { ROUTES } from '../src/world/routes';
-import { Track, type RouteDef } from '../src/world/track';
+import { Track, type BarrierZoneDef, type RouteDef, type WingGateDef } from '../src/world/track';
 import { GLIDE_HALF_WIDTH } from '../src/world/sceneryLayout';
 import {
   DEV, FLY, RAMP, RING, nominalFlight, rampFlightZones, rampSpots, resolveRings, routePlacements, validateRamps, validateRings,
+  type RampSite,
 } from '../src/world/placements';
 
 // The shared gameplay contract (GAMEPLAY.md section 2). Route-agnostic on purpose: it holds for
@@ -116,5 +117,41 @@ describe('the gameplay contract: placements', () => {
       expect(check([{ gate: 0, t: 0.5, up: 6 }]).join()).toMatch(/above or below/);
       expect(check([{ gate: 0, t: 0.5 }])).toEqual([]);
     }
+  });
+});
+
+// Stage 0's route-level contract fields, which nothing reads yet: a route with every one of them
+// set builds exactly the same road (CitySky.lamp and CityDef.title aren't on a route). A work
+// item that starts reading one changes it here (W11 sets landLat 0).
+describe('the gameplay contract: optional fields', () => {
+  it.each(ids)('%s: new optional fields change nothing', (id) => {
+    const base = ROUTES[id]();
+    const p0 = base.points[0];
+    const all: RouteDef = {
+      ...base,
+      barrierZones: base.barrierZones?.map((z): BarrierZoneDef => ({ ...z, side: 1, open: false, fallCamera: 0.6 })),
+      fall: { depth: 3, hold: 1, fade: '#ffffff' },
+      lampZones: [
+        { from: 100, to: 600, spacing: 32, side: 1 },
+        { from: 800, to: 1400, spacing: 40, side: 0, colour: '#ffd9a0', stagger: true },
+      ],
+      setPieces: [
+        { s: 300, kind: 'tunnel', side: -1 },
+        { s: 900, kind: 'crane', at: [p0.x + 20, 30, p0.z], look: [p0.x, 2, p0.z] },
+      ],
+      ttSweep: { from: 12, to: 12.5 },
+      wingGates: base.wingGates?.map((g): WingGateDef => ({
+        ...g, landLat: -3, flare: 1, judge: 45, rivals: { nearest: 40, gap: 0, stream: true, queue: 15, clearLane: 150 },
+      })),
+      // the test ramps too, while a route has none of its own
+      ramps: routePlacements(base).ramps.map((r): RampSite => ({ ...r, crowd: false })),
+    };
+    const a = new Track(base), b = new Track(all);
+    expect(b.n).toBe(a.n);
+    expect(b.walls).toStrictEqual(a.walls);
+    expect(JSON.stringify(b.gates)).toBe(JSON.stringify(a.gates));
+    expect(b.y).toStrictEqual(a.y);
+    expect(b.halfW).toStrictEqual(a.halfW);
+    expect(b.speed).toStrictEqual(a.speed);
   });
 });
