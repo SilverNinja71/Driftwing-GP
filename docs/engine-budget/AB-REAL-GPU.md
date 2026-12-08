@@ -40,8 +40,7 @@ in Terminal when you have finished.
    Tell me what tab B shows.
 3. Close every other tab and app that uses the graphics (videos, games). Keep the laptop plugged in.
 4. In tab A, press **Drive** on the title screen: it starts Japan's first race, "Golden Gates".
-   Note the frame rate (the first number in the
-   box):
+   Note the frame rate (the first number in the box):
    - **at the start**, during the countdown with all six cars in front of you, for about 5 seconds;
    - **mid-race**, on the forest road about 60% of the way along (the route bar shows "60%"),
      for about 10 seconds.
