@@ -178,5 +178,20 @@ With `?scenery=batched` (same build, same run): grid 259 / 758k, mid-race 112 / 
 
 ## Tree paths: CPU
 
-(Being measured: scenery CPU per frame for perTree, cells and batched, standing, driving and on a
-4x slower CPU, with the two-frame refill. Filled in by the next commit.)
+Japan, Medium, main thread: the scenery's own work each frame (its update, plus a batch's culling
+before its draw), mean / 95th percentile in ms over 60 frames (40 on the slowed CPU), one build,
+paths alternated. Driving is the race running with 1/30 s steps; "4x slower" is Chromium's CPU
+throttle, standing in for a slow laptop. Software GL shares the CPU, so single frames are noisy.
+
+| ms | perTree (default) | cells | batched |
+|---|---|---|---|
+| Grid, standing | 0.15 / 0.4 | 0.11 / 0.2 | 0.12 / 0.5 |
+| Grid, driving | 0.38 / 1.3 | 0.08 / 0.2 | 0.29 / 0.5 |
+| Mid-race, driving | 0.32 / 1.0 | 0.29 / 0.2 | 0.31 / 1.1 |
+| Grid, driving, 4x slower | 0.88 / 3.0 | 0.31 / 1.0 | 1.17 / 3.5 |
+| Mid-race, driving, 4x slower | 1.10 / 3.3 | 0.49 / 2.2 | 1.54 / 4.6 |
+
+The two-frame refill flattens perTree's worst frames on the slowed CPU: the 95th percentile was
+4.3 ms (grid) and 5.9 ms (mid-race) when every kind refilled on the same frame. perTree costs about
+0.6 ms more than cells per frame on the slowed CPU; it saves 94 real draws and 182k triangles at
+Japan's grid.
