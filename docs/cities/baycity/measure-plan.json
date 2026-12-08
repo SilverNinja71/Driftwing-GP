@@ -99,7 +99,7 @@
   "quality": "medium",
   "event": "baycity-lamplighter",
   "at": "race",
-  "s": 2600,
+  "s": 2560,
   "pause": true
  },
  {
@@ -159,6 +159,23 @@
   "event": "baycity-lamplighter",
   "at": "race",
   "s": 2193,
+  "pause": true
+ },
+ {
+  "name": "deck-fog-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "s": 1300,
+  "hour": 18.75,
+  "pause": true
+ },
+ {
+  "name": "forthill-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "s": 2850,
   "pause": true
  }
 ]

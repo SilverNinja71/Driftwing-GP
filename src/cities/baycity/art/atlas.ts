@@ -128,7 +128,7 @@ function bar(g: Paint2D, m: Paint2D, x0: number, y0: number, x1: number, y1: num
 
 const PAINTERS: Partial<Record<number, Painter>> = {
   // Victorian
-  0: (g, _m, r) => boards(g, r, S / 12, 236, 170),
+  0: (g, m, r) => { boards(g, r, S / 12, 236, 170); window(g, m, 87, 52, 82, 138); }, // one sash window per 3.4 x 3.5 m bay
   1: (g, _m, r) => {
     base(g, 160);
     for (let y = S, row = 0; y > -24; y -= 20, row++) for (let x = (row % 2) * 12 - 12; x < S + 24; x += 24) {
