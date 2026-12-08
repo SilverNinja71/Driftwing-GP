@@ -1,0 +1,164 @@
+[
+ {
+  "name": "fogline-grid-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "frames": 2
+ },
+ {
+  "name": "fogline-midrace-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "frames": 110
+ },
+ {
+  "name": "lantern-grid-medium",
+  "quality": "medium",
+  "event": "baycity-lamplighter",
+  "at": "race",
+  "frames": 2
+ },
+ {
+  "name": "lantern-midrace-medium",
+  "quality": "medium",
+  "event": "baycity-lamplighter",
+  "at": "race",
+  "frames": 110
+ },
+ {
+  "name": "japan-grid-medium",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "frames": 2
+ },
+ {
+  "name": "japan-midrace-medium",
+  "quality": "medium",
+  "event": "japan-golden-gates",
+  "at": "race",
+  "frames": 110
+ },
+ {
+  "name": "portal-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "s": 1027,
+  "pause": true
+ },
+ {
+  "name": "bridge-squall-medium",
+  "quality": "medium",
+  "event": "baycity-squall",
+  "at": "race",
+  "s": 1690,
+  "pause": true
+ },
+ {
+  "name": "gully-glide-medium",
+  "quality": "medium",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "s": 112,
+  "cam": {
+   "pos": [
+    -1276,
+    112,
+    -1938
+   ],
+   "look": [
+    -1305.6,
+    108.6,
+    -1937.7
+   ],
+   "fov": 60
+  },
+  "pause": true
+ },
+ {
+  "name": "lagoon-medium",
+  "quality": "medium",
+  "event": "baycity-between-the-towers",
+  "at": "race",
+  "s": 1224,
+  "pause": true
+ },
+ {
+  "name": "hilltop-medium",
+  "quality": "medium",
+  "event": "baycity-lamplighter",
+  "at": "race",
+  "s": 2193,
+  "pause": true
+ },
+ {
+  "name": "drop-medium",
+  "quality": "medium",
+  "event": "baycity-lamplighter",
+  "at": "race",
+  "s": 2600,
+  "pause": true
+ },
+ {
+  "name": "row-medium",
+  "quality": "medium",
+  "event": "baycity-between-the-towers",
+  "at": "race",
+  "s": 1865,
+  "pause": true
+ },
+ {
+  "name": "gap-medium",
+  "quality": "medium",
+  "event": "baycity-between-the-towers",
+  "at": "race",
+  "hour": 18.801,
+  "pause": true,
+  "cam": {
+   "pos": [
+    47,
+    7.6,
+    -605
+   ],
+   "look": [
+    -1640,
+    131.0,
+    -1180
+   ],
+   "fov": 15
+  }
+ },
+ {
+  "name": "fogline-grid-low",
+  "quality": "low",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "frames": 2
+ },
+ {
+  "name": "bridge-squall-low",
+  "quality": "low",
+  "event": "baycity-squall",
+  "at": "race",
+  "s": 1690,
+  "pause": true
+ },
+ {
+  "name": "fogline-grid-high",
+  "quality": "high",
+  "event": "baycity-above-the-fog",
+  "at": "race",
+  "frames": 2
+ },
+ {
+  "name": "hilltop-high",
+  "quality": "high",
+  "event": "baycity-lamplighter",
+  "at": "race",
+  "s": 2193,
+  "pause": true
+ }
+]

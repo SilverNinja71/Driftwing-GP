@@ -18,17 +18,22 @@ export function mono(k: readonly (readonly [number, number])[], x: number): numb
   if (x >= k[n - 1][0]) return k[n - 1][1];
   let i = 0;
   while (x > k[i + 1][0]) i++;
-  const d = (j: number) => (k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0]);
-  const tan = (j: number) => {
-    if (j === 0) return d(0);
-    if (j === n - 1) return d(n - 2);
-    const a = d(j - 1), b = d(j);
-    return a * b <= 0 ? 0 : (2 * a * b) / (a + b); // harmonic mean: monotone
-  };
   const h = k[i + 1][0] - k[i][0], t = (x - k[i][0]) / h;
   const t2 = t * t, t3 = t2 * t;
-  return (2 * t3 - 3 * t2 + 1) * k[i][1] + (t3 - 2 * t2 + t) * h * tan(i)
-    + (-2 * t3 + 3 * t2) * k[i + 1][1] + (t3 - t2) * h * tan(i + 1);
+  return (2 * t3 - 3 * t2 + 1) * k[i][1] + (t3 - 2 * t2 + t) * h * monoTan(k, i)
+    + (-2 * t3 + 3 * t2) * k[i + 1][1] + (t3 - t2) * h * monoTan(k, i + 1);
+}
+/** A knot table's slope over segment j. */
+function monoSlope(k: readonly (readonly [number, number])[], j: number) {
+  return (k[j + 1][1] - k[j][1]) / (k[j + 1][0] - k[j][0]);
+}
+/** The monotone tangent at knot j (harmonic mean of the neighbouring slopes). */
+function monoTan(k: readonly (readonly [number, number])[], j: number) {
+  const n = k.length;
+  if (j === 0) return monoSlope(k, 0);
+  if (j === n - 1) return monoSlope(k, n - 2);
+  const a = monoSlope(k, j - 1), b = monoSlope(k, j);
+  return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
 }
 
 /** Piecewise-linear lookup in a knot table (for shorelines). */
@@ -195,13 +200,21 @@ function gridRamp(u: number, p: number) {
   return clamp((u - p) / (1 - 2 * p), 0, 1);
 }
 
+/** A grid crossing's terrace height (memoised: there are only a few hundred crossings). */
+const gridNodes = new Map<number, number>();
+function gridNode(a: number, b: number) {
+  const key = (a + 512) * 4096 + (b + 512);
+  let h = gridNodes.get(key);
+  if (h === undefined) { h = cityHills(GRID.x0 + a * GRID.dx, GRID.z0 + b * GRID.dz); gridNodes.set(key, h); }
+  return h;
+}
+
 /** Heights quantised to the street grid: bilinear between the four terraces round the block. */
 function gridded(x: number, z: number) {
   const gx = (x - GRID.x0) / GRID.dx, gz = (z - GRID.z0) / GRID.dz;
   const ix = Math.floor(gx), iz = Math.floor(gz);
   const u = gridRamp(gx - ix, GRID.plateau / 2 / GRID.dx), v = gridRamp(gz - iz, GRID.plateau / 2 / GRID.dz);
-  const node = (a: number, b: number) => cityHills(GRID.x0 + a * GRID.dx, GRID.z0 + b * GRID.dz);
-  const h00 = node(ix, iz), h10 = node(ix + 1, iz), h01 = node(ix, iz + 1), h11 = node(ix + 1, iz + 1);
+  const h00 = gridNode(ix, iz), h10 = gridNode(ix + 1, iz), h01 = gridNode(ix, iz + 1), h11 = gridNode(ix + 1, iz + 1);
   return lerp(lerp(h00, h10, u), lerp(h01, h11, u), v);
 }
 
@@ -266,8 +279,21 @@ function ravineCut(h: number, x: number, z: number) {
   return h;
 }
 
+// A small memo: the terrain mesh asks the height, then the biome and the ground paint ask it again
+// at the same vertex, so the second and third asks are free.
+const MEMO = 65536;
+const memoX = new Float64Array(MEMO).fill(NaN), memoZ = new Float64Array(MEMO), memoH = new Float64Array(MEMO);
+
 /** Natural terrain height at (x, z) (before road carving). */
 export function bayHeight(x: number, z: number): number {
+  const k = ((Math.imul(Math.floor(x * 4), 73856093) ^ Math.imul(Math.floor(z * 4), 19349663)) >>> 0) & (MEMO - 1);
+  if (memoX[k] === x && memoZ[k] === z) return memoH[k];
+  const h = heightAt(x, z);
+  memoX[k] = x; memoZ[k] = z; memoH[k] = h;
+  return h;
+}
+
+function heightAt(x: number, z: number): number {
   const dC = cityInland(x, z);
   const dH = headInland(x, z);
   let h: number;
