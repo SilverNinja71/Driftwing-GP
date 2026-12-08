@@ -36,6 +36,7 @@ import { GaragePage } from './ui/garage';
 import { SettingsPage, keyName } from './ui/settings';
 import { PhotoPanel, defaultPhotoSettings, composePhoto, canvasBlob, downloadBlob, type PhotoSettings } from './ui/photo';
 import { CreditsPage } from './ui/credits';
+import { playerAssists } from './core/input';
 import { ReplayBar, type ReplayInfo, type ReplayState } from './ui/replay';
 import { PadNav } from './ui/padnav';
 import { Director, REPLAY_CAMS, type Subject } from './game/director';
@@ -408,7 +409,8 @@ class Game {
     });
     const setup = this.carSetup(carId);
     const player = race.addRacer('player', p.playerName || 'You', CAR_BY_ID[carId], setup, setup.paint, null, def.rivals.length);
-    player.car.assists = { tcs: s.tcs, stability: s.stability, steerSensitivity: s.steerSensitivity };
+    player.car.assists = playerAssists(s);
+    this.input.padSensitivity = s.padSteerSensitivity;
     if (this.autopilot) {
       // the test pilot drifts to charge the wing and glides through the gates, so automated
       // runs cover every part of a race
@@ -615,8 +617,9 @@ class Game {
         this.rig.view = clamp(s.camera | 0, 0, CAMERA_NAMES.length - 1);
         if (this.mode === 'paused') this.rig.snap(this.race.player.car, this.playerView.root);
         break;
-      case 'tcs': case 'stability': case 'steerSensitivity':
-        this.race.player.car.assists = { tcs: s.tcs, stability: s.stability, steerSensitivity: s.steerSensitivity };
+      case 'tcs': case 'stability': case 'steerSensitivity': case 'padSteerSensitivity':
+        this.race.player.car.assists = playerAssists(s);
+        this.input.padSensitivity = s.padSteerSensitivity;
         break;
       case 'keys': this.input.keys = structuredClone(s.keys); break;
       default: break;
