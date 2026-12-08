@@ -1,6 +1,6 @@
 // The city fabric (CITY.md 8.2): every lot's house drawn in 240 x 220 m tiles with a per-block level
-// of detail. Per tile an L0 mesh (only its blocks within D0 + 60 m of this route) and an L1 mesh
-// (all its blocks); one far mesh with every lot's L2 strip, always on. Each vertex carries
+// of detail. Per tile an L0 mesh (only its blocks within D0 + 60 m of this route), per 2 x 2 tiles
+// an L1 mesh (all their blocks); one far mesh with every lot's L2 strip, always on. Each vertex carries
 // aBlock = block * 4 + level, and the look core's material drops the vertices of a level their
 // block isn't showing (LOOK.uBlockLod). L1 meshes cast the shadows; L0 and the far mesh cast none.
 //
@@ -14,7 +14,7 @@
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
-import { fabric, streetBlock, tileBox, TILE_COUNT, type Block, type Lot } from '../lots';
+import { fabric, streetBlock, tileBox, TILE, TILE_COUNT, type Block, type Lot } from '../lots';
 import { Kit } from './kit';
 import { house } from './houses';
 import { solid, LOOK } from './materials';
@@ -36,7 +36,9 @@ export interface TileState {
 export interface FabricBuild {
   group: THREE.Group;
   far: THREE.Mesh;
+  /** the L0 tiles (240 x 220 m) and the L1 groups (2 x 2 tiles) */
   tiles: TileState[];
+  groups: TileState[];
   blocks: Block[];
   /** the switch distances [D0, D1] */
   near: number[];
@@ -58,6 +60,10 @@ export interface FabricBuild {
   dispose(): void;
 }
 
+/** The fabric's L0 band: D0, except on Medium, cut from 160 to 120 m (CITY.md 12.5, triangles
+ *  cut 2: the hilltop shot was a draw over the fabric's 18). */
+export const FABRIC_D0: Record<keyof typeof D0, number> = { ...D0, medium: 120 };
+
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /** Distance in plan from (x, z) to a box. */
@@ -76,10 +82,15 @@ function meshOf(g: THREE.BufferGeometry, name: string, cast: boolean, receive: b
   return m;
 }
 
+/** Tiles per L1 piece, along x and z. */
+export const L1_GROUP = { x: 2, z: 1 };
+
+const boxOf = (tile: number): [number, number, number, number] => { const b = tileBox(tile); return [b.x0, b.x1, b.z0, b.z1]; };
+
 /** Build the fabric's far mesh now and prepare its tiles (built by `step`). */
 export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   const F = fabric(track);
-  const near = [D0[ctx.preset.name], ctx.preset.sceneryDistance];
+  const near = [FABRIC_D0[ctx.preset.name], ctx.preset.sceneryDistance];
   const group = new THREE.Group();
   group.name = 'bay-fabric';
   const nb = F.blocks.length + 1;
@@ -93,23 +104,31 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
     }
   }
 
-  // tiles: lots by the tile that holds their centre
-  const byTile = new Map<number, TileState>();
+  // tiles (L0) by the tile that holds a lot's centre; L1 groups of 2 x 2 tiles (CITY.md 12.5,
+  // draws cut 5: L1 in 480 x 440 m pieces, about a quarter of the draws for the same triangles)
   const sx = track.x[track.startIndex], sz = track.z[track.startIndex];
-  for (const l of F.lots) {
-    let t = byTile.get(l.tile);
-    if (!t) {
-      const bx = tileBox(l.tile);
-      t = { tile: l.tile, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1) };
-      byTile.set(l.tile, t);
+  const collect = (keyOf: (tile: number) => number, l0: boolean) => {
+    const by = new Map<number, TileState>();
+    for (const l of F.lots) {
+      const key = keyOf(l.tile);
+      let t = by.get(key);
+      if (!t) {
+        const bx = tileBox(l.tile);
+        t = { tile: key, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1) };
+        by.set(key, t);
+      }
+      t.start = Math.min(t.start, boxDist(sx, sz, ...boxOf(l.tile)));
+      t.lots.push(l);
+      if (!t.blocks.includes(l.block)) t.blocks.push(l.block);
+      if (l0 && hasL0[l.block]) t.l0Blocks.add(l.block);
     }
-    t.lots.push(l);
-    if (!t.blocks.includes(l.block)) t.blocks.push(l.block);
-    if (hasL0[l.block]) t.l0Blocks.add(l.block);
-  }
-  const tiles = [...byTile.values()].sort((a, b) => a.start - b.start);
+    return [...by.values()].sort((p, q) => p.start - q.start);
+  };
+  const tiles = collect((t) => t, true);
+  const groups = collect((t) => Math.floor((t % TILE.nx) / L1_GROUP.x) + TILE.nx * Math.floor(Math.floor(t / TILE.nx) / L1_GROUP.z), false);
   const l0Left = new Int16Array(nb), l1Left = new Int16Array(nb);
-  for (const t of tiles) for (const b of t.blocks) { l1Left[b]++; if (t.l0Blocks.has(b)) l0Left[b]++; }
+  for (const t of tiles) for (const b of t.l0Blocks) l0Left[b]++;
+  for (const g of groups) for (const b of g.blocks) l1Left[b]++;
 
   // the far mesh: every lot's L2 strip
   const fk = new Kit();
@@ -117,9 +136,9 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   const far = meshOf(fk.build(), 'bay-fabric-far', false, false);
   group.add(far);
 
-  // the jobs: every tile's L1, then the L0 tiles nearest the start first
+  // the jobs: every L1 group, then the L0 tiles nearest the start first
   const jobs: { t: TileState; level: 0 | 1 }[] = [];
-  for (const t of tiles) jobs.push({ t, level: 1 });
+  for (const g of groups) jobs.push({ t: g, level: 1 });
   for (const t of tiles) if (t.l0Blocks.size) jobs.push({ t, level: 0 });
   let next = 0;
   let shadows = ctx.shadows;
@@ -127,7 +146,7 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
     const { t, level } = jobs[next++];
     const k = new Kit();
     for (const l of t.lots) if (level === 1 || t.l0Blocks.has(l.block)) house(k, l, level);
-    const m = meshOf(k.build(), `bay-fabric-${t.tile}-L${level}`, level === 1 && shadows, shadows);
+    const m = meshOf(k.build(), level === 1 ? `bay-fabric-g${t.tile}-L1` : `bay-fabric-${t.tile}-L0`, level === 1 && shadows, shadows);
     m.visible = false;
     group.add(m);
     if (level === 1) { t.l1 = m; for (const b of t.blocks) l1Left[b]--; } else { t.l0 = m; for (const b of t.l0Blocks) l0Left[b]--; }
@@ -144,7 +163,7 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   const tileBoxes = Array.from({ length: TILE_COUNT }, (_, t) => tileBox(t));
 
   const B: FabricBuild = {
-    group, far, tiles, blocks: F.blocks, near, wanted, shown, l0Left, l1Left, hasL0,
+    group, far, tiles, groups, blocks: F.blocks, near, wanted, shown, l0Left, l1Left, hasL0,
     get done() { return next >= jobs.length; },
     step(ms: number) {
       const t0 = now();
@@ -174,25 +193,30 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
         if (table[id] !== s) { table[id] = s; changed = true; }
       }
       for (const t of tiles) {
-        let any0 = false, any1 = false;
-        for (const b of t.blocks) { if (shown[b] === 0) any0 = true; if (wanted[b] === 0 || wanted[b] === 1) any1 = true; }
-        if (t.l0) t.l0.visible = any0;
-        if (t.l1) t.l1.visible = any1;
+        if (!t.l0) continue;
+        let any0 = false;
+        for (const b of t.blocks) if (shown[b] === 0) any0 = true;
+        t.l0.visible = any0;
+      }
+      for (const g of groups) {
+        if (!g.l1) continue;
+        let any1 = false;
+        for (const b of g.blocks) if (wanted[b] === 0 || wanted[b] === 1) any1 = true;
+        g.l1.visible = any1;
       }
       if (changed) tex.needsUpdate = true;
       return changed;
     },
     meshes() {
       const out: THREE.Mesh[] = [far];
-      for (const t of tiles) { if (t.l1) out.push(t.l1); if (t.l0) out.push(t.l0); }
+      for (const g of groups) if (g.l1) out.push(g.l1);
+      for (const t of tiles) if (t.l0) out.push(t.l0);
       return out;
     },
     setShadows(on: boolean) {
       shadows = on;
-      for (const t of tiles) {
-        if (t.l1) { t.l1.castShadow = on; t.l1.receiveShadow = on; }
-        if (t.l0) t.l0.receiveShadow = on;
-      }
+      for (const g of groups) if (g.l1) { g.l1.castShadow = on; g.l1.receiveShadow = on; }
+      for (const t of tiles) if (t.l0) t.l0.receiveShadow = on;
     },
     dispose() {
       for (const m of B.meshes()) m.geometry.dispose();

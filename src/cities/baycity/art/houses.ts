@@ -197,8 +197,8 @@ export function lean(k: Kit, l: Lot): void {
 }
 
 /** L2: one house's piece of its block face's strip, 0.3 m behind the facade line: a front from
- *  2 m under the sidewalk to the eaves, then a gable and one roof plane, or a flat roof and its
- *  cornice band (5 or 6 triangles). */
+ *  2 m under the sidewalk to the eaves, then a gable and one roof plane (5 triangles), or up to the
+ *  parapet and a flat roof (4). */
 export function rowStrip(k: Kit, l: Lot): void {
   const { top } = dims(l), hw = l.w / 2, d = l.d, z = -0.3;
   const yb = Math.min(-2, l.ground - l.y - 0.4);
@@ -213,9 +213,7 @@ export function rowStrip(k: Kit, l: Lot): void {
   } else {
     const h = top + 1.4;
     paint(k, C.siding, l.body, 1);
-    quv(k, [-hw, yb, z], [hw, yb, z], [hw, top, z], [-hw, top, z], 0, l.w / 3.4, 0, (top - yb) / FLOOR_H);
-    paint(k, C.cornice, TRIM);
-    quv(k, [-hw, top, z], [hw, top, z], [hw, h, z], [-hw, h, z], 0, l.w / 3, 0, 1);
+    quv(k, [-hw, yb, z], [hw, yb, z], [hw, h, z], [-hw, h, z], 0, l.w / 3.4, 0, (h - yb) / FLOOR_H);
     paint(k, C.plain, ROOF);
     k.quad([-hw, h, z], [hw, h, z], [hw, h, -d], [-hw, h, -d]);
   }

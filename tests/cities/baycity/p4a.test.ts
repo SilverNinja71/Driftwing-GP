@@ -133,7 +133,7 @@ describe('P4a city fabric', () => {
     const B = buildFabric(track('baycity-lantern'), ctx);
     expect(performance.now() - t0).toBeLessThan(300);
     let l1 = 0;
-    while (B.tiles.some((t) => !t.l1)) { t0 = performance.now(); B.step(4); l1 += performance.now() - t0; }
+    while (B.groups.some((t) => !t.l1)) { t0 = performance.now(); B.step(4); l1 += performance.now() - t0; }
     let l0 = 0;
     while (!B.done) { t0 = performance.now(); B.step(4); l0 += performance.now() - t0; }
     expect(l1).toBeLessThan(1500);
@@ -147,6 +147,7 @@ describe('P4a city fabric', () => {
     expect(bytes / 1e6).toBeLessThanOrEqual(40);
     // shadows from the L1 tiles only
     for (const m of B.meshes()) expect(m.castShadow).toBe(/-L1$/.test(m.name));
+    expect(B.groups.length).toBeLessThan(B.tiles.length);
     lantern = B;
   });
 
