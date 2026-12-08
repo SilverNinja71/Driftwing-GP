@@ -4,7 +4,7 @@ import { ROUTES } from '../../src/world/routes';
 import { Track } from '../../src/world/track';
 import { buildTerrain } from '../../src/world/terrainMesh';
 import { PRESET_ORDER, PRESETS } from '../../src/render/quality';
-import { snake } from './shards';
+import { snake, noteEmpty } from './shards';
 
 /**
  * Chunks share a side without a skirt only where they meet vertex for vertex. Check it on the
@@ -18,6 +18,7 @@ export function terrainChecks(k: number, n: number) {
 const ids = Object.keys(ROUTES);
 const cases = ids.flatMap((id, r) => PRESET_ORDER.map((q, p) => [id, q, (snake(r, n) + p) % n] as const))
   .filter((c) => c[2] === k).map(([id, q]) => [id, q] as const);
+noteEmpty(cases.length);
 describe.each(cases)('terrain of %s on %s', (id, quality) => {
   it('meets exactly wherever chunks share a side with no skirt', () => {
     const terrain = buildTerrain(new Track(ROUTES[id]()), new THREE.MeshStandardMaterial(), PRESETS[quality].terrainDetail);

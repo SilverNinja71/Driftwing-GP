@@ -6,7 +6,7 @@
 // the Leap every lap. Built with the prototype's Path (docs/cities/newyork/scripts/nycRoutes.ts).
 
 import type { RouteDef, RoutePoint } from '../../world/track';
-import { lerp } from '../../core/math';
+import { lerp, smoothstep } from '../../core/math';
 import { land, nyNaturalHeight } from './land';
 import { GRANITE, graniteDeckY } from './places';
 
@@ -210,10 +210,20 @@ export function lumenLoop(): RouteDef {
   p.line(-520, 0, 20.5, 44);
   lumenDetour(p);
   p.line(-840, 0, 5.5);
+  // where the Flyover's Big Left merges onto the Manhattan approach (x -432..-340, z < 18), ease
+  // its height onto the sprint's deck so the two roads meet level
+  const points = p.heights().map((q) => {
+    if (q.x > -440 && q.x < -330 && q.z > 0 && q.z < 18) {
+      const deck = graniteDeckY(Math.max(q.x, -300)) + Math.min(0, q.x + 300) * (4.5 / 220);
+      const w = smoothstep(18, 4, q.z);
+      return { ...q, y: +(q.y! + (Math.max(q.y!, deck) - q.y!) * w).toFixed(2) };
+    }
+    return q;
+  });
   return {
     id: 'newyork-lumen', name: 'Lumen Loop', area: 'New York: Lumen Square and the river',
     city: 'newyork', theme: 'avenue', closed: true, land,
-    points: p.heights(), width: 14, shoulder: 2.0, barrier: 'concrete', minY: 0.5, bridgeAbove: 6, checkpointSpacing: 330,
+    points, width: 14, shoulder: 2.0, barrier: 'concrete', minY: 0.5, bridgeAbove: 6, checkpointSpacing: 330,
     wingGates: [{ launch: [-520, 0], land: [-746, 0], minApex: 11.5 }], // the Lumen Leap
     driftZones: [
       { from: 350, to: 460, name: 'Clock Corner' },

@@ -214,3 +214,23 @@ describe('newyork P1: originality and engine fields', () => {
     }
   });
 });
+
+describe('newyork P7: events, labels and drift zones', () => {
+  it('weather labels read Showers, Mist, Clear, Showers, Showers', async () => {
+    const { weatherLabel } = await import('../../src/game/career');
+    const { EVENTS } = await import('../../src/cities/newyork/events');
+    expect(EVENTS.map((e) => weatherLabel(e))).toEqual(['Showers', 'Mist', 'Clear', 'Showers', 'Showers']);
+  });
+  it('drift zones and targets are as set', async () => {
+    const { rainlightRun, lumenLoop } = await import('../../src/cities/newyork/routes');
+    const { EVENTS } = await import('../../src/cities/newyork/events');
+    expect(rainlightRun().driftZones!.map((z) => z.name)).toEqual(['Belgian Block Bends', 'Anchorage Curve']);
+    expect(lumenLoop().driftZones!.map((z) => z.name)).toEqual(['Clock Corner', 'Iron Corner', 'The Flyover', 'Cannon Street']);
+    const sunset = EVENTS.find((e) => e.type === 'sunset')!;
+    // a gateless pilot (116.5 s) loses to the sun; a one-gate pilot (108.2 s) beats Bronze
+    expect(sunset.targets[0]).toBeGreaterThan(108200);
+    expect(sunset.targets[0]).toBeLessThan(116500);
+    const drift = EVENTS.find((e) => e.type === 'drift')!;
+    expect([...drift.targets].sort((a, b) => a - b)).toEqual(drift.targets);
+  });
+});

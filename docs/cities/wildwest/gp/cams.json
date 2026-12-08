@@ -1,0 +1,21 @@
+[
+  {"name": "S1 Depot Corner crane (LANDMARKS P3)", "route": "sprint", "x": 16, "y": 142, "z": -214, "look": ["road:190", "road:215", "road:240"]},
+  {"name": "S2 Tie-Pile side, south verge", "route": "sprint", "x": -122, "y": 121.6, "z": -147, "look": ["road:310", "road:330", [-140, 128, -160], [-165, 122, -161]]},
+  {"name": "S3 Washout Trestle low (LANDMARKS P3)", "route": "sprint", "x": -626, "y": 117.6, "z": -280, "look": ["road:850", "road:870", "road:890"]},
+  {"name": "S4 Slickrock side, east cutbank", "route": "sprint", "x": -594, "y": 118.5, "z": -300, "look": ["road:910", "road:922", [-607.5, 124, -327], "road:960"]},
+  {"name": "S5 tunnel set piece (LAYOUT), 11 m past the west portal, north verge", "route": "sprint", "x": -1452, "y": 156.5, "z": -570, "look": ["road:1940", "road:1966", "road:1990"]},
+  {"name": "S6 lip side, north verge 19 m before the lip (outside the wall line)", "route": "sprint", "x": -1536, "y": 160.5, "z": -572, "look": ["road:2066", "glide:0.05", "glide:0.15", "glide:0.3"]},
+  {"name": "S7 east-rim crowd, over their hats", "route": "sprint", "x": -1536, "y": 162, "z": -528, "look": ["glide:0.1", "glide:0.3", "glide:0.5"]},
+  {"name": "S8 river low (LANDMARKS P3)", "route": "sprint", "x": -1640, "y": 80, "z": -580, "look": ["glide:0.3", "glide:0.413", "glide:0.55"]},
+  {"name": "S9 south of the glide, beside the Sundown Trestle, above the train", "route": "sprint", "x": -1650, "y": 163, "z": -486, "look": ["glide:0.25", "glide:0.413", "glide:0.6"]},
+  {"name": "S10 heli, north of the glide over the Narrows", "route": "sprint", "x": -1660, "y": 232, "z": -775, "look": ["glide:0.15", "glide:0.413", "glide:0.75"]},
+  {"name": "S11 west rim head-on, north verge past the landing", "route": "sprint", "x": -1802, "y": 153.5, "z": -575, "look": ["glide:0.55", "glide:0.8", "glide:0.95", "road:2500"]},
+  {"name": "S12 Sundown Arch low (LAYOUT)", "route": "sprint", "x": -1905, "y": 151.5, "z": -548, "look": ["road:2530", "road:2556", "road:2575"]},
+  {"name": "S13 Culvert side, north verge under the apex", "route": "sprint", "x": -2290, "y": 136, "z": -604, "look": ["road:3000", "road:3010", "road:3045", "road:3080"]},
+  {"name": "S14 finish crowd", "route": "sprint", "x": -3236, "y": 106, "z": -532, "look": ["road:3900", "road:3960", "road:3976"]},
+  {"name": "C1 Cattle Chute low, east verge", "route": "circuit", "x": -329, "y": 120.3, "z": -52, "look": ["road:594", "road:610", "road:640", "road:670"]},
+  {"name": "C2 gully floor, under the glide", "route": "circuit", "x": -186, "y": 110, "z": 232, "look": ["glide:0.3", "glide:0.45", "glide:0.6"]},
+  {"name": "C3 gully crowd (LAYOUT box)", "route": "circuit", "x": -282, "y": 122, "z": 246, "look": ["glide:0.05", "glide:0.2", "glide:0.45"]},
+  {"name": "C4 gully far rim, south verge past the landing, head-on", "route": "circuit", "x": -96, "y": 122, "z": 230, "look": ["glide:0.5", "glide:0.8", "glide:0.95"]},
+  {"name": "C5 Church Corner crane", "route": "circuit", "x": 30, "y": 140, "z": 176, "look": ["road:1360", "road:1383", "road:1405"]}
+]
