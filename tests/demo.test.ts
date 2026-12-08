@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { trackFor } from './careerFixture';
 import { careerEvents, careerRaceIndex, demoType } from '../src/game/careerRules';
 import { demoRunner, demoSeed } from '../src/game/demo';
-import { rivalsFor } from '../src/game/roster';
+import { playerCar, rivalsFor } from '../src/game/roster';
+import { CARS } from '../src/car/carDefs';
 import { SaveStore, defaultCarSetup, type Storage } from '../src/core/save';
 import type { EventDef } from '../src/game/race';
 
@@ -10,11 +11,14 @@ import type { EventDef } from '../src/game/race';
 // alongside the live game.
 
 const SLOW = 120_000;
-const offered = careerEvents().filter((e) => demoType(e.type)).slice(0, 4);
+/** every career event that offers a perfect run */
+const offered = careerEvents().filter((e) => demoType(e.type));
+/** the car the player brings: the best one for the event (as the career tests race it) */
+const carFor = (def: EventDef) => playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
 
-function demo(def: EventDef, seed: number) {
+function demo(def: EventDef, seed: number, car = 'albatross') {
   const k = careerRaceIndex(def.id);
-  return demoRunner(def, trackFor(def.route), rivalsFor(def), 'albatross', defaultCarSetup(), seed, {
+  return demoRunner(def, trackFor(def.route), rivalsFor(def), car, defaultCarSetup(), seed, {
     careerIndex: k, difficulty: 'normal', meter: k === 0 ? 0.6 : undefined,
   });
 }
@@ -25,16 +29,34 @@ function outcome(d: ReturnType<typeof demo>) {
 }
 
 describe('the perfect run', () => {
-  it('wins the first four career events that offer it, with no respawns', () => {
-    expect(offered.length).toBe(4);
-    for (const def of offered) {
+  it('is offered for every career event but the drifts', () => {
+    expect(offered.length).toBeGreaterThan(4);
+    expect(offered.every((e) => e.type !== 'drift')).toBe(true);
+  });
+
+  for (const def of offered) {
+    it(`wins ${def.id} with no respawn`, () => {
       // the seed the game gives this event
-      const d = demo(def, demoSeed(def.id));
+      const d = demo(def, demoSeed(def.id), carFor(def));
       while (!d.step(1000));
       expect(d.success, def.id).toBe(true);
       expect(d.respawns, def.id).toBe(0);
       expect(d.progress, def.id).toBe(1);
+    }, SLOW);
+  }
+
+  it('a try that respawns is not a perfect run: it is raced again', () => {
+    // the driver asks for a respawn 5 s in, as its stuck rule would
+    const def = offered[0];
+    const d = demo(def, demoSeed(def.id), carFor(def));
+    let forced = false;
+    while (!d.step(50)) {
+      if (!forced && d.race.time > 5) { d.race.autopilot!.respawnRequest = true; forced = true; }
     }
+    expect(forced).toBe(true);
+    // the first try respawned, so the run shown is a later, clean one
+    expect(d.respawns).toBe(0);
+    expect(d.success).toBe(true);
   }, SLOW);
 
   it("each event has its own seed, the same every time", () => {

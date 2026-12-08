@@ -17,8 +17,10 @@ import { isWin } from './careerRules';
 
 export const PERFECT: AIStyle = { id: 'perfect', name: 'Perfect run', skill: 1, aggression: 0.5, line: 1, consistency: 1, drift: 0.6 };
 
-/** The perfect driver's pace, and the second try's if the first falls short. */
-export const DEMO_PACE = [1.03, 1.06];
+/** The perfect driver's pace on each try. A try that doesn't win, or respawns (a perfect run never
+ *  needs one), is raced again at the next; each try goes on with the run's own random numbers, so it
+ *  is a new race too. */
+export const DEMO_PACE = [1.03, 1.06, 1.03];
 
 /** The seed of an event's perfect run: the same run every time it is watched. */
 export function demoSeed(eventId: string): number {
@@ -72,7 +74,7 @@ export interface DemoRunner {
   race: Race;
   /** 0..1, for the "Preparing" overlay */
   progress: number;
-  /** finished and won */
+  /** finished and won, with no respawn */
   success: boolean;
   /** the player's respawns in the run shown */
   respawns: number;
@@ -113,8 +115,9 @@ export function demoRunner(def: EventDef, track: Track, rivals: string[], carId:
     get race() { return race; },
     get progress() {
       if (done) return 1;
-      const p = Math.min(0.99, race.player.progress / race.totalLength);
-      return attempt === 0 ? p : 0.5 + 0.5 * p;
+      // each try takes the bar a share of the way that is left
+      const p = Math.min(0.99, race.player.progress / race.totalLength), left = 0.5 ** attempt;
+      return 1 - left + left * (attempt + 1 < DEMO_PACE.length ? 0.5 : 1) * p;
     },
     get success() { return success; },
     get respawns() { return respawns; },
@@ -129,7 +132,7 @@ export function demoRunner(def: EventDef, track: Track, rivals: string[], carId:
           const over = (finishedAt >= 0 && (race.time - finishedAt >= AFTER_FINISH || race.racers.every((r) => r.finished)))
             || race.time > MAX_TIME;
           if (!over) continue;
-          success = raceWon(race);
+          success = raceWon(race) && respawns === 0;
           if (success || attempt + 1 >= DEMO_PACE.length) { done = true; break; }
           attempt++;
           build();

@@ -1185,9 +1185,12 @@ class Game {
     const overlay = new DemoPrepOverlay(this.ui, key, () => this.cancelDemo(true));
     const pad = this.input.gamepad();
     const prep = (this.demoPrep = { runner, overlay, raf: 0, padB: !!pad && this.padDown(pad, 1) });
-    // about 8 ms a frame keeps the game smooth (a few seconds in all); test runs on a software
-    // renderer draw a frame or two a second, so they may spend more (?test&demobudget=ms)
-    const budget = TEST && params.has('demobudget') ? Math.max(1, Number(params.get('demobudget')) || 8) : 8;
+    // A run is 0.2–3.5 s of work, and a try that falls short as much again. It starts at 8 ms a
+    // frame and takes up to 24 ms while the frame rate stays above 30 fps (only the overlay moves),
+    // so it is ready in a few seconds on most machines and about 15 s on a slow one. Test runs on a
+    // software renderer draw a frame or two a second, so they may set it (?test&demobudget=ms).
+    const fixed = TEST && params.has('demobudget') ? Math.max(1, Number(params.get('demobudget')) || 8) : 0;
+    let budget = fixed || 8, last = 0;
     const tick = () => {
       if (this.demoPrep !== prep) return;
       // B on a controller cancels (Start and Esc come through handleActions as the pause action)
@@ -1195,6 +1198,8 @@ class Game {
       if (b && !prep.padB) { this.cancelDemo(true); return; }
       prep.padB = b;
       const t0 = performance.now();
+      if (!fixed && last) budget = t0 - last < 1000 / 30 ? Math.min(24, budget + 2) : Math.max(8, budget * 0.7);
+      last = t0;
       let done = false;
       while (!done && performance.now() - t0 < budget) done = runner.step(20);
       overlay.set(runner.progress);
