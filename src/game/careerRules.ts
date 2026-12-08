@@ -20,6 +20,15 @@ export const DEMO_AFTER = 3;
 /** A restart or a quit after this much racing in an unwon career event counts as a loss (s). */
 export const QUIT_LOSS_S = 30;
 
+/** The boost bar the first career race starts with, so the green light's hint can show a boost. */
+export const FIRST_RACE_BAR = 0.6;
+
+/** The bar a race starts with (the whole field: Race hands the player's to every rival at the
+ *  green): the first career race's, else empty. */
+export function startingBar(careerIndex: number): number {
+  return careerIndex === 0 ? FIRST_RACE_BAR : 0;
+}
+
 /** Every career event in order: the championships' events, each once, that exist. */
 export function careerEvents(): EventDef[] {
   const seen = new Set<string>();

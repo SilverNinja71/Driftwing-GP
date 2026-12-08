@@ -99,12 +99,16 @@ describe('a career race through a wing gate', () => {
     crowd.setTrack(trackFor(def.route));
     const { r: rd, ids } = radio(def.id, def.route);
     const seen = new Set<Cheer>(), cheers: string[] = [];
-    let opened = 0, glides = 0, landings = 0, t = 0;
+    let opened = 0, glides = 0, landings = 0, t = 0, topped = false;
     const run = careerRun(def, proxies().pilot, {
       careerIndex: careerRaces().indexOf(def), seed: 7, gates: true,
       onStep: (race, events) => {
         t += DT;
         const p = race.player.car;
+        // the proxy only flicks into tight corners, and a road with few (Thousand Gates, whose
+        // tight ones are all round the Koi Garden it glides over) never fills its bar: top it up
+        // once in the air, as a long drift would, where nothing can spend it before the race says so
+        if (!topped && p.glideGate) { race.meter = 1; topped = true; }
         crowd.update(DT, p.x, p.z, true, race);
         for (const e of events) {
           crowd.onEvent(e, race);

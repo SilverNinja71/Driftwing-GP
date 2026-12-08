@@ -10,10 +10,12 @@ import { RIVAL_BY_ID, rivalCar, playerCar } from '../src/game/roster';
 import { routePlacements } from '../src/world/placements';
 import { defaultCarSetup } from '../src/core/save';
 import { mulberry32 } from '../src/core/rng';
+import { careerRaceIndex, startingBar } from '../src/game/careerRules';
 import type { DriveInput } from '../src/core/input';
 
 // Rivals use all of it (A6). In full races (three seeds) on the first race event whose route has a
-// kicker, with the rivals' tune at DEFAULT_TUNE: every rival boosts at least twice, flies the
+// kicker, with the rivals' tune at DEFAULT_TUNE and the bar the game starts that event with (the
+// whole field's, so career race 1's part-filled one): every rival boosts at least twice, flies the
 // kicker on every pass, and (airWill 1) at least one glides a wing gate if the route has one; no
 // flight ends in a respawn. And the boost is worth something: alone on that route, a rival that
 // boosts finishes well ahead of the same rival never boosting. B's tuneRival sets the tune in the
@@ -60,6 +62,7 @@ function fullRace(seed: number) {
     const lips = ramps.filter((r) => r.kind === 'kicker').map((r) => r.s);
     const race = new Race(d, track);
     race.difficulty = 'normal';
+    race.meter = startingBar(careerRaceIndex(d.id));
     const car = playerCar(CARS.map((c) => c.id), 'albatross', d.classes).id;
     d.rivals.forEach((id, k) => {
       const r = RIVAL_BY_ID[id];
@@ -158,8 +161,8 @@ describe('rivals use the boost, the ramps and the wing', () => {
 
 /** One rival alone on the route (the player parked on the grid as a ghost), at a fixed pace and
  *  driving the whole road (no glides: a gate can skip the tight corners where it drifts and fills
- *  its bar); with `boost` false it never spends the bar (it drifts and fills it just the same).
- *  Its time (s). */
+ *  its bar), from the event's starting bar; with `boost` false it never spends the bar (it drifts
+ *  and fills it just the same). Its time (s). */
 function soloTime(id: string, boost: boolean) {
   const proto = AIDriver.prototype as unknown as { wantsBoost: (...a: unknown[]) => boolean };
   const realRandom = Math.random, realWants = proto.wantsBoost;
@@ -172,6 +175,7 @@ function soloTime(id: string, boost: boolean) {
     const track = new Track(ROUTES[d.route]());
     const race = new Race({ ...d, rivals: [id] }, track);
     race.difficulty = 'normal';
+    race.meter = startingBar(careerRaceIndex(d.id));
     const car = playerCar(CARS.map((c) => c.id), 'albatross', d.classes).id;
     const rv = RIVAL_BY_ID[id];
     const r = race.addRacer(rv.id, rv.short, CAR_BY_ID[rivalCar(rv, d.classes, CAR_BY_ID[car].cls)], defaultCarSetup(rv.colour), rv.colour, rv.style, 0);

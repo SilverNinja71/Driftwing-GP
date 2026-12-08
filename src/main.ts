@@ -41,7 +41,7 @@ import { PhotoPanel, defaultPhotoSettings, composePhoto, canvasBlob, downloadBlo
 import { CreditsPage } from './ui/credits';
 import { playerAssists } from './core/input';
 import {
-  addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
+  addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, startingBar, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
   finishRadio, passEvent, skipOffered, verdict, DEMO_AFTER, type Outcome,
 } from './game/careerRules';
 import { rivalsFor } from './game/roster';
@@ -461,7 +461,7 @@ class Game {
     race.difficulty = s.difficulty;
     // which career race this is (the rivals' pace follows it), and the first one starts with boost
     race.careerIndex = careerRaceIndex(eventId);
-    if (race.careerIndex === 0) race.meter = 0.6;
+    race.meter = startingBar(race.careerIndex);
     // a time trial: the starter car as it comes, whatever is owned or on show, and the medal
     // targets ready (worked out from this track if the route has none yet)
     race.timeTrial = isTimeTrial(eventId);
@@ -1296,7 +1296,7 @@ class Game {
     const live = this.race, k = careerRaceIndex(this.eventId), carId = live.player.car.def.id;
     const rivals = live.racers.filter((r) => r.ai).map((r) => r.id);
     const runner = demoRunner(live.def, this.track, rivals, carId, this.carSetup(carId), demoSeed(this.eventId), {
-      careerIndex: k, difficulty: live.difficulty, meter: k === 0 ? 0.6 : undefined,
+      careerIndex: k, difficulty: live.difficulty, meter: startingBar(k),
     });
     this.results.setVisible(false);
     const key = this.input.usingPad ? 'B' : keyName(this.save.data.settings.keys.pause[0] ?? 'Escape');

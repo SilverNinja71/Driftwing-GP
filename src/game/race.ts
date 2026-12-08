@@ -338,7 +338,13 @@ export class Race {
       for (const r of this.racers) { r.car.frozen = true; r.car.clearEvents(); }
       if (this.countdown <= 0) {
         this.state = 'racing';
-        for (const r of this.racers) r.car.frozen = false;
+        // the whole field starts with the bar the player starts with (the first career race's,
+        // else none): drifting is the only way to fill it after the green, and a road with few
+        // tight corners (Thousand Gates, outside the Koi Garden) would leave the rivals' empty
+        for (const r of this.racers) {
+          r.car.frozen = false;
+          if (r.ai) r.wing = Math.max(r.wing, this.meter);
+        }
       }
       this.updateGhost(dt);
       this.recordTape();

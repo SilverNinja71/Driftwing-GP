@@ -11,6 +11,7 @@ import { defaultCarSetup } from '../src/core/save';
 import { playerCar, rivalsFor } from '../src/game/roster';
 import { CARS } from '../src/car/carDefs';
 import { addGrid } from '../src/game/demo';
+import { startingBar } from '../src/game/careerRules';
 
 /** The proxies' drift. Drifting fills the meter that opens the wing gates, and rivals glide, so the
  *  proxies drift too (otherwise "the pilot wins" fails for the wrong reason). */
@@ -66,7 +67,7 @@ export function careerRun(def: EventDef, driver: AIStyle, o: RunOptions): RunRes
     const race = new Race(def, track);
     race.careerIndex = o.careerIndex;
     race.difficulty = o.difficulty ?? 'normal';
-    if (o.careerIndex === 0) race.meter = 0.6;
+    race.meter = startingBar(o.careerIndex);
     const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
     const player = addGrid(race, rivalsFor(def), car, defaultCarSetup());
     const pilot = new AIDriver(player.car, track, driver);
