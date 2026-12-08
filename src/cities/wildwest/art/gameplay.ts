@@ -2,6 +2,9 @@
 // (M1-M4, M6) and the corner markers merged into one mesh per route, and the crowd figures as one
 // instanced draw that bobs idly in the vertex shader (still on Low). 2 draws in all, plus the dress's
 // shadow where shadows are on. Every position comes from fixed/gameplay.ts.
+// Tier 1b adds the section gang's handcar beside R0 (M1): its own small extra, 1 draw within 900 m,
+// moved by one matrix a frame and pumped by one uniform; it is set off the rails for the Mail
+// (mailState(), art/rail.ts).
 //
 // The dress has its own small material (vertex colours, plus a per-vertex glow that lights the
 // lanterns at night and keeps the gate board's cyan pictogram lit by day): the atlas has no cyan
@@ -14,9 +17,11 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import type { Atmosphere } from '../../../render/tod';
 import { box, cyl, rod, sag, extrude, fbm3, V } from './geo';
 import {
-  GATE, LANTERN_ARM, LANTERN_Y, dress, figures, gatePosts, gateSpots, pieceBase,
+  GATE, HANDCAR, LANTERN_ARM, LANTERN_Y, HandcarDriver, dress, figures, gatePosts, gateSpots, handcarHome, pieceBase,
   type Dress, type Preset,
 } from '../fixed/gameplay';
+import { railAt, type RailPoint } from '../fixed/rail';
+import { mailState } from './rail';
 
 // ---------------------------------------------------------------- colours (LANDMARKS 11, 12)
 
@@ -52,6 +57,8 @@ const tmpC = new THREE.Color();
 /** Parts in world space, each with a colour and an optional glow (rgb, plus how much shows by day). */
 class Parts {
   geos: THREE.BufferGeometry[] = [];
+  /** when set, every part added also carries aPump (the handcar's moving parts, §12.3 M1) */
+  pump: number | null = null;
   add(g: THREE.BufferGeometry | THREE.BufferGeometry[], colour: string, m?: THREE.Matrix4, glow?: { c: string; day: number }) {
     for (const one of Array.isArray(g) ? g : [g]) {
       let geo = one.index ? one.toNonIndexed() : one;
@@ -69,6 +76,7 @@ class Parts {
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
       geo.setAttribute('aGlow', new THREE.BufferAttribute(gl, 4));
+      if (this.pump !== null) geo.setAttribute('aPump', new THREE.BufferAttribute(new Float32Array(n).fill(this.pump), 1));
       this.geos.push(geo);
     }
     return this;
@@ -321,6 +329,123 @@ export function dressGeometry(track: Track): THREE.BufferGeometry {
   return p.bake();
 }
 
+// ---------------------------------------------------------------- the handcar (§12.3 M1, Tier 1b)
+
+/** The pump's pivot over the rail top (m), and the beam's half length to the handle bars. */
+export const PUMP_PIVOT = 1.55;
+const PUMP_HALF = 1.0;
+
+/** The handcar in its own frame: +x along the line, y up from the rail top, z across. Two men pump a
+ *  walking beam on an A-frame; aPump tags what moves: 1 the beam and its handles (turned about the
+ *  pivot), 2 and 3 the upper bodies of the men at the +x and -x ends (they bob with their handle). */
+export function handcarGeometry(): THREE.BufferGeometry {
+  const p = new Parts();
+  p.pump = 0;
+  // four iron wheels on two axles, the frame's sills, the deck and the gear case
+  for (const x of [-0.72, 0.72]) {
+    for (const z of [-0.55, 0.55]) p.add(cyl(0.3, 0.3, 0.08, 10, 0, 0, 0, true).rotateX(Math.PI / 2).translate(x, 0.3, z), COL.iron);
+    p.add(cyl(0.04, 0.04, 1.25, 4, 0, 0, 0, true).rotateX(Math.PI / 2).translate(x, 0.3, 0), COL.iron);
+  }
+  for (const z of [-0.66, 0.66]) p.add(box(2.3, 0.16, 0.12, 0, 0.42, z), COL.logDark);
+  p.add(box(2.5, 0.06, 1.5, 0, 0.53, 0), COL.plank);
+  p.add(box(0.36, 0.3, 0.42, 0, 0.36, 0), COL.iron);
+  // the A-frame: two legs either side of the beam, a cap and the bearing
+  for (const z of [-0.2, 0.2]) {
+    p.add(rod(V(-0.45, 0.56, z), V(0, PUMP_PIVOT - 0.05, z * 0.6), 0.05, 4), COL.log);
+    p.add(rod(V(0.45, 0.56, z), V(0, PUMP_PIVOT - 0.05, z * 0.6), 0.05, 4), COL.log);
+  }
+  p.add(box(0.16, 0.12, 0.34, 0, PUMP_PIVOT - 0.06, 0), COL.iron);
+  p.add(rod(V(0, 0.5, 0), V(0, PUMP_PIVOT - 0.1, 0), 0.025, 4), COL.iron); // the connecting rod
+  // the walking beam and its two handle bars
+  p.pump = 1;
+  p.add(box(2 * PUMP_HALF + 0.1, 0.09, 0.09, 0, PUMP_PIVOT, 0), COL.logDark);
+  for (const x of [-PUMP_HALF, PUMP_HALF]) p.add(cyl(0.035, 0.035, 1.3, 5, 0, 0, 0, true).rotateX(Math.PI / 2).translate(x, PUMP_PIVOT, 0), COL.log);
+  // the two men at the ends, each facing the beam (no guns, holsters or badges: §12.4)
+  [1, -1].forEach((e, k) => {
+    const x = e * (PUMP_HALF + 0.38), coat = k ? CLOTHES[1] : CLOTHES[4];
+    p.pump = 0;
+    p.add([cyl(0.09, 0.1, 0.5, 5, 0, 0, 0, true).translate(x, 0.8, -0.12), cyl(0.09, 0.1, 0.5, 5, 0, 0, 0, true).translate(x, 0.8, 0.12)], '#4a3f35');
+    p.pump = k ? 3 : 2;
+    p.add(cyl(0.17, 0.22, 0.62, 6, 0, 0, 0, true).translate(x, 1.35, 0), coat);
+    // arms reaching forward to the handle bar
+    for (const z of [-0.2, 0.2]) p.add(rod(V(x, 1.55, z * 1.1), V(e * PUMP_HALF, PUMP_PIVOT + 0.02, z * 1.6), 0.05, 4), coat);
+    p.add(new THREE.IcosahedronGeometry(0.12, 0).translate(x, 1.8, 0), '#9a6446');
+    p.add(new THREE.CircleGeometry(0.28, 8).rotateX(-Math.PI / 2).translate(x, 1.9, 0), '#3a2c20');
+    p.add(new THREE.CylinderGeometry(0.1, 0.12, 0.15, 6, 1, true).translate(x, 1.97, 0), '#3a2c20');
+  });
+  p.pump = null;
+  return p.bake();
+}
+
+function handcarMaterial(uPump: THREE.IUniform<number>) {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+  mat.name = 'ww.gp-handcar';
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uPump = uPump;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float aPump;\nuniform float uPump;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+  if (aPump > 0.5 && aPump < 1.5) {
+    // the beam turns about its pivot, across the line (local z)
+    float c = cos(uPump), s = sin(uPump);
+    vec2 q = transformed.xy - vec2(0.0, ${PUMP_PIVOT.toFixed(2)});
+    transformed.xy = vec2(c * q.x - s * q.y, s * q.x + c * q.y) + vec2(0.0, ${PUMP_PIVOT.toFixed(2)});
+  } else if (aPump > 1.5) {
+    // a man's upper body follows his end of the beam: down as it goes down, bending at the waist
+    float e = aPump < 2.5 ? 1.0 : -1.0;
+    float k = clamp((transformed.y - 1.05) / 0.9, 0.0, 1.0);
+    transformed.y += e * sin(uPump) * ${PUMP_HALF.toFixed(2)} * k * 0.8;
+    transformed.x -= e * abs(sin(uPump)) * 0.25 * k;
+  }`);
+  };
+  mat.customProgramCacheKey = () => 'ww.gp-handcar';
+  return mat;
+}
+
+/** The handcar extra: one mesh, moved by one matrix a frame, pumped by one uniform. */
+function handcar(track: Track, ctx: ExtrasContext): CityExtra | null {
+  const home = handcarHome(track);
+  if (!home) return null;
+  const uPump: THREE.IUniform<number> = { value: 0 };
+  const mat = handcarMaterial(uPump);
+  const geo = handcarGeometry();
+  geo.computeBoundingSphere();
+  geo.boundingSphere!.radius += 0.6; // the beam's swing and the men's bob
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'wildwest-handcar';
+  mesh.matrixAutoUpdate = false;
+  mesh.castShadow = ctx.shadows;
+  mesh.receiveShadow = true;
+  const driver = new HandcarDriver(home.m);
+  const rp: RailPoint = { x: 0, y: 0, z: 0, dx: 0, dz: 0, seg: 0 };
+  const X = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(), eye = new THREE.Vector3();
+  const place = () => {
+    railAt(driver.m, rp);
+    const o = driver.off, lat = home.toward * HANDCAR.side * (o * o * (3 - 2 * o));
+    // the line's left normal is (dz, -dx); lifted over the rail and down onto the shoulder
+    const x = rp.x + rp.dz * lat, z = rp.z - rp.dx * lat;
+    const y = rp.y - HANDCAR.drop * o + 0.45 * Math.sin(Math.PI * o);
+    X.set(rp.dx, 0, rp.dz);
+    Z.crossVectors(X, Y);
+    mesh.matrix.makeBasis(X, Y, Z).setPosition(x, y, z);
+    mesh.matrixWorldNeedsUpdate = true;
+    uPump.value = driver.angle();
+  };
+  place();
+  return {
+    object: mesh,
+    update(time: number, _atm: Atmosphere, camera: THREE.Camera) {
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      const st = mailState();
+      driver.update(time, st.active, st.pos);
+      place();
+      mesh.visible = (eye.x - rp.x) ** 2 + (eye.z - rp.z) ** 2 < 900 * 900;
+    },
+    setShadows(on: boolean) { mesh.castShadow = on; },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
+}
+
 // ---------------------------------------------------------------- the crowd figures (§12.4)
 
 /** One figure, about 60 triangles: body, head, a wide-brimmed hat (the material is two-sided, so the
@@ -415,7 +540,7 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const crowd = crowdMesh(track, preset, cmat);
   if (crowd.count > 0) group.add(crowd);
 
-  return [{
+  const out: CityExtra[] = [{
     object: group,
     update(time: number, atm: Atmosphere) {
       uLights.value = atm.lights;
@@ -430,4 +555,7 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
       cmat.dispose();
     },
   }];
+  const car = handcar(track, ctx);
+  if (car) out.push(car);
+  return out;
 }

@@ -7,6 +7,7 @@
 //   there isn't 'none'; otherwise its posts are plain footprints >= 4.5 m off and spanCheck() holds
 //   the lintel. Posts stand at the widest wall line nearby + 2.5 m + the post (at least §8.4's ±14.0
 //   at the leap and ±14.8 at the gully).
+// - The handcar (Tier 1b): its home on the line by R0's tie stack and its driver (HANDCAR, HandcarDriver).
 // - Declared footprints stand >= 4.5 m off the corridor; the culvert headwalls (4.4 m) and the
 //   chute fence's road end (4.0 m) are undeclared and checked >= 4.0 m by selftest/gameplay.ts.
 
@@ -16,6 +17,7 @@ import type { Light } from '../lights';
 import type { Spot } from '../places';
 import { kit } from '../kit';
 import { archProp, across, corridorGap, footprintCircle, sampleAt, DECLARE_GAP } from './util';
+import { railAt, type RailPoint } from './rail';
 
 export type Preset = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -362,3 +364,70 @@ export function lights(track: Track): Light[] {
 /** The kicker lanterns: hung from an arm towards the road, the glass this high over the ground. */
 export const LANTERN_Y = 2.45;
 export const LANTERN_ARM = 0.55;
+
+// ---------------------------------------------------------------- the handcar (§12.3 M1, Tier 1b)
+
+/** The section gang's handcar on the main line beside R0 (LANDMARKS M1): two men pump it slowly up and
+ *  down a short beat of line near their tie stack. When the Mail comes within `warn` m (line metres) it
+ *  is set off the rails onto the shoulder on the road's side, `side` m from the line's centre, and put
+ *  back once the caboose is `clear` m past. Pure: art/gameplay.ts moves one matrix and one uniform. */
+export const HANDCAR = {
+  /** the beat's half length (m) and its period (s) */
+  beat: 9, period: 64,
+  /** the set-off: lateral (m from the line's centre, towards the road), the drop onto the shoulder
+   *  (m below the rail top) and how long the gang takes either way (s) */
+  side: 3.6, drop: 0.45, lift: 1.6,
+  /** line metres ahead of the locomotive's front when it is set off, and behind it when it goes back
+   *  (the train is about 58 m long) */
+  warn: 150, clear: 85,
+  /** the pump: strokes a second and the beam's swing (rad) */
+  rate: 0.75, swing: 0.32,
+} as const;
+
+/** The handcar's home on the line: the line metre nearest R0's tie stack, and which side of the line
+ *  (+1: the line's left, looking along increasing line metres) the road is on. Null where the route
+ *  has no R0. */
+export function handcarHome(track: Track): { m: number; toward: 1 | -1 } | null {
+  const st = dress(track).find((d) => d.kind === 'tie-stack');
+  if (!st) return null;
+  let best = 0, bestD = Infinity;
+  const p: RailPoint = { x: 0, y: 0, z: 0, dx: 0, dz: 0, seg: 0 };
+  for (let m = -200; m <= 900; m += 1) {
+    railAt(m, p);
+    const d = Math.hypot(p.x - st.x, p.z - st.z);
+    if (d < bestD) { bestD = d; best = m; }
+  }
+  railAt(best, p);
+  // the line's left normal is (dz, -dx) in x/z; the road's side is where the stack is
+  const left = (st.x - p.x) * p.dz + (st.z - p.z) * -p.dx;
+  return { m: best, toward: left >= 0 ? 1 : -1 };
+}
+
+/** Should the handcar be off the line, for a handcar at line metre m and the Mail's front at mailPos? */
+export const handcarOff = (m: number, mailActive: boolean, mailPos: number) =>
+  mailActive && mailPos > m - HANDCAR.warn && mailPos < m + HANDCAR.clear;
+
+/** The handcar's state, stepped each frame with the clock and the Mail's (no allocation). */
+export class HandcarDriver {
+  /** line metre of its middle; 0 on the rails .. 1 set off; the beat's and the pump's phases (rad) */
+  m: number; off = 0; beat = 0; pump = 0;
+  private lastT = NaN;
+  constructor(readonly home: number) { this.m = home; }
+  update(t: number, mailActive: boolean, mailPos: number) {
+    const want = handcarOff(this.m, mailActive, mailPos) ? 1 : 0;
+    const dt = t - this.lastT;
+    this.lastT = t;
+    if (!(dt >= 0 && dt < 2)) { this.off = want; return; } // the first frame, a restart, a jump: no slide
+    const on = 1 - this.off;
+    if (want > this.off) this.off = Math.min(1, this.off + dt / HANDCAR.lift);
+    else if (want < this.off) this.off = Math.max(0, this.off - dt / HANDCAR.lift);
+    // it only rolls and pumps while it is on the rails
+    if (this.off === 0) {
+      this.beat += (dt * 2 * Math.PI) / HANDCAR.period;
+      this.m = this.home + HANDCAR.beat * Math.sin(this.beat);
+    }
+    this.pump += dt * 2 * Math.PI * HANDCAR.rate * on;
+  }
+  /** the beam's angle now (rad): it settles level while the car is set off */
+  angle() { return HANDCAR.swing * Math.sin(this.pump) * (1 - this.off); }
+}
