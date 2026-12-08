@@ -1,7 +1,7 @@
 // Falling snow, spindrift and the wind uniforms (CITY.md 7.6, 3.5; ATMOSPHERE 7.1-7.2).
 //   the wind      one wind for flags, flakes, spindrift and the plume: EV.uWind, uGust and uWindDir are
 //                 written in place every frame (the first extra to update writes them)
-//   snow          a camera-attached 60 x 30 x 60 m volume of soft 2-4 px flakes, keyed on wetness
+//   snow          a camera-attached 40 x 20 x 40 m volume of soft 3-5 px flakes, keyed on wetness
 //                 (only Yak Bends Drift is wet), stretched into streaks above 120 km/h; off in the cave
 //   spindrift     ridge banners (one merged strip mesh) on the spur's saddle, the Stairs' rib, the
 //                 arete and the east wall's rim, and snow snakes (instanced) streaming across the road
@@ -63,7 +63,7 @@ export function snowAmount(wet: number) {
  *  event is wet). */
 export const SNOW_COUNTS = [400, 1800, 3000, 4500];
 /** The volume wrapped round the camera (m). */
-export const SNOW_BOX: [number, number, number] = [60, 30, 60];
+export const SNOW_BOX: [number, number, number] = [40, 20, 40];
 
 /** 1 outside, 0 with the camera in the cave: inside the tunnel's footprint and more than 2 m under
  *  the natural ground, fading over the next 20 m. */
@@ -72,10 +72,16 @@ export function snowOutside(x: number, y: number, z: number) {
   return 1 - smoothstep(groundHeight(x, z) - 2 - y, 0, 20);
 }
 
-/** Flakes drawn at a moment: the preset's count x snow, none in the cave. */
+/** The share of the preset's flakes drawn at a snow amount: a light fall already reads (0.38 draws
+ *  81 %), the peak draws them all. */
+export function snowDensity(snow: number) {
+  return snow <= 0 ? 0 : Math.min(1, 0.35 + 1.2 * snow);
+}
+
+/** Flakes drawn at a moment: the preset's count x snowDensity(snow), none in the cave. */
 export function flakeCount(preset: string, wet: number, x: number, y: number, z: number) {
   const k = snowAmount(wet) * snowOutside(x, y, z);
-  return k <= 0 ? 0 : Math.round(SNOW_COUNTS[presetIndex(preset)] * k);
+  return k <= 0 ? 0 : Math.round(SNOW_COUNTS[presetIndex(preset)] * snowDensity(k));
 }
 
 const snowVert = /* glsl */ `
@@ -101,8 +107,8 @@ void main() {
   vec2 dir = (s1 - s0) * uRes;
   dir = length(dir) > 1e-3 ? normalize(dir) : vec2(0.0, 1.0);
   vec2 perp = vec2(-dir.y, dir.x);
-  // 3-6 cm discs: at least 2-4 px far off, their true size near the camera (up to 9 px)
-  float px = max(mix(2.0, 4.0, fract(aSeed.w * 7.31)), min(9.0, mix(0.03, 0.06, fract(aSeed.w * 3.7)) * uRes.y * projectionMatrix[1][1] * 0.5 / max(c0.w, 0.1)));
+  // 3-6 cm discs: at least 3-5 px far off, their true size near the camera (up to 12 px)
+  float px = max(mix(3.0, 5.0, fract(aSeed.w * 7.31)), min(12.0, mix(0.03, 0.06, fract(aSeed.w * 3.7)) * uRes.y * projectionMatrix[1][1] * 0.5 / max(c0.w, 0.1)));
   vec2 off = (dir * aCorner.x * px * uStretch + perp * aCorner.y * px) / uRes;
   vC = aCorner;
   gl_Position = c0 + vec4(off * c0.w, 0.0, 0.0);
@@ -140,7 +146,7 @@ function snowExtra(preset: string, renderer: THREE.WebGLRenderer | null): CityEx
     uniforms: {
       uCam: { value: new THREE.Vector3() }, uDrift: { value: new THREE.Vector3() }, uCamVel: { value: new THREE.Vector3() },
       uTime: { value: 0 }, uStretch: { value: 1 }, uRes: { value: new THREE.Vector2(1280, 720) },
-      uCol: { value: new THREE.Color() }, uAlpha: { value: 0.85 },
+      uCol: { value: new THREE.Color() }, uAlpha: { value: 0.95 },
     },
   });
   const mesh = new THREE.Mesh(geometry, material);
@@ -152,6 +158,7 @@ function snowExtra(preset: string, renderer: THREE.WebGLRenderer | null): CityEx
   const flake = new THREE.Color('#f4f8ff');
   const last = new THREE.Vector3();
   const vel = u.uCamVel.value as THREE.Vector3;
+  const drift = u.uDrift.value as THREE.Vector3;
   const res = u.uRes.value as THREE.Vector2;
   let lastT = -1;
   return {
@@ -174,13 +181,16 @@ function snowExtra(preset: string, renderer: THREE.WebGLRenderer | null): CityEx
       u.uTime.value = t;
       (u.uCam.value as THREE.Vector3).copy(p);
       // the wind carries the flakes at 0.6 of its speed
-      const ws = windSpeed(p.y) * 0.6;
-      (u.uDrift.value as THREE.Vector3).set(EV.uWindDir.value.x * ws * t, 0, EV.uWindDir.value.y * ws * t);
+      // integrated frame by frame, so a turn of the wind bends the fall instead of jumping the field;
+      // kept inside the box (the shader wraps by it anyway) so it never grows
+      const ws = windSpeed(p.y) * 0.6, step = dt > 0 && dt < 0.5 ? dt : 0;
+      drift.x = (drift.x + EV.uWindDir.value.x * ws * step) % SNOW_BOX[0];
+      drift.z = (drift.z + EV.uWindDir.value.y * ws * step) % SNOW_BOX[2];
       // streaks above 120 km/h (33 m/s), up to 8 x
       u.uStretch.value = 1 + 7 * smoothstep(vel.length(), 33, 70);
       if (renderer) renderer.getDrawingBufferSize(res);
       // lit by 0.6 sunColour sunI / 4 + env 0.4
-      (u.uCol.value as THREE.Color).copy(a.sunColor).multiplyScalar(0.6 * a.sunIntensity / 4).addScalar(0.4 * a.envIntensity).multiply(flake);
+      (u.uCol.value as THREE.Color).copy(a.sunColor).multiplyScalar(0.6 * a.sunIntensity / 4).addScalar(0.9 * a.envIntensity).multiply(flake);
     },
     dispose() { geometry.dispose(); material.dispose(); },
   };

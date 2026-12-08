@@ -18,7 +18,7 @@ import { CLOUD_Y } from '../places';
 import { ALPENGLOW, SKY_KEYS } from '../sky';
 import { CAVE_VIEW } from '../tunnel';
 import { CREVASSE, SKY_RIFT, type Slot } from '../shape';
-import { HAZE_GLSL, hazeUniforms, setHaze, alpenglowK } from './massif';
+import { HAZE_GLSL, hazeUniforms, setHaze, alpenglowK, nightness } from './massif';
 
 const R = Math.PI / 180;
 const presetIndex = (name: string) => (name === 'low' ? 0 : name === 'medium' ? 1 : name === 'high' ? 2 : 3);
@@ -160,7 +160,8 @@ void main() {
 const deckFrag = /* glsl */ `
 uniform vec3 uLit, uShade, uHorizon, uAway, uGround, uSkyFog, uSkyFogSun, uSunColor;
 uniform vec2 uDrift;
-uniform float uFar, uGlow, uSunVis;
+uniform float uFar, uGlow, uSunVis, uNight;
+uniform vec3 uMoonDir;
 uniform sampler2D uNoise;
 varying vec3 vWP;
 ${sunSideGLSL}
@@ -188,6 +189,8 @@ void main() {
   vec3 L = normalize(uSunDir);
   float lit = clamp(dot(N, L) * 0.6 + 0.4, 0.0, 1.0);
   vec3 c = mix(uShade, uLit, lit) * (0.55 + 0.45 * uSunVis) * 0.85;
+  // a clear night: the tops catch the moon behind the driver and the starlight, a pale sea under the stars
+  c += (uLit * 0.9 + vec3(0.05, 0.06, 0.09)) * (0.5 + 0.5 * clamp(dot(N, normalize(uMoonDir)) * 0.6 + 0.4, 0.0, 1.0)) * uNight;
   c *= mix(0.6, 1.0, smoothstep(0.12, 0.18, n)); // gaps: depth under the tops
   vec3 V = vWP - cameraPosition;
   float dist = length(V);
@@ -226,6 +229,7 @@ function deckExtra(preset: string): CityExtra {
       uHorizon: { value: new THREE.Color() }, uAway: { value: new THREE.Color() }, uGround: { value: new THREE.Color() },
       uSkyFog: { value: new THREE.Color() }, uSkyFogSun: { value: new THREE.Color() },
       uDrift: { value: new THREE.Vector2() }, uFar: { value: 3600 }, uGlow: { value: 1 }, uSunVis: { value: 1 },
+      uNight: { value: 0 }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) },
       uNoise: { value: getTextures().noise },
     },
   });
@@ -252,6 +256,8 @@ function deckExtra(preset: string): CityExtra {
       u.uFar.value = (camera as THREE.PerspectiveCamera).far ?? 3600;
       u.uGlow.value = a.glow;
       u.uSunVis.value = THREE.MathUtils.smoothstep(a.sunDir.y, -0.04, 0.06);
+      u.uNight.value = nightness(a);
+      (u.uMoonDir.value as THREE.Vector3).copy(a.moonDir);
     },
     dispose() { geometry.dispose(); material.dispose(); },
   };
@@ -277,9 +283,12 @@ export const MIST_RISE = { span: 80, speed: 0.5 };
 
 /** The weather key's fog at this moment, recovered from the atmosphere: tod.ts multiplies the key's
  *  density by (1 + 2.5 fog) (Everest has no rain), so fog = (density / key density - 1) / 2.5. */
+/** each sky key's fog density, read once */
+const KEY_FOG_D = SKY_KEYS.map((k) => Number(k.fogD ?? 0.0002));
+const fd = (i: number) => KEY_FOG_D[i];
+
 export function weatherFog(a: Atmosphere) {
   const h = ((a.hour % 24) + 24) % 24;
-  const fd = (i: number) => Number(SKY_KEYS[i].fogD ?? 0.0002);
   let d = fd(0);
   for (let i = 1; i < SKY_KEYS.length; i++) {
     const h0 = SKY_KEYS[i - 1].h, h1 = SKY_KEYS[i].h;
