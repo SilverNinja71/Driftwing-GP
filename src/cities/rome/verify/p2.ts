@@ -6,7 +6,7 @@ import type { Track } from '../../../world/track';
 import { PRESETS } from '../../../render/quality';
 import { CELL_NAMES, paintAtlas, romeStone } from '../art/stone';
 import { Kit, sbox, kitGeometry } from '../art/geo';
-import { buildGroups, lodDistances, GROUPS, GROUP_IDS, type GroupBuild, type GroupPart } from '../art/groups';
+import { SHADOWLESS_ON, buildGroups, lodDistances, GROUPS, GROUP_IDS, type GroupBuild, type GroupPart } from '../art/groups';
 
 /** a 2D context that records every call by name */
 function recorder() {
@@ -104,7 +104,8 @@ export const CHECKS: Record<string, () => string[] | Promise<string[]>> = {
           const shown = g.levels.map((l) => l[0].visible);
           if (g.level !== lv || shown.filter(Boolean).length !== 1 || !shown[lv]) out.push(`${preset.name} ${g.group} at ${d} m: level ${g.level}, shown ${shown}`);
         }
-        if (!g.levels[0][0].castShadow || g.levels[1][0].castShadow) out.push(`${g.group}: only LOD0 should cast`);
+        const quiet = SHADOWLESS_ON[preset.name]?.includes(g.group) ?? false;
+        if (g.levels[0][0].castShadow === quiet || g.levels[1][0].castShadow) out.push(`${preset.name} ${g.group}: only LOD0 should cast (none on this preset: ${quiet})`);
         g.setShadows!(false);
         if (g.levels[0][0].castShadow) out.push(`${g.group}: setShadows(false) ignored`);
       }

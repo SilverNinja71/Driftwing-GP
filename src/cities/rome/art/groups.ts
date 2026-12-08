@@ -39,6 +39,9 @@ const LOD_DIST: Record<string, { groups: [number, number]; g3: [number, number] 
   high: { groups: [520, 1750], g3: [700, 1750] },
   ultra: { groups: [680, 2240], g3: [900, 2240] },
 };
+/** Groups that cast no shadow on a preset (CITY.md 12.3's cut 3, widened: the lead's go). */
+export const SHADOWLESS_ON: Record<string, GroupId[]> = { low: ['g2', 'g4', 'g5'], medium: ['g2', 'g4', 'g5'] };
+
 export function lodDistances(preset: QualityPreset | null | undefined, group: GroupId): [number, number] {
   const d = LOD_DIST[preset?.name ?? 'medium'] ?? LOD_DIST.medium;
   return group === 'g3' ? d.g3 : d.groups;
@@ -110,6 +113,9 @@ export function buildGroups(parts: GroupPart[], ctx: ExtrasContext, track: Track
     const mine = parts.filter((p) => p.group === id);
     if (!mine.length) continue;
     const far = id === 'far';
+    // on Low and Medium only the heroes cast shadows (the white monument's group and the arena's):
+    // the Fori, the Circus and the Tiber groups save their shadow draws
+    const quiet = SHADOWLESS_ON[ctx.preset?.name ?? 'medium']?.includes(id) ?? false;
     const nLevels = far ? 1 : 3;
     const levels: THREE.Mesh[][] = [];
     const tris: number[] = [];
@@ -122,7 +128,7 @@ export function buildGroups(parts: GroupPart[], ctx: ExtrasContext, track: Track
         if (!g || !g.getAttribute('position')?.count) continue;
         const c = conform(g);
         if (c !== g) g.dispose();
-        (lod === 0 && !far && p.shadow !== false ? cast : still).push(c);
+        (lod === 0 && !far && !quiet && p.shadow !== false ? cast : still).push(c);
       }
       const meshes: THREE.Mesh[] = [];
       let t = 0;
