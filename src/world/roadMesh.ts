@@ -522,7 +522,8 @@ export function buildRoad(track: Track): RoadBuild {
     ], pylonMat, 'gate-steel');
     steel.position.set(outer.x, mid, outer.z);
     steel.castShadow = true;
-    if (cantilever) group.add(steel);
+    group.add(steel);
+    steel.visible = cantilever; // hidden, not left out: the gate keeps its shape for checks
     // the sign: its four edges are steel and its front and back carry the lettering, one draw for each
     const signGeo = new THREE.BoxGeometry(Math.min(reach - 0.6, 9), 1.15, 0.3);
     signGeo.clearGroups();
@@ -532,7 +533,8 @@ export function buildRoad(track: Track): RoadBuild {
     sign.name = 'gate-sign';
     sign.position.set(inner.x, top - 0.85, inner.z);
     sign.rotation.y = heading;
-    if (cantilever) group.add(sign);
+    group.add(sign);
+    sign.visible = cantilever;
 
     // holographic barrier along the wall gap
     const bmat = new THREE.ShaderMaterial({

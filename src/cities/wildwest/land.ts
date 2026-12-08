@@ -110,13 +110,13 @@ interface Style { base: RGB; alt: RGB; mix: number; veg: number; rock: RGB }
 const S = (base: string, alt: string, mix: number, veg: number, rock: string): Style => ({ base: lin(base), alt: lin(alt), mix, veg, rock: lin(rock) });
 
 export const STYLES: Record<Biome, Style> = {
-  town: S('#b08a5e', '#9e7a52', 0.5, 0.15, '#a8482c'),
-  townrim: S('#c49a66', '#b08a5e', 0.6, 0.45, '#a8482c'),
-  desert: S('#d2a26a', '#b9a275', 0.6, 0.75, '#b5532f'),
-  bench: S('#c98f5e', '#b98256', 0.6, 0.7, '#b5532f'),
+  town: S('#b08a5e', '#9e7a52', 0.5, 0.15, '#98553a'),
+  townrim: S('#c49a66', '#b08a5e', 0.6, 0.45, '#98553a'),
+  desert: S('#d2a26a', '#b9a275', 0.6, 0.75, '#a65e3e'),
+  bench: S('#c98f5e', '#b98256', 0.6, 0.7, '#a65e3e'),
   bank: S('#d8b47e', '#b9a275', 0.5, 0.6, '#c98a5e'),
   wash: S('#e3c99a', '#d8b884', 0.5, 0.15, '#c98a5e'),
-  slickrock: S('#c4552d', '#a8482c', 0.4, 0.1, '#c4552d'),
+  slickrock: S('#ad6440', '#98553a', 0.4, 0.1, '#ad6440'),
   riparian: S('#8a7a5a', '#6f6a48', 0.5, 1.0, '#7d3b2a'),
   mine: S('#d8c37a', '#c9b06a', 0.4, 0, '#a89060'),
   playa: S('#e8d8bc', '#dccaa8', 0.35, 0, '#d8c4a0'),
@@ -129,7 +129,7 @@ const BEACH_BELOW = 79.5;
 
 /** The strata by world height: [top of the band, colour]. */
 export const STRATA: [top: number, colour: RGB][] = [
-  [100, lin('#7d3b2a')], [150, lin('#a8482c')], [170, lin('#e9c89a')], [200, lin('#c4552d')], [215, lin('#de8c63')], [1e9, lin('#ecd9b0')],
+  [100, lin('#74412f')], [150, lin('#98553a')], [170, lin('#e9c89a')], [200, lin('#ad6440')], [215, lin('#cf9670')], [1e9, lin('#e8d7b2')],
 ];
 const STRIPES = ['#8f8096', '#c98a7a', '#e6d3b3', '#b07868', '#a89aa6'].map(lin);
 /** Badlands bands from y 90 to 300, 3-5 m thick, never the same colour twice running. */

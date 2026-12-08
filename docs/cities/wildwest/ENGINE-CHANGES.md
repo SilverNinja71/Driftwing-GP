@@ -41,8 +41,9 @@ and `tests/cities/wildwest-engine.test.ts` check the defaults and the plumbing.
 ## E3: the gate frame
 
 - **Files:** `src/cities/types.ts` (`CityKit.gateFrame?: 'cantilever' | 'none'`),
-  `src/world/roadMesh.ts` (one flag; the gate's `gate-steel` and `gate-sign` meshes are added to
-  the road only when it is not `'none'`).
+  `src/world/roadMesh.ts` (one flag; with `'none'` the gate's `gate-steel` and `gate-sign` meshes
+  are still built and added, but hidden (`visible = false`), so they cost no draw and the shared
+  `tests/roadMesh.test.ts` still finds each gate's arm).
 - **What:** `'none'` leaves out the steel pylon, its arm and the sign lettered DRIFTWING GATE over
   each wing gate's kicker lane. The kicker plate and the holographic barrier along the wall gap
   are built as before.
