@@ -38,7 +38,7 @@ describe('P4b streets, lamps, palms and Painted Row', () => {
         const zone = LAMP_ZONES[id].find((z) => s >= z.from - 3 && s <= z.to + 3);
         expect(zone, `${id} post at s ${s}`).toBeDefined();
         expect(zone!.post).not.toBe('bridge');
-        expect(itemClearance(t, p)).toBeGreaterThanOrEqual(4.5);
+        expect(itemClearance(t, { x: p.x, z: p.z, radius: p.radius! })).toBeGreaterThanOrEqual(4.5);
         expect(glideDistance(t, p.x, p.z) - p.radius!).toBeGreaterThanOrEqual(12.6);
         expect(wetAt(t, p.x, p.z)).toBe(false);
         for (const d of t.def.dressedSpans ?? []) expect(s < d.from || s > d.to).toBe(true);
@@ -79,7 +79,7 @@ describe('P4b streets, lamps, palms and Painted Row', () => {
       expect(ps.length).toBeLessThan(90);
       const crowd = crowdSpots(t).flatMap((g) => g.circles);
       for (const p of ps) {
-        expect(itemClearance(t, p)).toBeGreaterThanOrEqual(4.5);
+        expect(itemClearance(t, { x: p.x, z: p.z, radius: p.radius! })).toBeGreaterThanOrEqual(4.5);
         expect(glideDistance(t, p.x, p.z) - 8.6 - p.radius!).toBeGreaterThanOrEqual(20);
         expect(wetAt(t, p.x, p.z)).toBe(false);
         for (const c of crowd) expect(Math.hypot(c.x - p.x, c.z - p.z)).toBeGreaterThan(c.r);
