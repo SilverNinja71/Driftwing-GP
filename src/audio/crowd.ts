@@ -85,6 +85,15 @@ export function crowdLevel(spots: readonly CrowdSpot[], x: number, z: number) {
 
 export interface CheerSpec { kind: CheerKind; level: number; x: number; z: number; racer: string }
 
+/** The player's own flight from the older events, for a race that reports no 'launch' or 'land':
+ *  a glide from a wing gate, and a clean landing. */
+export function glideCheer(e: RaceEvent, race: Race): CheerSpec | null {
+  const p = race.player.car;
+  if (e.type === 'glideStart') return { kind: 'gate', level: CHEER_LEVEL.gate, x: p.x, z: p.z, racer: 'player' };
+  if (e.type === 'glideEnd' && e.clean && !e.rescued) return { kind: 'landing', level: CHEER_LEVEL.landing, x: p.x, z: p.z, racer: 'player' };
+  return null;
+}
+
 /** The cheer a race event earns, if any, and where it happens. */
 export function cheerFor(e: RaceEvent, race: Race): CheerSpec | null {
   const at = (racer: string, kind: CheerKind): CheerSpec | null => {
@@ -134,6 +143,9 @@ export class Crowd {
   private race: Race | null = null;
   private lastState = '';
   private murmur: Murmur | null = null;
+  /** the race reports every car's flights ('launch' and 'land'), so the player's older glide
+   *  events don't cheer as well */
+  private flights = false;
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
@@ -159,7 +171,8 @@ export class Crowd {
   /** Every race event (after the engine's own sounds). */
   onEvent(e: RaceEvent, race: Race) {
     if (race !== this.race) this.adopt(race);
-    const spec = cheerFor(e, race);
+    if (e.type === 'launch' || e.type === 'land') this.flights = true;
+    const spec = cheerFor(e, race) ?? (this.flights ? null : glideCheer(e, race));
     if (spec) this.cheer(spec);
   }
 
@@ -188,6 +201,7 @@ export class Crowd {
     this.stopAll();
     this.race = race;
     this.lastState = race.state;
+    this.flights = false;
   }
 
   /** Start a cheer where it happens, as loud as the listener is close to it. */
@@ -195,8 +209,10 @@ export class Crowd {
     const level = spec.level * falloff(Math.hypot(spec.x - this.lx, spec.z - this.lz));
     if (level < INAUDIBLE) return;
     const last = this.cheers[this.cheers.length - 1];
-    if (spec.racer !== 'player' && last && this.time - last.start < MERGE_S) {
-      // a rival's, close on the last one's heels: the crowd just gets louder
+    // a rival's close on the last one's heels, or the same moment told twice (a glide and its
+    // launch): the crowd just gets louder
+    const again = last && last.racer === spec.racer && last.kind === spec.kind;
+    if ((spec.racer !== 'player' || again) && last && this.time - last.start < MERGE_S) {
       if (level > last.level) {
         last.level = level;
         if (last.out && this.audio.ctx) last.out.gain.setTargetAtTime(level * CHEER_GAIN, this.audio.ctx.currentTime, 0.08);

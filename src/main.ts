@@ -205,8 +205,6 @@ class Game {
   /** what the finish earned beyond the record (career and time trial), for the results */
   private careerResult: { opened: boolean; cars: string[]; demo: boolean; skip: boolean; radio: string; fresh: boolean } | null = null;
   readonly timeTrialPage: TimeTrialPage;
-  /** a time trial's start lights, watched for the crew chief's line at the green */
-  private greenRaf = 0;
   /** the perfect run being worked out behind its overlay, from B's own frame callback */
   private demoPrep: { runner: DemoRunner; overlay: DemoPrepOverlay; raf: number; padB: boolean } | null = null;
   /** the live race, set aside while the perfect run plays in the replay player */
@@ -443,6 +441,8 @@ class Game {
     // targets ready (worked out from this track if the route has none yet)
     race.timeTrial = isTimeTrial(eventId);
     if (race.timeTrial) ttTargets(def.route, this.track);
+    // a time trial's crew chief has her own start line
+    this.radio.swap = race.timeTrial ? { start: 'ttStart' } : {};
     this.tyreFx.clear();
     // the current car if the event allows its class, else the best one that fits (in the
     // garage, whichever car is on show); five rivals race in the same class
@@ -492,21 +492,6 @@ class Game {
     this.hud.reset();
     this.world.setTime(this.hourOverride ?? race.hour, race.weather, def.sweep);
     if (this.showroom) for (const v of this.views) v.root.visible = v === this.playerView;
-    this.watchGreen();
-  }
-
-  /** A time trial: Tess's line when the lights go green (B's own frame callback; the race loop
-   *  is A's). */
-  private watchGreen() {
-    cancelAnimationFrame(this.greenRaf);
-    const race = this.race;
-    if (!race.timeTrial) return;
-    const tick = () => {
-      if (this.race !== race) return;
-      if (race.state === 'countdown' || this.mode !== 'race') { this.greenRaf = requestAnimationFrame(tick); return; }
-      if (race.state === 'racing' && race.time < 3) this.radio.say('ttStart', this.clock, { force: true });
-    };
-    this.greenRaf = requestAnimationFrame(tick);
   }
 
   private setGhost(data: GhostData | null) {

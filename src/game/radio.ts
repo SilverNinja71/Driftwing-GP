@@ -128,6 +128,10 @@ export const SPEAKERS: Record<string, string> = {
   tess: 'Tess', mags: 'Mags', nyx: 'Nyx', dario: 'Dario', celeste: 'Celeste',
 };
 
+/** Groups the table renamed that the race code may still say: a full meter said 'wingFull' before
+ *  it became the boost. Tried after the old name's own (scoped) lines. */
+const RENAMED: Record<string, string> = { wingFull: 'boostFull' };
+
 /** Picks lines, avoids repeats and keeps the radio from talking over itself. */
 export class Radio {
   private busyUntil = 0;
@@ -137,6 +141,8 @@ export class Radio {
   /** Groups tried before the plain one, in order: main.ts sets [event id, route id], so an event
    *  or a route can have its own lines. */
   scope: string[] = [];
+  /** Groups this race says instead of others, set per race: a time trial's start is 'ttStart'. */
+  swap: Record<string, string> = {};
 
   constructor(
     private show: (who: string, text: string, seconds: number, speaker: string) => void,
@@ -150,11 +156,15 @@ export class Radio {
   }
 
   private pick(key: string): RadioLine[] | undefined {
-    for (const s of this.scope) {
-      const l = RADIO[`${key}_${s}`];
-      if (l?.length) return l;
+    for (const k of [this.swap[key], key, RENAMED[key]]) {
+      if (!k) continue;
+      for (const s of this.scope) {
+        const l = RADIO[`${k}_${s}`];
+        if (l?.length) return l;
+      }
+      if (RADIO[k]?.length) return RADIO[k];
     }
-    return RADIO[key];
+    return undefined;
   }
 
   /** key: a RADIO group (the scope may swap in its own lines). cooldown: seconds before this
