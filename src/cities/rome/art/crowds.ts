@@ -160,6 +160,9 @@ vec3 skin = mix(vec3(0.16, 0.07, 0.035), vec3(0.83, 0.53, 0.36), aInst.w);
 vec3 legs = mix(vec3(0.012, 0.014, 0.025), vec3(0.24, 0.2, 0.13), fract(aInst.x * 7.31));
 vCol = part < 0.5 ? aBody : part < 2.5 ? skin : part < 3.5 ? aItem.rgb : legs;`;
 
+/** Crowd groups further than this from the camera are not drawn (m). */
+export const CROWD_NEAR = 450;
+
 export interface CrowdsBuild extends CityExtra {
   mesh: THREE.InstancedMesh;
   uniforms: { uTime: { value: number } };
@@ -213,13 +216,49 @@ export function buildCrowds(track: Track | null, preset: QualityName | string): 
   mesh.computeBoundingSphere();
   if (mesh.boundingSphere) mesh.boundingSphere.radius += 3;
 
+  // far groups are culled: every 20 frames (and at once after a camera cut) the groups within
+  // CROWD_NEAR m of the camera are packed to the front of the instance buffers and the rest left
+  // out; with none near, the mesh isn't drawn at all. Buffers are copied once, no allocation.
+  const groupOf = new Int32Array(n);
+  figures.forEach((f, i) => {
+    let best = Infinity;
+    CROWD_GROUPS.forEach((g, gi) => { const d = (g.x - f.x) ** 2 + (g.z - f.z) ** 2; if (d < best) { best = d; groupOf[i] = gi; } });
+  });
+  const srcM = mesh.instanceMatrix.array.slice(), srcB = body.slice(), srcI = item.slice(), srcS = inst.slice();
+  const dstM = mesh.instanceMatrix.array as Float32Array;
+  const aB = geometry.getAttribute('aBody') as THREE.InstancedBufferAttribute, aI = geometry.getAttribute('aItem') as THREE.InstancedBufferAttribute, aS = geometry.getAttribute('aInst') as THREE.InstancedBufferAttribute;
+  const near = new Uint8Array(CROWD_GROUPS.length);
+  let frame = 0, lastX = Infinity, lastZ = Infinity;
+  const refill = (cx: number, cz: number) => {
+    let any = false;
+    CROWD_GROUPS.forEach((g, gi) => { near[gi] = (g.x - cx) ** 2 + (g.z - cz) ** 2 < CROWD_NEAR * CROWD_NEAR ? 1 : 0; any ||= near[gi] === 1; });
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      if (!near[groupOf[i]]) continue;
+      for (let j = 0; j < 16; j++) dstM[k * 16 + j] = srcM[i * 16 + j];
+      for (let j = 0; j < 3; j++) body[k * 3 + j] = srcB[i * 3 + j];
+      for (let j = 0; j < 4; j++) { item[k * 4 + j] = srcI[i * 4 + j]; inst[k * 4 + j] = srcS[i * 4 + j]; }
+      k++;
+    }
+    mesh.count = k;
+    mesh.visible = any && k > 0;
+    mesh.instanceMatrix.needsUpdate = true;
+    aB.needsUpdate = true; aI.needsUpdate = true; aS.needsUpdate = true;
+  };
+
   return {
     object: mesh,
     mesh,
     uniforms,
     figures,
-    update(time: number) {
+    update(time: number, _atm?: unknown, camera?: THREE.Camera) {
       uniforms.uTime.value = time;
+      if (!camera) return;
+      const e = camera.matrixWorld.elements;
+      const jump = (e[12] - lastX) ** 2 + (e[14] - lastZ) ** 2 > 900;
+      if (frame++ % 20 !== 0 && !jump) return;
+      lastX = e[12]; lastZ = e[14];
+      refill(e[12], e[14]);
     },
     dispose() {
       geometry.dispose();
