@@ -377,9 +377,10 @@ function generate(): FixedProp[] {
     let rest: Spot[];
     let mix: [HouseKind, number][];
     if (dist === 'kato') {
-      const low = mine.filter((m) => !m.under).sort((a, b) => a.ground - b.ground).slice(0, Math.round(mine.length * 0.25));
+      const low = mine.filter((m) => !m.under).sort((a, b) => a.ground - b.ground).slice(0, Math.round(mine.length * 0.15));
       for (const m of low) kinds.set(m, 'house_neo');
-      mix = [['house_cube', 0.35 / 0.75], ['house_stack', 0.3 / 0.75], ['house_vault', 0.1 / 0.75]];
+      // 15 % neoclassical (CITY.md said 25 %): fewer stucco-and-tile fronts, more whitewash (DECISIONS.md)
+      mix = [['house_cube', 0.4 / 0.85], ['house_stack', 0.35 / 0.85], ['house_vault', 0.1 / 0.85]];
     } else {
       const steep = [...mine].sort((a, b) => b.slope - a.slope).slice(0, Math.round(mine.length * 0.25));
       for (const m of steep) kinds.set(m, m.slope > TOWN_RULES.caveSlope ? 'house_cave' : 'house_vault');

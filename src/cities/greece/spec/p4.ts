@@ -67,7 +67,7 @@ export const SPECS: Spec[] = [
       within(total('kato'), 300, 380, 'Kato Poli houses');
       within(total('aspro'), 190, 240, 'Asprochori houses');
       const mix: Record<string, [string, number][]> = {
-        kato: [['house_cube', 0.35], ['house_stack', 0.3], ['house_vault', 0.1], ['house_neo', 0.25]],
+        kato: [['house_cube', 0.4], ['house_stack', 0.35], ['house_vault', 0.1], ['house_neo', 0.15]],
         aspro: [['house_cube', 0.4], ['house_stack', 0.35], ['house_vault', 0.25]],
       };
       for (const d of ['kato', 'aspro']) {

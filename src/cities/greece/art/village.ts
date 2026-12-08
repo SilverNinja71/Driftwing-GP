@@ -17,7 +17,7 @@ export const PAL = {
   whitewash: '#f4f1ea', shade: '#e6e1d6', blue: '#1f5fa8', blueDeep: '#173f78', door: '#2a5d9c',
   green: '#3f7d5a', oxblood: '#8a3b2e', glass: '#2b3a4a', terracotta: '#b75b3a', timber: '#6b4a30',
   canvas: '#f3eee2', iron: '#2b2d31', bronze: '#a07a3a', rope: '#8a7a60', capTimber: '#7c6a55',
-  millBase: '#d9d2c4', ochre: '#d9a560', cream: '#e3c3a3', rose: '#d8a0a0', shutterGreen: '#2f5a3c',
+  millBase: '#d9d2c4', ochre: '#e8d3a4', cream: '#efe4d0', rose: '#ecc9c4', shutterGreen: '#2f5a3c',
   cloisonne: '#c9a27a', byzDoor: '#5a3a26',
 };
 /** Whitewash and three off-whites (CITY.md 8.1). */
@@ -62,7 +62,7 @@ function houseShape(kind: HouseKind): Shape {
     if (kind === 'house_neo') {
       // a neoclassical town house: ochre, cream or rose stucco, white cornice, hipped tile roof,
       // tall shutters in rows (some open, their windows lit at night)
-      const wall = h2 < 0.5 ? PAL.ochre : h2 < 0.8 ? PAL.cream : PAL.rose;
+      const wall = h2 < 0.3 ? PAL.ochre : h2 < 0.75 ? PAL.cream : PAL.rose;
       box(b, w, wallH + 1.5, d, at(m, 0, -1.5, 0), wall, { cell: CELL.STUCCO });
       box(b, w + 0.4, 0.35, d + 0.4, at(m, 0, wallH, 0), PAL.whitewash, W, false);
       const roof = new THREE.ConeGeometry(1, 1.6, 4, 1).rotateY(Math.PI / 4)
