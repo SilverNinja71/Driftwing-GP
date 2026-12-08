@@ -15,7 +15,7 @@ import { createTerrainMaterial } from '../../../world/terrainMesh';
 import { ARCH, TUNNEL } from '../places';
 import { groundHeight } from '../terrain';
 import {
-  CAVE_VIEW, RING_POINTS, RING_STEP, caveDepth, ceilingAt, coneAlpha, lineInside, locate, newFrame, newSlice,
+  CAVE_VIEW, RING_POINTS, type RoadFrame, RING_STEP, caveDepth, ceilingAt, coneAlpha, lineInside, locate, newFrame, newSlice,
   openings, roadFrame, sectionPoint, setCaveTrack, shellRing, shellSlice, tunnelBands,
 } from '../tunnel';
 import { Kit, addFlagString, box, cyl, sbox, zone } from './core';
@@ -204,6 +204,46 @@ function zip(a: number[], b: number[], pos: number[], idx: number[], hint: [numb
   }
 }
 
+/** A vertical face round an opening, in the road's cross-section plane at frame f: the opening is
+ *  `inner` (world points, the left floor over to the right floor); each is pushed out along the ray
+ *  from the opening's middle until it leaves the box |u| <= U, v <= top(u) (metres over the road),
+ *  so the face never crosses the opening. The outermost two drop to bottom(u). Faces point along
+ *  the hint. */
+function faceRound(inner: number[], f: RoadFrame, U: number, top: (u: number) => number, bottom: (u: number) => number,
+  pos: number[], idx: number[], hint: [number, number, number]) {
+  const n = inner.length / 3;
+  const us: number[] = [], vs: number[] = [];
+  let vmax = 0;
+  for (let i = 0; i < n; i++) {
+    const dx = inner[i * 3] - f.x, dz = inner[i * 3 + 2] - f.z;
+    us.push(dx * f.rx + dz * f.rz);
+    vs.push(inner[i * 3 + 1] - f.y);
+    vmax = Math.max(vmax, vs[i]);
+  }
+  const vc = vmax * 0.4;
+  const base = pos.length / 3;
+  pos.push(...inner);
+  for (let i = 0; i < n; i++) {
+    let du = us[i], dv = vs[i] - vc;
+    const l = Math.hypot(du, dv) || 1;
+    du /= l; dv /= l;
+    let u = us[i], v = vs[i];
+    for (let k = 0; k < 600; k++) {
+      const nu = u + du * 0.5, nv = v + dv * 0.5;
+      if (Math.abs(nu) > U || nv > top(nu) || nv < -3) break;
+      u = nu; v = nv;
+    }
+    if (i === 0 || i === n - 1) v = Math.min(v, bottom(u));
+    pos.push(f.x + f.rx * u, f.y + v, f.z + f.rz * u);
+  }
+  const [hx, hy, hz] = hint;
+  for (let i = 0; i < n - 1; i++) {
+    const a = base + i, b = base + i + 1, c = base + n + i, d = base + n + i + 1;
+    tri(pos, idx, a, c, b, hx, hy, hz);
+    tri(pos, idx, b, c, d, hx, hy, hz);
+  }
+}
+
 /** Ring positions s from a to b, every `step` metres or a little less, both ends included. */
 function stations(a: number, b: number, step: number) {
   const n = Math.max(1, Math.ceil((b - a) / step));
@@ -335,26 +375,22 @@ function buildLid(track: Track, cell: number) {
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * (nx + 1) + i;
     if (!(cut[k] || cut[k + 1] || cut[k + nx + 1] || cut[k + nx + 2])) continue;
-    const sc = (sAt[k] + sAt[k + nx + 2]) / 2;
-    if (!(sc >= PORTAL - 1 && sc <= MOUTH + 2)) continue;
+    // every corner over the cave's own stretch: past the mouth the spur falls away to the rift, and
+    // a cell reaching over it would hang across the doorway
+    const inside = (q: number) => sAt[q] >= PORTAL - 1 && sAt[q] <= MOUTH + 1;
+    if (!(inside(k) && inside(k + 1) && inside(k + nx + 1) && inside(k + nx + 2))) continue;
     const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
     idx.push(a, c, b, b, c, d);
   }
   // the portal face: the spur's rock round the bore's 22 x 10 m opening, up to the natural ground
-  const nB = RING_POINTS.bore[0];
-  const inner = Array.from(shellRing(PORTAL, nB, new Float32Array(nB * 3), track, true));
+  const nF = 41; // finer than the shell's rings, so the face's top edge follows the ground
+  const inner = Array.from(shellRing(PORTAL, nF, new Float32Array(nF * 3), track, true));
   roadFrame(PORTAL, f);
-  const U = 30, outer: number[] = [];
-  outer.push(f.x - f.rx * U, f.y - 2, f.z - f.rz * U);
-  for (let u = -U; u <= U + 0.01; u += 3) {
-    const x = f.x + f.rx * u, z = f.z + f.rz * u;
-    outer.push(x, groundHeight(x, z) + 0.3, z);
-  }
-  outer.push(f.x + f.rx * U, f.y - 2, f.z + f.rz * U);
   // the opening's feet drop a little into the floor
   inner[1] -= 0.4; inner[inner.length - 2] -= 0.4;
   const before = pos.length / 3;
-  zip(inner, outer, pos, idx, [-f.tx, 0, -f.tz]);
+  const at = (u: number) => [f.x + f.rx * u, f.z + f.rz * u];
+  faceRound(inner, f, 30, (u) => { const [x, z] = at(u); return groundHeight(x, z) + 0.3 - f.y; }, () => -2, pos, idx, [-f.tx, 0, -f.tz]);
   for (let k = before; k < pos.length / 3; k++) {
     land.ground(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 0, 99, theme, g);
     col.push(g.r, g.g, g.b);
@@ -589,24 +625,17 @@ function archKit(lod: 0 | 1) {
 
 /** The ice cliff that closes the trench's north end round the shell's last ring (the mouth face). */
 function mouthFace(track: Track) {
-  const nV = RING_POINTS.vault[0];
-  const inner = Array.from(shellRing(MOUTH, nV, new Float32Array(nV * 3), track));
+  const nF = 45; // finer than the shell's rings, so the face's top edge follows the ground
+  const inner = Array.from(shellRing(MOUTH, nF, new Float32Array(nF * 3), track));
   const f = roadFrame(MOUTH, newFrame());
-  const U = 27, outer: number[] = [];
-  const foot = (u: number) => {
-    // down to the ground just outside, where the spur falls away to the rift
-    const x = f.x + f.rx * u, z = f.z + f.rz * u;
-    outer.push(x, Math.min(f.y - 1.5, track.terrainHeight(x + f.tx * 4, z + f.tz * 4) - 2), z);
-  };
-  foot(-U);
-  for (let u = -U; u <= U + 0.01; u += 3) {
-    const x = f.x + f.rx * u, z = f.z + f.rz * u;
-    outer.push(x, groundHeight(x, z) + 1, z);
-  }
-  foot(U);
+  const at = (u: number) => [f.x + f.rx * u, f.z + f.rz * u];
   inner[1] -= 0.5; inner[inner.length - 2] -= 0.5;
   const pos: number[] = [], idx: number[] = [];
-  zip(inner, outer, pos, idx, [f.tx, 0, f.tz]);
+  faceRound(inner, f, 27, (u) => { const [x, z] = at(u); return groundHeight(x, z) + 1 - f.y; }, (u) => {
+    // down to the ground just outside, where the spur falls away to the rift
+    const [x, z] = at(u);
+    return Math.min(-1.5, track.terrainHeight(x + f.tx * 4, z + f.tz * 4) - 2 - f.y);
+  }, pos, idx, [f.tx, 0, f.tz]);
   // 1 m out of the mountain, so it stands just in front of the shell's last ring
   for (let k = 0; k < pos.length; k += 3) { pos[k] += f.tx; pos[k + 2] += f.tz; }
   return geo(pos, idx);
