@@ -43,12 +43,12 @@ export const SKY_KEYS: KeyTint[] = [
   {
     h: 18.55, zenith: '#2a4a92', horizon: '#ff9848', away: '#b4a6c0', ground: '#3e2a22', sun: '#ffa45a', fog: '#a89aae', fogSun: '#ffa060',
     cloudLit: '#ffb070', cloudShade: '#6a4c70', tint: '#ffead8',
-    sunI: 2.9, env: 0.72, fogD: 0.00052, exp: 1.03, stars: 0, lights: 0.25, bloom: 1.0, sat: 1.2, con: 1.1, lift: 0.004, glow: 1.55,
+    sunI: 2.9, env: 0.72, fogD: 0.00052, exp: 1.03, stars: 0, lights: 0.25, bloom: 1.0, sat: 1.1, con: 1.1, lift: 0.004, glow: 1.55,
   },
   // sunset: the sun on the Ember Range, the Belt of Venus in the east
   {
     h: 18.9, zenith: '#243a7c', horizon: '#ff7a3e', away: '#c493b0', ground: '#34242a', sun: '#ff8446', fog: '#9e7896', fogSun: '#ff8450',
-    cloudLit: '#ff9060', cloudShade: '#553664', tint: '#ffe4d4', env: 0.62, fogD: 0.00058, lights: 0.5, bloom: 1.12, sat: 1.18, con: 1.09, glow: 1.6,
+    cloudLit: '#ff9060', cloudShade: '#553664', tint: '#ffe4d4', env: 0.62, fogD: 0.00058, lights: 0.5, bloom: 1.12, sat: 1.1, con: 1.09, glow: 1.6,
   },
   // the afterglow (new): the sun just gone, the sky still burning, the walls ember-dark
   {
