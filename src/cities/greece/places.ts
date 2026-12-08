@@ -86,6 +86,7 @@ export const SITE_MASKS: { x: number; z: number; r: number; why: string }[] = [
   { x: 550, z: 120, r: 30, why: 'palaestra' },
   { x: -1960, z: -258, r: 34, why: 'cape platform' },
   { x: KAMARA.x, z: KAMARA.z, r: 18, why: 'kamara' },
+  { x: -266, z: 260, r: 9, why: 'grid chapel (seen from the start)' },
   ...CHURCHES.map((c) => ({ x: c.x, z: c.z, r: c.r + 3, why: `church ${c.id}` })),
   ...CHAPELS.map((c) => ({ x: c.x, z: c.z, r: c.r + 3, why: `chapel ${c.id}` })),
 ];

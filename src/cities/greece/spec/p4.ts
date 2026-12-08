@@ -262,7 +262,7 @@ export const SPECS: Spec[] = [
         check(g >= 5.0, `grid chapel ${f1(g)} m beyond ${t.def.id}'s corridor`);
         for (const gt of t.gates) check(alongGlide(gt, p.x, p.z).off - r(p) >= 28.6, 'grid chapel by a glide line');
       }
-      check(SITE_MASKS.every((m) => Math.hypot(m.x - p.x, m.z - p.z) >= m.r + r(p)), 'grid chapel in a site mask');
+      check(SITE_MASKS.filter((m) => !m.why.startsWith('grid chapel')).every((m) => Math.hypot(m.x - p.x, m.z - p.z) >= m.r + r(p)), 'grid chapel in a site mask');
       check(rampGap(p.x, p.z) - r(p) >= TOWN_RULES.rampNear, 'grid chapel by a ramp');
       const neo = houses().filter((h) => h.kind === 'house_neo' && nearStraight(h.x, h.z));
       check(neo.length === 0, `${neo.length} neoclassical houses by the Theatre Straight`);
