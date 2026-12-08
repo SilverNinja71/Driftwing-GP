@@ -348,21 +348,34 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
     const rim: [number, number][] = [];
     for (let k = 0; k < N; k++) rim.push(rimPoint(m, (k / N) * Math.PI * 2, outW));
     const top = m.top + 0.3, foot = m.top - m.cliff - 10;
+    // each segment's outward normal; the vertices take the mean of the two segments they join (fix2:
+    // flat per-segment normals lit the wall as a row of planks, barcoded under a low sun or the moon)
+    const sn: [number, number][] = rim.map(([ax, az], k) => {
+      const [bx, bz] = rim[(k + 1) % N];
+      let nx = bz - az, nz = -(bx - ax);
+      const l = Math.hypot(nx, nz) || 1;
+      nx /= l; nz /= l;
+      if (nx * ((ax + bx) / 2 - m.x) + nz * ((az + bz) / 2 - m.z) < 0) { nx = -nx; nz = -nz; } // away from the mesa
+      return [nx, nz];
+    });
+    const vn = sn.map(([nx, nz], k) => {
+      const [px, pz] = sn[(k + N - 1) % N];
+      const l = Math.hypot(nx + px, nz + pz) || 1;
+      return [(nx + px) / l, (nz + pz) / l];
+    });
     for (let k = 0; k < N; k++) {
       const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N];
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
       const ex = bx - ax, ez = bz - az;
-      let nx = ez, nz = -ex;
-      const l = Math.hypot(nx, nz) || 1;
-      nx /= l; nz /= l;
-      if (nx * (mx - m.x) + nz * (mz - m.z) < 0) { nx = -nx; nz = -nz; } // away from the mesa
+      const [nx, nz] = sn[k];
       if (nearRoad(mx, mz)) continue;
       if (railDist(mx, mz) < SKIRT_RAIL) continue;
       if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) continue; // inside other high ground
       const quad: [number, number, number][] = [[ax, foot, az], [bx, foot, bz], [bx, top, bz], [ax, top, az]];
       // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
       const tri = -ez * nx + ex * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-      for (const t of tri) { pos.push(...quad[t]); nor.push(nx, 0, nz); }
+      const qn = [vn[k], vn[(k + 1) % N], vn[(k + 1) % N], vn[k]];
+      for (const t of tri) { pos.push(...quad[t]); nor.push(qn[t][0], 0, qn[t][1]); }
     }
   }
   const g = new THREE.BufferGeometry();
