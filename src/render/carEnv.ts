@@ -119,6 +119,10 @@ function addFill(m: THREE.MeshStandardMaterial) {
     shader.uniforms.dwFill = fill;
     shader.fragmentShader = injectFill(shader.fragmentShader);
   };
+  // `key` is the material's own key, read when it is called: for a material that kept three's
+  // default (this.onBeforeCompile.toString()) that is now the wrapper's source, the same for
+  // every wrapped material, so it no longer tells the chained hooks apart. Every car material
+  // with a hook of its own sets its own key (the paint does), so none rely on that today.
   m.customProgramCacheKey = function () { return key.call(this) + '|dw-fill'; };
   m.needsUpdate = true;
 }
@@ -138,6 +142,8 @@ function collect(root: THREE.Object3D): CarEnvState {
       // a map of its own (none on the cars today) is left as it is
       if (s.envMap && s.userData.ownEnv === undefined) continue;
       if (s.userData.ownEnv === undefined) s.userData.ownEnv = s.envMapIntensity;
+      // Material.copy (and clone) keeps userData.fill but not the hook, so a copy of a filled
+      // material would be skipped here. Nothing copies car materials after this today.
       if (!s.userData.fill && (s as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) { addFill(s); s.userData.fill = true; }
       materials.push(s);
     }
