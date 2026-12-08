@@ -6,7 +6,7 @@ Each package records its own choices in `decisions/<package>.md`; this file list
 - Route lengths approved as designed (3,940 m sprint, 1,635 m loop); the shorter-finish fallback only if Drive-to-racing goes over 15 s or the sprint's medal time over 2 min.
 - Last Chance Tunnel is a timber gallery in a cut (D3).
 - PE's four engine fields (E1, E2, E3, E6′) approved as optional fields, one commit each (`ENGINE-CHANGES.md`).
-- Danger stretches stay walled for now (E1/E2/G3 arrive with the gameplay merge). They are marked in `src/cities/wildwest/routes.ts` as `DANGER_SPANS`: the leap's wall gaps (sprint s 2,062–2,108 and 2,406–2,492) and the gully gate's (loop s 936–969 and 1,207–1,261).
+- Danger stretches stay walled for now (they wait for the lead's wall-gap/fall engine change and G3's fall trigger and respawn rule, at the gameplay merge). They are marked in `src/cities/wildwest/routes.ts` as `DANGER_SPANS`: the leap's wall gaps (sprint s 2,062–2,108 and 2,406–2,492) and the gully gate's (loop s 936–969 and 1,207–1,261).
 - Tier 1 first, Tier 1b second, Tier 2 only if everything else is done.
 
 ## Integrator decisions

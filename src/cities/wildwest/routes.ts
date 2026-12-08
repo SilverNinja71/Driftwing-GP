@@ -26,8 +26,8 @@ export const TRAMWAY_S = 1690;
  * Where a car could fall off an edge (GAMEPLAY 3.1, CITY.md §6.2-6.3): the wing gates' wall gaps.
  * The engine makes each gap from the gate itself; today all four stay walled, because the lip gaps
  * carry the holographic barrier (solid while the gate is shut) and the landing gaps carry `land`
- * walls (solid to any car on the ground). Nothing in this city opens them: the lead does that later,
- * with the gameplay merge's fall trigger and respawn rule (G3) and engine changes E1/E2. The rest of
+ * walls (solid to any car on the ground). Nothing in this city opens them: they wait for the lead's
+ * wall-gap/fall engine change and G3's fall trigger and respawn rule, at the gameplay merge. The rest of
  * the route keeps the collision walls at the wall line everywhere, barrier or not.
  */
 export const DANGER_SPANS: { route: string; from: number; to: number; side: 'left' | 'right'; what: string }[] = [
