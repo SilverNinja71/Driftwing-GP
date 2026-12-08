@@ -85,23 +85,23 @@ function noiseTile(): Canvas | null {
     const cx = x / 8, cy = y / 8, ix = Math.floor(cx), iy = Math.floor(cy), fx = cx - ix, fy = cy - iy;
     const a = coarse[iy * 33 + ix], b = coarse[iy * 33 + ix + 1], c2 = coarse[(iy + 1) * 33 + ix], e = coarse[(iy + 1) * 33 + ix + 1];
     const v = (a * (1 - fx) + b * fx) * (1 - fy) + (c2 * (1 - fx) + e * fx) * fy;
-    const n = clamp((v * 0.55 + r() * 0.45) * 255);
+    // light or dark speckle with an alpha: laid on with plain source-over (the fast path)
+    const n = v * 0.55 + r() * 0.45 - 0.5;
     const o = (y * 256 + x) * 4;
-    d[o] = d[o + 1] = d[o + 2] = n; d[o + 3] = 255;
+    d[o] = d[o + 1] = d[o + 2] = n > 0 ? 255 : 0; d[o + 3] = clamp(Math.abs(n) * 2 * 255);
   }
   g.putImageData(img, 0, 0);
   noiseCanvas = c;
   return c;
 }
 
-/** Grain over the cell: the noise tile in 'overlay' at strength a. */
+/** Grain over the cell: the noise tile's light and dark specks at strength a. */
 function grain(p: Cell, a = 0.18) {
   const n = noiseTile();
   if (!n) return;
   const g = p.g, ox = Math.floor(p.r() * (256 - Math.min(255, p.s))), oy = Math.floor(p.r() * (256 - Math.min(255, p.s)));
   g.save();
-  g.globalCompositeOperation = 'overlay';
-  g.globalAlpha = a;
+  g.globalAlpha = Math.min(1, a * 1.2);
   g.drawImage(n as CanvasImageSource, ox, oy, Math.min(256, p.s), Math.min(256, p.s), 0, 0, p.s, p.s);
   g.restore();
 }
@@ -846,6 +846,8 @@ const PAINT: Partial<Record<CellId, (p: Cell) => void>> = {
   R27: coat('#8a8580'),
   R28: hide,
 };
+/** The only cells whose alpha isn't 1: glass (the glow mask) and the cut-outs (coverage). */
+const MASKED = new Set<CellId>(['F14', 'F15', 'F24', 'F25', 'F26', 'F40']);
 /** Cells atlas.ts copies from others (R6 from F19, R8 from F20): not painted here. */
 const COPIED = new Set<CellId>(['R6', 'R8']);
 /** Every cell has a painter or is a copy (selftest/town.ts checks the table against atlas.ts). */
@@ -855,30 +857,39 @@ export const COPIED_CELLS = [...COPIED];
 export function paintAtlas(layout: AtlasLayout): Uint8Array | null {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const W = layout.width, H = layout.height;
-  const cc = makeCanvas(W, H), mc = makeCanvas(W, H);
+  // colour on one big canvas; the mask only where a cell has one, on a small canvas cell by cell
+  const cc = makeCanvas(W, H), mc = makeCanvas(256, 256);
   const g = cc && ctxOf(cc), m = mc && ctxOf(mc);
   if (!g || !m) return null;
   rect(g, '#000', 0, 0, W, H);
-  rect(m, '#fff', 0, 0, W, H);
+  const masks: { x: number; y: number; s: number; a: Uint8ClampedArray }[] = [];
   let seed = 1;
   for (const c of layout.cells) {
     seed++;
     const draw = PAINT[c.id];
     if (!draw) continue;
     const px = layout.pixels(c.id), s = px.content, x = px.x + px.gutter, y = px.y + px.gutter;
+    const masked = MASKED.has(c.id);
     // start from the flat base colour, so a painter that leaves a gap never shows black
     rect(g, c.base, x, y, s, s);
-    for (const k of [g, m]) { k.save(); k.beginPath(); k.rect(x, y, s, s); k.clip(); k.translate(x, y); }
+    if (masked) rect(m, '#fff', 0, 0, s, s);
+    g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip(); g.translate(x, y);
+    m.save(); m.beginPath(); m.rect(0, 0, s, s); m.clip();
     try {
       draw({ g, m, s, r: rng(seed * 9973) });
     } finally {
       g.restore(); m.restore();
     }
+    if (masked) masks.push({ x, y, s, a: m.getImageData(0, 0, s, s).data });
   }
-  const col = g.getImageData(0, 0, W, H).data, mask = m.getImageData(0, 0, W, H).data;
-  const out = new Uint8Array(W * H * 4);
-  out.set(col);
-  for (let i = 3; i < out.length; i += 4) out[i] = mask[i - 3];
+  const out = new Uint8Array(g.getImageData(0, 0, W, H).data.buffer);
+  for (let i = 3; i < out.length; i += 4) out[i] = 255;
+  for (const { x, y, s, a } of masks) {
+    for (let j = 0; j < s; j++) {
+      let o = ((y + j) * W + x) * 4 + 3, k = j * s * 4;
+      for (let i = 0; i < s; i++, o += 4, k += 4) out[o] = a[k];
+    }
+  }
   paintMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
   (globalThis as { __wwAtlasMs?: number }).__wwAtlasMs = paintMs;
   return out;

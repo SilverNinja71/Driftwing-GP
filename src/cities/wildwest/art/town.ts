@@ -567,6 +567,11 @@ function depotM(lod: number): Model {
     if (Math.abs(x - 2) < 2) continue;
     m.add(box(1.2, 2.0, 0.04, x, 2.0, D / 2 + 0.02), k % 3 === 1 ? 'F16' : 'F14', k % 3 === 1 ? {} : townHash(x, 7) < 0.5 ? { glow: WINDOW_GLOW } : {});
   }
+  // the street side (-z in its frame): windows and a door, so its back isn't a blank wall
+  for (let k = 0; k < 6; k++) {
+    const x = -L / 2 + 3 + k * 4.8;
+    m.add(box(1.2, k === 2 ? 2.4 : 1.6, 0.04, x, k === 2 ? 1.2 : 2.0, -D / 2 - 0.02), k === 2 ? 'F16' : 'F15', k !== 2 && townHash(x, 3) < 0.4 ? { glow: LACE_GLOW } : {});
+  }
   // the plain clock: a face with tick marks, no numerals
   if (lod === 0) m.add(wheelAt(0.45, 0.08, 10, -6, H - 0.7, D / 2 + 0.06), 'F13a', { repeat: [1, 1] });
   // platform: 100 x 4.6 x 0.9 m, grey boards; lanterns under the canopy (DEPOT_LANTERNS)
