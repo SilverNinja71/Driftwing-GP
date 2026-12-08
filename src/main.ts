@@ -20,6 +20,7 @@ import { AudioEngine } from './audio/audio';
 import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
+import { updateCarEnv } from './render/carEnv';
 import { CAR_BY_ID, type CarDef } from './car/carDefs';
 import { DT, type Vehicle } from './car/physics';
 import { Race, type RaceEvent } from './game/race';
@@ -1513,6 +1514,7 @@ class Game {
     // the start lights follow the race clock (the tape's in a replay); dark on the title and in the garage
     this.world.road.startLights(replay ? this.replayT : this.mode === 'title' || this.showroom ? -10 : race.state === 'countdown' ? -race.countdown : race.time);
     this.world.update(this.worldClock, this.rig.camera, this.focus, this.forceBake);
+    for (const v of this.views) updateCarEnv(v.root, this.world.scene, this.showroom);
     this.forceBake = false;
     this.updateEffects();
     const live = this.mode === 'race' || this.mode === 'results';
