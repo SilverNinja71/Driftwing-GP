@@ -10,7 +10,17 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ### Career, cars and modes
 
-- (Package B: replace this line with your entries.)
+- **Only a win moves the career on.** Finish first (or beat the sun, or take Gold in a time attack) to open the next event; anything else and you race it again. The career page says which win opens each locked event, and the title screen counts your wins.
+- **The first three career races always end on the podium.** Their rivals race close to you, easing off when they're well ahead and pushing on when they fall behind, and near the line the ones that would knock you off the podium hold back. You still have to win to move on.
+- **From the fourth race the rivals stop holding back** and get faster race by race, but never so fast that a clean, quick drive can't win. Every race has five of them, in cars of your class.
+- **Rivals race you fairly.** A faster rival coming up behind pulls out where there's room and goes round, keeps to its side until it's past, and drops back rather than squeeze you.
+- **Stuck? Watch a perfect run.** After three losses on one event (a restart or a quit after 30 seconds of racing counts as one), the results offer a perfect run: your own car, driven at its best against the same rivals, played in the replay player. It takes a few seconds to prepare, Esc skips it, and nothing is saved.
+- **Cars unlock as you win.** Each of the first seven career wins puts a new car in the garage; nothing is bought any more, so credits and upgrades are gone. The garage shows every car's speed, grip, braking, drift, boost and wing with its strengths and weaknesses, and which win unlocks each locked car. Paint, finish, wheels and decals stay free and are for looks only.
+- **Time trials on every route.** A new Time Trial page on the title screen: just you and the clock in the Albatross, the most balanced car, whatever you own and however it's painted. Two laps on a circuit, one run on a sprint, Bronze, Silver, Gold and Zenith times to beat, and a ghost of your best run to race.
+- **Steering sensitivity** for the keyboard and the gamepad, set separately in Settings → Driving. In the middle the steering feels exactly as before; higher turns the wheels further and sooner.
+- The wing key is now called **Boost** in the controls and the help.
+- **The crowds cheer.** People at the start and finish, at every wing gate and ramp murmur as you pass, and cheer the green light with applause, cars launching from the gates, big flights, your clean landings and your finish, with whistles and an air horn for the biggest moments. The closer you are, the louder.
+- **New radio lines.** Tess tells you when your boost is full, warns of wing gates and ramps ahead, cheers your launches, perfect landings and rings, and reminds you that only the win moves you on. She offers the perfect run, welcomes a new car, and starts and ends a time trial. Mags, Nyx, Dario and Celeste each have a line for flying past you. They show as subtitles until they're voiced.
 
 ## 5 December 2026
 
