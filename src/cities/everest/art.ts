@@ -8,6 +8,7 @@ import { sceneryGeometry, sceneryColour } from './art/scenery';
 import { buildFurnitureProps } from './art/furniture';
 import { postcard } from './art/postcard';
 import { caveExtras } from './art/cave';
+import { caveLight } from './art/light';
 import { massifExtras } from './art/massif';
 import { skyExtras } from './art/sky';
 import { weatherExtras } from './art/weather';
@@ -32,6 +33,7 @@ export const art: CityArt = {
   sceneryGeometry,
   sceneryColour,
   buildProps: buildFurnitureProps,
+  light: caveLight,
   postcard,
   extras: (track, ctx) => EXTRAS.flatMap((f) => f(track, ctx)),
 };
