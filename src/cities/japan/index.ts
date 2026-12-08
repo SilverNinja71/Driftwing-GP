@@ -36,7 +36,8 @@ export const japan: CityDef = {
       { h: 24, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },
     ],
   },
-  water: { colour: '#1d4f5a', wind: 0.35, calm: 0.08 },
+  // a still, deep lake that mirrors the gate and the mountain at dawn and dusk (its bed hardly shows)
+  water: { colour: '#1d4f5a', wind: 0.12, calm: 0.02, near: 0.9 },
   backdrop: {
     kind: 'volcano', x: SUMMIT.x, z: SUMMIT.z, height: SUMMIT.y, radius: 7500, profile: 1.7, crater: 320, snowline: 0.62,
     segments: [[48, 16], [96, 24], [128, 32]],

@@ -5,8 +5,10 @@ import * as THREE from 'three';
 import { getTextures } from './textures';
 import { worldUniforms } from '../world/terrainMesh';
 
-/** The water's colour (sRGB hex) and the strength of its ripples (normal scale: 0 is a mirror). */
-export interface WaterLook { colour: string; ripple: number }
+/** The water's colour (sRGB hex) and the strength of its ripples (normal scale: 0 is a mirror);
+ *  how opaque it is right by the camera and far off (default 0.72 and 0.97: clearer water shows
+ *  more of its bed). */
+export interface WaterLook { colour: string; ripple: number; near?: number; far?: number }
 
 export class Water {
   mesh: THREE.Mesh;
@@ -21,13 +23,15 @@ export class Water {
       normalMap: tex.waterNormal, normalScale: new THREE.Vector2(look.ripple, look.ripple), envMapIntensity: 1.1,
       specularIntensity: 1, ior: 1.33,
     });
+    const alpha = { value: new THREE.Vector2(look.near ?? 0.72, look.far ?? 0.97) };
     this.material.onBeforeCompile = (sh) => {
       sh.uniforms.uTime = worldUniforms.uTime;
+      sh.uniforms.uWaterAlpha = alpha;
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
         .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying vec3 vWPos;')
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform vec2 uWaterAlpha;\nvarying vec3 vWPos;')
         .replace('#include <normal_fragment_maps>', `
   vec2 wuv = vWPos.xz * 0.018;
   vec3 w1 = texture2D(normalMap, wuv + vec2(uTime * 0.012, uTime * 0.007)).xyz * 2.0 - 1.0;
@@ -39,7 +43,7 @@ export class Water {
   normal = normalize(normal + tW * wd.x + bW * wd.y);`)
         .replace('#include <color_fragment>', `#include <color_fragment>
   float wDist = length(vWPos.xz - cameraPosition.xz);
-  diffuseColor.a = mix(0.72, 0.97, smoothstep(10.0, 220.0, wDist));`);
+  diffuseColor.a = mix(uWaterAlpha.x, uWaterAlpha.y, smoothstep(10.0, 220.0, wDist));`);
     };
     const geo = shape ?? new THREE.PlaneGeometry(9000, 9000, 1, 1).rotateX(-Math.PI / 2);
     this.mesh = new THREE.Mesh(geo, this.material);

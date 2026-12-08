@@ -67,7 +67,7 @@ export class World {
     // the trees cast their shadows through copies only the sun's shadow camera sees (scenery.ts)
     this.sky.sun.shadow.camera.layers.enable(SCENERY_SHADOW_LAYER);
     this.applyPreset(preset);
-    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind });
+    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind, near: this.city.water.near });
     const sea = track.def.land.seaLevel;
     this.water.mesh.position.y = sea ?? 0;
     this.water.mesh.visible = sea !== null;

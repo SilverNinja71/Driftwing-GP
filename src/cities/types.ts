@@ -72,8 +72,9 @@ export interface CitySky {
 }
 
 /** The big water plane's look: its colour (sRGB hex) and the strength of its ripples (water normal
- *  scale) in a breeze and on still mornings and nights. */
-export interface CityWater { colour: string; wind: number; calm: number }
+ *  scale) in a breeze and on still mornings and nights; `near`: how opaque it is right by the
+ *  camera (default 0.72; deep, mirror-like water is nearer 0.9). */
+export interface CityWater { colour: string; wind: number; calm: number; near?: number }
 
 /** A far landmark drawn behind everything at its true bearing. */
 export interface BackdropDef {
