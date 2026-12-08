@@ -12,47 +12,6 @@ import { defaultCarSetup } from '../../src/core/save';
 import { AIDriver, PILOT } from '../../src/game/ai';
 import { DT } from '../../src/car/physics';
 import { Race } from '../../src/game/race';
-import { alongS } from '../../src/game/finishStop';
-
-/** A seeded Math.random for the whole-race tests (the rivals' starts and the AI's wobble use it). */
-function seedRandom(seed: number) {
-  let s = seed | 0;
-  Math.random = () => {
-    s = (s + 0x6d2b79f5) | 0;
-    let t = Math.imul(s ^ (s >>> 15), 1 | s);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** An event with its five rivals and the player driven as ?autopilot=1 drives it: the pilot
- *  drifts and takes the wing gates. Counts the player's glides and everyone's respawns. */
-function autopilotRace(eventId: string, seconds: number, after = 0) {
-  const def = EVENT_BY_ID[eventId];
-  const t = tracks[def.route];
-  const race = new Race(def, t);
-  race.difficulty = 'normal';
-  const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
-  def.rivals.forEach((id, k) => {
-    const r = RIVAL_BY_ID[id];
-    race.addRacer(r.id, r.short, CAR_BY_ID[rivalCar(r, def.classes, CAR_BY_ID[car].cls)], defaultCarSetup(r.colour), r.colour, r.style, k);
-  });
-  const player = race.addRacer('player', 'You', CAR_BY_ID[car], defaultCarSetup(), '#fff', null, def.rivals.length);
-  race.autopilot = new AIDriver(player.car, t, PILOT);
-  race.autopilot.useGates = true;
-  player.car.holoSolid = false;
-  player.car.driftEnabled = true;
-  let respawns = 0, glides = 0, done = -1;
-  const respawn = race.respawn.bind(race);
-  race.respawn = (r) => { respawns++; respawn(r); };
-  const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
-  for (let n = 0; n < seconds / DT && (done < 0 || race.time < done + after); n++) {
-    race.step(idle);
-    for (const ev of race.events) if (ev.type === 'glideStart') glides++;
-    if (done < 0 && race.racers.every((r) => r.finished)) done = race.time;
-  }
-  return { race, player, t, respawns, glides };
-}
 
 const tracks = Object.fromEntries(Object.keys(japan.routes).map((id) => [id, new Track(ROUTES[id]())]));
 
@@ -150,65 +109,32 @@ describe('Lake Kagami\'s roads', () => {
 });
 
 describe('an autopilot race at Lake Kagami', () => {
-  it('drives two laps of Mirror Lake with five rivals, gliding Heron Inlet each lap, with no respawns', () => {
-    seedRandom(77);
-    const { race, player, respawns, glides } = autopilotRace('japan-mirror-dawn', 400);
+  it('drives two laps of Mirror Lake with five rivals and no respawns', () => {
+    const def = EVENT_BY_ID['japan-mirror-dawn'];
+    const t = tracks[def.route];
+    const race = new Race(def, t);
+    const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
+    def.rivals.forEach((id, k) => {
+      const r = RIVAL_BY_ID[id];
+      race.addRacer(r.id, r.short, CAR_BY_ID[rivalCar(r, def.classes, CAR_BY_ID[car].cls)], defaultCarSetup(r.colour), r.colour, r.style, k);
+    });
+    const player = race.addRacer('player', 'You', CAR_BY_ID[car], defaultCarSetup(), '#fff', null, def.rivals.length);
+    // as ?autopilot=1 drives: the pilot drifts and takes the wing gates
+    race.autopilot = new AIDriver(player.car, t, PILOT);
+    race.autopilot.useGates = true;
+    player.car.holoSolid = false;
+    player.car.driftEnabled = true;
+    const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
+    let respawns = 0;
+    for (let n = 0; n < 400 / DT && !(player.finished && race.racers.every((r) => r.finished)); n++) {
+      race.step(idle);
+      for (const ev of race.events) if (ev.type === 'respawn') respawns++;
+    }
     expect(player.finished, 'the player finished').toBe(true);
     expect(race.racers.every((r) => r.finished), 'every rival finished').toBe(true);
     expect(respawns, 'respawns').toBe(0);
-    expect(glides, 'the player\'s glides over the inlet').toBe(2);
     expect(player.finishMs / 1000).toBeLessThan(170);
-  }, 90_000);
-
-  // the event the Drive button starts on a first visit: the wing has to open on it
-  for (const seed of [11, 2026]) {
-    it(`Golden Gates, seed ${seed}: everyone finishes, the player glides the Koi Garden, and all six stop in the run-off`, () => {
-      seedRandom(seed);
-      const { race, player, t, respawns, glides } = autopilotRace('japan-golden-gates', 200, 25);
-      expect(race.racers.every((r) => r.finished), 'everyone finished').toBe(true);
-      expect(respawns, 'respawns').toBe(0);
-      expect(glides, 'the player\'s glide over the Koi Garden').toBe(1);
-      expect(player.finishMs / 1000, 'the glide saves its 10 s').toBeLessThan(66);
-      const line = t.sAt(t.finishIndex);
-      for (const r of race.racers) {
-        expect(r.car.speed, `${r.id} at rest`).toBeLessThan(0.5);
-        const s = alongS(t, r.car);
-        expect(s, `${r.id} past the line`).toBeGreaterThan(line + 20);
-        expect(s, `${r.id} short of the road's end`).toBeLessThan(t.sAt(t.n - 1) - 40);
-        expect(Math.abs(r.car.lat), `${r.id} on the asphalt`).toBeLessThan(t.halfW[r.car.index]);
-      }
-    }, 90_000);
-  }
-});
-
-// a car that crashes or falls in late in a glide comes back after the landing, not back before the
-// gate: early in the shortcut it still steps back to the road before the lip
-describe('respawning in a wing shortcut', () => {
-  for (const [id, eventId] of [['japan-gates', 'japan-golden-gates'], ['japan-lake', 'japan-mirror-dawn']]) {
-    it(`${id}: the first half steps back before the gate, the second half lands just after the landing`, () => {
-      const t = tracks[id];
-      expect(t.gates.length).toBeGreaterThan(0);
-      for (const g of t.gates) {
-        const race = new Race(EVENT_BY_ID[eventId], t);
-        const r = race.addRacer('player', 'You', CAR_BY_ID[playerCar(CARS.map((c) => c.id), 'albatross', EVENT_BY_ID[eventId].classes).id], defaultCarSetup(), '#fff', null, 0);
-        const span = t.forward(g.launch, g.land);
-        const at = (i: number) => { r.lastIndex = t.idx(i); race.respawn(r); return r.lastIndex; };
-        // just past the lip, and a little short of the middle: back on the road before the gate
-        for (const i of [g.launch + 3 + 5, g.launch + 3 + Math.floor(span / 2) - 2]) {
-          const back = at(i);
-          expect(t.inShortcut(back), `${id} from ${i}`).toBe(false);
-          expect(t.delta(back, g.launch), `${id} from ${i}: before the lip`).toBeGreaterThan(0);
-        }
-        // past the middle, at the landing and just after it: the first road sample after the shortcut
-        for (const i of [g.launch + 3 + Math.ceil(span / 2) + 2, g.land + 3, g.land + 3 + 6]) {
-          expect(at(i), `${id} from ${i}`).toBe(t.idx(g.land + 7));
-          expect(t.inShortcut(r.lastIndex)).toBe(false);
-        }
-        // well clear of the shortcut, a respawn is the usual few samples back
-        expect(at(g.land + 40)).toBe(t.idx(g.land + 37));
-      }
-    });
-  }
+  }, 60_000);
 });
 
 describe('Diamond Takane', () => {

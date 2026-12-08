@@ -286,7 +286,7 @@ export class Race {
         input = { ...this.coolDown.update(dt, cars, this.gripScale), wing: false };
         if (this.coolDown.respawnRequest) { this.coolDown.respawnRequest = false; this.respawn(r); }
       } else if (this.autopilot) {
-        this.autopilot.wingReady = true;
+        this.autopilot.wingReady = this.meter >= 1;
         input = this.autopilot.update(dt, cars, this.gripScale);
         if (this.autopilot.respawnRequest) { this.autopilot.respawnRequest = false; if (!r.finished) this.respawn(r); }
       } else input = playerInput;
@@ -524,18 +524,9 @@ export class Race {
   respawn(r: Racer) {
     const t = this.track;
     let i = t.idx(r.lastIndex - 3);
-    // never inside a glide shortcut: in its first half back on the road before the gate, past its
-    // middle (late in a glide, or just landed) on the first sample after the landing, so a car that
-    // comes down late doesn't lose the whole detour the glide skipped
-    const g = t.shortcutAt(i);
-    if (g) {
-      const span = t.forward(g.launch, g.land), past = t.delta(g.launch, i);
-      if (past > span / 2) i = t.idx(g.land + 7);
-      else {
-        let guard = 0;
-        while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
-      }
-    }
+    // never respawn inside a glide shortcut
+    let guard = 0;
+    while (t.inShortcut(i) && guard++ < 400) i = t.idx(i - 1);
     const speed = clamp(r.car.speed * 0.5, 12, 30);
     r.car.placeOnRoad(i, 0, r.finished ? 0 : speed);
     r.lastIndex = i;
@@ -751,7 +742,7 @@ export class Race {
         if (past > 12 || r.finished || this.state !== 'racing' || (!flying && this.playerBlocks(r.gate, RIVAL_YIELD))) this.dropGate(r);
         continue;
       }
-      if (r.finished || this.state !== 'racing') continue;
+      if (r.wing < 1 || r.finished || this.state !== 'racing') continue;
       if (!this.rivalMayGlide(r)) continue;
       for (let gi = 0; gi < t.gates.length; gi++) {
         const ahead = t.forward(c.index, t.gates[gi].launch) * t.ds;
@@ -789,6 +780,7 @@ export class Race {
   gateReason(gi: number): string | null {
     const car = this.player.car;
     const g = this.track.gates[gi];
+    if (this.meter < 1) return 'Wing not charged';
     // speed and angle only matter on the final run-up (a hairpin before a gate is fine);
     // an open gate gets a little slack so it doesn't flicker at the threshold
     const near = this.track.forward(car.index, g.launch) * this.track.ds < 70;
@@ -824,8 +816,8 @@ export class Race {
           this.gateWarned[gi] = true; // this event is the warning
           this.events.push({ type: 'gate', open: false, reason: reason ?? undefined });
         }
-        // a gate that refuses gets one warning per approach
-        if (reason && ahead < 120 && !this.gateWarned[gi]) {
+        // a full wing that the gate refuses gets one warning per approach
+        if (reason && reason !== 'Wing not charged' && ahead < 120 && !this.gateWarned[gi]) {
           this.gateWarned[gi] = true;
           this.events.push({ type: 'gate', open: false, reason });
         }
