@@ -1,6 +1,5 @@
 [
-  { "name": "p1-grid-basecamp-medium", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race" },
-  { "name": "p1-grid-ascent-medium", "quality": "medium", "event": "everest-ascent", "at": "race" },
-  { "name": "p1-stairs-spot10", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 2600, "hour": 17.5,
-    "cam": { "pos": [380, 189.2, -2095], "look": [330.5, 189.2, -2088.0], "fov": 55 } }
+  {"name": "p1-grid-basecamp-medium", "quality": "medium", "event": "everest-basecamp-dawn", "at": "race", "pause": true, "frames": 6},
+  {"name": "p1-grid-ascent-medium", "quality": "medium", "event": "everest-ascent", "at": "race", "pause": true, "frames": 6},
+  {"name": "p1-stairs-spot10", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 2600, "hour": 17.5, "cam": {"pos": [380, 190.0, -2095], "look": [330.5, 190.0, -2088.0], "fov": 55}}
 ]

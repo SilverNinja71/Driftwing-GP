@@ -227,8 +227,9 @@ export class Track {
   /** the route's drift zones, and the one each sample lies in (-1 for none) */
   zones: DriftZoneDef[] = [];
   zoneAt = new Int8Array(0);
-  /** carve zones per sample and side (index 2i left, 2i + 1 right): the flat half-width, and the
-   *  cut fade with its weight (0: the usual fade). Empty without RouteDef.carveZones. */
+  /** carve zones per sample and side (index 2i left, 2i + 1 right): how far the level ground
+   *  reaches past the usual edge, and the cut fade with its weight (0: the usual fade). Empty
+   *  without RouteDef.carveZones. */
   private carveEdge = new Float32Array(0);
   private carveFade = new Float32Array(0);
   private carveW = new Float32Array(0);
@@ -335,7 +336,7 @@ export class Track {
           if (z.floor !== undefined) e = Math.max(e, lerp(edge, Math.max(edge, z.floor), zw));
           if (z.cutFade !== undefined && zw > w) { w = zw; fade = z.cutFade; }
         }
-        this.carveEdge[2 * i + k] = e; this.carveW[2 * i + k] = w; this.carveFade[2 * i + k] = fade;
+        this.carveEdge[2 * i + k] = e - edge; this.carveW[2 * i + k] = w; this.carveFade[2 * i + k] = fade;
       }
     }
   }
@@ -905,7 +906,7 @@ export class Track {
     const roadY = this.roadY(p.a, p.b, p.f, clamp(p.lat, -road, road)) - 0.25;
     // a carve zone widens the level ground and steepens the cut beside it
     const c = this.carveEdge.length > 2 * p.a + 1 ? 2 * p.a + (p.lat > 0 ? 1 : 0) : -1;
-    const edge = c >= 0 ? this.carveEdge[c] : road;
+    const edge = c >= 0 ? road + this.carveEdge[c] : road;
     const isBridge = this.bridge[p.a] || this.bridge[p.b];
     if (dist <= edge) {
       if (isBridge && nat < roadY - 1.5) return nat; // leave the valley under bridges

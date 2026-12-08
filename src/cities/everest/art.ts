@@ -1,6 +1,7 @@
 // Everest's art: it only dispatches. Each art/*.ts exports one builder or an `xxxExtras(track, ctx)`,
 // so packages never edit this file (CITY.md 2.1). The cave's extras come first: they write
-// CAVE_VIEW in their update, and every other extra reads the same frame's value.
+// CAVE_VIEW in their update, and every other extra reads the same frame's value. The look core's
+// buildAll (art/core.ts) runs last and builds every zone, flag string and instanced kit registered.
 
 import type { CityArt, CityExtra, ExtrasContext } from '../artTypes';
 import type { Track } from '../../world/track';
@@ -20,6 +21,7 @@ import { campExtras } from './art/camp';
 import { iceExtras } from './art/ice';
 import { furnitureExtras } from './art/furniture';
 import { waterExtras } from './art/water';
+import { buildAll } from './art/core';
 
 const EXTRAS: ((track: Track, ctx: ExtrasContext) => CityExtra[])[] = [
   caveExtras,
@@ -35,5 +37,11 @@ export const art: CityArt = {
   buildProps: buildFurnitureProps,
   light: caveLight,
   postcard,
-  extras: (track, ctx) => EXTRAS.flatMap((f) => f(track, ctx)),
+  // every package registers its zones, flags and instances while its extras run; buildAll then
+  // builds what was registered, so it comes last
+  extras: (track, ctx) => {
+    const out = EXTRAS.flatMap((f) => f(track, ctx));
+    out.push(...buildAll(track, ctx));
+    return out;
+  },
 };

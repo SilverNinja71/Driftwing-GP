@@ -34,6 +34,16 @@ another package or the integrator.
 - **No snow poles yet.** `tests/roadMarks.test.ts` ("stand on no route of a city that asks for none") removes
   Japan's poles and expects none on *any* route, so Everest's `snowPoles: ['mountain']` fails it. The line is left
   commented in `kit.ts`; restore it once the lead makes that test city-aware.
+- **`art.ts`** calls every package's `xxxExtras` first (the cave's first), then the look core's `buildAll(track, ctx)`
+  last, as P4's API requires.
+- **Test definitions (P1 block).** *Min separation* is the closest two samples more than 150 m apart along the road
+  come in plan view (83.8 m on both routes; CITY.md's 47.6 m measured adjacent hairpin legs another way): pinned at
+  45 m or more. *Min radius* is the centreline's (22.9 and 26.1 m). The carved cathedral floor at s 3480 is held
+  within 0.3 m of the road's edge height (the floor carries on level from the banked road's edge) and within 1 m of
+  the centreline. The points' hash is a 31-multiplier string hash of both routes' rounded points: -1754733831. Ring
+  centres for the Moraine and Snout rings come from the base's `resolveRings` (within 0.5 m of `RINGS_EXPECTED`).
+- **E5 detail.** The carve arrays store the extra width past the usual edge, so samples no zone reaches keep their
+  heights bit for bit (the first version stored the edge itself as a float32 and moved Japan's ground by 1e-8 m).
 - **Registry lines.** Each registry takes two lines (the import and the list entry); `everest` is appended at the end.
 
 ## P2
