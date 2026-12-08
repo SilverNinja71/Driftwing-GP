@@ -155,6 +155,15 @@ export function aracoeliKit(land: Land, lod: Lod): Kit {
     }
     k.add(new THREE.RingGeometry(2.5, 3.2, 16).translate(0, 14, zF + 0.08), 'trav', '#ece2cc', 0.4);
     k.add(new THREE.CircleGeometry(2.5, 16).translate(0, 14, zF + 0.16), 'dark');
+    // two smaller rose windows over the side doors
+    for (const x of [-7.5, 7.5]) {
+      k.add(new THREE.RingGeometry(1.25, 1.75, 12).translate(x, 10.2, zF + 0.08), 'trav', '#ece2cc', 0.4);
+      k.add(new THREE.CircleGeometry(1.25, 12).translate(x, 10.2, zF + 0.16), 'dark');
+    }
+    // a travertine cornice band across the front at the side doors' height, and shallow brick
+    // pilaster strips dividing the front into three bays (the brick stays bare)
+    k.add(boxFaces(2 * HX + 0.5, 0.6, 0.5, '+x-x+y-y+z', 0, 12.2, zF + 0.25), 'trav', '#e6dac2', 0.3);
+    for (const x of [-12.2, -4.6, 4.6, 12.2]) k.add(boxFaces(1.1, eave - 0.2, 0.3, '+x-x+z', x, 0, zF + 0.15), 'brick', '#b37a58', 0.3);
     // the nave's tall arched windows along both sides
     for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
       const z = zB + 3.5 + i * 5.6, x = sx * (HX + 0.08);
@@ -163,6 +172,11 @@ export function aracoeliKit(land: Land, lod: Lod): Kit {
   } else if (lod === 1) {
     k.add(poly([V(-1.7, 0, zF + 0.16), V(1.7, 0, zF + 0.16), V(1.7, 6.2, zF + 0.16), V(-1.7, 6.2, zF + 0.16)], dir(0, 0, 1)), 'dark');
     k.add(new THREE.CircleGeometry(2.8, 8).translate(0, 14, zF + 0.16), 'dark');
+    for (const x of [-7.5, 7.5]) {
+      k.add(poly([V(x - 1.1, 0, zF + 0.16), V(x + 1.1, 0, zF + 0.16), V(x + 1.1, 4.6, zF + 0.16), V(x - 1.1, 4.6, zF + 0.16)], dir(0, 0, 1)), 'dark');
+      k.add(new THREE.CircleGeometry(1.4, 6).translate(x, 10.2, zF + 0.16), 'dark');
+    }
+    k.add(boxFaces(2 * HX + 0.5, 0.6, 0.5, '+y+z', 0, 12.2, zF + 0.25), 'trav', '#e6dac2', 0.3);
   }
 
   // --- the stair: a landing at the doors, 40 steps down to the plain, cheek walls either side ---

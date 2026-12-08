@@ -121,3 +121,7 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     Japan's two first races 14.5 and 13.6 s on the same build. Speed-ups: the landmark check circles
     are worked out once (placing props 529 -> 147 ms in Node), and the trees ask for the exact route
     distance only near a route.
+18. **Tier 2 art (the lead's list).** The church front keeps its bare brick and gains two rose windows
+    over the side doors, a travertine cornice band and four shallow pilaster strips (LOD1 keeps the
+    doors, windows and band as cheap shapes). G1 already has a third LOD (296 triangles), so (b) needs
+    nothing; (c) more crowd motion is left as it is. E1-E14 stay parked (the lead may take E3 and E7).
