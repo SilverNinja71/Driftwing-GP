@@ -9,6 +9,7 @@ import { defaultCarSetup } from '../src/core/save';
 import { RIVALS, RIVAL_BY_ID } from '../src/game/roster';
 import { CAR_BY_ID } from '../src/car/carDefs';
 import { addGrid } from '../src/game/demo';
+import { rampFlightZones } from '../src/world/placements';
 
 // Fair play (career race 4 on, where nothing holds rivals back): a faster rival coming up behind
 // the player gets past without hitting them or squeezing them.
@@ -19,11 +20,13 @@ const SLOW = 60_000;
 const IDLE = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
 const def = careerRaces().find((e) => !trackFor(e.route).closed)!;
 
-/** Road samples where the speed profile stays high for the next 250 m. */
+/** Road samples where the speed profile stays high for the next 250 m, with no ramp's flight in
+ *  the next 500 m (the 10 s a pass has: cars in the air can't pass each other). */
 function straights() {
   const t = trackFor(def.route), ahead = Math.round(250 / t.ds), out: number[] = [];
+  const zones = rampFlightZones(t.def);
   for (let i = t.startIndex + 50; i < t.raceEnd - ahead - 50; i += 7) {
-    let ok = true;
+    let ok = !zones.some((z) => z.to >= t.sAt(i) && z.from <= t.sAt(i) + 500);
     for (let j = 0; j <= ahead && ok; j += 3) ok = t.speed[i + j] >= 48;
     if (ok) out.push(i);
   }

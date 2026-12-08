@@ -7,6 +7,7 @@ import type { CityKit, FixedProp } from '../types';
 import { regionNoise, treeDensity, AXIS_X, PRECINCT, POND } from './land';
 import { hash2 } from '../../core/rng';
 import { smoothstep } from '../../core/math';
+import { rampFlightZones } from '../../world/placements';
 
 export const SCENERY_KINDS = ['cedar', 'pine', 'blossom', 'bamboo', 'shrub', 'rock'];
 
@@ -162,16 +163,21 @@ function wallGap(t: Track, x: number, z: number) {
   return best;
 }
 
-/** Lantern strings across the street every 25 m, never within 15 m of a gantry, and only where both
- *  poles stand clear of every part of the road (not on a hairpin); townhouses in rows down both
- *  sides, set back beyond the barrier. */
+/** Is road metre s inside a ramp's flight zone (GAMEPLAY.md 11.4)? A circuit's zone may pass the lap. */
+function inFlightZone(t: Track, s: number) {
+  return rampFlightZones(t.def).some((z) => [s, s + t.length, s - t.length].some((v, n) => (n === 0 || t.closed) && v >= z.from && v <= z.to));
+}
+
+/** Lantern strings across the street every 25 m, never within 15 m of a gantry or over a ramp's
+ *  flight, and only where both poles stand clear of every part of the road (not on a hairpin);
+ *  townhouses in rows down both sides, set back beyond the barrier. */
 function street(t: Track, out: FixedProp[]) {
   const ids = streetSamples(t);
   if (!ids.length) return;
   let last = -Infinity, k = 0;
   for (const i of ids) {
     const s = i * t.ds;
-    if (Math.abs(s - last) < STRING.every || lineGap(t, i) < 15) continue;
+    if (Math.abs(s - last) < STRING.every || lineGap(t, i) < 15 || inFlightZone(t, s)) continue;
     last = s;
     // posts 2.5 m beyond the widest wall line the wire's span could meet
     let wall = 0;

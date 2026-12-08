@@ -95,13 +95,10 @@ export const FLY = { wingHalfSpan: 2.6, gateLean: 6, ringReach: 4 } as const;
  *  many rings on a route (a lap) and on one flight. */
 export const RING = { r: 4.5, tMin: 0.15, tMax: 0.85, perRoute: 4, perFlight: 3 } as const;
 
-/** Test placements by route id, for routes that have none of their own: at most one per mechanic,
- *  on the old coast routes only. A route's own placements always win. Delete an entry when its
- *  route goes. */
-export const DEV: Record<string, Partial<Placements>> = {
-  // Thousand Gates, Lantern Street (race m 220): a plank kicker with a ring on its flight (GAMEPLAY.md 11.6)
-  'japan-gates': { ramps: [{ s: 256, kind: 'kicker', style: 'planks' }], rings: [{ ramp: 0, t: 0.5 }] },
-};
+/** Test placements by route id, for routes that have none of their own: at most one per mechanic.
+ *  A route's own placements always win. Empty: every city places its own (Japan's are on its
+ *  routes); delete an entry when its route goes. */
+export const DEV: Record<string, Partial<Placements>> = {};
 
 /** A route's placements: its own, else the test ones, else none. */
 export function routePlacements(def: RouteDef): Placements {

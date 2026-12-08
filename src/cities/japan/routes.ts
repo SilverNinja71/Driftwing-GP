@@ -47,6 +47,14 @@ export function thousandGates(): RouteDef {
     points, width: 12.5, barrier: 'wood', wingGates: [garden.gate], checkpointSpacing: 300, minY: 2.5, bridgeAbove: 9,
     barrierZones: [{ from: 1512, to: 1700, kind: 'stone' }, { from: 2318, to: 2990, kind: 'stone' }],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
+    // the first race's early flight: festival planks on Lantern Street (race m 220, the lip at
+    // y 11 m), with a ring on the flight and two on the Koi Garden glide (GAMEPLAY.md 11.6). The
+    // hump bridge is a bump, not a crest, at HUMP_CREST 4.2: no ramp there.
+    ramps: [{ s: 256, kind: 'kicker', style: 'planks' }],
+    rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.4 }, { gate: 0, t: 0.6 }],
+    // spectators at the great gate and along the causeway's hump bridge (start, finish, the gate
+    // and the kicker have their own)
+    crowds: [{ s: 1584, size: 1.5 }, { s: 2638, size: 1 }],
     // past the line the shore road climbs gently north towards the mountain: room for a car
     // crossing at full speed off the causeway to stop smoothly
     runoff: { stopAt: 500, legs: [{ len: 220, curv: 0, grade: 0.02 }, { len: 230, curv: -0.4, grade: 0.03 }, { len: 200, curv: -0.9, grade: 0.02 }] },
@@ -78,6 +86,9 @@ export function mirrorLake(): RouteDef {
     id: 'japan-lake', name: 'Mirror Lake', area: 'Hanamura', city: 'japan', land, theme: 'lake', closed: true,
     points, width: 13, barrier: 'wood', wingGates: [inlet.gate], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
     barrierZones: [{ from: 1540, to: 2110, kind: 'stone' }],
+    // a ring over Heron Inlet's mouth; spectators at the north shore inns and on the hump bridge
+    rings: [{ gate: 0, t: 0.5 }],
+    crowds: [{ s: 1250, size: 1.2 }, { s: 1767, size: 1 }],
   };
 }
 
