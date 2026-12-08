@@ -7,6 +7,7 @@ import { Track } from '../../src/world/track';
 import { buildTerrain } from '../../src/world/terrainMesh';
 import { routeShard, noteEmpty } from './shards';
 import { PRESETS } from '../../src/render/quality';
+import { CHASE } from '../../src/game/camera';
 
 type Build = ReturnType<typeof buildTerrain>;
 const meshes = (t: Build) => t.group.children as THREE.Mesh[];
@@ -67,6 +68,10 @@ export function terrainLodChecks(k: number, n: number) {
 
   it('draws exactly the built geometry at level 0', () => {
     const cam = overhead(terrain, 3000);
+    // first as coarse as each chunk goes, so the level-0 lists are really written back, not left over
+    const versions = meshes(terrain).map((m) => m.geometry.index!.version);
+    terrain.update!(cam, 1e-6);
+    expect(meshes(terrain).some((m, i) => m.geometry.index!.version !== versions[i])).toBe(true);
     // an infinitely tall frame: every pixel counts, so every chunk draws level 0 (at any finite size a
     // perfectly flat chunk's coarser level, with no error at all, is free, and is taken)
     terrain.update!(cam, Infinity);
@@ -96,6 +101,75 @@ export function terrainLodChecks(k: number, n: number) {
     terrain.update!(overhead(terrain, 3000), Infinity);
     meshes(terrain).forEach((m, i) => expect(drawn(m)).toEqual(level0[i]));
   }, 60000);
+
+  it('keeps a coarse chunk within half a pixel of level 0 from the chase camera (1080 px frame)', () => {
+    const track = new Track(ROUTES[id]());
+    const s = CHASE[0];
+    const cam = new THREE.PerspectiveCamera(s.fov, 16 / 9, 0.3, 4000);
+    const H = 1080, W = 1920;
+    const P = new THREE.Vector3(), Q = new THREE.Vector3();
+    let worst = 0;
+    const step = Math.max(1, Math.round(60 / track.ds));
+    for (let i = 0; i < track.n; i += step) {
+      // the chase camera behind a car on the road at sample i, as camera.ts places it
+      const j = track.idx(i + 1);
+      const hx = track.x[j] - track.x[i], hz = track.z[j] - track.z[i], hl = Math.hypot(hx, hz) || 1;
+      const dx = hx / hl, dz = hz / hl, y = track.y[i];
+      cam.position.set(track.x[i] - dx * s.dist, y + s.height, track.z[i] - dz * s.dist);
+      cam.lookAt(track.x[i] + dx * s.lookAhead, y + s.lookUp, track.z[i] + dz * s.lookAhead);
+      cam.updateMatrixWorld();
+      terrain.update!(cam, H);
+      const view = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      meshes(terrain).forEach((m, mi) => {
+        const idx = drawn(m);
+        if (idx.length === level0[mi].length) return;
+        const p = m.geometry.getAttribute('position').array as Float32Array;
+        // the drawn ground triangles, filed by the 16 m squares their footprint covers
+        const G = 16, cells = new Map<string, number[]>();
+        const used = new Uint8Array(p.length / 3);
+        for (let t = 0; t < idx.length; t += 3) {
+          const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+          used[a] = used[b] = used[c] = 1;
+          const cross = (p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2]) - (p[c * 3] - p[a * 3]) * (p[b * 3 + 2] - p[a * 3 + 2]);
+          if (Math.abs(cross) < 1e-4) continue; // a skirt
+          const x0 = Math.floor(Math.min(p[a * 3], p[b * 3], p[c * 3]) / G), x1 = Math.floor(Math.max(p[a * 3], p[b * 3], p[c * 3]) / G);
+          const z0 = Math.floor(Math.min(p[a * 3 + 2], p[b * 3 + 2], p[c * 3 + 2]) / G), z1 = Math.floor(Math.max(p[a * 3 + 2], p[b * 3 + 2], p[c * 3 + 2]) / G);
+          for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) {
+            const k = `${gx},${gz}`;
+            let l = cells.get(k);
+            if (!l) cells.set(k, (l = []));
+            l.push(t);
+          }
+        }
+        // each ground point level 0 has and the drawn ground leaves out: where the drawn surface
+        // passes over it, the two must project within half a pixel of each other
+        for (const v of new Set(level0[mi])) {
+          if (used[v]) continue;
+          const x = p[v * 3], yv = p[v * 3 + 1], z = p[v * 3 + 2];
+          P.set(x, yv, z);
+          if (!view.containsPoint(P)) continue;
+          const list = cells.get(`${Math.floor(x / G)},${Math.floor(z / G)}`);
+          if (!list) continue; // culled ground: not drawn at all
+          for (const t of list) {
+            const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+            const d = (p[b + 2] - p[c + 2]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 2] - p[c + 2]);
+            const u = ((p[b + 2] - p[c + 2]) * (x - p[c]) + (p[c] - p[b]) * (z - p[c + 2])) / d;
+            const w = ((p[c + 2] - p[a + 2]) * (x - p[c]) + (p[a] - p[c]) * (z - p[c + 2])) / d;
+            if (u < -1e-6 || w < -1e-6 || u + w > 1 + 1e-6) continue;
+            Q.set(x, u * p[a + 1] + w * p[b + 1] + (1 - u - w) * p[c + 1], z);
+            P.set(x, yv, z).project(cam);
+            Q.project(cam);
+            const px = Math.hypot((P.x - Q.x) * W / 2, (P.y - Q.y) * H / 2);
+            worst = Math.max(worst, px);
+            expect(px, `${m.name} at ${x},${z}`).toBeLessThanOrEqual(0.5 + 1e-3);
+            break;
+          }
+        }
+      });
+    }
+    // (a route whose coarse levels never come into view checks nothing, and passes)
+    expect(worst).toBeLessThanOrEqual(0.5 + 1e-3);
+  }, 120000);
 
   it('only leaves out ground the camera cannot see', () => {
     const track = new Track(ROUTES[id]());

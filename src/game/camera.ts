@@ -10,7 +10,7 @@ import { clamp, lerp, wrapAngle } from '../core/math';
 export const CAMERA_NAMES = ['Chase', 'Far chase', 'Hood', 'Bumper'];
 
 interface ChaseSpec { dist: number; height: number; lookUp: number; lookAhead: number; fov: number }
-const CHASE: ChaseSpec[] = [
+export const CHASE: ChaseSpec[] = [
   { dist: 5.4, height: 1.75, lookUp: 1.05, lookAhead: 3.5, fov: 60 },
   { dist: 8.2, height: 2.6, lookUp: 1.1, lookAhead: 4.5, fov: 56 },
 ];

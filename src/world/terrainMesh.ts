@@ -190,7 +190,8 @@ type Chunk = ReturnType<typeof buildChunk>;
 
 /** Coarsening factors tried for a chunk; each keeps at least two cells across. */
 const LOD_FACTORS = [2, 4, 8];
-/** Largest projected error (pixels) a coarse level may show. */
+/** Largest projected error (pixels) a coarse level may show: under half a pixel for level views; up
+ *  to about 0.58 px in steep shots (tests/suites/terrainLod.ts checks it from the chase camera). */
 export const LOD_MAX_PX = 0.5;
 /** Going coarser needs this much margin below LOD_MAX_PX, so a chunk at the limit doesn't flip-flop. */
 const LOD_HYSTERESIS = 0.8;
@@ -504,8 +505,9 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
         const ch = g.chunks[c], cur = g.level[c];
         let l = CULLED;
         if (frustum.intersectsBox(ch.bounds)) {
-          // the box's nearest depth along the view: an error shows as big as at that depth anywhere
-          // across the frame (straight-line distance would understate it towards the frame's edges)
+          // the box's nearest depth along the view: a vertical error shows no bigger than at that depth
+          // anywhere across the frame (straight-line distance would understate it towards the frame's
+          // edges): under half a pixel for level views; up to about 0.58 px in steep shots
           const b = ch.box;
           const depth = (b[0] + b[3]) * 0.5 * fwd.x + (b[1] + b[4]) * 0.5 * fwd.y + (b[2] + b[5]) * 0.5 * fwd.z - fwdAt
             - ((b[3] - b[0]) * Math.abs(fwd.x) + (b[4] - b[1]) * Math.abs(fwd.y) + (b[5] - b[2]) * Math.abs(fwd.z)) * 0.5;
