@@ -1,4 +1,5 @@
-// Fewer draw calls for a car, with the same picture (CarVisual.setMerge, built in carModel.ts).
+// Fewer draw calls for a car, with nearly the same picture (CarVisual.setMerge, built in
+// carModel.ts; its MergeLevel says what each level changes on screen).
 //
 // A car is built as many meshes and three.js draws each one by itself: about 20 calls a car, and 10
 // more in the sun's shadow pass, so six cars on a grid cost about as much as the whole world.
@@ -11,8 +12,9 @@
 // Exactness: a bone's matrix is its part's transform relative to the body now, times the inverse of
 // the one it was laid in, worked out in double precision from the groups' own matrices. (Bones made
 // from world matrices, hundreds of metres out, lose single precision and moved pixels.) The body's
-// own bone is an exact identity, so its triangles come out bit for bit as they were; a moving part's
-// can differ by a rounding step.
+// own bone is an exact identity, so its triangles come out bit for bit as they were. Even so, a
+// skinned draw isn't worked out exactly as the draws it replaces (another shader, and a rounding
+// step on the moving parts), so an edge pixel can move a little now and then.
 
 import * as THREE from 'three';
 

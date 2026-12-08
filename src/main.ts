@@ -367,9 +367,13 @@ class Game {
     return p.cars[carId] ?? defaultCarSetup(CAR_BY_ID[carId].paint);
   }
 
-  /** How the racers' cars are drawn: in as few calls as keep the picture as it is. Merged wheels
-   *  can land a rounding step away from their own draws (now and then a pixel moves by one level
-   *  in 255), which SSAO turns into speckles; return 1 here to keep every pixel on every preset. */
+  /** How the racers' cars are drawn (MergeLevel, in carModel.ts, gives each level's calls and what
+   *  it changes on screen). High and Ultra, which have SSAO, get level 1: the one change is that now
+   *  and then a few pixels on a shadow's edge move by a few levels in 255. Low and Medium get level 2,
+   *  which also moves edge pixels on the wheels, tyres and rims, and on trim seen through a side
+   *  window: most by 1 level in 255, a few by up to 35 at normal size (up to 111 in a close-up of a
+   *  wheel), none of it visible at normal size. Under SSAO those steps would grow into speckles round
+   *  the wheels, hence level 1 there. Return 0 to draw every car exactly as built. */
   private carMerge(): MergeLevel {
     return this.preset.ssao ? 1 : 2;
   }

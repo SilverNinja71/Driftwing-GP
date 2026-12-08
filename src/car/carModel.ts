@@ -17,9 +17,24 @@ export interface WheelVisual {
   left: boolean;
 }
 
-/** How the car is drawn (CarVisual.setMerge): 0 as built, every part a draw of its own; 1 with one
- *  shadow draw for the whole car and one draw for its lamps and trim decals; 2 with the plain parts,
- *  wheels and brake calipers in one draw as well. */
+/** How the car is drawn (CarVisual.setMerge), and what each level changes on screen. No level changes
+ *  a shape, colour, material, light, shadow or animation: the merged draws hold the parts' own
+ *  triangles, where the parts are, read the same looks and follow the same moving groups. What can
+ *  change is an edge pixel here and there, as listed. (Calls per car as built: at most 20, and 10 in
+ *  the sun's shadow pass. A Driftwing out adds 4 calls at every level, and 2 shadow calls at level 0
+ *  only.)
+ *  - 0: as built, every part a draw of its own.
+ *  - 1: the whole car's shadow in one skinned draw, and the lamps and trim decals in one draw: at most
+ *    18 calls and 1 in the shadow pass. The lamps and decals draw bit for bit as at 0. Now and then a
+ *    few pixels on a shadow's edge move by a few levels in 255 (the most seen: 14 pixels, by up to 3,
+ *    in a close-up on High; most frames none).
+ *  - 2: the parts in plain looks (the interior, black trim, chrome and the like), the four wheels and
+ *    the four brake calipers in one skinned draw as well: at most 10 calls and 1. Edge pixels move on
+ *    the wheels, tyres and rims, and on trim seen through a side window: up to about 15 in a frame at
+ *    normal size, most by 1 level in 255 and a few by up to 35, and about 40 by up to 111 in a
+ *    close-up of a wheel; none of it shows to the eye at normal size. Under SSAO those steps in depth
+ *    grow into speckles round the wheels (in close-ups on High up to about a thousand pixels, a few
+ *    by up to about 90 levels), so level 2 is for presets without SSAO. */
 export type MergeLevel = 0 | 1 | 2;
 
 export interface CarVisual {
@@ -45,12 +60,10 @@ export interface CarVisual {
   setSetup(setup: CarSetup, number?: number): void;
   setDeploy(t: number): void;
   setLights(night: number, braking: boolean): void;
-  /** Draw the car in fewer calls with the same picture (MergeLevel). Level 1 drew every frame
-   *  tried bit for bit as level 0, on every preset. Level 2's wheels and calipers ride bones, so
-   *  they can land a rounding step away from their own draws: now and then a few pixels move by one
-   *  level in 255, and SSAO turns the step in depth into speckles, so it is for presets without
-   *  SSAO. Ghosts keep 0: their see-through parts blend in the order they are drawn, which merged
-   *  draws would change. */
+  /** Draw the car in fewer calls (MergeLevel says what each level changes on screen). Any level can
+   *  be set at any time, and level 0 puts every part back exactly as built. The time-trial ghost
+   *  keeps 0: its see-through parts blend in the order they are drawn, which merged draws would
+   *  change. */
   setMerge(level: MergeLevel): void;
   dispose(): void;
 }
