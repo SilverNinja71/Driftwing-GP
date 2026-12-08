@@ -11,9 +11,11 @@ import { glideShape, type Track } from '../../../world/track';
 import { VIADUCT, VIADUCT_PIERS } from '../places';
 import { Baker } from '../art/geo';
 import type { SiteDef } from '../art/site';
-import { THEATRE_SITE } from '../art/theatre';
+import { THEATRE_SITE, STOA, stoaFloors, stoaGround, stage } from '../art/theatre';
 import { EAST_SITE, EAST_PARTS, EAST_SHAPES, viaductBlocks, viaductTop } from '../art/east';
-import { CAPE_SITE } from '../art/cape';
+import { CAPE_SITE, TEMPLE, PERIBOLOS, ICARUS_LIP } from '../art/cape';
+import { doricTemple, heliosSpec } from '../art/orders';
+import { THEATRE } from '../places';
 
 const MED = PRESETS.medium;
 
@@ -114,7 +116,74 @@ function sNear(t: Track, x: number, z: number, i0 = 0, i1 = t.n - 1) {
   return bi * t.ds;
 }
 
+/** The five temple cypresses (CITY.md 9.3), radius 1. */
+const TEMPLE_CYPRESSES: [number, number][] = [[-1941.9, -237.9], [-1949.8, -235.2], [-1958.1, -231.1], [-1966.3, -232.8], [-1975.1, -235.6]];
+
 export const SPECS: Spec[] = [
+  {
+    name: 'triangles: theatre 10.7k / 2.8k (10 %), cape 4.9k / 1.6k (5 %)',
+    run: () => {
+      within(siteTris(THEATRE_SITE, 0), 10700 * 0.9, 10700 * 1.1, 'theatre LOD0');
+      within(siteTris(THEATRE_SITE, 1), 2800 * 0.9, 2800 * 1.1, 'theatre LOD1');
+      within(siteTris(CAPE_SITE, 0), 4900 * 0.95, 4900 * 1.05, 'cape LOD0');
+      within(siteTris(CAPE_SITE, 1), 1600 * 0.95, 1600 * 1.05, 'cape LOD1');
+      check(siteTris(THEATRE_SITE, 1, 'greece-akropolis', PRESETS.low) < siteTris(THEATRE_SITE, 1), 'Low drops the stoa\'s upper storey');
+      check(siteTris(EAST_SITE, 1, 'greece-akropolis', PRESETS.low) < siteTris(EAST_SITE, 1) - 500, 'Low drops the dig');
+    },
+    timeout: 30000,
+  },
+  {
+    name: 'the vertex sweep: theatre site on both routes',
+    run: sweepSite(THEATRE_SITE),
+    timeout: 120000,
+  },
+  {
+    name: 'the vertex sweep: cape site on both routes',
+    run: sweepSite(CAPE_SITE),
+    timeout: 120000,
+  },
+  {
+    name: 'the stoa floors stand 0.3 m over their footprints; the stage ruin is at most 2.5 m across its middle 36 m',
+    run: () => {
+      const floors = stoaFloors();
+      const pos = positions((b) => THEATRE_SITE.build(0, b, roadTrack('greece-akropolis'), MED));
+      all(floors.map((f, k) => [f, k] as const), ([f, k]) => {
+        near(f, stoaGround(k).hi + 0.3, 0.05, `stoa ${k} floor`);
+        let hits = 0;
+        for (let i = 0; i < pos.length; i += 3) {
+          if (Math.abs(pos[i] - STOA.x[k]) <= STOA.len / 2 + 0.05 && Math.abs(pos[i + 2] - STOA.z) <= STOA.depth / 2 + 0.05 && Math.abs(pos[i + 1] - f) < 0.05) hits++;
+        }
+        check(hits >= 3, `stoa ${k}: no paving at its floor ${f.toFixed(2)}`);
+      }, 'stoa');
+      const ruin = positions((b) => stage(b, new THREE.Matrix4().makeTranslation(THEATRE.x, 0, THEATRE.z), THEATRE.y, 0));
+      let worst = -Infinity;
+      for (let i = 0; i < ruin.length; i += 3) {
+        if (Math.abs(ruin[i] - THEATRE.x) > 18) continue;
+        worst = Math.max(worst, ruin[i + 1] - GREECE_LAND.height(ruin[i], ruin[i + 2]));
+      }
+      within(worst, 0, 2.5, 'the stage ruin\'s middle above the ground');
+    },
+    timeout: 30000,
+  },
+  {
+    name: 'the Temple of Helios faces the Icarus lip; its five cypresses stand inside the peribolos, clear of it',
+    run: () => {
+      near(TEMPLE.rot, 0.175, 0.005, 'rotation.y');
+      const ex = Math.cos(TEMPLE.rot), ez = -Math.sin(TEMPLE.rot);
+      const dx = ICARUS_LIP.x - TEMPLE.x, dz = ICARUS_LIP.z - TEMPLE.z, d = Math.hypot(dx, dz);
+      check((ex * dx + ez * dz) / d > 0.999, 'the east front (local +x) points at the lip');
+      const local = positions((b) => doricTemple(b, new THREE.Matrix4(), heliosSpec(), 0));
+      const box = new THREE.Box3().setFromArray(local);
+      all(TEMPLE_CYPRESSES, ([x, z]) => {
+        const r = Math.hypot(x - TEMPLE.x, z - TEMPLE.z);
+        within(r + 1, 0, PERIBOLOS.r - PERIBOLOS.thick / 2, `cypress (${x}, ${z}) inside the wall`);
+        const ox = x - TEMPLE.x, oz = z - TEMPLE.z;
+        const lx = ox * ex + oz * ez, lz = ox * Math.sin(TEMPLE.rot) + oz * Math.cos(TEMPLE.rot);
+        check(lx < box.min.x - 1 || lx > box.max.x + 1 || lz < box.min.z - 1 || lz > box.max.z + 1, `cypress (${x}, ${z}) stands on the temple (local ${lx.toFixed(1)}, ${lz.toFixed(1)})`);
+      }, 'cypresses');
+    },
+    timeout: 30000,
+  },
   {
     name: 'triangles: east 6.8k / 2.15k (10 %); the lion at most 220',
     run: () => {
