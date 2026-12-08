@@ -17,7 +17,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { fabric, streetBlock, tileBox, tileOf, TILE, TILE_COUNT, type Block, type Lot } from '../lots';
 import { Kit } from './kit';
 import { house } from './houses';
-import { parkedCars, drawCars, drawsCars, carShape, type ParkedCar } from './parked';
+import { parkedCars, drawCars, drawsCars, carShape, carReach, CAR_CELL, type ParkedCar } from './parked';
 import { solid, LOOK } from './materials';
 import { D0, lodLevel, SHADOW_ONLY_LAYER, JUMP, canBatch, cityBatch } from './district';
 
@@ -67,7 +67,7 @@ export interface FabricBuild {
 
 /** The fabric's L0 band: D0, except on Medium, cut from 160 to 120 m (CITY.md 12.5, triangles
  *  cut 2: the hilltop shot was a draw over the fabric's 18). */
-export const FABRIC_D0: Record<keyof typeof D0, number> = { ...D0, medium: 120, high: 200 };
+export const FABRIC_D0: Record<keyof typeof D0, number> = { ...D0, medium: 120 };
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -359,9 +359,9 @@ const CAR_ROOM = 1000;
 /**
  * The fabric in the city's batch (district.ts CityBatch; with WEBGL_multi_draw): per block an
  * instance for each level it has (L2 for every block, built before the first frame; L1; L0 within
- * D0 + 60 m of the route) and per tile one for its parked cars. It shows the level each block
- * shows (so the block table drops nothing), each block culled on its own: the main pass draws
- * them all in the batch's one call. Shadows as the tiles' copies cast them: the shadow pass shows
+ * D0 + 60 m of the route) and per 100 m cell one for its parked cars (shown within carReach).
+ * It shows the level each block shows (so the block table drops nothing), each block culled on
+ * its own: the main pass draws them all in the batch's one call. Shadows as the tiles' copies cast them: the shadow pass shows
  * only the L1 instances of blocks within D1 whose caster box is under the shadow box's reach.
  */
 export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuild {
@@ -397,9 +397,10 @@ export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuil
   const bm = batch.mesh;
   if (owner) group.add(bm);
   const add = (g: THREE.BufferGeometry) => batch.add(g);
-  // instance ids: per block and level (block * 4 + level), per tile its cars
+  // instance ids: per block and level (block * 4 + level), per 100 m cell its cars
   const inst = new Int32Array(nb * 4).fill(-1);
-  const carInst = new Int32Array(TILE_COUNT).fill(-1);
+  const carCells: { id: number; box: [number, number, number, number]; on: boolean }[] = [];
+  const carsReach = carReach(ctx.preset);
   const blockKit = (b: number, level: 0 | 1 | 2) => {
     const k = new Kit();
     for (const l of lotsOf.get(b) ?? []) house(k, l, level);
@@ -417,21 +418,22 @@ export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuil
   }
   jobs.push(() => {
     if (!drawsCars(ctx.preset)) return;
-    const cars = new Map<number, ParkedCar[]>();
+    // the cars within reach (+ 20 m) of the route, per 100 m cell
+    const cars = new Map<string, ParkedCar[]>();
     for (const c of parkedCars(track)) {
       let close = false;
-      for (let i = 0; i < track.n && !close; i += 2) close = Math.hypot(track.x[i] - c.x, track.z[i] - c.z) < reach;
+      for (let i = 0; i < track.n && !close; i += 2) close = Math.hypot(track.x[i] - c.x, track.z[i] - c.z) < carsReach + 20;
       if (!close) continue;
-      const tile = tileOf(c.x, c.z);
-      let list = cars.get(tile);
-      if (!list) cars.set(tile, (list = []));
+      const key = `${Math.floor(c.x / CAR_CELL)},${Math.floor(c.z / CAR_CELL)}`;
+      let list = cars.get(key);
+      if (!list) cars.set(key, (list = []));
       list.push(c);
     }
-    for (const [tile, list] of cars) jobs.push(() => {
+    for (const [key, list] of cars) jobs.push(() => {
       const k = new Kit();
-      k.block = streetBlock(tile); k.level = 0;
-      drawCars(k, track, list);
-      carInst[tile] = add(k.build());
+      drawCars(k, track, list); // block 0: the table never drops them
+      const [cx, cz] = key.split(',').map(Number);
+      carCells.push({ id: add(k.build()), box: [cx * CAR_CELL, (cx + 1) * CAR_CELL, cz * CAR_CELL, (cz + 1) * CAR_CELL], on: false });
     });
   });
   for (const b of byStart) {
@@ -469,7 +471,7 @@ export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuil
         bm.setVisibleAt(id, forShadow ? lvl === 1 && casts[b.id] === 1 : shown[b.id] === lvl);
       }
     }
-    for (let t = 0; t < TILE_COUNT; t++) if (carInst[t] >= 0) bm.setVisibleAt(carInst[t], !forShadow && table[streetBlock(t)] === 0);
+    for (const c of carCells) bm.setVisibleAt(c.id, !forShadow && c.on);
   };
   batch.clients.push(show);
 
@@ -505,6 +507,7 @@ export function buildFabricBatched(track: Track, ctx: ExtrasContext): FabricBuil
         const s = lvl < 0 ? 2 : lvl, id = streetBlock(t);
         if (table[id] !== s) { table[id] = s; changed = true; }
       }
+      for (const c of carCells) c.on = boxDist(x, z, c.box[0], c.box[1], c.box[2], c.box[3]) < carsReach;
       show(false);
       if (changed) tex.needsUpdate = true;
       return changed;

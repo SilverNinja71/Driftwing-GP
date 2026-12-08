@@ -2,8 +2,9 @@
 // 1.8 x 1.5 m (24 triangles), in six muted colours, one per ~25 m of kerb by hash; at 90 degrees to
 // the kerb on streets steeper than 12 %, else parallel. Never on a race road (every corner keeps
 // both routes' corridor + 4 m), never within 60 m of a crest, off the parks, water, landmarks,
-// check entries and lamp posts. No makes, badges or plates. Drawn into the fabric's L0 tiles
-// (art/fabric.ts: no draw of their own), shown while their tile is within the fabric's D0; none on Low.
+// check entries and lamp posts. No makes, badges or plates. Drawn by the fabric (art/fabric.ts: no
+// draw of their own): in the city's batch per 100 m cell, shown within D0 of the camera on Medium
+// and 0.45 D1 above; in the merged meshes in their L0 tiles, while the tile is within D0. None on Low.
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
@@ -11,6 +12,7 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, hex, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
 import { TINT_MARK } from './tinted';
+import { D0 } from './district';
 import { corridors, bothRoutes } from './corridor';
 import { GRID, GRID_BOX, bayHeight } from '../region';
 import { isCity, hitsKeepOut, keepOutChecks } from '../lots';
@@ -172,6 +174,17 @@ export function carInstances(t: Track, cars: ParkedCar[]): { matrices: Float32Ar
 export function drawsCars(p: ExtrasContext['preset']): boolean {
   return p.name !== 'low';
 }
+
+/** How far from the camera cars are drawn in the city's batch (m): none on Low, D0 on Medium,
+ *  0.45 D1 above (in the merged meshes' fallback, within the fabric's D0 of their tile). */
+export function carReach(p: ExtrasContext['preset']): number {
+  if (p.name === 'low') return 0;
+  if (p.name === 'medium') return D0.medium;
+  return Math.max(D0[p.name], 0.45 * p.sceneryDistance);
+}
+
+/** The cells (m) the batch's cars are grouped in, each shown while within carReach. */
+export const CAR_CELL = 100;
 
 /** The parked cars are drawn in the fabric's L0 tiles (art/fabric.ts, CITY.md 12.5): nothing here. */
 export function parkedExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
