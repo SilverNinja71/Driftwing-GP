@@ -175,7 +175,11 @@ export function shellSlice(s: number, out: ShellSlice = newSlice()): ShellSlice 
     out.bulge = (1 - k) * 2.2;
     out.cu = k * archOffset();
   }
-  out.F = floorHalf(s) - floorMargin(s);
+  // the narrowest floor within 6 m either way: where E5 widens or narrows the trench (s 3314-3324,
+  // 3610-3620) the terrain mesh's wall cells reach a few metres along the road as well as across
+  let fl = Infinity;
+  for (let d = -6; d <= 6; d += 3) fl = Math.min(fl, floorHalf(Math.min(MOUTH, Math.max(PORTAL, s + d))));
+  out.F = fl - floorMargin(s);
   out.hL = Math.min(hw, out.F + out.cu);
   out.hR = Math.min(hw, out.F - out.cu);
   return out;
