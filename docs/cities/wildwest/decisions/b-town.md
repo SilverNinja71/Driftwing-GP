@@ -12,3 +12,4 @@
   - **Boardwalk props:** 32 more (chairs, rockers, milk cans, flour sacks, spare wheels and brooms leaning on the walls, spittoons, trunks, a saddle on a sawhorse, a barrel, crates, cans), placed clear of the doors, lamps, benches, troughs and Tier 1's props.
   - Town-Main LOD0 on High and Ultra: 19,426 triangles (Medium 16,598, Low 15,254; ceiling 28k). LOD1 and the other three zones are unchanged on every preset.
 - **Not mine:** the other items on LANDMARKS 13's production list (the Cut's cribbing, 8 more talus blocks at the arch, the mill's stems) belong to P4's and P5's zones.
+- **Measured** (paused, speed 0, hour 16, the West pens from the loop at s 600): Medium 194 → 195 draws, 260.9k → 265.5k triangles (+1 draw, +4.6k: the cattle); High 356 → 359 draws (+1 colour, +2 shadow), 577k → 591k. Main Street on Ultra: 425 draws either way, 747k → 755k; the back yards on Ultra 583k → 591k, same draws (the extras merge into Town-Main).
