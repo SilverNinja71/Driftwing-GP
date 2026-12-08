@@ -146,7 +146,7 @@ function corridors(given?: Track): Corridors {
       if (zones.some((z) => p.s >= z.from && p.s <= z.to)) flights.push(p);
     }
     for (const g of t.gates) glides.push([g.start[0], g.start[2], g.target[0], g.target[2]]);
-    for (const c of checkProps(t)) checks.push({ x: c.x, z: c.z, r: c.radius + 2 });
+    for (const c of checkProps(t)) checks.push({ x: c.x, z: c.z, r: (c.radius ?? 0) + 2 });
   }
   return { buckets, glides, checks, flights };
 }
@@ -249,6 +249,10 @@ function flightRule(C: Corridors, l: Lot, foot: number[][]): boolean {
 
 // ---------------------------------------------------------------- the fill
 
+const wet = (x: number, z: number) => bayHeight(x, z) < 0.3;
+/** Water within 4 m of (x, z) (the four points 4 m away). */
+const nearWater = (x: number, z: number) => wet(x + 4, z) || wet(x - 4, z) || wet(x, z + 4) || wet(x, z - 4);
+
 /** bayBiome(x, z) === 'city', with the height (the costly part) tested last. */
 export function isCity(x: number, z: number): boolean {
   if (x < -1900 || (x < -950 && z < -150) || (x > 700 && z > -300)) return false;
@@ -303,6 +307,7 @@ function gridLots(C: Corridors, out: Lot[], blockOf: Map<string, number>) {
         if (hitsKeepOut(foot, C.checks)) continue;
         // the whole footprint (stairs to back wall) stays in the city biome and 4 m off the parks
         if (foot.some(([x, z]) => inHole(x, z) || !isCity(x, z))) continue;
+        if (foot.some(([x, z]) => nearWater(x, z))) continue;
         const y = bayHeight(fx, fz);
         const back = bayHeight(fx - f.n[0] * depth, fz - f.n[1] * depth);
         const floors: 2 | 3 = R() < 0.72 ? 3 : 2, gabled = R() < 0.55, bay = R() < 0.6, side: 1 | -1 = R() < 0.5 ? 1 : -1;
@@ -329,7 +334,6 @@ function fortHillRows(C: Corridors, out: Lot[], blockOf: Map<string, number>) {
   const R = rng(2890);
   const t = routeTrack('baycity-fogline');
   const D = 16;
-  const wet = (x: number, z: number) => bayHeight(x, z) < 0.3;
   for (const side of [1, -1] as const) {
     let s = 2650;
     while (s < 3050) {
@@ -345,7 +349,7 @@ function fortHillRows(C: Corridors, out: Lot[], blockOf: Map<string, number>) {
       const lot0 = { x: fx, z: fz, yaw, w, d: D };
       const foot = footprint(lot0, 2.6);
       if (foot.some(([x, z]) => !(inFortHillStrip(x, z) || isCity(x, z)))) continue;
-      if (foot.some(([x, z]) => bayHeight(x, z) < 1 || wet(x + 4, z) || wet(x - 4, z) || wet(x, z + 4) || wet(x, z - 4))) continue;
+      if (foot.some(([x, z]) => bayHeight(x, z) < 1 || nearWater(x, z))) continue;
       if (Math.min(...foot.map(([x, z]) => routeMargin(C, x, z))) < 0) continue;
       if (glideGap(C, fx + nx * D / 2, fz + nz * D / 2) < 20 + D / 2) continue;
       if (hitsKeepOut(foot, C.checks)) continue;
