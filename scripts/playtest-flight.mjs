@@ -134,7 +134,7 @@ async function hook(page, shots) {
       step.call(this, input);
       const p = this.player, c = p.car, gates = this.track.gates.length;
       const ahead = (r) => r.progress - p.progress;
-      const rivalInfo = (r) => ({ id: r.id, ahead: +ahead(r).toFixed(1), boosting: r.car.boosting, flying: !!r.car.glideGate, bar: +r.wing.toFixed(2) });
+      const rivalInfo = (r) => ({ id: r.id, ahead: +ahead(r).toFixed(1), side: +(r.car.lat - c.lat).toFixed(1), boosting: r.car.boosting, flying: !!r.car.glideGate, bar: +r.wing.toFixed(2) });
       for (const e of this.events) {
         if (e.type === 'boostOn' && fl.boostAt === null) fl.boostAt = this.time;
         if (e.type === 'launch' && e.racer !== p.id) fl.rivalFlights.push({ id: e.racer, t: this.time, via: e.via });
@@ -171,12 +171,13 @@ async function hook(page, shots) {
       // the bar filling: a tenth of a bar into this drift
       if (c.drifting !== fl.drift) { fl.drift = c.drifting; fl.driftFrom = this.meter; }
       if (c.drifting && !c.boosting && this.meter - fl.driftFrom >= 0.1 && this.meter <= 0.95) take('fill', { time: this.time, meter: this.meter, from: fl.driftFrom, kmh: c.speed * 3.6 });
-      // a rival in the air (0.4 s up, its wings out) or boosting (0.3 s in) not far ahead
+      // a rival in the air (0.4 s up, its wings out) or boosting (0.3 s in) not far ahead; the
+      // booster 2 m or more to one side, so the player's own car doesn't hide its flames
       const near = this.racers.filter((r) => r.ai && ahead(r) > 6 && ahead(r) < 70);
       const since = (list, r) => { const q = list.findLast((x) => x.id === r.id); return q ? this.time - q.t : -1; };
       const flier = near.find((r) => r.car.glideGate && since(fl.rivalFlights, r) >= 0.4);
       if (flier) take('rivalFlight', { time: this.time, rival: rivalInfo(flier) });
-      const booster = near.find((r) => r.car.boosting && ahead(r) < 50 && since(fl.rivalBoosts, r) >= 0.3);
+      const booster = near.find((r) => r.car.boosting && ahead(r) < 50 && Math.abs(r.car.lat - c.lat) >= 2 && since(fl.rivalBoosts, r) >= 0.3);
       if (booster && !c.glideGate) take('rivalBoost', { time: this.time, rival: rivalInfo(booster) });
     };
     // the HUD's timers stand still with the race, or a held tip times out before its screenshot
