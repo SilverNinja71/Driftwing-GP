@@ -330,10 +330,18 @@ export function rimPoint(m: Mesa, th: number, outM: number): [number, number] {
   return at((lo + hi) / 2);
 }
 
-/** Every mesa's skirt, merged: a quad per segment, with outward normals. Segments where the route's
- *  corridor, the railway or higher ground meets the wall are left out. */
+/** The band tops the wall steps in at (m): a ledge row 0.5-1.5 m back from the face below (L2). */
+const SKIRT_LEDGES = [170, 200];
+/** A wall's end column by a road or rail cut sinks to this fraction of its height over the foot (L2). */
+const SKIRT_TAPER = 0.35;
+
+/** Every mesa's skirt, merged: per segment a column of quads from below the cliff's foot to the cap,
+ *  stepping in at the 170 and 200 band tops, with smooth normals. Segments where the route's corridor,
+ *  the railway or higher ground meets the wall are left out; a wall's last column by a road or rail cut
+ *  slopes down to it. `aFoot` is the mesa's cliff foot and `aCap` its top, for the shader's talus and
+ *  varnish. Non-indexed. */
 export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [];
+  const parts: THREE.BufferGeometry[] = [];
   // the route's box, padded: only segments inside it can be near the road
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   if (track) for (let i = 0; i < track.n; i++) {
@@ -348,8 +356,10 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
     const rim: [number, number][] = [];
     for (let k = 0; k < N; k++) rim.push(rimPoint(m, (k / N) * Math.PI * 2, outW));
     const top = m.top + 0.3, foot = m.top - m.cliff - 10;
-    // each segment's outward normal; the vertices take the mean of the two segments they join (fix2:
-    // flat per-segment normals lit the wall as a row of planks, barcoded under a low sun or the moon)
+    // rows: the foot, a ledge at each band top well inside the wall, the cap
+    const rows = [foot, ...SKIRT_LEDGES.filter((y) => y > foot + 4 && y < top - 4), top];
+    const R = rows.length;
+    // each segment's outward normal (the vertex grid's own normals are worked out from its faces)
     const sn: [number, number][] = rim.map(([ax, az], k) => {
       const [bx, bz] = rim[(k + 1) % N];
       let nx = bz - az, nz = -(bx - ax);
@@ -358,29 +368,65 @@ export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
       if (nx * ((ax + bx) / 2 - m.x) + nz * ((az + bz) / 2 - m.z) < 0) { nx = -nx; nz = -nz; } // away from the mesa
       return [nx, nz];
     });
-    const vn = sn.map(([nx, nz], k) => {
-      const [px, pz] = sn[(k + N - 1) % N];
-      const l = Math.hypot(nx + px, nz + pz) || 1;
-      return [(nx + px) / l, (nz + pz) / l];
-    });
-    for (let k = 0; k < N; k++) {
-      const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N];
+    // 0 kept, 1 cut by the road or the railway, 2 buried in other high ground
+    const cut = rim.map(([ax, az], k) => {
+      const [bx, bz] = rim[(k + 1) % N];
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      const ex = bx - ax, ez = bz - az;
       const [nx, nz] = sn[k];
-      if (nearRoad(mx, mz)) continue;
-      if (railDist(mx, mz) < SKIRT_RAIL) continue;
-      if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) continue; // inside other high ground
-      const quad: [number, number, number][] = [[ax, foot, az], [bx, foot, bz], [bx, top, bz], [ax, top, az]];
-      // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
-      const tri = -ez * nx + ex * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-      const qn = [vn[k], vn[(k + 1) % N], vn[(k + 1) % N], vn[k]];
-      for (const t of tri) { pos.push(...quad[t]); nor.push(qn[t][0], 0, qn[t][1]); }
+      if (nearRoad(mx, mz) || railDist(mx, mz) < SKIRT_RAIL) return 1;
+      if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) return 2; // inside other high ground
+      return 0;
+    });
+    if (cut.every((c) => c !== 0)) continue;
+    const pos = new Float32Array(N * R * 3), nor = new Float32Array(N * R * 3), foots = new Float32Array(N * R).fill(m.top - m.cliff), caps = new Float32Array(N * R).fill(m.top);
+    for (let k = 0; k < N; k++) {
+      const [x, z] = rim[k];
+      // the vertex's outward direction: the mean of its two segments' (fix2: no planks)
+      const [ax, az] = sn[(k + N - 1) % N], [bx, bz] = sn[k];
+      const l = Math.hypot(ax + bx, az + bz) || 1, nx = (ax + bx) / l, nz = (az + bz) / l;
+      // a wall's end by a road or rail cut slopes down into it instead of ending in a sheer board
+      const end = (cut[k] === 0) !== (cut[(k + N - 1) % N] === 0) && (cut[k] === 1 || cut[(k + N - 1) % N] === 1);
+      const ys: number[] = [], ins: number[] = [];
+      for (let r = 0; r < R; r++) {
+        let y = rows[r], inset = 0;
+        if (r === R - 1) y += 0.5 * nB.noise(x * 0.11, z * 0.11 + 5.3); // a ragged top edge
+        else if (r > 0) inset = 1 + 0.5 * nB.noise(x * 0.03 + r * 7.1, z * 0.03);
+        if (end) y = foot + (y - foot) * SKIRT_TAPER;
+        ys.push(y); ins.push(inset);
+        const v = (k * R + r) * 3;
+        pos[v] = x - nx * inset; pos[v + 1] = y; pos[v + 2] = z - nz * inset;
+      }
+      // the normal: out along the outline, tipped up where the wall leans back (the mean of the spans it joins)
+      for (let r = 0; r < R; r++) {
+        const lean = (q: number) => (ins[q + 1] - ins[q]) / Math.max(1, ys[q + 1] - ys[q]);
+        const ny = r === 0 ? lean(0) : r === R - 1 ? lean(R - 2) : (lean(r - 1) + lean(r)) / 2;
+        const nl = Math.hypot(1, ny), v = (k * R + r) * 3;
+        nor[v] = nx / nl; nor[v + 1] = ny / nl; nor[v + 2] = nz / nl;
+      }
     }
+    const idx: number[] = [];
+    for (let k = 0; k < N; k++) {
+      if (cut[k] !== 0) continue;
+      const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N], [nx, nz] = sn[k];
+      // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
+      const ccw = -(bz - az) * nx + (bx - ax) * nz > 0;
+      const k1 = (k + 1) % N;
+      for (let r = 0; r + 1 < R; r++) {
+        const a = k * R + r, b = k1 * R + r, c = k1 * R + r + 1, d = k * R + r + 1;
+        if (ccw) idx.push(a, b, c, a, c, d); else idx.push(a, c, b, a, d, c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('aFoot', new THREE.BufferAttribute(foots, 1));
+    g.setAttribute('aCap', new THREE.BufferAttribute(caps, 1));
+    g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    parts.push(g.toNonIndexed());
+    g.dispose();
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  const g = parts.length ? mergeGeometries(parts, false) : new THREE.BufferGeometry();
+  for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return g;
@@ -471,11 +517,17 @@ export function portalHeadwalls(track: Track): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  // the skirts' shader attributes: no talus fade, no cap streaks
+  g.setAttribute('aFoot', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(-1e4), 1));
+  g.setAttribute('aCap', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3).fill(1e4), 1));
   return g;
 }
 
 /** The strata by world height (§5.2): band tops and colours (sRGB). */
 const STRATA: [number, string][] = [[100, '#74412f'], [150, '#98553a'], [170, '#e9c89a'], [200, '#ad6440'], [215, '#cf9670'], [1e9, '#e8d7b2']];
+
+/** The skirts' talus colour at the cliff's foot (sRGB): a darker, dustier red than the lowest band. */
+const SKIRT_TALUS = '#6e4231';
 
 export function skirtMaterial(): THREE.MeshStandardMaterial {
   const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
@@ -483,31 +535,44 @@ export function skirtMaterial(): THREE.MeshStandardMaterial {
     uStrata: { value: STRATA.map(([, c]) => new THREE.Color(c)) },
     uTops: { value: STRATA.slice(0, 5).map(([t]) => t) },
     uVarnish: { value: new THREE.Color('#4a2e24') },
+    uTalus: { value: new THREE.Color(SKIRT_TALUS) },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nattribute float aFoot; attribute float aCap;\nvarying vec3 vWPos; varying float vFoot; varying float vCap;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vFoot = aFoot; vCap = aCap;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform vec3 uStrata[6]; uniform float uTops[5]; uniform vec3 uVarnish;
-varying vec3 vWPos;
+uniform vec3 uStrata[6]; uniform float uTops[5]; uniform vec3 uVarnish; uniform vec3 uTalus;
+varying vec3 vWPos; varying float vFoot; varying float vCap;
 float wwHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wwNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wwHash(i), wwHash(i + vec2(1.0, 0.0)), f.x), mix(wwHash(i + vec2(0.0, 1.0)), wwHash(i + vec2(1.0, 1.0)), f.x), f.y);
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-  float wwAlong = vWPos.x + vWPos.z;
-  // band edges wander +-1.5 m; the top 1.2 m of each band is 10 % darker
-  float wwY = vWPos.y + (wwNoise(vec2(wwAlong * 0.02, 0.5)) - 0.5) * 3.0;
-  vec3 wwC = uStrata[5]; float wwTop = 1e9;
-  for (int i = 4; i >= 0; i--) if (wwY < uTops[i]) { wwC = uStrata[i]; wwTop = uTops[i]; }
-  wwC *= 1.0 - 0.1 * step(wwTop - 1.2, wwY);
-  // desert varnish: dark vertical streaks at a third; a little mottle
-  wwC = mix(wwC, uVarnish, 0.33 * smoothstep(0.62, 0.9, wwNoise(vec2(wwAlong * 0.35, vWPos.y * 0.012))));
-  wwC *= 0.9 + 0.2 * wwNoise(vec2(wwAlong * 0.11, vWPos.y * 0.11));
+  vec2 wwXZ = vWPos.xz;
+  // band edges wander +-2.5 m on the ground plan (two octaves), so a wall runs through them whichever way it faces
+  float wwY = vWPos.y + (wwNoise(wwXZ * 0.02) - 0.5) * 3.4 + (wwNoise(wwXZ * 0.08 + 31.0) - 0.5) * 1.6;
+  // each band blends into the next over ~1.8 m; its top 1.2 m darkens toward the ledge
+  vec3 wwC = uStrata[0]; float wwLedge = 0.0;
+  for (int i = 0; i < 5; i++) {
+    wwC = mix(wwC, uStrata[i + 1], smoothstep(uTops[i] - 0.9, uTops[i] + 0.9, wwY));
+    wwLedge = max(wwLedge, smoothstep(uTops[i] - 1.4, uTops[i] - 0.1, wwY) * (1.0 - smoothstep(uTops[i] - 0.1, uTops[i] + 0.8, wwY)));
+  }
+  wwC *= 1.0 - 0.1 * wwLedge;
+  // desert varnish: streaks hanging from the cap and the 215 and 170 edges, fading over 18 m; two widths
+  float wwV = smoothstep(0.55, 0.75, 0.62 * wwNoise(wwXZ * 0.35 + 913.0) + 0.38 * wwNoise(wwXZ * 0.9 + 71.0));
+  float wwHang = 0.0;
+  float wwB = vCap - vWPos.y; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwB = 215.0 - wwY; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwB = 170.0 - wwY; if (wwB > 0.0 && wwB < 18.0) wwHang = max(wwHang, 1.0 - wwB / 18.0);
+  wwC = mix(wwC, uVarnish, 0.4 * wwV * wwHang);
+  // a little mottle
+  wwC *= 0.9 + 0.2 * wwNoise(vec2(wwXZ.x * 0.11 + vWPos.y * 0.07, wwXZ.y * 0.11 - vWPos.y * 0.07));
+  // the foot: the lowest ~5 m over the cliff's foot fades into the talus
+  wwC = mix(wwC, uTalus, 0.85 * (1.0 - smoothstep(vFoot, vFoot + 5.0, vWPos.y + (wwNoise(wwXZ * 0.05 + 3.0) - 0.5) * 2.0)));
   diffuseColor.rgb = wwC;`);
   };
   return mat;

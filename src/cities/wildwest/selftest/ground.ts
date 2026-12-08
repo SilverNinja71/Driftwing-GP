@@ -64,11 +64,11 @@ export const TESTS: [string, () => void][] = [
       expect(Math.abs(p.getY(k * 8 * 3 + 2) - h)).toBeLessThan(Math.max(30, (h - 60) * 0.12) + 8);
     }
   }],
-  ['the cliff skirts build without WebGL: one mesh, at most 7k triangles, red strata by height', () => {
+  ['the cliff skirts build without WebGL: one mesh, at most 11k triangles, red strata by height', () => {
     const t = sprint();
     const s = skirts(t, ctx('medium'));
     expect(tris(s.mesh.geometry)).toBeGreaterThan(1500);
-    expect(tris(s.mesh.geometry)).toBeLessThanOrEqual(7000);
+    expect(tris(s.mesh.geometry)).toBeLessThanOrEqual(11000);
     expect(s.mesh.castShadow).toBe(true);
     s.setShadows!(false);
     expect(s.mesh.castShadow).toBe(false);
