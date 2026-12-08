@@ -27,16 +27,17 @@ function radio(...scope: string[]) {
 }
 const group = (key: string) => RADIO[key].map((l) => l.id);
 
-/** Retired keys whose route- or city-scoped groups may remain until they're renamed or deleted. */
-const LEGACY = ['wingFull'];
+/** Retired keys whose route- or city-scoped groups may remain until they're renamed or deleted
+ *  (none now: Japan's full-wing lines became its gate-ahead lines). */
+const LEGACY: string[] = [];
 
 describe('team radio', () => {
   it('tries the event\'s own lines, then the route\'s, then the city\'s, then the plain group', () => {
     const { r, ids } = radio('japan-diamond', 'japan-lake', 'japan');
     expect(r.say('start', 0, { force: true })).toBe(true);
     expect(group('start_japan-diamond')).toContain(ids[0]);
-    expect(r.say('wingFull', 20, { cooldown: 30 })).toBe(true);
-    expect(group('wingFull_japan-lake')).toContain(ids[1]);
+    expect(r.say('gateAhead', 20, { cooldown: 30 })).toBe(true);
+    expect(group('gateAhead_japan-lake')).toContain(ids[1]);
     expect(r.say('lead', 40, { force: true })).toBe(true);
     expect(group('lead_japan')).toContain(ids[2]);
     expect(r.say('finalLap', 60, { force: true })).toBe(true);

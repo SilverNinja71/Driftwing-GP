@@ -44,7 +44,7 @@ export class AIDriver {
   respawnRequest = false;
   /** test pilot only: drive through open wing gates */
   useGates = false;
-  /** test pilot only: set by the race when the wing meter is full */
+  /** test pilot only: set by the race when it may take a wing gate (gates are free: always) */
   wingReady = false;
   /** rivals: the gate the race has cleared this driver to glide from, or -1 */
   gateTarget = -1;

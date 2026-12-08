@@ -106,8 +106,9 @@ export class Radio {
   private lastUse: Record<string, number> = {};
   private recent = new Set<string>();
   enabled = true;
-  /** Groups tried before the plain one, in order: main.ts sets [event id, route id], so an event
-   *  or a route can have its own lines. */
+  /** Groups tried before the plain one, in order: main.ts sets [event id, route id, city id] (and
+   *  'sunset' when the sun is going down as the player wins), so an event, a route or a city can
+   *  have its own lines. */
   scope: string[] = [];
   /** Groups this race says instead of others, set per race: a time trial's start is 'ttStart'. */
   swap: Record<string, string> = {};

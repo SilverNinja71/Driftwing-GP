@@ -479,8 +479,8 @@ class Game {
     player.car.assists = playerAssists(s);
     this.input.padSensitivity = s.padSteerSensitivity;
     if (this.autopilot) {
-      // the test pilot drifts to charge the wing and glides through the gates, so automated
-      // runs cover every part of a race
+      // the test pilot drifts to fill its boost, boosts and glides through the gates, so
+      // automated runs cover every part of a race
       race.autopilot = new AIDriver(player.car, this.track, PILOT);
       race.autopilot.useGates = true;
       player.car.holoSolid = false;
