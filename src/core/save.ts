@@ -16,6 +16,8 @@ export interface Settings {
   sfx: number;
   voice: number;
   steerSensitivity: number;
+  /** the gamepad stick's steering sensitivity (steerSensitivity is the keyboard's) */
+  padSteerSensitivity: number;
   tcs: boolean;
   stability: boolean;
   difficulty: 'easy' | 'normal' | 'hard';
@@ -48,6 +50,10 @@ export interface EventRecord {
   bestScore: number;
   position: number; // best finishing position (0 = none)
   plays: number;
+  /** career events: finishes (and late restarts or quits) that weren't a win, counted until it is won */
+  losses?: number;
+  /** career events: the player opened the next event without winning this one (offered after losses) */
+  passed?: boolean;
 }
 
 /** Bumped whenever a route changes shape: best times and ghosts set on an older layout no longer
@@ -85,7 +91,7 @@ export function defaultSettings(): Settings {
   return {
     quality: 'auto', autoPreset: null, dynamicResolution: true,
     master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9,
-    steerSensitivity: 1, tcs: true, stability: true,
+    steerSensitivity: 1, padSteerSensitivity: 1, tcs: true, stability: true,
     difficulty: 'normal', camera: 0, units: 'kmh', keys: structuredClone(DEFAULT_KEYS),
     subtitles: true, motionBlur: true, cameraShake: 1, showFps: false, unlockAll: false, updatedAt: 0,
   };
@@ -101,7 +107,7 @@ export function defaultCarSetup(paint = '#d9342b'): CarSetup {
 
 export function defaultProgress(): Progress {
   return {
-    playerName: 'You', credits: 0, ownedCars: ['puffin', 'albatross'], currentCar: 'albatross',
+    playerName: 'You', credits: 0, ownedCars: ['albatross'], currentCar: 'albatross',
     cars: {}, events: {}, classification: {}, champions: [], firstRaceDone: false, tips: {}, rev: 0,
     layout: LAYOUT,
   };
@@ -121,6 +127,8 @@ function betterRecord(a: EventRecord | undefined, b: EventRecord | undefined): E
     bestScore: Math.max(a.bestScore ?? 0, b.bestScore ?? 0),
     position: Math.min(pos(a.position), pos(b.position)) === 99 ? 0 : Math.min(pos(a.position), pos(b.position)),
     plays: Math.max(a.plays ?? 0, b.plays ?? 0),
+    ...(a.losses !== undefined || b.losses !== undefined ? { losses: Math.max(a.losses ?? 0, b.losses ?? 0) } : {}),
+    ...(a.passed || b.passed ? { passed: true } : {}),
   };
 }
 

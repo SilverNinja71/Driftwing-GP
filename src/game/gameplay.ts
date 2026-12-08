@@ -23,8 +23,39 @@ export const NEUTRAL_TRAITS: CarTraits = {
   boostFill: 1, boostThrust: 0.45, wingLift: 1, wingSteer: 1, pros: ['Balanced: no weak spot'], cons: [],
 };
 
-/** Each car's traits (a car missing here is neutral). */
-export const CAR_TRAITS: Record<string, CarTraits> = {};
+/** Each car's traits (a car missing here is neutral). Every car but the starter is at least 10 %
+ *  better than neutral at one thing and 10 % worse at another; the handling (carDefs) is unchanged. */
+export const CAR_TRAITS: Record<string, CarTraits> = {
+  albatross: NEUTRAL_TRAITS,
+  kittiwake: {
+    boostFill: 1.3, boostThrust: 0.4, wingLift: 1.25, wingSteer: 1.3,
+    pros: ['Born to fly: long, agile flights'], cons: ['Weak boost'],
+  },
+  petrel: {
+    boostFill: 0.8, boostThrust: 0.55, wingLift: 0.85, wingSteer: 0.9,
+    pros: ['Biggest boost kick'], cons: ['Slow to fill boost', 'Heavy in the air'],
+  },
+  cormorant: {
+    boostFill: 1.4, boostThrust: 0.5, wingLift: 0.8, wingSteer: 0.85,
+    pros: ['Drifts and boosts all day'], cons: ['Drops like a stone', 'Stiff in the air'],
+  },
+  shearwater: {
+    boostFill: 1, boostThrust: 0.5, wingLift: 1.1, wingSteer: 0.85,
+    pros: ['Strong boost', 'Long flights'], cons: ['Stiff in the air'],
+  },
+  gannet: {
+    boostFill: 0.85, boostThrust: 0.45, wingLift: 1.05, wingSteer: 1.2,
+    pros: ['Sharp in the air'], cons: ['Slow to fill boost'],
+  },
+  skua: {
+    boostFill: 0.85, boostThrust: 0.45, wingLift: 1.2, wingSteer: 1,
+    pros: ['Floats far off ramps'], cons: ['Slow to fill boost'],
+  },
+  puffin: {
+    boostFill: 1.45, boostThrust: 0.4, wingLift: 0.95, wingSteer: 1.1,
+    pros: ['Fills boost fastest', 'Nimble wing'], cons: ['Weak boost'],
+  },
+};
 
 export function traitsFor(carId: string): CarTraits {
   return CAR_TRAITS[carId] ?? NEUTRAL_TRAITS;
