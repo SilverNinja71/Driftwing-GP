@@ -31,7 +31,7 @@ export function footprintRect(kind: string, cx: number, cz: number, hx: number, 
   const vx = Math.sin(rot), vz = Math.cos(rot); // local +z
   const alongX = hx >= hz;
   const span = long - r;
-  const n = Math.max(1, Math.ceil(span / (r / 2)) + 1);
+  const n = span > 0 ? Math.ceil((2 * span) / (r / 2)) + 1 : 1;
   const out: FixedProp[] = [];
   for (let k = 0; k < n; k++) {
     const a = n === 1 ? 0 : -span + (2 * span * k) / (n - 1);

@@ -1,0 +1,15 @@
+[
+  { "name": "ww-sundown-grid", "quality": "medium", "event": "wildwest-sundown-run", "at": "race", "frames": 4 },
+  { "name": "ww-sundown-railrun-s600", "quality": "medium", "event": "wildwest-sundown-run", "at": "race", "s": 600, "speed": 35 },
+  { "name": "ww-sundown-lip-s2080", "quality": "medium", "event": "wildwest-sundown-run", "at": "race", "s": 2080, "speed": 33 },
+  { "name": "ww-sundown-lip-S6", "quality": "medium", "event": "wildwest-sundown-run", "at": "race", "s": 2040, "speed": 0, "pause": true,
+    "cam": { "pos": [-1536, 160.5, -572], "look": [-1589.6, 157.9, -555.4], "fov": 60 } },
+  { "name": "ww-sundown-lake-s3400", "quality": "medium", "event": "wildwest-sundown-run", "at": "race", "s": 3400, "speed": 40 },
+  { "name": "ww-sundown-title", "quality": "medium", "event": "wildwest-sundown-run", "at": "title" },
+  { "name": "ww-goldspur-grid", "quality": "medium", "event": "wildwest-first-light", "at": "race", "frames": 4 },
+  { "name": "ww-goldspur-gully-s954", "quality": "medium", "event": "wildwest-first-light", "at": "race", "s": 954, "speed": 30 },
+  { "name": "ww-goldspur-gully-C3", "quality": "medium", "event": "wildwest-first-light", "at": "race", "s": 900, "speed": 0, "pause": true,
+    "cam": { "pos": [-282, 122, 246], "look": [-229.1, 120.5, 215.8], "fov": 60 } },
+  { "name": "japan-gates-grid", "quality": "medium", "event": "japan-golden-gates", "at": "race", "frames": 4 },
+  { "name": "japan-gates-midrace-s1500", "quality": "medium", "event": "japan-golden-gates", "at": "race", "s": 1500, "speed": 30 }
+]
