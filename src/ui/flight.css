@@ -1,0 +1,16 @@
+/* The boost bar and the flight controls (imported from hud.ts). The panel keeps the old wing
+   panel's place and shape (.hud-wing in style.css); these rules make it the boost bar. */
+.hud-boost .boost-key { margin-left: .6em; padding: 0 .4em; font: 600 calc(12 * var(--u)) / 1.5 inherit; font-style: normal; letter-spacing: .06em; border: 1px solid rgba(244,241,234,.35); border-radius: 3px; color: var(--paper-dim); vertical-align: middle; }
+.hud-boost .wing-bar i { background: linear-gradient(90deg, #c45a12, #ff8a1f); box-shadow: none; opacity: .45; transition: opacity .2s; }
+.hud-boost.lit .wing-bar i { opacity: 1; box-shadow: 0 0 12px rgba(255, 138, 31, .7); }
+.hud-boost.lit .wing-title { color: #ffb020; }
+.hud-boost.full { border-color: #ff8a1f; animation: boost-pulse 1s ease-in-out infinite; }
+.hud-boost.full .wing-title { color: #ffd27a; }
+.hud-boost.burning .wing-bar i { background: linear-gradient(90deg, #ff8a1f, #fff1c4); box-shadow: 0 0 18px rgba(255, 210, 122, .95); }
+.hud-boost.burning .wing-bar i::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: calc(26 * var(--u)); background: linear-gradient(90deg, rgba(255,255,255,0), #fff); animation: boost-streak .25s linear infinite; }
+.hud-boost.burning .wing-state { color: #fff1c4; }
+@keyframes boost-pulse { 0%, 100% { box-shadow: 0 0 10px rgba(255, 138, 31, .35); } 50% { box-shadow: 0 0 26px rgba(255, 138, 31, .8); } }
+@keyframes boost-streak { from { opacity: 1; } to { opacity: .4; } }
+.hud-flight { position: absolute; right: calc(36 * var(--u)); bottom: calc(8 * var(--u)); width: calc(260 * var(--u)); text-align: center; font-weight: 600; font-size: calc(14 * var(--u)); letter-spacing: .12em; color: var(--cyan); text-shadow: 0 1px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.hud-flight.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .hud-boost.full, .hud-boost.burning .wing-bar i::after { animation: none; } }

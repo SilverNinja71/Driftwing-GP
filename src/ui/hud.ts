@@ -1,9 +1,13 @@
 // The race HUD: position, lap, time, checkpoint splits, mini-map, clock, speed, rev arc,
-// gear, the Driftwing meter, skill chains, banners, toasts, radio subtitles and tips.
+// gear, the boost bar, the flight controls, skill chains, banners, toasts, radio subtitles and tips.
 
 import { el, setText, fmtTime, fmtDelta, fmtPoints } from './dom';
 import { DRIFT_ZONE_MULT, type Race, type RaceEvent } from '../game/race';
 import { hourLabel } from '../render/tod';
+import { BOOST } from '../game/boost';
+import { kickersOf } from '../world/placements';
+import { ringsOf } from '../game/flight';
+import './flight.css';
 
 const ARC_R = 92;
 const ARC_SWEEP = 230; // degrees of the rev arc, centred on 12 o'clock
@@ -40,6 +44,10 @@ export class Hud {
   private wing: HTMLDivElement;
   private wingFill: HTMLElement;
   private wingState: HTMLDivElement;
+  private boostKey: HTMLElement;
+  private flightStrip: HTMLDivElement;
+  /** the bound keys' labels, or the controller's buttons (set by the game: refreshKeys in main.ts) */
+  keys = { boost: 'Shift', left: '←', right: '→', dive: 'S' };
   private chain: HTMLDivElement;
   private chainPts: HTMLSpanElement;
   private chainMult: HTMLSpanElement;
@@ -109,16 +117,20 @@ export class Hud {
     this.unit = el('div', 'hud-unit', 'KM/H');
     this.gear = el('div', 'hud-gear');
     speedo.append(svg, this.speed, this.unit, this.gear);
-    // wing meter
-    this.wing = el('div', 'panel hud-wing');
+    // the boost bar (drifting fills it; the boost key burns it)
+    this.wing = el('div', 'panel hud-wing hud-boost');
     const row = el('div', 'wing-row');
-    const wt = el('div', 'wing-title', 'DRIFTWING');
+    const wt = el('div', 'wing-title', 'BOOST');
+    this.boostKey = el('kbd', 'boost-key');
+    wt.append(this.boostKey);
     this.wingState = el('div', 'wing-state');
     row.append(wt, this.wingState);
     const bar = el('div', 'wing-bar');
     this.wingFill = el('i');
-    bar.append(this.wingFill, el('b'));
+    bar.append(this.wingFill);
     this.wing.append(row, bar);
+    // the flight controls, under the speedometer while flying
+    this.flightStrip = el('div', 'hud-flight');
     // chain
     this.chain = el('div', 'hud-chain');
     const cp = el('div', 'chain-points');
@@ -135,7 +147,7 @@ export class Hud {
     this.toasts = el('div', 'hud-toasts');
     this.radio = el('div', 'hud-radio hidden');
     this.tip = el('div', 'hud-tip hidden');
-    root.append(tl, this.split, mapPanel, this.clock, speedo, this.wing, this.chain, this.banner, this.countdown, this.toasts, this.radio, this.tip);
+    root.append(tl, this.split, mapPanel, this.clock, speedo, this.flightStrip, this.wing, this.chain, this.banner, this.countdown, this.toasts, this.radio, this.tip);
     parent.append(root);
     this.root = root;
     requestAnimationFrame(() => { this.revLen = this.revArc.getTotalLength() || 1; this.revArc.setAttribute('stroke-dasharray', `${this.revLen}`); });
@@ -197,6 +209,16 @@ export class Hud {
     this.tipTimer = seconds;
   }
 
+  /** Seconds the tip on screen has left (0: none showing). */
+  get tipLeft() {
+    return Math.max(0, this.tipTimer);
+  }
+
+  hideTip() {
+    this.tip.classList.add('hidden');
+    this.tipTimer = 0;
+  }
+
   /** React to a race event (called for every event of every physics step). */
   onEvent(e: RaceEvent, race: Race) {
     switch (e.type) {
@@ -217,21 +239,23 @@ export class Hud {
         if (e.open) this.showBanner('Wing gate open', 'cyan', 'Line up with the ramp', 2.2);
         else if (e.reason) this.showBanner(`Gate closed: ${e.reason}`, 'red', '', 1.8);
         break;
-      case 'glideStart':
-        this.showBanner('Driftwing', 'cyan', '', 1.4);
+      case 'launch':
+        if (e.racer === race.player.id) this.showBanner('Wing out!', 'cyan', '', 1);
         break;
-      case 'glideEnd':
-        if (e.clean) this.toast('Clean landing', undefined, 'cyan');
+      case 'land':
+        if (e.racer !== race.player.id) break;
+        if (e.clean) this.showBanner(e.perfect ? 'Perfect landing +BOOST' : 'Clean landing +BOOST', e.perfect ? 'amber' : 'cyan', '', 1.6);
         else if (e.rescued) this.toast('Wing rescue', undefined, 'cyan');
         break;
-      case 'wingFull':
-        this.showBanner('Wing charged', 'cyan', 'Find a wing gate or press Shift to boost', 2.4);
+      case 'ring':
+        if (e.racer === race.player.id) this.showBanner('Ring +300', 'cyan', '', 1);
         break;
-      case 'boost':
-        this.toast('Wing boost', undefined, 'cyan');
+      case 'boostFull':
+        this.showBanner('Boost full', 'cyan', `Hold ${this.keys.boost} to boost`, 1.6);
         break;
       case 'skill':
-        if (e.kind !== 'drift') this.toast(e.label, e.points);
+        // landings and rings have their own banners
+        if (e.kind !== 'drift' && e.kind !== 'ring' && e.kind !== 'landing') this.toast(e.label, e.points);
         break;
       case 'chainBanked':
         if (e.points >= 200) this.toast('Chain banked', e.points);
@@ -294,11 +318,18 @@ export class Hud {
     setText(this.gear, car.gear < 0 ? 'R' : car.speed < 0.5 && car.throttle < 0.05 ? 'N' : car.def.electric ? 'D' : String(car.gear));
     this.revArc.setAttribute('stroke-dashoffset', String(this.revLen * (1 - Math.min(1, Math.max(0, rpmFrac)))));
     this.revArc.setAttribute('stroke', redline ? '#ff4b3e' : '#ffb020');
-    // wing
+    // the boost bar: lit once it can boost, pulsing when full, a bright streak while it burns
     const m = Math.min(1, race.meter);
     this.wingFill.style.width = `${(m * 100).toFixed(1)}%`;
     this.wing.classList.toggle('full', m >= 1);
-    setText(this.wingState, car.glideGate ? 'Gliding' : car.boost > 0 ? 'Boost' : m >= 1 ? 'Ready' : m >= 0.5 ? 'Boost ready' : 'Drift to charge');
+    this.wing.classList.toggle('lit', m >= BOOST.minStart);
+    this.wing.classList.toggle('burning', car.boosting || car.boost > 0);
+    setText(this.boostKey, this.keys.boost);
+    setText(this.wingState, car.glideGate ? 'Flying' : car.boosting || car.boost > 0 ? 'Boosting' : m >= BOOST.minStart ? 'Ready' : 'Drift to fill');
+    // the flight controls while flying
+    const flying = !!car.glideGate;
+    this.flightStrip.classList.toggle('show', flying);
+    if (flying) setText(this.flightStrip, `${this.keys.right ? `${this.keys.left} ${this.keys.right}` : this.keys.left} steer · ${this.keys.dive} dive`);
     // chain
     const showChain = race.chain > 0;
     this.chain.classList.toggle('show', showChain);
@@ -361,6 +392,32 @@ export class Hud {
       g.stroke();
     }
     g.setLineDash([]);
+    // kickers: short orange bars across the road; rings: cyan dots
+    g.strokeStyle = '#ff8a1f';
+    g.lineWidth = 6 / scale * 0.6;
+    for (const k of kickersOf(t).kickers) {
+      const i = t.idx(Math.round(k.from / t.ds + k.len / t.ds));
+      const half = k.half >= 0 ? k.half : t.halfW[i];
+      g.beginPath();
+      g.moveTo(t.x[i] + t.rx[i] * (k.lat - half), t.z[i] + t.rz[i] * (k.lat - half));
+      g.lineTo(t.x[i] + t.rx[i] * (k.lat + half), t.z[i] + t.rz[i] * (k.lat + half));
+      g.stroke();
+    }
+    g.fillStyle = '#33e1ff';
+    for (const ring of ringsOf(t)) {
+      g.beginPath();
+      g.arc(ring.x, ring.z, 6, 0, Math.PI * 2);
+      g.fill();
+    }
+    // while flying: where the flight comes down
+    if (car.glideGate) {
+      const at = car.glideGate.target;
+      g.strokeStyle = '#33e1ff';
+      g.lineWidth = 3 / scale * 0.6;
+      g.beginPath();
+      g.arc(at[0], at[2], 10, 0, Math.PI * 2);
+      g.stroke();
+    }
     // cars
     for (const r of race.racers) {
       if (r === race.player) continue;

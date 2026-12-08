@@ -33,6 +33,8 @@ export class CameraRig {
   shakeScale = 1;
   /** extra field of view from boosts and glides, eased */
   private fovKick = 0;
+  private boostKick = 0;
+  private glideKick = 0;
   /** Moves the subject left by this fraction of the screen (the garage panel covers the right). */
   shift = 0;
 
@@ -85,8 +87,11 @@ export class CameraRig {
     const cam = this.camera;
     const speed = car.speed;
     const gliding = !!car.glideGate;
-    const boosting = car.boost > 0;
-    this.fovKick = lerp(this.fovKick, (boosting ? 6 : 0) + (gliding ? 9 : 0), 1 - Math.exp(-dt * 2.5));
+    // a boost widens the view by 8° (in over 0.3 s, out over 0.6 s), a dive by 4° more
+    const boosting = car.boosting || car.boost > 0;
+    this.boostKick = clamp(this.boostKick + (boosting ? dt / 0.3 : -dt / 0.6) * 8, 0, 8);
+    this.glideKick = lerp(this.glideKick, gliding ? 9 : 0, 1 - Math.exp(-dt * 2.5));
+    this.fovKick = this.glideKick + this.boostKick + 4 * car.dive;
     this.shakeT += dt;
     this.impact = Math.max(0, this.impact - dt * 2.2);
     if (this.view >= 2) {

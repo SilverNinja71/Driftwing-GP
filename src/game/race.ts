@@ -1,5 +1,5 @@
-// One event in progress: cars, checkpoints, laps, positions, the Driftwing meter and
-// gates, skill chains, rewind, ghosts and the time-of-day sweep. Pure TypeScript.
+// One event in progress: cars, checkpoints, laps, positions, the boost bar, wing gates and ramp
+// flights, skill chains, rewind, ghosts and the time-of-day sweep. Pure TypeScript.
 
 import { Vehicle, DT } from '../car/physics';
 import { FinishStop, STOP, alongS } from './finishStop';
@@ -7,13 +7,16 @@ import type { CarDef } from '../car/carDefs';
 import type { CarSetup } from '../core/save';
 import type { DriveInput } from '../core/input';
 import { AIDriver, PILOT, type AIStyle } from './ai';
-import { GLIDE, type Track } from '../world/track';
+import { GLIDE, type Track, type WingGate } from '../world/track';
 import type { SkySweep, WeatherKey } from '../render/tod';
 import { sweepHour, sweepWeather } from '../render/tod';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
 import { ReplayTape } from './replay';
 import { tuneRival } from './rivalPace';
-import { DEFAULT_TUNE, HOLD_DECEL, HOLD_GAP, type RivalTune } from './gameplay';
+import { DEFAULT_TUNE, HOLD_DECEL, HOLD_GAP, traitsFor, type RivalTune } from './gameplay';
+import { BOOST, FLIGHT_LINE, roll } from './boost';
+import { onRamp, rampLine, rampWindows, ringsOf } from './flight';
+import { FLY, RAMP } from '../world/placements';
 
 export type EventType = 'sprint' | 'circuit' | 'drift' | 'timeattack' | 'sunset';
 
@@ -52,12 +55,20 @@ export interface Racer {
   ghostTimer: number; // seconds of no car collisions after a respawn
   /** open routes, once finished: drives the car to its own spot on the run-off */
   stop?: FinishStop;
-  /** rivals: their own wing charge 0..1 (the player's is Race.meter) */
+  /** rivals: their own boost bar 0..1, filled by drifting (the player's is Race.meter; the
+   *  name is from when it charged the wing) */
   wing: number;
   /** rivals: the gate they are cleared to glide from, or -1 */
   gate: number;
   /** rivals: how they race this step (set by tuneRival in src/game/rivalPace.ts) */
   tune: RivalTune;
+  /** the ramp this racer last flew from (index into the route's ramps, -1 none) and its progress
+   *  then: a crest's window can't launch the same car twice */
+  rampSite: number;
+  rampAt: number;
+  /** the boost key is held with a boost under way (Race.burn): it may be paused (in the air,
+   *  in reverse, during a landing's burst) and goes on afterwards while the bar lasts */
+  boostHeld: boolean;
 }
 
 export type RaceEvent =
@@ -71,8 +82,6 @@ export type RaceEvent =
   | { type: 'gate'; open: boolean; reason?: string }
   | { type: 'glideStart' }
   | { type: 'glideEnd'; clean: boolean; rescued: boolean }
-  | { type: 'wingFull' }
-  | { type: 'boost' }
   | { type: 'wrongWay' }
   | { type: 'respawn' }
   | { type: 'impact'; speed: number; racer: string }
@@ -92,16 +101,19 @@ export type RaceEvent =
   | { type: 'boostOff' }
   | { type: 'boostFull' };
 
-export type SkillKind = 'drift' | 'nearMiss' | 'slipstream' | 'clean' | 'air' | 'landing' | 'overtake';
+export type SkillKind = 'drift' | 'nearMiss' | 'slipstream' | 'clean' | 'air' | 'landing' | 'overtake' | 'ring';
 
 export interface GhostFrame { t: number; x: number; y: number; z: number; h: number; p: number; r: number; s: number; w: number }
 
 interface Snapshot {
   t: number;
   cars: number[][];
-  racers: { progress: number; lap: number; nextCp: number; lastIndex: number; finished: boolean; finishMs: number; wing: number; gate: number }[];
+  racers: { progress: number; lap: number; nextCp: number; lastIndex: number; finished: boolean; finishMs: number; wing: number; gate: number; rampSite: number; rampAt: number }[];
   meter: number;
   raise: number[];
+  /** each wing gate's latch and warning (Race.gateLatched, gateWarned) */
+  latched: boolean[];
+  warned: boolean[];
   score: number;
   chain: number;
   mult: number;
@@ -110,21 +122,40 @@ interface Snapshot {
 
 const CHAIN_TIME = 3.2;
 
-/** A held rival standing short of the line. */
-const HOLD_INPUT: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: false, wing: false, analogSteer: true };
+/** Seconds after a flight ends in which a car still only nudges others sideways (cars land side
+ *  by side off the same ramp). */
+const SOFT_LANDING = 0.3;
+
+/** A held rival standing short of the line: the finish stop's resting brake, which pins a stopped
+ *  car (a brake over 0.5 that slow selects reverse in physics.ts, and drove held rivals backwards). */
+const HOLD_INPUT: DriveInput = { throttle: 0, brake: STOP.hold, steer: 0, handbrake: false, wing: false, analogSteer: true };
 
 /** Drift points scored inside a route's drift zone count this many times over. */
 export const DRIFT_ZONE_MULT = 2;
 
-/** Rivals and wing gates: a rival may only start lining up for a gate when the player is
- *  further back than this (m), and gives the gate up if the player closes within RIVAL_YIELD
- *  of it, so a ramp never rises in front of a player who can't glide. */
+/** Rivals and wing gates: playerBlocks() is asked with RIVAL_CLEAR before a rival lines up for a
+ *  gate and with RIVAL_YIELD while it is lined up (the margins are there, judged against the
+ *  rival), so a ramp never rises in front of a player who can't glide. */
 const RIVAL_CLEAR = 320;
 const RIVAL_YIELD = 140;
-/** Seconds of racing that fill a rival's wing with no drifting at all. */
-const RIVAL_TRICKLE = 90;
 /** Seconds after a rival glides from a gate before the next rival may line up for it. */
 const RIVAL_GATE_GAP = 8;
+/** Seconds from the green light in which the test pilot boosts with cars close in front (main.ts
+ *  shows the first race's boost hint until about then). */
+const PILOT_PACK_BOOST = 10;
+
+/** A car in the air, or just landed: it only nudges other cars sideways (Race.nudgeApart). */
+function soft(car: Vehicle) {
+  return !!car.glideGate || car.sinceFlight < SOFT_LANDING;
+}
+
+/** What a step of drifting on the ground adds to a boost bar (the player's and the rivals' alike):
+ *  BOOST.fill a second at a full slide and speed, × the car's boostFill. */
+function driftFill(car: Vehicle, dt: number) {
+  if (!car.drifting || car.airborne || car.glideGate) return 0;
+  const b = BOOST;
+  return b.fill * dt * smoothstep(b.driftAngle[0], b.driftAngle[1], car.driftAngle) * smoothstep(b.driftSpeed[0], b.driftSpeed[1], car.speed) * traitsFor(car.def.id).boostFill;
+}
 
 export class Race {
   def: EventDef;
@@ -135,7 +166,12 @@ export class Race {
   countdown = 3.2;
   time = 0; // seconds since the green light
   events: RaceEvent[] = [];
-  meter = 0; // Driftwing charge 0..1
+  /** the player's boost bar 0..1, filled by drifting (B may set the starting bar before the
+   *  first step) */
+  meter = 0;
+  /** this race's own flight lines (ramp flights): a car flying line i has glideGateIndex
+   *  FLIGHT_LINE + i. Tracks are shared, so these belong to the race. */
+  flights: WingGate[] = [];
   score = 0; // banked skill points
   chain = 0; // points in the current chain
   mult = 1;
@@ -171,7 +207,8 @@ export class Race {
   hour = 0;
   weather: WeatherKey = { t: 0, wet: 0, rain: 0, cloud: 0.3, fog: 0 };
   gripScale = 1;
-  wingFullAnnounced = false;
+  /** boostFull has been announced since the bar last fell below 0.95 */
+  boostFullAnnounced = false;
   finalLapAnnounced = false;
   sunsetHit = false;
   autopilot: AIDriver | null = null;
@@ -196,7 +233,6 @@ export class Race {
     this.gateLatched = track.gates.map(() => false);
     this.rivalGateAt = track.gates.map(() => -Infinity);
     track.kickRaise.fill(0);
-    this.meter = track.def.startWing ?? 0;
     this.updateSweep();
   }
 
@@ -226,10 +262,43 @@ export class Race {
     });
   }
 
+  /** Road metres from a racer to the nearest ramp (a kicker's lip, a crest's top) still ahead of
+   *  it before the finish; Infinity when none is. */
+  rampAhead(r: Racer = this.player) {
+    const t = this.track;
+    let best = Infinity;
+    for (const site of rampWindows(t).ramps) {
+      const d = t.forward(r.lastIndex, t.idx(Math.round(site.s / t.ds))) * t.ds;
+      if (d > 0 && r.progress + d < this.totalLength) best = Math.min(best, d);
+    }
+    return best;
+  }
+
+  /** Road metres from a racer to the nearest wing gate's lip still ahead of it before the finish;
+   *  Infinity when none is. */
+  gateDistance(r: Racer = this.player) {
+    const t = this.track;
+    let best = Infinity;
+    for (const g of t.gates) {
+      const d = t.forward(r.lastIndex, g.launch) * t.ds;
+      if (d > 0 && r.progress + d < this.totalLength) best = Math.min(best, d);
+    }
+    return best;
+  }
+
   addRacer(id: string, name: string, def: CarDef, setup: CarSetup | undefined, colour: string, style: AIStyle | null, grid: number) {
     const car = new Vehicle(def, this.track, setup);
     const ai = style ? new AIDriver(car, this.track, style) : null;
-    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: ai ? Math.min(1, 0.15 + Math.random() * 0.3 + (this.track.def.startWing ?? 0)) : 0, gate: -1, tune: { ...DEFAULT_TUNE } };
+    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: 0, gate: -1, tune: { ...DEFAULT_TUNE }, rampSite: -1, rampAt: 0, boostHeld: false };
+    // the car's boost and wing trade-offs; the race's flight lines and the route's rings
+    const traits = traitsFor(def.id);
+    car.boostPower = traits.boostThrust;
+    car.wingLift = traits.wingLift;
+    car.wingSteer = traits.wingSteer;
+    car.flights = this.flights;
+    car.rings = ringsOf(this.track);
+    // every rival drifts (drifting fills its boost)
+    if (ai) car.driftEnabled = true;
     this.racers.push(r);
     if (!ai) this.player = r;
     this.placeOnGrid(r, grid);
@@ -285,6 +354,7 @@ export class Race {
       let input: DriveInput;
       if (r.stop) {
         input = r.stop.update(dt, cars);
+        this.burn(r, false, dt); // a stopping car never boosts
         r.car.step(input);
         this.keepOnRunoff(r, dt);
         continue;
@@ -293,18 +363,28 @@ export class Race {
         r.ai.cooling = r.finished;
         tuneRival(this, r, dt);
         r.ai.gateTarget = r.gate;
+        r.ai.boostWill = r.tune.boostWill;
+        r.ai.boostBar = r.wing;
         input = this.rivalInput(r, dt, cars);
         if (r.ai.respawnRequest) { r.ai.respawnRequest = false; this.respawn(r); }
       } else if (this.coolDown && r.finished) {
         input = { ...this.coolDown.update(dt, cars, this.gripScale), wing: false };
         if (this.coolDown.respawnRequest) { this.coolDown.respawnRequest = false; this.respawn(r); }
       } else if (this.autopilot) {
-        this.autopilot.wingReady = this.meter >= 1;
+        // gates are free: the test pilot takes every one it can line up for, and boosts as a rival
+        // does, except that in the first PILOT_PACK_BOOST s it boosts in the pack too (as the first
+        // race's hint tells a player to at the green light). A pilot told never to drift (drift 0)
+        // never boosts either: a driver that boosts drifts at least half as keenly as the keenest
+        // (ai.ts), which would overrule it.
+        this.autopilot.wingReady = true;
+        this.autopilot.boostWill = this.autopilot.style.drift > 0 ? 1 : 0;
+        this.autopilot.boostBar = this.meter;
+        this.autopilot.boostInPack = this.time < PILOT_PACK_BOOST;
         input = this.autopilot.update(dt, cars, this.gripScale);
         if (this.autopilot.respawnRequest) { this.autopilot.respawnRequest = false; if (!r.finished) this.respawn(r); }
       } else input = playerInput;
       if (r.finished && !r.ai && !this.coolDown) input = { throttle: 0, brake: 0.3, steer: 0, handbrake: false, wing: false, analogSteer: false };
-      if (r === this.player) this.playerControls(input);
+      this.burn(r, input.wing && !r.finished && (!r.ai || r.tune.boostWill > 0), dt);
       r.car.step(input);
     }
     this.collideCars();
@@ -313,6 +393,14 @@ export class Race {
     this.skills(dt);
     this.rivalWings(dt);
     this.updateGates(dt);
+    this.updateRamps();
+    // a car that took off this step stops boosting (its flight began after its burn)
+    for (const r of this.racers) {
+      if (!r.car.glideGate || !r.car.boosting) continue;
+      r.car.boosting = false;
+      if (r === this.player) this.events.push({ type: 'boostOff' });
+    }
+    this.flightEvents();
     // progress through the event drives the sky
     this.progress01 = clamp(lead / this.totalLength, 0, 1);
     if (this.def.type === 'timeattack' || this.def.type === 'drift' || this.def.type === 'sunset') this.progress01 = clamp(this.player.progress / this.totalLength, 0, 1);
@@ -367,14 +455,22 @@ export class Race {
     return ai.update(dt, cars, this.gripScale);
   }
 
-  /** Wing boost key and meter announcements. */
-  private playerControls(input: DriveInput) {
-    const car = this.player.car;
-    if (input.wing && this.meter >= 0.5 && car.boost <= 0 && !car.glideGate && !car.airborne) {
-      this.meter -= 0.5;
-      car.boost = 2;
-      this.events.push({ type: 'boost' });
+  /** The boost key: held, it burns the bar (the player's Race.meter, a rival's wing) at
+   *  BOOST.burn a second. A boost starts with at least BOOST.minStart in the bar and runs while
+   *  the key is held and the bar lasts, but the bar only burns while it pushes the car: on the
+   *  ground, going forwards, and not during a landing's burst (which pushes on its own). */
+  private burn(r: Racer, held: boolean, dt: number) {
+    const car = r.car;
+    const was = car.boosting;
+    const bar = r.ai ? r.wing : this.meter;
+    // (rivals still racing after the player has finished boost on)
+    r.boostHeld = held && this.state !== 'countdown' && (r.boostHeld ? bar > 0 : bar >= BOOST.minStart);
+    car.boosting = r.boostHeld && !car.glideGate && !car.airborne && car.gear !== -1 && car.boost <= 0;
+    if (car.boosting) {
+      const left = Math.max(0, bar - BOOST.burn * dt);
+      if (r.ai) r.wing = left; else this.meter = left;
     }
+    if (r === this.player && car.boosting !== was) this.events.push({ type: car.boosting ? 'boostOn' : 'boostOff' });
   }
 
   /** Progress, checkpoints, laps, finish and wrong-way for one racer. */
@@ -582,6 +678,7 @@ export class Race {
       const ca = A.car, cb = B.car;
       const dx0 = cb.x - ca.x, dz0 = cb.z - ca.z;
       if (dx0 * dx0 + dz0 * dz0 > 64 || Math.abs(ca.y - cb.y) > 2) continue;
+      if (soft(ca) || soft(cb)) { this.nudgeApart(A, B); continue; }
       // two circles per car
       for (const oa of [1, -1]) for (const ob of [1, -1]) {
         const la = ca.def.length * 0.26 * oa, lb = cb.def.length * 0.26 * ob;
@@ -622,6 +719,33 @@ export class Race {
         }
       }
     }
+  }
+
+  /** Two cars touching in the air (or just landed): no takedowns. They only slide apart
+   *  sideways, across the flying car's line (or the road), with no knock, spin, impact or lost
+   *  chain, and a wing that's out widens its car to the wing's tips. */
+  private nudgeApart(A: Racer, B: Racer) {
+    const ca = A.car, cb = B.car;
+    const ref = ca.glideGate ? ca : cb.glideGate ? cb : ca;
+    const g = ref.glideGate;
+    let sx: number, sz: number;
+    if (g && ref.glideGateIndex < FLIGHT_LINE) { sx = -(g.target[2] - g.start[2]) / g.span; sz = (g.target[0] - g.start[0]) / g.span; }
+    else { sx = this.track.rx[ref.index]; sz = this.track.rz[ref.index]; }
+    const dx = cb.x - ca.x, dz = cb.z - ca.z;
+    // forward along the same axis: (sz, -sx)
+    if (Math.abs(dx * sz - dz * sx) >= (ca.def.length + cb.def.length) * 0.5) return;
+    const side = dx * sx + dz * sz;
+    const half = (c: Vehicle) => lerp(c.def.width * 0.5, Math.max(c.def.width * 0.5, FLY.wingHalfSpan), c.wingDeploy);
+    const pen = half(ca) + half(cb) - Math.abs(side);
+    if (pen <= 0) return;
+    const sg = side < 0 ? -1 : 1;
+    // as on the ground, a rival playing fair gives way to the player
+    const fairA = A === this.player && B.tune.fair, fairB = B === this.player && A.tune.fair;
+    const ma = ca.mass * (fairA ? 3 : 1), mb = cb.mass * (fairB ? 3 : 1);
+    const wa = mb / (ma + mb), wb = ma / (ma + mb);
+    ca.x -= sx * sg * pen * wa; ca.z -= sz * sg * pen * wa;
+    cb.x += sx * sg * pen * wb; cb.z += sz * sg * pen * wb;
+    ca.movedBy(); cb.movedBy();
   }
 
   // ---------- skills, meter ----------
@@ -672,16 +796,16 @@ export class Race {
       this.driftAccum += pts;
       if (zone >= 0) this.zoneBonus += pts * (DRIFT_ZONE_MULT - 1);
       if (this.driftAccum > 120) { this.addSkill('drift', this.driftAccum + this.zoneBonus, 'Drift'); this.driftAccum = 0; this.zoneBonus = 0; }
-      this.meter = Math.min(1, this.meter + smoothstep(0.18, 0.45, car.driftAngle) * smoothstep(12, 28, speed) * 0.2 * dt);
     } else if (this.driftAccum > 0) {
       if (this.driftAccum > 30) this.addSkill('drift', this.driftAccum + this.zoneBonus, 'Drift');
       this.driftAccum = 0;
       this.zoneBonus = 0;
     }
+    // the boost bar: only drifting on the ground fills it
+    this.meter = Math.min(1, this.meter + driftFill(car, dt));
     // airtime (not the glide, which pays on landing)
     if (car.airborne && !car.glideGate && car.airTime > 0.35) {
       this.airAccum += speed * dt * 2;
-      this.meter = Math.min(1, this.meter + 0.05 * dt);
     } else if (this.airAccum > 0) {
       this.addSkill('air', this.airAccum, 'Airtime');
       this.airAccum = 0;
@@ -701,45 +825,78 @@ export class Race {
       if (Math.abs(f) < 2.5 && Math.abs(side) > 1.9 && Math.abs(side) < 3.1 && speed > 22 && Math.abs(speed - oc.speed) > 3 && this.time > cd) {
         this.nearMissCd.set(o.id, this.time + 4);
         this.addSkill('nearMiss', 300, 'Near miss');
-        this.meter = Math.min(1, this.meter + 0.06);
       }
     }
     if (slip) {
       this.slipTime += dt;
-      this.meter = Math.min(1, this.meter + 0.03 * dt);
-      if (this.slipTime > 1.2) { this.addSkill('slipstream', 120, 'Slipstream'); this.slipTime = 0.2; car.boost = Math.max(car.boost, 0.25); }
+      if (this.slipTime > 1.2) { this.addSkill('slipstream', 120, 'Slipstream'); this.slipTime = 0.2; }
     } else this.slipTime = 0;
-    // glide results
+    // flight results (the burst itself is the car's: Vehicle.glideStep)
     if (ev.glideEnd) {
       const clean = ev.glideEnd === 1;
       this.events.push({ type: 'glideEnd', clean, rescued: ev.glideEnd === 3 });
-      if (clean) this.addSkill('landing', 1000, 'Clean landing');
+      if (clean && ev.perfect) this.addSkill('landing', 1500, 'Perfect landing');
+      else if (clean) this.addSkill('landing', 1000, 'Clean landing');
     }
+    for (let k = 0; k < ev.ring; k++) this.addSkill('ring', 300, 'Ring');
     // chain timeout banks it
     if (this.chainTimer > 0) {
       this.chainTimer -= dt;
       if (this.chainTimer <= 0) this.bankChain();
     }
-    if (this.meter >= 1 && !this.wingFullAnnounced) {
-      this.wingFullAnnounced = true;
-      this.events.push({ type: 'wingFull' });
+    if (this.meter >= 1 && !this.boostFullAnnounced) {
+      this.boostFullAnnounced = true;
+      this.events.push({ type: 'boostFull' });
     }
-    if (this.meter < 0.95) this.wingFullAnnounced = false;
+    if (this.meter < 0.95) this.boostFullAnnounced = false;
   }
 
-  /** Rivals charge their own wings like the player (drifts and airtime), plus a slow
-   *  trickle so the tidy drivers glide too; a landed or failed glide frees the gate. */
+  /** Rivals fill their own boost bars exactly as the player does, by drifting (on to their own
+   *  finish); a landed or failed glide frees the gate. */
   private rivalWings(dt: number) {
-    if (this.state !== 'racing') return;
+    if (this.state === 'countdown') return;
     for (const r of this.racers) {
       if (!r.ai) continue;
       const c = r.car;
       if (c.events.glideEnd) this.dropGate(r);
       if (r.finished || c.glideGate) continue;
-      let gain = dt / RIVAL_TRICKLE;
-      if (c.drifting && c.speed > 12) gain += smoothstep(0.18, 0.45, c.driftAngle) * smoothstep(12, 28, c.speed) * 0.2 * dt;
-      if (c.airborne && c.airTime > 0.35) gain += 0.05 * dt;
-      r.wing = Math.min(1, r.wing + gain);
+      r.wing = Math.min(1, r.wing + driftFill(c, dt));
+    }
+  }
+
+  /** Every car's flight results: a landing (clean, perfect or rescued, with its time in the air
+   *  and distance) and each ring it flies through. */
+  private flightEvents() {
+    for (const r of this.racers) {
+      const ev = r.car.events;
+      if (ev.glideEnd) this.events.push({ type: 'land', racer: r.id, clean: ev.glideEnd === 1, perfect: ev.glideEnd === 1 && ev.perfect, rescued: ev.glideEnd === 3, air: ev.air, dist: ev.dist });
+      if (ev.ring) this.events.push({ type: 'ring', racer: r.id, count: r.car.ringCount });
+    }
+  }
+
+  /** A car leaving a ramp's launch window airborne at RAMP.wingSpeed or more, travelling down
+   *  the road (within about 45 degrees of it: a drift onto the ramp is fine, the wrong way isn't),
+   *  flies: the race builds its flight line (every car, rivals too, and after the player's
+   *  finish: ramps throw everyone). */
+  private updateRamps() {
+    if (this.state === 'countdown') return;
+    const t = this.track, w = rampWindows(t);
+    if (!w.ramps.length) return;
+    for (const r of this.racers) {
+      const c = r.car;
+      if (r.stop || c.glideGate || !c.airborne || c.airTime >= 0.2 || c.speed < RAMP.wingSpeed) continue;
+      const along = c.vx * t.tx[c.index] + c.vz * t.tz[c.index];
+      if (along < RAMP.wingSpeed || along < 0.7 * Math.hypot(c.vx, c.vz)) continue;
+      const k = w.at[c.index];
+      if (k < 0 || (k === r.rampSite && Math.abs(r.progress - r.rampAt) < 200) || !onRamp(t, w, k, c.lat)) continue;
+      const s = t.sAt(c.index) + t.project(c.x, c.z, c.index).f * t.ds;
+      this.flights.push(rampLine(t, w.ramps[k], s, c));
+      c.startFlight(this.flights.length - 1);
+      r.rampSite = k;
+      r.rampAt = r.progress;
+      if (r.ai) this.dropGate(r);
+      this.events.push({ type: 'launch', racer: r.id, via: 'ramp' });
+      if (r === this.player) this.events.push({ type: 'glideStart' });
     }
   }
 
@@ -753,18 +910,35 @@ export class Race {
   private playerBlocks(gi: number, range: number) {
     if (this.gateLatched[gi] || this.player.finished) return false;
     const t = this.track;
-    const ahead = t.forward(this.player.car.index, t.gates[gi].launch) * t.ds;
-    return ahead >= 0 && ahead < range;
+    const car = this.player.car;
+    const ahead = t.forward(car.index, t.gates[gi].launch) * t.ds;
+    if (ahead < 0) return false;
+    // Judged against the rival, not the player's distance alone: the kicker only rises for a
+    // rival lined up within 90 m of the lip and drops as it launches, so a player who can't reach
+    // the kicker until a margin after the rival leaves it is never in the way, however slow and
+    // close behind the pack. RIVAL_CLEAR asks with a wider margin than RIVAL_YIELD, so a rival
+    // lined up doesn't give the gate straight back.
+    const spare = range === RIVAL_YIELD ? 1.5 : 3.5;
+    // seconds until the player could be on the kicker, as if at least 20 m/s
+    const reach = (ahead - GLIDE.kickLen) / Math.max(car.speed, 20);
+    const lined = this.racers.filter((r) => r.ai && r.gate === gi && !r.car.glideGate && !r.finished);
+    const rivals = lined.length ? lined : this.racers.filter((r) => r.ai && r.gate < 0 && !r.car.glideGate && !r.finished);
+    for (const r of rivals) {
+      const d = t.forward(r.car.index, t.gates[gi].launch) * t.ds;
+      if (d > 170) continue; // too far out to line up for it
+      if (reach < d / Math.max(r.car.speed, 10) + spare) return true;
+    }
+    return false;
   }
 
-  /** A glide saves a rival several seconds. On Easy they never glide; on Normal only a
-   *  rival well behind the player does, which pulls it back into the race; on Hard anyone. */
+  /** A glide saves a rival several seconds: its tune's airWill says whether (and how often) it
+   *  takes the gates. */
   private rivalMayGlide(r: Racer) {
     return r.tune.airWill > 0;
   }
 
-  /** Hand charged rivals a gate on their way, and take it back when they pass it, the
-   *  player closes in, or the race ends. */
+  /** Hand rivals a gate on their way (gates are free; airWill decides), and take it back when
+   *  they pass it, the player closes in, or the race ends. */
   private assignRivalGates() {
     const t = this.track;
     for (const r of this.racers) {
@@ -777,11 +951,14 @@ export class Race {
         if (past > 12 || r.finished || this.state !== 'racing' || (!flying && this.playerBlocks(r.gate, RIVAL_YIELD))) this.dropGate(r);
         continue;
       }
-      if (r.wing < 1 || r.finished || this.state !== 'racing') continue;
+      if (r.finished || this.state !== 'racing') continue;
       if (!this.rivalMayGlide(r)) continue;
+      const ri = this.racers.indexOf(r);
       for (let gi = 0; gi < t.gates.length; gi++) {
         const ahead = t.forward(c.index, t.gates[gi].launch) * t.ds;
         if (ahead < 80 || ahead > 170 || this.time - this.rivalGateAt[gi] < RIVAL_GATE_GAP || this.playerBlocks(gi, RIVAL_CLEAR)) continue;
+        // airWill: below 1 it takes a repeatable share of the gates (per racer, gate and lap)
+        if (r.tune.airWill < 1 && roll(ri, gi, Math.max(0, r.lap)) >= r.tune.airWill) continue;
         if (this.racers.some((o) => o !== r && o.gate === gi && !o.car.glideGate)) continue; // one at a time
         r.gate = gi;
         c.holoSolid = false; // its holographic barrier lets it through once the gate rises
@@ -815,7 +992,6 @@ export class Race {
   gateReason(gi: number): string | null {
     const car = this.player.car;
     const g = this.track.gates[gi];
-    if (this.meter < 1) return 'Wing not charged';
     // speed and angle only matter on the final run-up (a hairpin before a gate is fine);
     // an open gate gets a little slack so it doesn't flicker at the threshold
     const near = this.track.forward(car.index, g.launch) * this.track.ds < 70;
@@ -851,8 +1027,8 @@ export class Race {
           this.gateWarned[gi] = true; // this event is the warning
           this.events.push({ type: 'gate', open: false, reason: reason ?? undefined });
         }
-        // a full wing that the gate refuses gets one warning per approach
-        if (reason && reason !== 'Wing not charged' && ahead < 120 && !this.gateWarned[gi]) {
+        // a gate that refuses gets one warning per approach
+        if (reason && ahead < 120 && !this.gateWarned[gi]) {
           this.gateWarned[gi] = true;
           this.events.push({ type: 'gate', open: false, reason });
         }
@@ -871,7 +1047,7 @@ export class Race {
           car.startGlide(gi);
           // reported here: the glide starts after this step's events were gathered
           this.events.push({ type: 'glideStart' });
-          this.meter = 0;
+          this.events.push({ type: 'launch', racer: this.player.id, via: 'gate' });
           this.gateLatched[gi] = false;
         }
       }
@@ -882,8 +1058,8 @@ export class Race {
         const d = t.delta(g.launch, rc.index);
         if (d >= -2 && d <= 8) {
           rc.startGlide(gi);
-          r.wing = 0;
           this.rivalGateAt[gi] = this.time;
+          this.events.push({ type: 'launch', racer: r.id, via: 'gate' });
         }
       }
     });
@@ -894,8 +1070,9 @@ export class Race {
     this.snaps.push({
       t: this.time,
       cars: this.racers.map((r) => r.car.snapshot()),
-      racers: this.racers.map((r) => ({ progress: r.progress, lap: r.lap, nextCp: r.nextCp, lastIndex: r.lastIndex, finished: r.finished, finishMs: r.finishMs, wing: r.wing, gate: r.gate })),
-      meter: this.meter, raise: [...this.track.kickRaise], score: this.score, chain: this.chain, mult: this.mult,
+      racers: this.racers.map((r) => ({ progress: r.progress, lap: r.lap, nextCp: r.nextCp, lastIndex: r.lastIndex, finished: r.finished, finishMs: r.finishMs, wing: r.wing, gate: r.gate, rampSite: r.rampSite, rampAt: r.rampAt })),
+      meter: this.meter, raise: [...this.track.kickRaise], latched: [...this.gateLatched], warned: [...this.gateWarned],
+      score: this.score, chain: this.chain, mult: this.mult,
       zone: this.zone,
     });
     if (this.snaps.length > 120) this.snaps.shift(); // 6 s at 20 Hz
@@ -922,6 +1099,9 @@ export class Race {
     });
     this.meter = s.meter;
     this.track.kickRaise.set(s.raise);
+    // a gate opened on the run-up stays open (a closed one needs 2 m/s more to open again)
+    this.gateLatched = [...s.latched];
+    this.gateWarned = [...s.warned];
     this.score = s.score; this.chain = s.chain; this.mult = s.mult;
     this.zone = s.zone; // so a rewind inside a drift zone doesn't announce it again
     // the ghost recording and the replay follow the rewind

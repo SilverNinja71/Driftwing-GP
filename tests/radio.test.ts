@@ -11,8 +11,9 @@ import { CITIES } from '../src/cities';
 
 /** The groups main.ts fires (driftZone once the drift zone is built), rivals by id. */
 const PLAIN = [
-  'start', 'wingFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead',
+  'start', 'boostFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead',
   'finalLap', 'respawn', 'win', 'podium', 'finish',
+  'gateAhead', 'rampAhead', 'launch', 'landPerfect', 'ring', 'careerWin', 'careerRetry', 'demoOffer', 'unlockCar', 'ttStart', 'ttBest', ...RIVALS.filter((r) => r.voiced).map((r) => `flight_${r.id}`),
   ...RIVALS.filter((r) => r.voiced).flatMap((r) => [`passed_${r.id}`, `bump_${r.id}`]),
 ];
 const SCOPES = [...EVENTS.map((e) => e.id), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset'];
@@ -25,6 +26,9 @@ function radio(...scope: string[]) {
   return { r, ids, texts };
 }
 const group = (key: string) => RADIO[key].map((l) => l.id);
+
+/** Retired keys whose route- or city-scoped groups may remain until they're renamed or deleted. */
+const LEGACY = ['wingFull'];
 
 describe('team radio', () => {
   it('tries the event\'s own lines, then the route\'s, then the city\'s, then the plain group', () => {
@@ -111,7 +115,7 @@ describe('team radio', () => {
 
   it('names a real event or route in every scoped group, and voices every line', () => {
     for (const key of Object.keys(RADIO)) {
-      const known = PLAIN.includes(key) || PLAIN.some((p) => SCOPES.some((s) => key === `${p}_${s}`));
+      const known = PLAIN.includes(key) || [...PLAIN, ...LEGACY].some((p) => SCOPES.some((s) => key === `${p}_${s}`));
       expect(known, key).toBe(true);
     }
     const lines = Object.values(RADIO).flat();

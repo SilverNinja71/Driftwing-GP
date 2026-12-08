@@ -66,6 +66,19 @@ export const SOUNDS: Sound[] = [
     id: 'sfx_shutter', seconds: 0.6, influence: 0.7, use: 'taking a photo in photo mode',
     prompt: 'A single crisp mechanical camera shutter click with a short film advance.',
   },
+  // The crowd's cheers (src/audio/crowd.ts synthesises them when these are missing).
+  {
+    id: 'sfx_crowd_start', seconds: 2.5, use: 'the crowd at the green light',
+    prompt: 'A festive outdoor crowd at a street race bursting into cheers and quick rhythmic applause as the race starts, a few whistles. No music, no announcer.',
+  },
+  {
+    id: 'sfx_crowd_gate', seconds: 2, use: 'the crowd as a car launches from a wing gate',
+    prompt: 'A festive outdoor crowd by the roadside gasping then cheering in delight as a car leaps into the air, whistles. No music, no announcer.',
+  },
+  {
+    id: 'sfx_crowd_flight', seconds: 3, use: 'the crowd as a big flight lands',
+    prompt: 'A festive outdoor crowd roaring and cheering as a car lands a huge jump, an air horn and whistles. No music, no announcer.',
+  },
 ];
 
 const args = parseArgs();
