@@ -83,6 +83,9 @@ export interface RouteDef {
   maxGrade?: number;
   /** half-width of the height smoothing window (m; default 24) */
   heightWindow?: number;
+  /** the AI's planned speed cut (m/s) on downhill corners (radius under 70 m, grade under -4 %) and
+   *  the 40 m before them, floored at 6 m/s (default 0: no cut) */
+  downhillCut?: number;
 }
 
 /**
@@ -680,6 +683,16 @@ export class Track {
         const cur = this.idx(i), prv = this.idx(i - 1);
         v[cur] = Math.min(v[cur], Math.sqrt(v[prv] * v[prv] + 2 * accel * this.ds));
       }
+    }
+    const cut = this.def.downhillCut ?? 0;
+    if (cut > 0) {
+      const mark = new Uint8Array(n), pre = Math.round(40 / this.ds);
+      for (let i = 0; i < n; i++) {
+        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < -0.04) {
+          for (let j = -pre; j <= 0; j++) if (this.closed || i + j >= 0) mark[this.idx(i + j)] = 1;
+        }
+      }
+      for (let i = 0; i < n; i++) if (mark[i]) v[i] = Math.max(6, v[i] - cut);
     }
     this.speed = v;
     this.lineCurv = k;
