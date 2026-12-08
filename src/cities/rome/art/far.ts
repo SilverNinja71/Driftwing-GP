@@ -2,7 +2,7 @@
 // shadow, every vertex at least 290 m from both routes' corridors. The great dome (the sunset event's
 // target: its silhouette is LANDMARKS 3.6's recipe, ported from the prototype's stPeters()), the round
 // castle by the river, the pyramid with its gate, and LAYOUT 4.4's far domes and bell towers as generic
-// shapes (the cathedral and the great baths are Tier 1b: generic far domes stand in for them).
+// shapes (the cathedral's front and the great baths are art/farb.ts's).
 // Also exports the generic kits (LANDMARKS 5.1's `campanile` and `dome`) and two small geometry
 // helpers that G2 uses.
 
@@ -265,8 +265,6 @@ export const FAR_SPOTS: FarSpot[] = [
   { x: -50, z: 1350, D: 14, lead: false, nave: 18, yaw: -1.4, towers: [[-16, 10, 28]] },
   { x: -700, z: 900, D: 18, lead: true, nave: 24, yaw: 0.9, towers: [[16, 16, 34]] },
   { x: -900, z: 400, D: 14, lead: false, nave: 0, yaw: 0, towers: [[14, -8, 30]] },
-  { x: FAR_AT.lateran.x, z: FAR_AT.lateran.z, D: 24, lead: true, nave: 34, yaw: Math.PI, towers: [[-20, -26, 40], [-20, 26, 40]] },
-  { x: 730, z: 1340, D: 18, lead: false, nave: 0, yaw: 0, towers: [] },
 ];
 /** the Janiculum's spot: the fountain front, facing the city (east) */
 export const JANICULUM_FRONT = { x: -1180, z: 500, yaw: Math.PI / 2 };

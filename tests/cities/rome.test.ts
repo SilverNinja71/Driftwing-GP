@@ -10,7 +10,7 @@ vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getCont
 
 // every package's checks: src/cities/rome/verify/<package>.ts
 const PACKAGES: Record<string, () => Promise<unknown>> = Object.fromEntries(
-  Object.entries(import.meta.glob('../../src/cities/rome/verify/*.ts')).map(([p, load]) => [p.replace(/.*\/(\w+)\.ts$/, '$1'), load]),
+  Object.entries(import.meta.glob('../../src/cities/rome/verify/*.ts')).map(([p, load]) => [p.replace(/.*\/([\w-]+)\.ts$/, '$1'), load]),
 );
 
 for (const [name, load] of Object.entries(PACKAGES)) {

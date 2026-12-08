@@ -62,7 +62,9 @@ export const BASINS: Basin[] = [
 /** The arena's floor inside the great amphitheatre (its base 14.6 less 6), seen from high cameras
  *  and through the broken south side. */
 export const ARENA_BASIN: Basin = { name: 'arena', x: 560.8, z: 425.3, rx: 43, rz: 27, rot: 0.4363, y: 8.6, edge: 3 };
-const ALL_BASINS = [...BASINS, ARENA_BASIN];
+/** The gladiator school's half-excavated oval, sunk below the street. */
+export const LUDUS_BASIN: Basin = { name: 'ludus', x: 726, z: 495, rx: 38, rz: 25, rot: 0.4363, y: 11.5, edge: 3 };
+const ALL_BASINS = [...BASINS, ARENA_BASIN, LUDUS_BASIN];
 
 /** The white monument's base on the piazza (m), and the box its hill cut covers. */
 export const VITTORIANO_Y = 15.53;

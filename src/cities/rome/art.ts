@@ -13,6 +13,8 @@ import { parts as g5 } from './art/g5';
 import { parts as far } from './art/far';
 import { parts as tunnel, extras as tunnelExtras } from './art/tunnel';
 import { parts as dress } from './art/dress';
+import { parts as g3b } from './art/g3b';
+import { parts as farb } from './art/farb';
 import { extras as fabric } from './art/fabric';
 import { extras as crowds } from './art/crowds';
 import { extras as vexilla } from './art/vexilla';
@@ -28,7 +30,7 @@ import { postcard } from './postcard';
 
 /** every package's landmark parts, in one list */
 export function allParts(): GroupPart[] {
-  return [g1, g2, g3, g4, g5, far, tunnel, dress].flatMap((f) => f());
+  return [g1, g2, g3, g4, g5, far, tunnel, dress, g3b, farb].flatMap((f) => f());
 }
 
 const EXTRAS = [fabric, crowds, vexilla, tiber, night, life, mist, tunnelExtras, signs, cats];
