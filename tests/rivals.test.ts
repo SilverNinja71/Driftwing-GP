@@ -158,16 +158,16 @@ describe('rivals and wing gates', () => {
     expect(hard.rival.gate).toBe(0);
   });
 
-  it('never raises a ramp in front of a player who can\'t glide', () => {
-    // the player on the run-up, uncharged: no rival gets the gate
+  it('never raises a ramp in front of a player who has not opened it', () => {
+    // the player behind on the run-up, its gate not open yet: no rival gets it
     const near = setup('hard', 150, fromLip(-250));
     near.race.step(idle);
     expect(near.rival.gate).toBe(-1);
-    // a rival already lined up gives the gate back when the player closes in
+    // a rival already lined up gives the gate back when the player, too slow for it, closes in
     const { race, rival, player } = setup('hard', 150, fromLip(-1200));
     race.step(idle);
     expect(rival.gate).toBe(0);
-    player.car.placeOnRoad(fromLip(-120), 0, 30);
+    player.car.placeOnRoad(fromLip(-60), 0, 10);
     player.lastIndex = player.car.index;
     for (let n = 0; n < 2 / DT; n++) race.step(idle);
     expect(rival.gate).toBe(-1);
