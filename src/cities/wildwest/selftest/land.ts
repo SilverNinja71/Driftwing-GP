@@ -58,7 +58,7 @@ export const TESTS: [string, () => void][] = [
     expect(street.rock).toBe(0);
   }],
   ['pre-compensation brings every stratum at least as close through the shader, and exact where it can', () => {
-    expect(ROCK_MIX).toBe(0.45);
+    expect(ROCK_MIX).toBe(CITY_BY_ID.wildwest.terrain?.rockMix ?? 0.45);
     const own: [number, number, number] = [0, 0, 0], seen: [number, number, number] = [0, 0, 0], raw: [number, number, number] = [0, 0, 0];
     const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
     for (const r of [0.3, 0.6, 1]) {

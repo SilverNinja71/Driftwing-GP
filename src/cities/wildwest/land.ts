@@ -9,10 +9,10 @@ import { clamp, lerp, smoothstep } from '../../core/math';
 import { naturalHeight, gorgeAt, polyDist, TOWN, PLAYA, BADLANDS, WASH, GULLY } from './terrain';
 
 /** How strongly the engine's terrain shader mixes its own stone into the vertex colour on steep
- *  ground: `stone = mix(S, own, ROCK_MIX * rock)`. 0.45 is the shader's constant today; when PE
- *  lands engine change E1 (`CityDef.terrain.rockMix` 0.9) it sets this to 0.9 in the same commit,
- *  and the pre-compensation in ground() becomes almost the identity (§5.3). */
-export const ROCK_MIX = 0.45; // PE: E1 sets this to 0.9 with CityDef.terrain.rockMix
+ *  ground: `stone = mix(S, own, ROCK_MIX * rock)`. The engine's default is 0.45; this city sets 0.9
+ *  through engine change E1 (`CityDef.terrain.rockMix`), so the pre-compensation in ground() is
+ *  almost the identity (§5.3). Without E1 it goes back to 0.45 and the fallback does real work. */
+export const ROCK_MIX = 0.9; // PE: E1 (CityDef.terrain.rockMix); set back to 0.45 if the lead takes E1 out
 /** The shader's mid stone (linear), which steep ground is mixed toward. */
 export const SHADER_STONE: [number, number, number] = [0.49, 0.455, 0.405];
 
