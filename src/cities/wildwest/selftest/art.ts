@@ -177,3 +177,12 @@ export function selftest(): void {
   checkShaders();
   checkZone();
 }
+
+/** The shape tests/cities/wildwest.test.ts runs (CITY.md §15.1). */
+export const TESTS: [string, () => void][] = [
+  ['atlas cells', checkCells],
+  ['bake attributes', checkBake],
+  ['zone LOD and shadows', checkZone],
+  ['shader anchors', checkShaders],
+  ['no atlas work at import', checkNoCanvasAtImport],
+];
