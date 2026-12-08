@@ -14,6 +14,8 @@ import { addGrid } from '../src/game/demo';
 // the player gets past without hitting them or squeezing them.
 
 const P = proxies();
+/** thirty seeded races of a few seconds each: about 3 s alone, more on a busy machine */
+const SLOW = 60_000;
 const IDLE = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
 const def = careerRaces().find((e) => !trackFor(e.route).closed)!;
 
@@ -74,7 +76,7 @@ describe('fair play', () => {
       expect(r.side, `seed ${seed}: side by side (m)`).toBeGreaterThanOrEqual(2.4);
       expect(r.passedAt, `seed ${seed}: got past`).toBeGreaterThan(0);
     }
-  });
+  }, SLOW);
 
   it("with fair off, the player's car changes nothing", () => {
     const t = trackFor(def.route), spots = straights();
