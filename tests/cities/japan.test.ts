@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import { DIAMOND } from '../../src/cities/japan/events';
-import { SUMMIT } from '../../src/cities/japan/land';
+import { SUMMIT, POND, pondD } from '../../src/cities/japan/land';
+import { koi, lakeMirror } from '../../src/cities/japan/lakeArt';
 import { japan } from '../../src/cities/japan';
-import { sunDirection } from '../../src/render/tod';
+import { createAtmosphere, sunDirection } from '../../src/render/tod';
 import { Track } from '../../src/world/track';
 import { ROUTES } from '../../src/world/routes';
 import { EVENT_BY_ID, isRace } from '../../src/game/events';
@@ -208,5 +210,36 @@ describe('Diamond Takane', () => {
     expect(e.sweep.to).toBe(DIAMOND.hour);
     expect(e.deadline).toBe(DIAMOND.hour);
     expect(e.sweep.sunYaw).toBe(DIAMOND.yaw);
+  });
+});
+
+describe("Lake Kagami's extras", () => {
+  it('the koi stay in the pond, under its surface and wide of the island', () => {
+    const k = koi();
+    const mesh = k.object as THREE.InstancedMesh;
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(-40, 20, 72);
+    const atm = createAtmosphere();
+    const m = new THREE.Matrix4(), p = new THREE.Vector3();
+    for (let t = 0; t < 600; t += 1.5) {
+      k.update!(t, atm, cam);
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        p.setFromMatrixPosition(m);
+        expect(pondD(p.x, p.z), `koi ${i} at ${t} s`).toBeLessThan(0.9);
+        expect(p.y).toBeLessThan(POND.water - 0.2);
+        expect(Math.hypot(p.x - POND.island.x, p.z - POND.island.z), `koi ${i} at ${t} s`).toBeGreaterThan(POND.island.r + 1);
+      }
+    }
+    k.dispose();
+  });
+
+  it('the lake mirror is culled with the gate it reflects and drawn after the water', () => {
+    const mirror = lakeMirror();
+    const mesh = mirror.object as THREE.Mesh;
+    expect(mesh.frustumCulled).toBe(true);
+    expect(mesh.geometry.boundingSphere).not.toBeNull();
+    expect(mesh.renderOrder).toBeGreaterThan(1);
+    mirror.dispose();
   });
 });
