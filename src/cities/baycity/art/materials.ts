@@ -191,6 +191,33 @@ export function cut(): THREE.MeshStandardMaterial {
   return cutMat;
 }
 
+let cutDepthMat: THREE.MeshDepthMaterial | null = null;
+/** The cut parts' shadow material: the atlas's coverage cuts the shadow too (railings, webs). */
+export function cutDepth(): THREE.MeshDepthMaterial {
+  if (!cutDepthMat) {
+    const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+    m.name = 'bay-cut-depth';
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uAtlas = LOOK.uAtlas;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec4 color;\nvarying float vBayCell;\nvarying vec2 vBayUv;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBayCell = color.a; vBayUv = uv;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uAtlas;\nvarying float vBayCell;\nvarying vec2 vBayUv;')
+        .replace('#include <alphatest_fragment>', `{
+  float cell = floor(vBayCell * 255.0 + 0.5);
+  vec2 cxy = vec2(mod(cell, ${GRID}), floor(cell / ${GRID}));
+  float span = 1.0 - 2.0 * ${GUT};
+  vec2 auv = vec2(cxy.x, ${GRID} - 1.0 - cxy.y) / ${GRID} + (${GUT} + fract(vBayUv) * span) / ${GRID};
+  if (textureLod(uAtlas, auv, 0.0).a < 0.5) discard;
+}`);
+    };
+    m.customProgramCacheKey = () => 'bay-cut-depth-1';
+    cutDepthMat = m;
+  }
+  return cutDepthMat;
+}
+
 // ------------------------------------------------------------------------------------- extras
 
 const _size = new THREE.Vector2();
@@ -215,7 +242,7 @@ export function lookExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
       if (!painted) { painted = true; scheduleAtlas((t) => { LOOK.uAtlas.value = t; }); }
     },
     dispose() {
-      solidMat?.dispose(); cutMat?.dispose();
+      solidMat?.dispose(); cutMat?.dispose(); cutDepthMat?.dispose();
     },
   };
   return [look, glowFor(track).extra(ctx)];

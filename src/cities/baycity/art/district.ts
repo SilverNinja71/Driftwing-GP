@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { QualityName } from '../../../core/save';
 import type { QualityPreset } from '../../../render/quality';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
-import { solid, cut } from './materials';
+import { solid, cut, cutDepth } from './materials';
 
 export interface DistrictDef {
   name: string;
@@ -57,6 +57,7 @@ export function district(def: DistrictDef, ctx: ExtrasContext): DistrictExtra {
       m.receiveShadow = ctx.shadows;
       m.castShadow = ctx.shadows && def.shadows === 'near' && i === 0;
       m.visible = false;
+      if (mat === cut()) m.customDepthMaterial = cutDepth();
       group.add(m);
       meshes.push(m);
     }
