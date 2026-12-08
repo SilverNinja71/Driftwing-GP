@@ -1034,9 +1034,9 @@ void main() {
   float edge = 1.0;
   vec2 W = uWind;
   if (kind < 0.5) {
-    // cottonwood cotton: a box of air round the camera, kept to the gorge
+    // cottonwood cotton: a 70 m box of air round the camera (denser near it than a 200 m one), kept to the gorge
     vec3 drift = vec3(W.x * 0.6, 0.3, W.y * 0.6) * uTime + vec3(sin(uTime * 0.37 + aData.z * 40.0), sin(uTime * 0.29 + aData.w * 40.0) * 0.6, cos(uTime * 0.31 + aData.z * 23.0)) * 1.5;
-    P = wrapBox(position, drift, vec3(120.0, 40.0, 120.0), cameraPosition - vec3(0.0, 10.0, 0.0), edge);
+    P = wrapBox(position, drift, vec3(70.0, 30.0, 70.0), cameraPosition - vec3(0.0, 8.0, 0.0), edge);
     float w; float d = gorgeDist(P.xz, w);
     A = 0.7 * edge * (1.0 - smoothstep(w, w + 40.0, d)) * smoothstep(80.0, 84.0, P.y);
     S = 0.24; C = vec3(0.957, 0.941, 0.902) * uLit; back = 4.0;
