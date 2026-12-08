@@ -72,10 +72,14 @@ export function drawPostcard(canvas: HTMLCanvasElement, drawLand: ((s: PostcardS
     glow.addColorStop(1, 'rgba(220,228,255,0)');
     g.fillStyle = glow;
     g.fillRect(0, 0, W, horizon);
+    // a crescent: the disc less a bite, so the glow shows where the bite is (not a dark disc)
+    g.save();
+    g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.clip();
     g.fillStyle = '#eef1ff';
-    g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
-    g.fillStyle = rgb(z);
-    g.beginPath(); g.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.9, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(mx, my, mr + 2, 0, Math.PI * 2); // past the clip, so its edge leaves no ring
+    g.moveTo(mx + mr * 1.35, my - mr * 0.2); g.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.9, 0, Math.PI * 2);
+    g.fill('evenodd');
+    g.restore();
   } else {
     const sx = W * (0.12 + 0.76 * Math.min(1, Math.max(0, across)));
     const sy = horizon - Math.max(-0.05, elev) * horizon * 0.9;
