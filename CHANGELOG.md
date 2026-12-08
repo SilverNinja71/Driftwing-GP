@@ -6,7 +6,13 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ### Flying and boosting
 
-- (Package A: replace this line with your entries.)
+- **Boost.** Hold Left Shift (B or RB on a controller) to boost: about 14 % more top speed, a wider view, flames from the exhausts and a roar from the engine. A full bar lasts about 2.5 s.
+- **Drifting fills the bar, and only drifting.** About 5 s of a full drift fills it from empty. The bar sits bottom left with your boost key on it and says Ready, Boosting, Flying or Drift to fill.
+- **Ramps.** Hit a kicker flat out and the wing opens by itself: the car flies up to about 90 m. In the air, steer left or right to pick your landing spot (about 4 m either way), and hold the brake to dive and land sooner.
+- **Wing gates no longer need a charged wing.** Come in fast and straight and the wing opens. Diving in a glide drops you up to 6 m below the line, never closer than 3 m to the ground or the water, and saves up to about half a second.
+- **Landings pay.** A clean landing fires a 1.5 s burst of boost and a perfect one 2 s, plus a quarter of a second for every glowing ring you flew through. Each ring also gives you a kick of speed.
+- **The rivals use all of it.** They boost out of corners, fly every ramp and glide the wing gates, and replays show every car's flames and flights.
+- **The first race teaches it in one-line hints:** boost at the green light, the first ramp, each wing gate, and drifting once a boost has emptied the bar.
 
 ### Career, cars and modes
 
