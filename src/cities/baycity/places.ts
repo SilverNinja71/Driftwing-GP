@@ -183,7 +183,7 @@ function buildRoadGrid(): Uint8Array {
   }
   const relax = (k: number, n: number, cx: number, cz: number) => {
     if (Number.isNaN(px[n])) return;
-    const dd = Math.hypot(cx - px[n], cz - pz[n]);
+    const ex = cx - px[n], ez = cz - pz[n], dd = Math.sqrt(ex * ex + ez * ez);
     if (dd < d[k]) { d[k] = dd; px[k] = px[n]; pz[k] = pz[n]; }
   };
   for (let pass = 0; pass < 2; pass++) {
