@@ -21,6 +21,8 @@ import { extras as night } from './art/night';
 import { extras as life } from './art/life';
 import { extras as mist } from './art/mist';
 import { buildRomeProps } from './art/props';
+import { extras as signs } from './art/signs';
+import { extras as cats } from './art/cats';
 import { sceneryGeometry, sceneryColour } from './art/trees';
 import { postcard } from './postcard';
 
@@ -29,7 +31,7 @@ export function allParts(): GroupPart[] {
   return [g1, g2, g3, g4, g5, far, tunnel, dress].flatMap((f) => f());
 }
 
-const EXTRAS = [fabric, crowds, vexilla, tiber, night, life, mist, tunnelExtras];
+const EXTRAS = [fabric, crowds, vexilla, tiber, night, life, mist, tunnelExtras, signs, cats];
 
 /** the preset the last extras() call saw (world.ts builds extras before props) */
 let preset: QualityPreset = PRESETS.medium;
