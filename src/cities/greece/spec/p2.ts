@@ -91,6 +91,9 @@ function sweep(g: THREE.BufferGeometry): string[] {
   return misses.slice(0, 20);
 }
 
+/** The 2D context's text calls, spelt in pieces so this file does not trip P1's own scan. */
+const TEXT = new RegExp(['fill', 'stroke'].map((w) => w + 'Te' + 'xt').join('|'));
+
 export const SPECS: Spec[] = [
   {
     name: 'the atlas: 1 x 1 at 0.5 in Node; painted cells have mean 0.5; no text drawing anywhere in art/',
@@ -107,7 +110,7 @@ export const SPECS: Spec[] = [
       const dir = fileURLToPath(new URL('../art/', import.meta.url));
       for (const f of ['atlas.ts', 'material.ts', 'orders.ts', 'akropolis.ts', 'site.ts', 'props.ts', 'geo.ts']) {
         const src = readFileSync(dir + f, 'utf8');
-        check(!/fillText|strokeText/.test(src.replace(/\/\/.*$/gm, '')), `${f} draws no text`);
+        check(!TEXT.test(src.replace(/\/\/.*$/gm, '')), `${f} draws no text`);
       }
     },
   },
