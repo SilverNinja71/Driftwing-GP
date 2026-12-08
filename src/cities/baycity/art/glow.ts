@@ -46,8 +46,10 @@ varying vec2 vQ;
 varying vec3 vCol;
 varying float vFogDepth;
 varying float vFade;
+varying float vPool;
 void main() {
   vQ = position.xy * 2.0;
+  vPool = step(0.5, iB.w) * step(iB.w, 1.5);
   vCol = iB.rgb;
   float kind = iB.w;
   float on = 1.0;
@@ -81,6 +83,7 @@ varying vec2 vQ;
 varying vec3 vCol;
 varying float vFogDepth;
 varying float vFade;
+varying float vPool;
 #ifdef USE_FOG
   #ifdef FOG_EXP2
     uniform float fogDensity;
@@ -94,7 +97,8 @@ void main() {
   if (r2 > 1.0) discard;
   float core = exp(-r2 * 7.0);
   float soft = (1.0 - r2) * (1.0 - r2);
-  float a = (core * 0.9 + soft * 0.35) * vFade * uNight;
+  // pools: a soft wash on the road; halos: a bright core in a soft glow
+  float a = mix(core * 0.9 + soft * 0.35, soft * 0.28, vPool) * vFade * uNight;
   float ff = 0.0;
 #ifdef USE_FOG
   #ifdef FOG_EXP2

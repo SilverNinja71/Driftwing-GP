@@ -1,10 +1,43 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { Kit, at } from '../../../src/cities/baycity/art/kit';
-import { ATLAS_CELL } from '../../../src/cities/baycity/art/atlas';
+import { ATLAS_CELL, paintCells, TIER1_CELLS, scheduleAtlas, type Paint2D } from '../../../src/cities/baycity/art/atlas';
 import { LOOK, litFrac, vertexDropped, setBlockLevel, solid, cut } from '../../../src/cities/baycity/art/materials';
 import { lodLevel, D0 } from '../../../src/cities/baycity/art/district';
-import { Glow, GLOW_CAPACITY, poolCorner } from '../../../src/cities/baycity/art/glow';
+import { Glow, GLOW_CAPACITY, poolCorner, glowFor, GLOW_BLINK } from '../../../src/cities/baycity/art/glow';
+import { ROUTES } from '../../../src/cities/baycity/routes';
+import { Track } from '../../../src/world/track';
+import { GAP_SIGHT } from '../../../src/cities/baycity/places';
+import { PRESETS } from '../../../src/render/quality';
+import { deckOf, buildBridge, cableY, bridgeExtras, bridgeLights, hangerZs, lampZs, T, TOP } from '../../../src/cities/baycity/art/bridge';
+
+const fog = new Track(ROUTES['baycity-fogline']());
+const deck = deckOf(fog);
+const BX = -1640;
+const levels = [buildBridge(deck, 0), buildBridge(deck, 1, false)].map((k) => [k.solid.build(), k.cut.build()]);
+
+/** the nearest hit along a ray (Moller-Trumbore) over the geometries, or Infinity */
+function rayHit(gs: THREE.BufferGeometry[], o: THREE.Vector3, dir: THREE.Vector3, maxT = Infinity) {
+  const d = dir.clone().normalize();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3(), tv = new THREE.Vector3();
+  let best = Infinity;
+  for (const g of gs) {
+    const pos = g.getAttribute('position'), ix = g.index!;
+    for (let i = 0; i < ix.count; i += 3) {
+      a.fromBufferAttribute(pos, ix.getX(i)); b.fromBufferAttribute(pos, ix.getX(i + 1)); c.fromBufferAttribute(pos, ix.getX(i + 2));
+      e1.subVectors(b, a); e2.subVectors(c, a); p.crossVectors(d, e2);
+      const det = e1.dot(p);
+      if (Math.abs(det) < 1e-12) continue;
+      const inv = 1 / det; tv.subVectors(o, a);
+      const u = tv.dot(p) * inv; if (u < 0 || u > 1) continue;
+      q.crossVectors(tv, e1);
+      const v = d.dot(q) * inv; if (v < 0 || u + v > 1) continue;
+      const t = e2.dot(q) * inv;
+      if (t > 1e-6 && t < best && t <= maxT) best = t;
+    }
+  }
+  return best;
+}
 
 /** every triangle's normal points away from c */
 function outward(g: THREE.BufferGeometry, c: THREE.Vector3) {
@@ -147,5 +180,109 @@ describe('P2 look core and the bridge', () => {
       worst = Math.max(worst, Math.abs((out.y - road) / nlen - 0.03));
     }
     expect(worst).toBeLessThan(0.01);
+  });
+
+  it('the bridge: section 6.4 clearances at L0 and L1', () => {
+    for (const gs of levels) for (const g of gs) {
+      const pos = g.getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (z < -1715.01 || z > -644.99) continue;
+        const lat = Math.abs(x - BX), road = deck.y(z);
+        const inGate = Math.abs(z - T.north) <= 15.01 || Math.abs(z - T.south) <= 15.01;
+        if (lat < 9) {
+          const ok = y <= road + 0.2 || y >= road + 14.0 - 1e-3 || (inGate && y >= road + 7.0 - 1e-3);
+          if (!ok) throw new Error(`inside the wall line: (${x}, ${y}, ${z}) road ${road}`);
+        } else if (lat < 12.6 - 1e-3) {
+          const ok = y <= road + 1.3 + 1e-3 || y >= road + 6.5;
+          if (!ok) throw new Error(`between 9 and 12.6: (${x}, ${y}, ${z}) road ${road}`);
+        }
+      }
+    }
+    const all = levels.flat();
+    for (const zt of [T.nTower, T.sTower]) for (const sx of [-1, 1]) {
+      const y = deck.y(zt) + 2;
+      // the inner faces are 14.5 m out at the deck and lean in 2 degrees (less the taper) above it
+      expect(rayHit(all, new THREE.Vector3(BX, y, zt), new THREE.Vector3(sx, 0, 0))).toBeGreaterThan(14.5 - 2 * (Math.tan((2 * Math.PI) / 180) - 0.75 / 97.8) - 0.01);
+    }
+    const hz = hangerZs()[10];
+    for (const sx of [-1, 1]) expect(rayHit(all, new THREE.Vector3(BX, (deck.y(hz) + cableY(deck, hz)) / 2, hz), new THREE.Vector3(sx, 0, 0))).toBeGreaterThan(13.33 - 0.01);
+    const lz = lampZs()[5];
+    for (const sx of [-1, 1]) expect(rayHit([levels[0][0]], new THREE.Vector3(BX, deck.y(lz) + 3, lz), new THREE.Vector3(sx, 0, 0))).toBeGreaterThan(13.05 - 0.01);
+    expect(hangerZs().length).toBe(64);
+    expect(lampZs().length).toBe(23);
+  });
+
+  it('the bridge: cable heights, triangles, the open oculus and the sunset sight line', () => {
+    const table: [number, number][] = [[-1685, 61.3], [-1600, 107.9], [-1530, 153.8], [-1400, 101.9], [-1180, 68.0], [-960, 101.9], [-830, 153.8], [-760, 107.9], [-675, 61.2]];
+    for (const [z, y] of table) expect(Math.abs(cableY(deck, z) - y)).toBeLessThan(0.3);
+    const tris = levels.map((gs) => gs.reduce((n, g) => n + g.index!.count / 3, 0));
+    expect(Math.abs(tris[0] / 12696 - 1)).toBeLessThan(0.1);
+    expect(Math.abs(tris[1] / 4068 - 1)).toBeLessThan(0.1);
+    for (const [i, gs] of levels.entries()) {
+      for (const zt of [T.nTower, T.sTower]) {
+        const yc = deck.y(zt) + 91.4;
+        expect(rayHit(gs, new THREE.Vector3(BX, yc, zt - 40), new THREE.Vector3(0, 0, 1), 80), `oculus L${i}`).toBe(Infinity);
+        expect(rayHit(gs, new THREE.Vector3(BX, yc - 6.5, zt - 40), new THREE.Vector3(0, 0, 1), 80), `crown L${i}`).toBeLessThan(80);
+      }
+      const eye = new THREE.Vector3(...GAP_SIGHT.eye), tgt = new THREE.Vector3(...GAP_SIGHT.target);
+      expect(rayHit(gs, eye, tgt.clone().sub(eye), eye.distanceTo(tgt)), `sight line L${i}`).toBe(Infinity);
+    }
+  });
+
+  it('the bridge: built for both routes in under 150 ms, two draws a level, the lights of 6.3', () => {
+    const ctx = { shadows: true, preset: PRESETS.medium, renderer: null };
+    const t0 = performance.now();
+    const ex = bridgeExtras(fog, ctx);
+    const ms = performance.now() - t0;
+    expect(ms).toBeLessThan(150);
+    expect(ex.length).toBe(1);
+    const meshes: THREE.Mesh[] = [];
+    ex[0].object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
+    expect(meshes.length).toBe(4);
+    ex[0].dispose();
+    expect(bridgeExtras({ def: { id: 'elsewhere' } } as unknown as Track, ctx)).toEqual([]);
+    const g = new Glow();
+    bridgeLights(g, deck);
+    // 46 halos + 46 pools, 6 aircraft lamps, 4 lanterns
+    expect(g.count).toBe(102);
+    const blinks: number[] = [];
+    for (let i = 0; i < g.count; i++) if (g.b[i * 4 + 3] === GLOW_BLINK) blinks.push(i);
+    expect(blinks.length).toBe(6);
+    const phases = blinks.map((i) => [g.a[i * 4 + 2], g.c[i * 4], g.c[i * 4 + 1], g.c[i * 4 + 2]]);
+    for (const [z, period, on, phase] of phases) {
+      expect(period).toBe(2); expect(on).toBe(1);
+      expect(phase).toBe(Math.abs(z - T.nTower) < 1 ? 0 : 1);
+      expect(g.a[blinks[0] * 4 + 1]).toBeGreaterThan(TOP);
+    }
+    void glowFor;
+  });
+
+  it('the atlas: every Tier 1 cell painted on a stub canvas, with no text calls', () => {
+    const calls: string[][] = [];
+    let cell = -1;
+    const stub = () => new Proxy({ fillStyle: '', strokeStyle: '', lineWidth: 1 } as Record<string, unknown>, {
+      get(t, k: string) {
+        if (k in t) return t[k];
+        return (...a: number[]) => {
+          if (k === 'translate') cell = Math.round(a[1] / 256) * 8 + Math.round(a[0] / 256);
+          if (cell >= 0) (calls[cell] ??= []).push(k);
+        };
+      },
+      set(t, k: string, v) { t[k] = v; return true; },
+    }) as unknown as Paint2D;
+    const g = stub(), m = stub();
+    paintCells(g, m);
+    const all = calls.flat();
+    expect(all.some((k) => /text/i.test(k))).toBe(false);
+    for (const c of TIER1_CELLS.filter((c) => c !== ATLAS_CELL.plain)) {
+      // more than the clip, the mask clear and a flat fill
+      expect((calls[c] ?? []).filter((k) => /fill|stroke/.test(k)).length, `cell ${c}`).toBeGreaterThan(3);
+    }
+    expect(Object.values(ATLAS_CELL).every((c) => c >= 0 && c < 64)).toBe(true);
+    // no document in Node: scheduling paints nothing and never calls back
+    let got = false;
+    scheduleAtlas(() => { got = true; });
+    expect(got).toBe(false);
   });
 });

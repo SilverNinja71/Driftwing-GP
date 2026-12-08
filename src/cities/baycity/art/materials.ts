@@ -142,7 +142,8 @@ const FRAG_EMIT = (cut: boolean) => /* glsl */ `
 if (uNight > 0.001) {
 ${cut ? '' : `  float lit = step(bayHash3(vec3(floor(vBayW.x / 4.0), floor(vBayW.z / 4.0), floor(vBayW.y / 3.4))), uLitFrac);
   totalEmissiveRadiance += uNight * vBayLight.x * bayTex.a * lit * vec3(1.0, 0.61, 0.25) * 1.4;`}
-  totalEmissiveRadiance += uNight * vBayLight.y * vec3(1.0, 0.69, 0.5) * 0.5 * (0.35 + diffuseColor.rgb * 1.6);
+  // the flood: warm light washing the part's own colour (towers glow red out of the fog)
+  totalEmissiveRadiance += uNight * vBayLight.y * vec3(1.0, 0.85, 0.66) * 0.5 * (0.04 + diffuseColor.rgb * 1.8);
 }
 `;
 
@@ -211,7 +212,7 @@ export function lookExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
         ctx.renderer.getDrawingBufferSize(_size);
         if (_size.y > 0) LOOK.uPxH.value = _size.y;
       }
-      if (!painted) { painted = true; scheduleAtlas(); }
+      if (!painted) { painted = true; scheduleAtlas((t) => { LOOK.uAtlas.value = t; }); }
     },
     dispose() {
       solidMat?.dispose(); cutMat?.dispose();
