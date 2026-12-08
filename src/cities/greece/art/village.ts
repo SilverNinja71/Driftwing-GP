@@ -249,38 +249,88 @@ function triFacing(b: Baker, a: THREE.Vector3, c1: THREE.Vector3, c2: THREE.Vect
   if (_n.dot(want) >= 0) b.tri(a, c1, c2, colour, o); else b.tri(a, c2, c1, colour, o);
 }
 
+/** The kamara's plaster: whitewash and its off-whites, a greyer lime and a warmer, older coat. */
+const PLASTER = ['#f4f1ea', '#efebe2', '#ebe6dc', '#f2eee6', '#e4dfd4', '#ede5d6'];
+const plaster = (i: number, j: number) => PLASTER[Math.floor(hash01(i * 13 + 7, j * 29 + 3) * PLASTER.length)];
+/** The voussoir ring and the worn patches: poros in two tones, and the darker plinth. */
+const STONE = ['#cdbd9e', '#bfae8e', '#d6c8ab'], PLINTH = '#b5aa96';
+/** A deterministic 0..1 from two integers. */
+function hash01(a: number, b: number) {
+  const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+  return h - Math.floor(h);
+}
+
 /** A whitewashed house bridging the road on a semi-elliptic vault: piers to `springing`, then the
- *  vault rising `rise` more. Local x across the road, z along it; the road's crown at y = 0. */
+ *  vault rising `rise` more. Local x across the road, z along it; the road's crown at y = 0. The
+ *  plaster varies coat by coat; a darker rubble plinth, worn patches of stone near the base, an
+ *  impost band at the springing, a poros voussoir ring round each face and a capping cornice. */
 export function kamara(b: Baker, m: THREE.Matrix4, span = KAMARA.opening, rise = KAMARA.rise, along = KAMARA.length, springing = KAMARA.springing) {
   const w = PAL.whitewash, pier = 3.4, top = springing + rise + 1.2;
-  for (const s of [-1, 1]) box(b, pier, top + 2, along, at(m, s * (span / 2 + pier / 2), -2, 0), w, W);
-  const seg = 20, a = span / 2;
+  const Wp = { cell: CELL.WHITEWASH, uvScale: 4 } as const, St = { cell: CELL.RUBBLE, uvScale: 1.6 } as const;
+  const px = span / 2 + pier / 2;
+  // the piers: a rubble plinth to 1.1 m, then coats of plaster in bands
+  const bands = [1.1, 3.0, 4.2 + 0.45, 7.6, top];
+  for (const s of [-1, 1]) {
+    box(b, pier, 1.1 + 2, along, at(m, s * px, -2, 0), PLINTH, St);
+    for (let k = 0; k + 1 < bands.length; k++) box(b, pier, bands[k + 1] - bands[k], along, at(m, s * px, bands[k], 0), plaster(k, s), Wp);
+    // worn patches where the plaster has come away, low on the faces (0.04 m proud)
+    for (let k = 0; k < 4; k++) {
+      const hz = hash01(k, s + 5), hy = hash01(k + 9, s + 2), pw = 0.8 + 1.0 * hash01(k + 3, s), ph = 0.5 + 0.6 * hy;
+      const z = (k < 2 ? -1 : 1) * (along / 2 + 0.02), x = s * px + (hz - 0.5) * (pier - pw - 0.4);
+      box(b, pw, ph, 0.04, at(m, x, 1.1 + 0.2 + 0.9 * hy, z), STONE[k % 3], St);
+      // and on the face towards the road
+      const zz = (k / 3 - 0.5) * (along - 4) + (hz - 0.5) * 2;
+      box(b, 0.04, ph * 0.9, pw, at(m, s * (span / 2 - 0.02), 1.1 + 0.15 + 0.7 * hz, zz), STONE[(k + 1) % 3], St);
+    }
+    // the impost band at the springing, round the pier's three free faces
+    box(b, pier + 0.3 - 0.2, 0.45, along + 0.24, at(m, s * (px - 0.25), springing, 0), PAL.shade, Wp, false);
+  }
+  const seg = 28, a = span / 2;
   const Y = (x: number) => springing + rise * Math.sqrt(Math.max(0, 1 - (x / a) ** 2));
   const P = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix4(m);
   const nm = new THREE.Matrix3().getNormalMatrix(m);
   const N = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).applyMatrix3(nm).normalize();
-  const zf = along / 2, nF = N(0, 0, -1), nB = N(0, 0, 1);
+  const zf = along / 2, nF = N(0, 0, -1), nB = N(0, 0, 1), nD = N(0, -1, 0), nU = N(0, 1, 0);
   const soffit = { cell: CELL.WHITEWASH, uvScale: 3 } as const;
+  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, p2: THREE.Vector3, p3: THREE.Vector3, n: THREE.Vector3, c: string, o: BakeOpts) => {
+    triFacing(b, p0, p1, p2, n, c, o);
+    triFacing(b, p0, p2, p3, n, c, o);
+  };
+  const ring = 0.95, proud = 0.12;
   for (let k = 0; k < seg; k++) {
     const x0 = -a + (span * k) / seg, x1 = -a + (span * (k + 1)) / seg, y0 = Y(x0), y1 = Y(x1);
-    // the soffit looks down towards the vault's axis
+    // the soffit looks down towards the vault's axis; its coats vary along the vault
     const nIn = N(-(x0 + x1) / 2 / (a * a), -(((y0 + y1) / 2 - springing) / (rise * rise)) - 1e-6, 0);
-    triFacing(b, P(x0, y0, -zf), P(x1, y1, -zf), P(x1, y1, zf), nIn, PAL.shade, soffit);
-    triFacing(b, P(x0, y0, -zf), P(x1, y1, zf), P(x0, y0, zf), nIn, PAL.shade, soffit);
-    for (const [z, n] of [[-zf, nF], [zf, nB]] as const) {
-      triFacing(b, P(x0, y0, z), P(x1, y1, z), P(x1, top, z), n, w, W);
-      triFacing(b, P(x0, y0, z), P(x1, top, z), P(x0, top, z), n, w, W);
+    const sc = k % 7 === 3 ? '#ddd7ca' : PAL.shade;
+    quad(P(x0, y0, -zf), P(x1, y1, -zf), P(x1, y1, zf), P(x0, y0, zf), nIn, sc, soffit);
+    for (const [z, n, sz] of [[-zf, nF, -1], [zf, nB, 1]] as const) {
+      // the spandrel in two coats (the band under the cornice another), behind the ring
+      const yA0 = Math.max(y0, top - 2.0), yA1 = Math.max(y1, top - 2.0);
+      quad(P(x0, y0, z), P(x1, y1, z), P(x1, yA1, z), P(x0, yA0, z), n, plaster(k >> 2, sz + 3), Wp);
+      quad(P(x0, yA0, z), P(x1, yA1, z), P(x1, top, z), P(x0, top, z), n, plaster((k >> 3) + 5, sz + 7), Wp);
+      // the voussoir: a stone of the ring, proud of the face, the keystone up to the cornice
+      const key = k === seg / 2 - 1 || k === seg / 2;
+      const r0 = key ? top - 0.4 : Math.min(y0 + ring, top - 0.55), r1 = key ? top - 0.4 : Math.min(y1 + ring, top - 0.55);
+      const zo = z + sz * proud, c = key ? STONE[2] : STONE[(k + (sz > 0 ? 1 : 0)) % 2];
+      quad(P(x0, y0, zo), P(x1, y1, zo), P(x1, r1, zo), P(x0, r0, zo), n, c, St);
+      quad(P(x0, y0, z), P(x1, y1, z), P(x1, y1, zo), P(x0, y0, zo), nD, c, St); // its underside
+      quad(P(x0, r0, z), P(x1, r1, z), P(x1, r1, zo), P(x0, r0, zo), nU, c, St); // its top
     }
   }
-  box(b, span + 2 * pier, 0.5, along, at(m, 0, top, 0), w, W, false);
+  // the capping cornice: a projecting band round the top, then the deck
+  box(b, span + 2 * pier - 0.4, 0.4, along + 0.3, at(m, 0, top - 0.4, 0), PAL.whitewash, Wp, false);
+  box(b, span + 2 * pier, 0.5, along, at(m, 0, top, 0), PAL.shade, Wp, false);
   // the room on top, set back, with a little dome and a terrace parapet
   box(b, span * 0.6, 3.4, along * 0.7, at(m, -span * 0.12, top + 0.5, 0), w, W);
-  box(b, span + 2 * pier, 0.9, 0.3, at(m, 0, top + 0.5, -along / 2 + 0.15), w, W);
-  box(b, span + 2 * pier, 0.9, 0.3, at(m, 0, top + 0.5, along / 2 - 0.15), w, W);
+  box(b, span + 2 * pier, 0.9, 0.3, at(m, 0, top + 0.5, -along / 2 + 0.15), plaster(1, 9), W);
+  box(b, span + 2 * pier, 0.9, 0.3, at(m, 0, top + 0.5, along / 2 - 0.15), plaster(2, 9), W);
   dome(b, at(m, -span * 0.12, top + 3.9, 0), 1.6, 0.6);
   for (let k = 0; k < 3; k++) {
     box(b, 1.0, 1.3, 0.1, at(m, -span * 0.32 + k * 2.6, top + 1.7, -along * 0.35 - 0.05), PAL.glass, { cell: CELL.WINDOW, lit: [0.15 + 0.3 * k, 0] });
+    box(b, 1.0, 1.3, 0.1, at(m, -span * 0.32 + k * 2.6, top + 1.7, along * 0.35 + 0.05), PAL.glass, { cell: CELL.WINDOW, lit: [0.3 + 0.2 * k, 0] });
   }
+  // a blue door to the room's terrace
+  box(b, 0.08, 2.1, 1.1, at(m, span * 0.18 + 0.04, top + 0.5, 0), PAL.door, { cell: CELL.PLANKS });
 }
 
 const kamaraShape: Shape = (b) => kamara(b, M());
