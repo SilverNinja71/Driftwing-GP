@@ -14,6 +14,8 @@ import type { GroundSample } from '../../types';
 import { createTerrainMaterial } from '../../../world/terrainMesh';
 import { ARCH, TUNNEL } from '../places';
 import { groundHeight } from '../terrain';
+import { SKY_RIFT } from '../shape';
+import { CLOUD_Y } from '../places';
 import {
   CAVE_VIEW, RING_POINTS, type RoadFrame, RING_STEP, caveDepth, ceilingAt, coneAlpha, lineInside, locate, newFrame, newSlice,
   openings, roadFrame, sectionPoint, setCaveTrack, shellRing, shellSlice, tunnelBands,
@@ -390,6 +392,9 @@ function buildLid(track: Track, cell: number) {
 /** The terrain mesh's own height at (x, z) for a preset's terrain detail: the engine's carved chunks
  *  are 128 m with 32 x detail cells (44 x detail where the land asks for fine ground), each cell split
  *  along the diagonal whose ends are closest in height (src/world/terrainMesh.ts). */
+/** grid heights already asked for (cleared each build) */
+const meshCache = new Map<number, number>();
+
 function terrainMeshHeight(track: Track, x: number, z: number, detail: number) {
   const cx = Math.floor(x / 128) * 128, cz = Math.floor(z / 128) * 128;
   const fine = track.def.land.fine(cx, cz, cx + 128, cz + 128);
@@ -398,7 +403,12 @@ function terrainMeshHeight(track: Track, x: number, z: number, detail: number) {
   const gi = Math.min(segs - 1, Math.floor((x - cx) / st)), gj = Math.min(segs - 1, Math.floor((z - cz) / st));
   const x0 = cx + gi * st, z0 = cz + gj * st;
   const fx = (x - x0) / st, fz = (z - z0) / st;
-  const H = (a: number, b: number) => track.terrainHeight(a, b);
+  const H = (a: number, b: number) => {
+    const key = Math.round(a * 8) * 1e6 + Math.round(b * 8);
+    let h = meshCache.get(key);
+    if (h === undefined) meshCache.set(key, (h = track.terrainHeight(a, b)));
+    return h;
+  };
   const ha = H(x0, z0), hb = H(x0 + st, z0), hd = H(x0, z0 + st), he = H(x0 + st, z0 + st);
   if (Math.abs(ha - he) < Math.abs(hb - hd)) return fx > fz ? ha + (hb - ha) * fx + (he - hb) * fz : ha + (hd - ha) * fz + (he - hd) * fx;
   return fx + fz < 1 ? ha + (hb - ha) * fx + (hd - ha) * fz : he + (hd - he) * (1 - fx) + (hb - he) * (1 - fz);
@@ -498,6 +508,140 @@ function portalRock(track: Track, detail: number) {
     }
   }
   graniteParts(k, cut);
+  return k;
+}
+
+/** The faceted granite skin over the sheer ground the glide and the Sky Ledge look at (s 3664-4120):
+ *  the rift's walls below the road, the flanks beyond the arete and the ledge's cut wall above it.
+ *  For each road row and each side it finds, at a ladder of heights, where the ground (the higher of
+ *  the true ground and the terrain mesh) crosses that height going outward, and stands a point there
+ *  1 m out in front of the face. So the skin follows the walls down as well as along, never touches
+ *  the corridor (no point stands nearer than 10.2 m to the centreline) and hides the terrain's stretched texture. */
+function ledgeRock(track: Track, detail: number, lod: 0 | 1) {
+  const k = new Kit('ledgeRock');
+  const ds = lod === 0 ? 5 : 10;
+  const down = lod === 0 ? [-1.5, -4, -7, -12, -18, -25, -33, -42, -52, -64, -78, -95, -115, -140, -170, -205, -240] : [-1.5, -7, -18, -33, -52, -78, -115, -170, -240];
+  const up = lod === 0 ? [3, 7, 12, 18, 25, 33, 42, 52, 62] : [3, 12, 25, 42, 62];
+  const U0 = 9.8, du = 1, NU = 150;
+  const H = new Float32Array(NU);
+  const tris: number[] = [];
+  for (const side of [-1, 1]) {
+    // on the rift's side (left) only the fill under the road: riftRock clads the walls below
+    const fall = side < 0 ? down.filter((v) => v >= -18) : down;
+    for (const [levels, rising] of [[fall, false], [up, true]] as const) {
+      // rows of points (null where the ground never crosses that height within 160 m)
+      const rows: ({ x: number; y: number; z: number } | null)[][] = [];
+      let hx = 0, hz = 0;
+      for (let s = 3664; s <= 4120; s += ds) {
+        const i = Math.round(s / track.ds);
+        const cx = track.x[i], cz = track.z[i], ry = track.y[i], rx = track.rx[i] * side, rz = track.rz[i] * side;
+        for (let j = 0; j < NU; j++) {
+          const u = U0 + j * du, x = cx + rx * u, z = cz + rz * u;
+          H[j] = Math.max(track.terrainHeight(x, z, i), terrainMeshHeight(track, x, z, detail));
+        }
+        const row: ({ x: number; y: number; z: number } | null)[] = [];
+        for (const v of levels) {
+          const L = ry + v;
+          let hit = -1;
+          // falling: the last metre still at or over the level before the ground drops under it for good;
+          // rising: the first metre that reaches it
+          if (rising) { for (let j = 0; j < NU; j++) if (H[j] >= L) { hit = j; break; } }
+          else for (let j = 0; j < NU; j++) if (H[j] < L) { hit = j; break; }
+          if (hit < 0 || (rising && hit === 0)) { row.push(null); continue; }
+          // a fill already under the level at the corridor's edge: stand the point just past it
+          const a = hit > 0 ? H[hit - 1] : L, b = H[hit], f = hit > 0 && Math.abs(b - a) > 1e-6 ? (L - a) / (b - a) : 0;
+          const uu = U0 + Math.max(0, hit - 1 + Math.min(1, Math.max(0, f))) * du + (rising ? -1 : 1) + 0.6 * wob(s, v, side);
+          row.push({ x: cx + rx * uu, y: L + 0.4 * wob(v, s, side), z: cz + rz * uu });
+        }
+        rows.push(row);
+        hx = rising ? -rx : rx; hz = rising ? -rz : rz;
+      }
+      for (let r = 0; r + 1 < rows.length; r++) {
+        for (let q = 0; q + 1 < levels.length; q++) {
+          const P = [rows[r][q], rows[r][q + 1], rows[r + 1][q], rows[r + 1][q + 1]];
+          if (P.some((p) => !p)) continue;
+          const tmp: number[] = [];
+          for (const p of P) tmp.push(p!.x, p!.y, p!.z);
+          // a quad whose ends wander apart (a gap in the wall, a spur) is left to the terrain
+          if (Math.hypot(tmp[0] - tmp[6], tmp[2] - tmp[8]) > ds * 4 || Math.hypot(tmp[3] - tmp[9], tmp[5] - tmp[11]) > ds * 4) continue;
+          const ix: number[] = [];
+          tri(tmp, ix, 0, 2, 1, hx, 0, hz);
+          tri(tmp, ix, 1, 2, 3, hx, 0, hz);
+          for (const i of ix) tris.push(tmp[i * 3], tmp[i * 3 + 1], tmp[i * 3 + 2]);
+        }
+      }
+    }
+  }
+  graniteParts(k, tris);
+  return k;
+}
+
+/** The same granite on the Sky Rift's two long walls, over which the glide flies: for rows across the
+ *  slot (from its head to 420 m down it) and each side, marching out from its middle, a point where
+ *  the ground first rises to each of a ladder of heights (from under the cloud deck to the rim),
+ *  stood 1 m back out over the rift. */
+function riftRock(track: Track, detail: number, lod: 0 | 1) {
+  const k = new Kit('riftRock');
+  const [fx, fz] = SKY_RIFT.from, [tx, tz] = SKY_RIFT.to;
+  const len = Math.hypot(tx - fx, tz - fz), dx = (tx - fx) / len, dz = (tz - fz) / len;
+  const step = lod === 0 ? 7 : 14;
+  const levels: number[] = [];
+  for (let y = CLOUD_Y - 10; y < 200; y += lod === 0 ? 28 : 56) levels.push(y);
+  for (let y = 200; y <= 286; y += lod === 0 ? 10 : 20) levels.push(y);
+  const halfAt = (t: number) => {
+    const w = SKY_RIFT.width;
+    for (let i = 1; i < w.length; i++) if (t <= w[i][0]) return w[i - 1][1] + ((w[i][1] - w[i - 1][1]) * (t - w[i - 1][0])) / (w[i][0] - w[i - 1][0]);
+    return w[w.length - 1][1];
+  };
+  // one strip of rays round the slot: down its left wall from the far end, round its head in a fan,
+  // and back up its right wall
+  const rays: [number, number, number, number, number][] = []; // centre x, z, direction x, z, reach
+  for (let a = len; a >= 0; a -= step) rays.push([fx + dx * a, fz + dz * a, dz, -dx, halfAt(a / len) + 45]);
+  const h0 = halfAt(0), hx = fx + dx * h0, hz = fz + dz * h0;
+  for (let ang = -80; ang <= 80; ang += lod === 0 ? 12 : 24) {
+    const c = Math.cos((ang * Math.PI) / 180), sn = Math.sin((ang * Math.PI) / 180);
+    // from the left wall's direction through -d (the head) to the right wall's
+    rays.push([hx, hz, -dx * c - dz * sn, -dz * c + dx * sn, h0 + 45]);
+  }
+  for (let a = 0; a <= len; a += step) rays.push([fx + dx * a, fz + dz * a, -dz, dx, halfAt(a / len) + 45]);
+  const tris: number[] = [];
+  const du = 1;
+  const rows: ({ x: number; y: number; z: number } | null)[][] = [];
+  for (const [cx, cz, rx, rz, reach] of rays) {
+    const n = Math.ceil(reach / du);
+    const H = new Float32Array(n);
+    for (let j = 0; j < n; j++) {
+      const x = cx + rx * j * du, z = cz + rz * j * du;
+      H[j] = Math.max(track.terrainHeight(x, z), terrainMeshHeight(track, x, z, detail));
+    }
+    const row: ({ x: number; y: number; z: number } | null)[] = [];
+    for (const L of levels) {
+      let hit = -1;
+      for (let j = 1; j < n; j++) if (H[j] >= L) { hit = j; break; }
+      if (hit < 1 || H[0] >= L) { row.push(null); continue; }
+      const f = (L - H[hit - 1]) / Math.max(1e-6, H[hit] - H[hit - 1]);
+      const u = (hit - 1 + f) * du - 1 + 0.6 * wob(cx, L, cz);
+      row.push({ x: cx + rx * u, y: L + 0.4 * wob(L, cx, cz), z: cz + rz * u });
+    }
+    rows.push(row);
+  }
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const [cx, cz] = rays[r];
+    for (let q = 0; q + 1 < levels.length; q++) {
+      const P = [rows[r][q], rows[r][q + 1], rows[r + 1][q], rows[r + 1][q + 1]];
+      if (P.some((p) => !p)) continue;
+      const tmp: number[] = [];
+      for (const p of P) tmp.push(p!.x, p!.y, p!.z);
+      if (Math.hypot(tmp[0] - tmp[6], tmp[2] - tmp[8]) > 40 || Math.hypot(tmp[3] - tmp[9], tmp[5] - tmp[11]) > 40) continue;
+      // face back toward the ray's centre (out over the rift)
+      const mx = (tmp[0] + tmp[6]) / 2 - cx, mz = (tmp[2] + tmp[8]) / 2 - cz;
+      const ix: number[] = [];
+      tri(tmp, ix, 0, 2, 1, -mx, 0, -mz);
+      tri(tmp, ix, 1, 2, 3, -mx, 0, -mz);
+      for (const i of ix) tris.push(tmp[i * 3], tmp[i * 3 + 1], tmp[i * 3 + 2]);
+    }
+  }
+  graniteParts(k, tris);
   return k;
 }
 
@@ -909,8 +1053,12 @@ export function caveExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
   const yaw = Math.atan2(-pf.rz, pf.rx); // the frame's +x along the road's right
   const frame = () => portalFrameKit().place(pf.x - pf.tx * 0.9, pf.y, pf.z - pf.tz * 0.9, yaw);
   zone('stairs').add(frame(), frame(), 'A');
+  meshCache.clear();
   const rockKit = portalRock(track, ctx.preset.terrainDetail);
   zone('stairs').add(rockKit, rockKit, 'A');
+  zone('north').add(ledgeRock(track, ctx.preset.terrainDetail, 0), ledgeRock(track, ctx.preset.terrainDetail, 1), 'A');
+  zone('north').add(riftRock(track, ctx.preset.terrainDetail, 0), riftRock(track, ctx.preset.terrainDetail, 1), 'A');
+  meshCache.clear();
   for (const side of [-1, 1]) {
     const ax = pf.x + pf.rx * side * 12.7 - pf.tx * 0.9, az = pf.z + pf.rz * side * 12.7 - pf.tz * 0.9;
     const bx = pf.x + pf.rx * side * 24 + pf.tx * 0.5, bz = pf.z + pf.rz * side * 24 + pf.tz * 0.5;
