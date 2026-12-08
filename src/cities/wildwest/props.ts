@@ -77,7 +77,7 @@ export function wants(track: Track): PropWant[] {
     out.push({ kind: 'barrel', at, reach: 12, ground: 'land', maxRoad: 8, count: 4, spacing: 1.2 });
   }
   // markers on the outside (right: the run-off bends left) from the Lake Road to the run-off's end
-  for (let s = 3700; s < track.length; s += 100) {
+  for (let s = 3700; s < (track.n - 1) * track.ds; s += 100) {
     const i = sampleAt(track, s);
     const off = track.wallOffset(i) + 5.2;
     out.push({ kind: 'marker', at: [track.x[i] + track.rx[i] * off, track.z[i] + track.rz[i] * off], reach: 4, ground: 'land', maxRoad: 6 });
