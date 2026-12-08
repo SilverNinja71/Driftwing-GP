@@ -2,7 +2,10 @@
 // Rattlesnake Gully to four laps under the lamps. Each event sweeps the sky from its start hour to
 // its end hour as the race goes on; in the Sundown Run the sun sits inside Sundown Arch at the leap
 // and drops into the Sundown Gap at the line. Medal targets come from timing the AI driver
-// (scripts/time-events.ts).
+// (GATES=1 npx tsx scripts/time-events.ts, 8 December): the races' Zenith is 0.98 x the pilot's
+// time; Beat the Sundown keeps bronze at the 3:00 deadline (the sun's clock runs on targets[0]) with
+// gold and Zenith at 1.04 and 0.97 x the pilot's 163.6 s; the drift targets stay GAMEPLAY 1.1's
+// placeholders until a drift pilot's runs set them.
 
 import type { EventDef } from '../../game/race';
 import type { WeatherKey } from '../../render/tod';
@@ -29,14 +32,14 @@ export const EVENTS: EventDef[] = [
     id: 'wildwest-sundown-run', name: 'Sundown Run', type: 'sprint', route: 'wildwest-sundown', laps: 1,
     sweep: { from: 18.55, to: 19.15, weather: clear(0.1), sunYaw: EVENING_YAW, baseCloud: 0.2 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.92,
-    targets: [0, 0, 0, 93500], reward: 3000,
+    targets: [0, 0, 0, 98500], reward: 3000,
     blurb: 'Race the evening mail train out of Goldspur, through the Last Chance Mine and off the rim of Sundown Gorge. The sun sets on the dry lake: be there first.',
   },
   {
     id: 'wildwest-first-light', name: 'First Light', type: 'circuit', route: 'wildwest-goldspur', laps: 3,
     sweep: { from: 5.6, to: 6.67, weather: DAWN_HAZE, sunYaw: DAWN_YAW, baseCloud: 0.25 },
     classes: ALL, rivals: ['celeste', 'mags', 'pia', 'dario', 'nyx'], pace: 0.95,
-    targets: [0, 0, 0, 152500], reward: 3500,
+    targets: [0, 0, 0, 161500], reward: 3500,
     blurb: 'Three laps of Goldspur at dawn, with the haze still in the gully. Fly it on the last lap and watch the sun come up over Lone Chimney Butte.',
   },
   {
@@ -50,7 +53,7 @@ export const EVENTS: EventDef[] = [
     id: 'wildwest-beat-the-sundown', name: 'Beat the Sundown', type: 'sunset', route: 'wildwest-goldspur', laps: 3,
     sweep: { from: 18.6, to: 18.97, weather: clear(0.15), sunYaw: EVENING_YAW, baseCloud: 0.2 },
     classes: ALL, rivals: [],
-    targets: [180000, 168000, 160000, 153500], reward: 6000,
+    targets: [180000, 175000, 170000, 158500], reward: 6000,
     deadline: 18.97,
     blurb: 'Three laps before the sun touches the hills west of town. It won\'t wait for you.',
   },
@@ -58,7 +61,7 @@ export const EVENTS: EventDef[] = [
     id: 'wildwest-lantern-night', name: 'Lantern Night', type: 'circuit', route: 'wildwest-goldspur', laps: 4,
     sweep: { from: 20.8, to: 21.6, weather: clear(0.1), sunYaw: EVENING_YAW, baseCloud: 0.1 },
     classes: ALL, rivals: ['nyx', 'rook', 'mags', 'celeste', 'pia'], pace: 1,
-    targets: [0, 0, 0, 202000], reward: 12000,
+    targets: [0, 0, 0, 214000], reward: 12000,
     blurb: 'Four laps of Goldspur by lamplight. The forge is lit, the church bell rings, and the gully gate\'s lanterns show you the way.',
   },
 ];
