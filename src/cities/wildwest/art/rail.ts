@@ -11,7 +11,7 @@
 //                                the driver (§9.6), pure: the selftest and the scripts run it in Node
 //   washModel(track, lod), sundownTrestleModel(track, lod), mailModels(lod), trestleBent(h, lod)
 //                                the models, for the selftests' triangle counts
-//   Tier 1b: the telegraph (one InstancedMesh of poles, and the wires as one LineSegments, off on Low) on
+//   Tier 1b: the telegraph (one InstancedMesh of poles, and the wires as one LineSegments, High and Ultra only) on
 //   both routes; the idling engine (idlerModel(track): the loco and tender at LOD1 on the siding), merged
 //   into the depot's ribbon chunk; idlerSteam(track) is its stack's top, for the puffs (P7).
 // The Mail is one body mesh (5 cars, each moved by its own matrix in the shader: `uCar[5]`, with the
@@ -303,7 +303,7 @@ export function telegraphPole() {
 }
 
 /** The poles as one InstancedMesh (1 draw, no shadow); the wires, four a span sagging 0.4 m in 6 segments,
- *  as one LineSegments (1 draw), off on Low. The same line on both routes. */
+ *  as one LineSegments (1 draw), High and Ultra only (budget). The same line on both routes. */
 function telegraph(track: Track, ctx: ExtrasContext): CityExtra {
   const mats = wwMaterials(ctx.preset);
   const list = telegraphPoles();
@@ -319,7 +319,7 @@ function telegraph(track: Track, ctx: ExtrasContext): CityExtra {
   object.name = 'wildwest-telegraph';
   object.add(mesh);
   let wires: THREE.LineSegments | null = null;
-  if (presetIndex(ctx.preset) > 0) {
+  if (presetIndex(ctx.preset) > 1) {
     const pos: number[] = [];
     const SEG = 6, DIP = 0.4;
     const at = (k: number, c: number): [number, number, number] => {
