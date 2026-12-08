@@ -24,9 +24,11 @@ export function greekBiome(x: number, z: number): GreekBiome {
 const TREES: Record<string, number> = { town: 0.12, village: 0.05, caldera: 0, olive: 0.6, scrub: 0.3, plateau: 0.15, beach: 0.04, rock: 0.15 };
 
 /** Chunks that need the fine mesh: the Rock with the Propylaia ramp and the theatre, the Skala and
- *  its benches, Icarus Cove, the temple platform, and the dig's walls. */
+ *  its benches, Icarus Cove, the temple platform, the dig's walls and the caldera wall under Asprochori. */
 export const FINE: [x0: number, z0: number, x1: number, z1: number][] = [
   [-290, -80, 370, 280], [-800, -600, -430, -180], [-1760, -480, -1540, -220], [-2020, -320, -1900, -195], [260, 270, 340, 330],
+  // the caldera wall under Asprochori, the face the quay looks across at: rows close enough for strata
+  [-1660, -330, -900, -250],
 ];
 
 // ---- colours: sRGB hex in, linear out, made once ----
@@ -60,6 +62,12 @@ const BEACH = lin('#d9c9a3'), LIMESTONE = lin('#b5a281');
 // the caldera bands, saturation x 1.6 until Land.rockPaint (R8) exists (CITY.md 4.3 rule 5)
 const PUMICE = saturated('#d8ccb2', 1.6), ASH = saturated('#7b746c', 1.6), TUFF = saturated('#b08a52', 1.6);
 const RUST = saturated('#7a3e2c', 1.6), LAVA = saturated('#4a2f27', 1.6);
+/** The caldera wall's strata from the foot up: [from height (m), colour, tone]. Layers 6-16 m
+ *  thick, light and dark in turn, so the wall reads striped from the quay, a kilometre off. */
+const STRATA: [number, RGB, number][] = [
+  [-99, LAVA, 1], [22, RUST, 0.75], [36, ASH, 1.05], [48, RUST, 1.1], [64, TUFF, 1.05], [76, ASH, 0.75],
+  [86, PUMICE, 1], [96, TUFF, 0.85], [102, PUMICE, 1.05],
+];
 
 const STYLE: Record<GreekBiome, { base: RGB; alt: RGB; mix: number; veg: number }> = {
   town: { base: lin('#b49c7c'), alt: lin('#9e8664'), mix: 0.35, veg: 0.25 },
@@ -91,15 +99,24 @@ export function ground(x: number, z: number, h: number, ny: number, _roadDist: n
   if (biome === 'beach' || (biome === 'town' && h < 2.2)) { set(o, BEACH); return; }
   // 4. the Rock's faces
   if (biome === 'rock' && ny < 0.6) { set(o, LIMESTONE); o.rock = 1; return; }
-  // 5. the caldera bands (ATMOSPHERE 2.3, verbatim)
-  if (ny < 0.6 && h >= 2 && BANDED.has(biome)) {
-    const w = h + 5 * noise(x, z, 0.008) + 2 * noise(x, z, 0.05);
-    if (w > 80) set(o, PUMICE);
-    else if (w > 62) {
-      const k = Math.floor((((w * 0.17 + noise(x, z, 0.02) + 3) % 3) + 3) % 3);
-      set(o, k === 0 ? ASH : k === 1 ? TUFF : RUST);
-    } else if (w > 35) mix(o, RUST, ASH, 0.5 * smoothstep(0.3, 0.7, n.noise(x * 0.03, h * 0.2) * 0.5 + 0.5));
-    else mix(o, LAVA, RUST, 0.6 * smoothstep(0.4, 0.8, n.noise(x * 0.04, h * 0.15) * 0.5 + 0.5));
+  // 5. the caldera bands (ATMOSPHERE 2.3's colours, lava at the foot to the pumice cap), laid as
+  // level strata: on a sheer face one grid row climbs 15-20 m and runs across the face at a slant,
+  // so the colour is a function of height with only a long, low wobble (any fine noise across x
+  // turns into vertical streaks there). On the high rims the rock reaches a little past the brow,
+  // by noise, so the top edge is ragged and darker rather than one clean line.
+  const lip = h > 60 ? 0.6 + 0.3 * smoothstep(-0.3, 0.4, noise(x, z, 0.045)) : 0.6;
+  if (ny < lip && h >= 2 && BANDED.has(biome)) {
+    const w = h + 4 * noise(x, z, 0.004) + 1.5 * noise(x, z, 0.011);
+    let i = 0;
+    while (i < STRATA.length - 1 && w >= STRATA[i + 1][0]) i++;
+    // blend into the layer below over its first 6 m: a soft edge aliases less across the long
+    // triangles of a sheer face than a hard one
+    const [from, c, k] = STRATA[i], [, c0, k0] = STRATA[Math.max(0, i - 1)];
+    const t = smoothstep(-1, 5, w - from);
+    o.r = c0[0] * k0 + (c[0] * k - c0[0] * k0) * t;
+    o.g = c0[1] * k0 + (c[1] * k - c0[1] * k0) * t;
+    o.b = c0[2] * k0 + (c[2] * k - c0[2] * k0) * t;
+    if (ny >= 0.6) { o.r *= 0.45; o.g *= 0.45; o.b *= 0.45; } // the brow: weathered dark
     o.rock = 1;
     return;
   }
