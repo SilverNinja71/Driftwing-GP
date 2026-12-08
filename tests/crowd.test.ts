@@ -28,7 +28,9 @@ function race() {
 describe('crowd spots', () => {
   it('stand at the start and finish, every gate and ramp, and wherever the route adds one', () => {
     const def = ROUTES[firstRoute]();
-    const auto = crowdSpots(new Track(def));
+    // the spots every route gets (its own crowds aside), then the route's own on top
+    const auto = crowdSpots(new Track({ ...def, crowds: [] }));
+    expect(crowdSpots(new Track(def)).length).toBe(auto.length + routePlacements(def).crowds.length);
     const t = new Track({ ...def, crowds: [{ s: 120, side: 1, size: 2 }, { x: 10, z: -20 }, { s: 300, size: 9 }] });
     const spots = crowdSpots(t);
     const lines = t.closed ? 1 : 2, ramps = routePlacements(t.def).ramps.length;

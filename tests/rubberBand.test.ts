@@ -75,7 +75,7 @@ describe('career races 1–3: a podium for every player', () => {
         }
       }
       expect(late).toEqual([]);
-    }, SLOW);
+    }, 3 * SLOW); // six whole races (race 2 is two laps of Mirror Lake)
   });
 
   it('the leaders wait: a player at 80 % of the pilot\'s pace finishes within 6 s of the winner', () => {
