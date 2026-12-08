@@ -555,12 +555,11 @@ export class MailDriver {
   private lastP = NaN;
   private acc = 0;
 
-  /** Put the train on its target for p, at the speed the target moves at a nominal 35 m/s. */
+  /** Put the train on its target for p, standing (a restart; a car placed by a capture script). */
   snap(p: number) {
     this.p = p;
     this.target = this.pos = mailTarget(p);
-    const slope = (mailTarget(p + 1) - mailTarget(p - 1)) / 2;
-    this.v = p < 50 || p >= MAIL_DRIVE.finish ? 0 : Math.min(MAIL_DRIVE.cap, Math.max(0, slope * 35));
+    this.v = 0;
     this.acc = 0;
     this.snaps++;
   }
