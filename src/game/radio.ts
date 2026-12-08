@@ -124,10 +124,10 @@ export class Radio {
     this.lastUse = {};
   }
 
-  private pick(key: string): RadioLine[] | undefined {
+  private pick(key: string, plain = false): RadioLine[] | undefined {
     for (const k of [this.swap[key], key, RENAMED[key]]) {
       if (!k) continue;
-      for (const s of this.scope) {
+      if (!plain) for (const s of this.scope) {
         const l = RADIO[`${k}_${s}`];
         if (l?.length) return l;
       }
@@ -137,10 +137,11 @@ export class Radio {
   }
 
   /** key: a RADIO group (the scope may swap in its own lines). cooldown: seconds before this
-   *  group can speak again, scoped lines or not. */
-  say(key: string, now: number, opts: { cooldown?: number; force?: boolean } = {}) {
+   *  group can speak again, scoped lines or not. plain: the plain group's lines only, none of the
+   *  scope's (a ramp flight's landing: a city's landing lines name its wing gate). */
+  say(key: string, now: number, opts: { cooldown?: number; force?: boolean; plain?: boolean } = {}) {
     if (!this.enabled) return false;
-    const lines = this.pick(key);
+    const lines = this.pick(key, opts.plain);
     if (!lines?.length) return false;
     if (!opts.force && now < this.busyUntil) return false;
     if (now < (this.lastUse[key] ?? -Infinity) + (opts.cooldown ?? 12)) return false;

@@ -205,8 +205,9 @@ class Game {
   private tips: TipQueue;
   /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
   private keysPad = false;
-  /** this race's flight cues, once each: the first ramp, the first launch, the empty bar */
-  private flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
+  /** this race's flight cues, once each: the first ramp, the first launch, the empty bar; and what
+   *  launched the player's last flight (a ramp flight's landing says only the plain lines) */
+  private flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1, via: 'gate' as 'gate' | 'ramp' };
   /** the route's kickers and rings (loadRoute) */
   private placementsView: PlacementsView | null = null;
   /** every car's boost flames: one object, added to each new world's scene like tyreFx */
@@ -575,7 +576,7 @@ class Game {
     this.radio.say('start', this.clock, { force: true });
     // no tip carries over from the last race: the start's tips come from flightTips()
     this.tips.clear();
-    this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
+    this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1, via: 'gate' };
     this.ringSeen.length = 0;
     this.refreshKeys();
   }
@@ -999,9 +1000,10 @@ class Game {
         if (!e.open && e.reason) this.radio.say('gateRefused', now, { cooldown: 25 });
         break;
       case 'glideEnd': {
-        // the vehicle's events still hold this step's landing
-        const perfect = e.clean && race.player.car.events.perfect;
-        if (!(perfect && this.radio.say('landPerfect', now, { cooldown: 8, force: true }))) this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean });
+        // the vehicle's events still hold this step's landing. A ramp flight's landing says only the
+        // plain lines: a city's own landing lines name its wing gate ("Over the Koi Garden")
+        const perfect = e.clean && race.player.car.events.perfect, plain = this.flightCue.via === 'ramp';
+        if (!(perfect && this.radio.say('landPerfect', now, { cooldown: 8, force: true, plain }))) this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean, plain });
         this.rig.bump(e.clean ? 0.25 : 0.6);
         break;
       }
@@ -1012,6 +1014,7 @@ class Game {
           if (r && Math.hypot(r.car.x - c.x, r.car.z - c.z) < 120) this.radio.say(`flight_${r.id}`, now, { cooldown: 40 });
           break;
         }
+        this.flightCue.via = e.via;
         if (!this.flightCue.launch) {
           this.flightCue.launch = true;
           this.radio.say('launch', now, { cooldown: 20 });

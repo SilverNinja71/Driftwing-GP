@@ -90,6 +90,14 @@ describe('team radio', () => {
     expect(group('win')).toContain(dawn.ids[0]);
   });
 
+  it('lands a ramp flight with the plain lines: Japan\'s landing line names its wing gate', () => {
+    const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
+    expect(r.say('glideClean', 0, { force: true })).toBe(true);
+    expect(ids[0]).toBe('tess_jp_glide_gates_1');
+    expect(r.say('glideClean', 20, { force: true, plain: true })).toBe(true);
+    expect(group('glideClean')).toContain(ids[1]);
+  });
+
   it('speaks the plain line where no scoped group exists', () => {
     const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
     expect(r.say('finalLap', 0, { force: true })).toBe(true);
