@@ -14,11 +14,12 @@
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
-import { fabric, streetBlock, tileBox, TILE, TILE_COUNT, type Block, type Lot } from '../lots';
+import { fabric, streetBlock, tileBox, tileOf, TILE, TILE_COUNT, type Block, type Lot } from '../lots';
 import { Kit } from './kit';
 import { house } from './houses';
+import { parkedCars, drawCars, drawsCars, type ParkedCar } from './parked';
 import { solid, LOOK } from './materials';
-import { D0, lodLevel } from './district';
+import { D0, lodLevel, SHADOW_ONLY_LAYER, JUMP } from './district';
 
 export interface TileState {
   tile: number;
@@ -28,6 +29,8 @@ export interface TileState {
   l0Blocks: Set<number>;
   l0: THREE.Mesh | null;
   l1: THREE.Mesh | null;
+  /** an L1 group's shadow-only copies, one per tile (they share the group's buffers) */
+  casters: { mesh: THREE.Mesh; box: [number, number, number, number] }[];
   /** distance from the route's start (build order) */
   start: number;
   /** the plan box round its tiles [x0, x1, z0, z1] */
@@ -64,7 +67,7 @@ export interface FabricBuild {
 
 /** The fabric's L0 band: D0, except on Medium, cut from 160 to 120 m (CITY.md 12.5, triangles
  *  cut 2: the hilltop shot was a draw over the fabric's 18). */
-export const FABRIC_D0: Record<keyof typeof D0, number> = { ...D0, medium: 120 };
+export const FABRIC_D0: Record<keyof typeof D0, number> = { ...D0, medium: 120, high: 200 };
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -84,10 +87,47 @@ function meshOf(g: THREE.BufferGeometry, name: string, cast: boolean, receive: b
   return m;
 }
 
-/** Tiles per L1 piece, along x and z. */
+/** A shadow-only copy of triangles [from, to) of g: it shares g's position and index buffers
+ *  (no new GPU memory), with its own draw range and bounds, on the layer only the sun's shadow
+ *  camera draws. */
+export function shadowCopy(g: THREE.BufferGeometry, from: number, to: number, name: string): THREE.Mesh {
+  const c = new THREE.BufferGeometry();
+  const pos = g.getAttribute('position') as THREE.BufferAttribute, ix = g.index!;
+  c.setAttribute('position', pos);
+  c.setIndex(ix);
+  c.setDrawRange(from * 3, (to - from) * 3);
+  const box = new THREE.Box3(), v = new THREE.Vector3();
+  for (let i = from * 3; i < to * 3; i++) box.expandByPoint(v.fromBufferAttribute(pos, ix.getX(i)));
+  c.boundingBox = box;
+  c.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+  const m = new THREE.Mesh(c, solid());
+  m.name = name;
+  m.matrixAutoUpdate = false;
+  m.layers.set(SHADOW_ONLY_LAYER);
+  m.castShadow = true;
+  m.receiveShadow = false;
+  return m;
+}
+
+/** Tiles per piece along x and z, and the lattice's offset in tiles. */
+export type Grouping = { x: number; z: number; ox: number; oz: number };
+/** Tiles per L1 piece by preset. */
 /** The fabric's L1 reach on Medium: 500 m, not the scenery's 650 (CITY.md 12.5, triangle cut 4). */
 export const FABRIC_D1: Partial<Record<keyof typeof D0, number>> = { medium: 500 };
-export const L1_GROUP = { x: 2, z: 1 };
+export const L1_GROUP: Record<keyof typeof D0, Grouping> = {
+  // 480 x 440 m, the lattice offset a tile each way (the Lantern grid in two pieces, the drop and
+  // Painted Row in four)
+  low: { x: 2, z: 2, ox: 1, oz: 1 }, medium: { x: 2, z: 2, ox: 1, oz: 1 },
+  // 960 x 440 m on High and Ultra, where D1 reaches further (the hilltop in three pieces)
+  high: { x: 4, z: 2, ox: 0, oz: 0 }, ultra: { x: 4, z: 2, ox: 0, oz: 0 },
+};
+/** Tiles per L1 shadow caster (a range of its group's mesh, on its lattice) by preset: 2 x 1,
+ *  one tile on High and Ultra (fewer triangles in the shadow pass, where the hilltop's are tight). */
+export const L1_CASTER: Record<keyof typeof D0, Grouping> = {
+  low: { x: 2, z: 1, ox: 1, oz: 0 }, medium: { x: 2, z: 1, ox: 1, oz: 0 },
+  high: { x: 1, z: 1, ox: 0, oz: 0 }, ultra: { x: 1, z: 1, ox: 0, oz: 0 },
+};
+const groupKey = (t: number, G: Grouping) => Math.floor(((t % TILE.nx) + G.ox) / G.x) + TILE.nx * Math.floor((Math.floor(t / TILE.nx) + G.oz) / G.z);
 
 const boxOf = (tile: number): [number, number, number, number] => { const b = tileBox(tile); return [b.x0, b.x1, b.z0, b.z1]; };
 
@@ -118,7 +158,7 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
       let t = by.get(key);
       if (!t) {
         const bx = tileBox(l.tile);
-        t = { tile: key, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1), box: [bx.x0, bx.x1, bx.z0, bx.z1] };
+        t = { tile: key, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, casters: [], start: boxDist(sx, sz, bx.x0, bx.x1, bx.z0, bx.z1), box: [bx.x0, bx.x1, bx.z0, bx.z1] };
         by.set(key, t);
       }
       const lb = boxOf(l.tile), b = t.box;
@@ -131,7 +171,33 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
     return [...by.values()].sort((p, q) => p.start - q.start);
   };
   const tiles = collect((t) => t, true);
-  const groups = collect((t) => Math.floor((t % TILE.nx) / L1_GROUP.x) + TILE.nx * Math.floor(Math.floor(t / TILE.nx) / L1_GROUP.z), false);
+  const casterKey = (t: number) => groupKey(t, L1_CASTER[ctx.preset.name]);
+  // the parked cars within D0 + 60 m of this route, in their tiles' L0 pieces (shown while the
+  // tile's street block is at L0); a tile with cars and no L0 lots gets a piece of its own. Placed
+  // by the first L0 job (a fifth of a second), not before the first frame.
+  const cars = new Map<number, ParkedCar[]>();
+  const placeCars = () => {
+    if (!drawsCars(ctx.preset)) return;
+    for (const c of parkedCars(track)) {
+      let near = false;
+      for (let i = 0; i < track.n && !near; i += 2) near = Math.hypot(track.x[i] - c.x, track.z[i] - c.z) < reach;
+      if (!near) continue;
+      const tile = tileOf(c.x, c.z);
+      let list = cars.get(tile);
+      if (!list) cars.set(tile, (list = []));
+      list.push(c);
+    }
+    for (const tile of cars.keys()) {
+      let t = tiles.find((q) => q.tile === tile);
+      if (t?.l0Blocks.size) continue; // its job draws them
+      if (!t) {
+        const b = boxOf(tile);
+        tiles.push((t = { tile, lots: [], blocks: [], l0Blocks: new Set(), l0: null, l1: null, casters: [], start: boxDist(sx, sz, ...b), box: b }));
+      }
+      jobs.push({ t, level: 0 });
+    }
+  };
+  const groups = collect((t) => groupKey(t, L1_GROUP[ctx.preset.name]), false);
   const l0Left = new Int16Array(nb), l1Left = new Int16Array(nb);
   for (const t of tiles) for (const b of t.l0Blocks) l0Left[b]++;
   for (const g of groups) for (const b of g.blocks) l1Left[b]++;
@@ -143,8 +209,9 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   group.add(far);
 
   // the jobs: every L1 group, then the L0 tiles nearest the start first
-  const jobs: { t: TileState; level: 0 | 1 }[] = [];
+  const jobs: { t: TileState | null; level: 0 | 1 }[] = [];
   for (const g of groups) jobs.push({ t: g, level: 1 });
+  jobs.push({ t: null, level: 0 }); // the parked cars
   for (const t of tiles) if (t.l0Blocks.size) jobs.push({ t, level: 0 });
   let next = 0;
   let shadows = ctx.shadows;
@@ -152,12 +219,44 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
   const shadowReach = ctx.preset.shadowExtent + 30;
   const runJob = () => {
     const { t, level } = jobs[next++];
+    if (!t) { placeCars(); return; }
     const k = new Kit();
-    for (const l of t.lots) if (level === 1 || t.l0Blocks.has(l.block)) house(k, l, level);
-    const m = meshOf(k.build(), level === 1 ? `bay-fabric-g${t.tile}-L1` : `bay-fabric-${t.tile}-L0`, level === 1 && shadows, shadows);
+    if (level === 0) {
+      for (const l of t.lots) if (t.l0Blocks.has(l.block)) house(k, l, 0);
+      const tc = cars.get(t.tile);
+      if (tc) { k.block = streetBlock(t.tile); k.level = 0; drawCars(k, track, tc); }
+      const m = meshOf(k.build(), `bay-fabric-${t.tile}-L0`, false, shadows);
+      m.visible = false;
+      group.add(m);
+      t.l0 = m;
+      for (const b of t.l0Blocks) l0Left[b]--;
+      return;
+    }
+    // an L1 group, its lots tile by tile: each tile's triangles are a range of the index, drawn
+    // into the shadow map by a copy on the shadow-only layer (the group's own mesh casts none)
+    const ranges: { key: number; from: number; to: number; box: [number, number, number, number] }[] = [];
+    const byKey = t.lots.map((l) => ({ l, key: casterKey(l.tile) })).sort((p, q) => p.key - q.key);
+    for (const { l, key } of byKey) {
+      let r = ranges[ranges.length - 1];
+      if (!r || r.key !== key) ranges.push((r = { key, from: k.triangles, to: k.triangles, box: boxOf(l.tile) }));
+      const b = boxOf(l.tile);
+      r.box = [Math.min(r.box[0], b[0]), Math.max(r.box[1], b[1]), Math.min(r.box[2], b[2]), Math.max(r.box[3], b[3])];
+      house(k, l, 1);
+      r.to = k.triangles;
+    }
+    const m = meshOf(k.build(), `bay-fabric-g${t.tile}-L1`, false, shadows);
     m.visible = false;
     group.add(m);
-    if (level === 1) { t.l1 = m; for (const b of t.blocks) l1Left[b]--; } else { t.l0 = m; for (const b of t.l0Blocks) l0Left[b]--; }
+    t.l1 = m;
+    for (const r of ranges) {
+      if (r.to === r.from) continue;
+      const c = shadowCopy(m.geometry, r.from, r.to, `bay-fabric-c${r.key}-L1-shadow`);
+      c.castShadow = shadows;
+      c.visible = false;
+      group.add(c);
+      t.casters.push({ mesh: c, box: r.box });
+    }
+    for (const b of t.blocks) l1Left[b]--;
   };
 
   const wanted = new Int8Array(nb).fill(-2), shown = new Uint8Array(nb).fill(2);
@@ -202,19 +301,26 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
       }
       for (const t of tiles) {
         if (!t.l0) continue;
-        let any0 = false;
+        // a piece with lots shows while one of them is at L0 (its cars then too, while their street
+        // block is); one with only cars while their street block is
+        let any0 = !t.l0Blocks.size && table[streetBlock(t.tile)] === 0;
         for (const b of t.blocks) if (shown[b] === 0) any0 = true;
         t.l0.visible = any0;
       }
       for (const g of groups) {
         if (!g.l1) continue;
-        let any1 = false;
-        for (const b of g.blocks) if (wanted[b] === 0 || wanted[b] === 1) any1 = true;
-        g.l1.visible = any1;
-        // shadows only from the L1 pieces under the sun's shadow box round the camera: the rest
-        // fall outside it, but their bounding spheres (480 x 220 m) still put them in the shadow
-        // pass (the row-medium shot: 78 k of the city's 262 k triangles)
-        g.l1.castShadow = shadows && boxDist(x, z, g.box[0], g.box[1], g.box[2], g.box[3]) < shadowReach;
+        // drawn while one of its blocks shows L1 (a piece whose near blocks all show L0 draws
+        // nothing: all its vertices would drop); its shadow copies while one is within D1 (the
+        // L1 shapes cast the L0 houses' shadows too)
+        let any1 = false, show1 = false;
+        for (const b of g.blocks) {
+          if (wanted[b] === 0 || wanted[b] === 1) any1 = true;
+          if (shown[b] === 1) show1 = true;
+        }
+        g.l1.visible = show1;
+        // shadows only from the tiles under the sun's shadow box round the camera: the rest fall
+        // outside it, but their bounding spheres could still put them in the shadow pass
+        for (const c of g.casters) c.mesh.visible = shadows && any1 && boxDist(x, z, c.box[0], c.box[1], c.box[2], c.box[3]) < shadowReach;
       }
       if (changed) tex.needsUpdate = true;
       return changed;
@@ -222,12 +328,16 @@ export function buildFabric(track: Track, ctx: ExtrasContext): FabricBuild {
     meshes() {
       const out: THREE.Mesh[] = [far];
       for (const g of groups) if (g.l1) out.push(g.l1);
+      for (const g of groups) for (const c of g.casters) out.push(c.mesh);
       for (const t of tiles) if (t.l0) out.push(t.l0);
       return out;
     },
     setShadows(on: boolean) {
       shadows = on;
-      for (const g of groups) if (g.l1) { g.l1.castShadow = on; g.l1.receiveShadow = on; }
+      for (const g of groups) {
+        if (g.l1) g.l1.receiveShadow = on;
+        for (const c of g.casters) { c.mesh.castShadow = on; if (!on) c.mesh.visible = false; }
+      }
       for (const t of tiles) if (t.l0) t.l0.receiveShadow = on;
     },
     dispose() {
@@ -268,15 +378,17 @@ export function fabricExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
 
 const _cam = new THREE.Vector3();
 
-/** The extra that picks the blocks' levels every 0.25 s (no allocation). */
+/** The extra that picks the blocks' levels every 0.25 s and on a camera jump (no allocation). */
 export function fabricExtra(B: FabricBuild, stop: () => void = () => {}): CityExtra {
-  let next = -1;
+  let next = -1, lx = Infinity, lz = Infinity;
   return {
     object: B.group,
     update(time: number, _atm, camera: THREE.Camera) {
-      if (time >= next || time < next - 1) {
+      camera.getWorldPosition(_cam);
+      // every 0.25 s, and at once when the camera jumps (a cut, the race's start)
+      if (time >= next || time < next - 1 || Math.abs(_cam.x - lx) + Math.abs(_cam.z - lz) > JUMP) {
         next = time + 0.25;
-        camera.getWorldPosition(_cam);
+        lx = _cam.x; lz = _cam.z;
         B.levels(_cam.x, _cam.z);
       }
     },

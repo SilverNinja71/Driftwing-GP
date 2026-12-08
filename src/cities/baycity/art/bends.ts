@@ -18,7 +18,7 @@ import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district, D0 } from './district';
+import { D0, type DistrictDef } from './district';
 import { corridors } from './corridor';
 import { keepOutChecks } from '../lots';
 import { lampPosts } from '../lamps';
@@ -255,20 +255,25 @@ export function fenceKit(t: Track): Kit {
 }
 
 /** Lantern's Tier 1b dress: the Bends (solid) and the fences (cut), each a district at L0 within D0. */
-export function bendsExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+export function bendsDefs(track: Track): DistrictDef[] {
   if (track.def.id !== 'baycity-lantern') return [];
   const b = BENDS.block;
   const bends = bendsKit(track).build();
-  const out: CityExtra[] = [district({
+  const out: DistrictDef[] = [{
     name: 'bends', centre: [(b.x0 + b.x1) / 2, 72, (b.z0 + b.z1) / 2], radius: 85,
     lods: [{ solid: bends }], near: (p) => [D0[p.name]], shadows: 'never',
-  }, ctx)];
+  }];
   // both fences in one cut district (a single draw within reach of either)
   const fk = fenceKit(track).build();
   const P = PARK_FENCE, W = LAWN_FENCE;
-  out.push(district({
+  out.push({
     name: 'fences', centre: [((P.x0 + P.x1) / 2 + (W.x0 + W.x1) / 2) / 2, 62, ((P.z0 + P.z1) / 2 + W.back) / 2], radius: 190,
     lods: [{ cut: fk }], near: (p) => [D0[p.name]], shadows: 'never',
-  }, ctx));
+  });
   return out;
+}
+
+/** The Bends and the fences: landmarkExtras builds their districts (from bendsDefs), nothing here. */
+export function bendsExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
+  return [];
 }

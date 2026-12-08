@@ -166,7 +166,7 @@ describe('P3a landmarks: west, heights and the island', () => {
     expect(flash.blink!.on).toBeLessThan(flash.blink!.period);
   });
 
-  it('builds three districts of one or two draws each per route, with their lights in the glow batch', () => {
+  it('packs west and heights with the other landmarks, the island a district of its own, with their lights in the glow batch', () => {
     const preset = PRESETS.medium;
     expect(landmarkNear(preset, true, 2400)[0]).toBeCloseTo(0.9 * preset.sceneryDistance);
     expect(landmarkNear(preset, false, 1300)[0]).toBeCloseTo(0.45 * preset.sceneryDistance);
@@ -174,13 +174,18 @@ describe('P3a landmarks: west, heights and the island', () => {
       const t = track(id);
       const before = glowFor(t).count;
       const ex = landmarkExtras(t, { shadows: false, preset, renderer: null });
-      expect(ex.map((e) => e.object.name)).toEqual(['bay-district-west', 'bay-district-heights', 'bay-district-island', 'bay-beam']);
-      for (const e of ex.slice(0, 3)) {
-        const meshes = e.object.children as THREE.Mesh[];
-        for (const m of meshes) expect([solid(), cut()]).toContain(m.material);
-        for (const lvl of ['L0', 'L1']) expect(meshes.filter((m) => m.name.includes(`-${lvl}-`)).length).toBeLessThanOrEqual(2);
-      }
-      expect(glowFor(t).count - before).toBe(westLights().length + heightsLights().length + islandLights().length);
+      const names = ex.map((e) => e.object.name);
+      expect(names[0]).toBe('bay-pack-landmarks');
+      expect(names).toContain('bay-district-island');
+      expect(names).not.toContain('bay-district-west');
+      expect(names[names.length - 1]).toBe('bay-beam');
+      // the pack: one solid mesh (and its shadow-only copy); the island: one or two draws a level
+      expect((ex[0].object.children as THREE.Mesh[]).filter((m) => m.layers.mask === 1).length).toBe(1);
+      const island = ex.find((e) => e.object.name === 'bay-district-island')!;
+      const meshes = island.object.children as THREE.Mesh[];
+      for (const m of meshes) expect([solid(), cut()]).toContain(m.material);
+      for (const lvl of ['L0', 'L1']) expect(meshes.filter((m) => m.name.includes(`-${lvl}-`)).length).toBeLessThanOrEqual(2);
+      expect(glowFor(t).count - before).toBeGreaterThanOrEqual(westLights().length + heightsLights().length + islandLights().length);
       for (const e of ex) e.dispose();
     }
   });

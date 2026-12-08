@@ -13,6 +13,8 @@ import {
 import { Kit } from '../../../src/cities/baycity/art/kit';
 import { house } from '../../../src/cities/baycity/art/houses';
 import { buildFabric, type FabricBuild } from '../../../src/cities/baycity/art/fabric';
+import { SHADOW_ONLY_LAYER } from '../../../src/cities/baycity/art/district';
+import { SHADOW_ONLY_LAYER as ENGINE_SHADOW_LAYER } from '../../../src/world/shadowProxy';
 import { LOOK, vertexDropped } from '../../../src/cities/baycity/art/materials';
 
 const city = CITY_BY_ID.baycity;
@@ -138,15 +140,23 @@ describe('P4a city fabric', () => {
     while (!B.done) { t0 = performance.now(); B.step(4); l0 += performance.now() - t0; }
     expect(l1).toBeLessThan(1500);
     expect(l0).toBeLessThan(1500);
+    // (the shadow copies share their group's buffers: each array counts once)
     let bytes = 0;
+    const seen = new Set<ArrayBufferView>();
     for (const m of B.meshes()) {
       const g = m.geometry;
-      for (const k in g.attributes) bytes += (g.attributes[k].array as ArrayBufferView).byteLength;
-      bytes += (g.index!.array as ArrayBufferView).byteLength;
+      for (const a of [...Object.values(g.attributes), g.index!]) {
+        const arr = a.array as ArrayBufferView;
+        if (!seen.has(arr)) { seen.add(arr); bytes += arr.byteLength; }
+      }
     }
     expect(bytes / 1e6).toBeLessThanOrEqual(40);
-    // shadows from the L1 tiles only
-    for (const m of B.meshes()) expect(m.castShadow).toBe(/-L1$/.test(m.name));
+    // shadows from the L1 tiles' shadow-only copies only (the engine's shadow-only layer)
+    for (const m of B.meshes()) {
+      expect(m.castShadow).toBe(/-L1-shadow$/.test(m.name));
+      expect(m.layers.mask === 1 << SHADOW_ONLY_LAYER).toBe(m.castShadow);
+    }
+    expect(SHADOW_ONLY_LAYER).toBe(ENGINE_SHADOW_LAYER);
     expect(B.groups.length).toBeLessThan(B.tiles.length);
     lantern = B;
   });
@@ -158,7 +168,7 @@ describe('P4a city fabric', () => {
       B.step(Infinity);
       // which (block, level) pairs each mesh holds
       const holds = new Map<THREE.Mesh, Set<number>>();
-      for (const m of B.meshes()) holds.set(m, new Set(m.geometry.getAttribute('aBlock').array as Uint16Array));
+      for (const m of B.meshes()) if (!m.castShadow) holds.set(m, new Set(m.geometry.getAttribute('aBlock').array as Uint16Array));
       const table = LOOK.uBlockLod.value.image.data as Uint8Array;
       let zeros = 0;
       for (let k = 0; k < 100; k++) {
@@ -176,13 +186,17 @@ describe('P4a city fabric', () => {
           expect(levels, `block ${b.id} at ${id} sample ${i}`).toBe(1);
           if (table[b.id] === 0) zeros++;
         }
-        // shadows only from the L1 pieces near the camera, and always from the one under it
+        // shadows only from the L1 tiles near the camera (copies of 2 x 1 tiles on Medium)
         let casting = 0;
         for (const g of B.groups) {
-          if (!g.l1?.castShadow) continue;
-          casting++;
-          const [x0, x1, z0, z1] = g.box, dx = Math.max(x0 - t.x[i], 0, t.x[i] - x1), dz = Math.max(z0 - t.z[i], 0, t.z[i] - z1);
-          expect(Math.hypot(dx, dz)).toBeLessThan(PRESETS.medium.shadowExtent + 30);
+          expect(g.l1?.castShadow ?? false).toBe(false);
+          for (const c of g.casters) {
+            if (!c.mesh.visible) continue;
+            casting++;
+            const [x0, x1, z0, z1] = c.box, dx = Math.max(x0 - t.x[i], 0, t.x[i] - x1), dz = Math.max(z0 - t.z[i], 0, t.z[i] - z1);
+            expect(Math.hypot(dx, dz)).toBeLessThan(PRESETS.medium.shadowExtent + 30);
+            expect(x1 - x0).toBeLessThanOrEqual(2 * 240 + 1);
+          }
         }
         expect(casting).toBeLessThanOrEqual(4);
       }

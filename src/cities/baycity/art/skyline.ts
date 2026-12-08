@@ -10,7 +10,7 @@ import { bayHeight } from '../region';
 import { LM } from '../places';
 import { Kit, type V3 } from './kit';
 import { ATLAS_CELL } from './atlas';
-import { district } from './district';
+import { district, type DistrictDef } from './district';
 import { glowFor } from './glow';
 
 /** The aircraft-lamp red and its blink: 1 s on, 1 s off. */
@@ -152,27 +152,32 @@ const FAR = 6000;
 
 /** The skyline: downtown (switching to L1 at 0.45 D1) and the mast (one level, seen from both
  *  routes), with their aircraft lamps in the glow batch. */
-export function skylineExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+export function skylineDefs(track: Track): DistrictDef[] {
   const d0 = downtownKit(0).k.build(), d1 = downtownKit(1).k.build();
   const mast = mastKit().build();
   const s = d0.boundingSphere!;
-  const downtown = district({
+  const downtown: DistrictDef = {
     name: 'skyline',
     centre: [s.center.x, s.center.y, s.center.z], radius: s.radius,
     lods: [{ solid: d0 }, { solid: d1 }],
     near: (p: QualityPreset) => [0.45 * p.sceneryDistance, FAR],
     shadows: 'never',
-  }, ctx);
+  };
   const ms = mast.boundingSphere!;
-  const mastD = district({
+  const mastD: DistrictDef = {
     name: 'skyline-mast',
     centre: [ms.center.x, ms.center.y, ms.center.z], radius: ms.radius,
     lods: [{ cut: mast }],
     near: () => [FAR],
     shadows: 'never',
-  }, ctx);
+  };
   const glow = glowFor(track);
   MAST.lamps.forEach((y, i) => glow.halo(MAST.x, y, MAST.z, 6, AIR_RED, AIR_BLINK(i * 0.33)));
   downtownLamps().forEach(([x, y, z], i) => glow.halo(x, y, z, 5, AIR_RED, AIR_BLINK(0.5 + i * 0.27)));
   return [downtown, mastD];
+}
+
+/** The skyline's districts (landmarkExtras builds them from skylineDefs). */
+export function skylineExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+  return skylineDefs(track).map((d) => district(d, ctx));
 }
