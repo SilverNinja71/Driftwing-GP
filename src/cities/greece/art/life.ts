@@ -23,13 +23,14 @@ const SHARE: Record<Exclude<Species, 'bat'>, [number, number, number, number]> =
 };
 const PRESET_INDEX: Record<QualityName, number> = { low: 0, medium: 1, high: 2, ultra: 3 };
 
-/** Hours each flies, its span (m), colour, speed (m/s), wing beats per second and gliding share. */
+/** Hours each flies, its span (m; about 2.5x life, dark against the sky, so they read from the car),
+ *  colour, speed (m/s), wing beats per second and gliding share. */
 export const SPECIES: Record<Species, { from: number; to: number; span: number; colour: string; speed: number; beat: number; glide: number }> = {
-  swift: { from: 17.5, to: 20.5, span: 0.42, colour: '#1f1c1a', speed: 27, beat: 9, glide: 0.25 },
-  gull: { from: 6, to: 20, span: 1.4, colour: '#e6e8e6', speed: 8, beat: 2.2, glide: 0.7 },
-  falcon: { from: 16, to: 20.5, span: 1.1, colour: '#3a2e2a', speed: 19, beat: 4.5, glide: 0.5 },
-  dove: { from: 6, to: 19, span: 0.62, colour: '#8d8f99', speed: 7, beat: 6, glide: 0.2 },
-  bat: { from: 20.3, to: 23, span: 0.3, colour: '#2a2422', speed: 6, beat: 12, glide: 0 },
+  swift: { from: 17.5, to: 20.5, span: 1.0, colour: '#17130f', speed: 27, beat: 9, glide: 0.25 },
+  gull: { from: 6, to: 20, span: 1.9, colour: '#5c646b', speed: 8, beat: 2.2, glide: 0.7 },
+  falcon: { from: 16, to: 20.5, span: 2.3, colour: '#2e2420', speed: 19, beat: 4.5, glide: 0.5 },
+  dove: { from: 6, to: 19, span: 1.25, colour: '#5a5d68', speed: 7, beat: 6, glide: 0.2 },
+  bat: { from: 20.3, to: 23, span: 0.75, colour: '#1e1a18', speed: 6, beat: 12, glide: 0 },
 };
 
 /** A haunt: a loop centre, its radius (m), height above the ground there, and how much it climbs. */
@@ -37,10 +38,11 @@ interface Haunt { x: number; z: number; r: number; up: number; rise: number }
 const bell = CHURCHES.find((c) => c.id === 'bell_tower')!;
 const domes = CHURCHES.filter((c) => c.id === 'aspro_blue' || c.id === 'aspro_terracotta' || c.id === 'kato_poli');
 export const HAUNTS: Record<Species, Haunt[]> = {
-  // round the Rock's south face, the theatre and Asprochori's bell tower, 10-40 m up
-  swift: [{ x: 40, z: 118, r: 34, up: 18, rise: 14 }, { x: THEATRE.x, z: THEATRE.z, r: 30, up: 16, rise: 12 }, { x: bell.x, z: bell.z, r: 22, up: 14, rise: 10 }],
-  // over Kato Poli's quay, the old port and the cove, 15-60 m up
-  gull: [{ x: -350, z: 80, r: 50, up: 22, rise: 20 }, { x: -470, z: -175, r: 45, up: 20, rise: 18 }, { x: -1650, z: -400, r: 30, up: 16, rise: 10 }],
+  // round the Rock's south face, the theatre and Asprochori's bell tower, about 15-45 m up
+  swift: [{ x: 40, z: 118, r: 34, up: 22, rise: 20 }, { x: THEATRE.x, z: THEATRE.z, r: 30, up: 20, rise: 16 }, { x: bell.x, z: bell.z, r: 22, up: 18, rise: 14 }],
+  // over the fishing quay and the road beside it, the old port and the cove, low enough to be
+  // seen from the car (never under 8 m)
+  gull: [{ x: -350, z: 80, r: 50, up: 13, rise: 10 }, { x: -300, z: 112, r: 30, up: 12, rise: 8 }, { x: -470, z: -175, r: 45, up: 13, rise: 10 }, { x: -1650, z: -400, r: 30, up: 14, rise: 10 }],
   // along the north cliffs from the Skala to the cape (a long, thin loop)
   falcon: [{ x: -1350, z: -275, r: 520, up: 45, rise: 30 }],
   // between Asprochori's and Kato Poli's domes and over the theatre
