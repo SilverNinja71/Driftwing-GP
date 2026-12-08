@@ -467,6 +467,39 @@ describe('wing gates', () => {
     }
   });
 
+  it('a rewind out of a glide flown at minSpeed + 1 takes the car back to the open gate, and it flies again', () => {
+    const { race, player, car } = soloRace(gateRoad, STARTER_CAR);
+    placeAt(race, player, lipS - 200, gate.minSpeed + 3, lane);
+    // it opens the gate at minSpeed + 3, then eases to minSpeed + 1 for the last 60 m (an open gate
+    // stays open down to minSpeed; a closed one needs minSpeed + 2)
+    const drive = () => {
+      const s = roadS(gateRoad, car.x, car.z, car.index);
+      const v = car.glideGate ? Infinity : s < lipS - 60 ? gate.minSpeed + 3 : gate.minSpeed + 1;
+      return { ...FLAT_OUT, throttle: car.speed < v ? 1 : 0, brake: car.speed > v + 0.3 ? 0.4 : 0 };
+    };
+    // the launches in the next 10 s, each with the speed on the step before it
+    const launches = () => {
+      const seen: { t: number; v: number }[] = [];
+      for (let n = 0; n < 10 / DT && !(car.glideGate && car.glideTime > 0.3); n++) {
+        const v = car.speed;
+        race.step(drive());
+        for (const e of race.events) if (e.type === 'launch') seen.push({ t: race.time, v });
+      }
+      return seen;
+    };
+    const first = launches();
+    expect(first.length).toBe(1);
+    expect(first[0].v).toBeLessThan(gate.minSpeed + 2);
+    // back 0.5 s: on the run-up again, just short of the lip, the gate still open
+    race.rewindStep(0.5);
+    race.endRewind();
+    expect(car.glideGate).toBe(null);
+    expect(car.speed).toBeLessThan(gate.minSpeed + 2);
+    const again = launches();
+    expect(again.length).toBe(1);
+    expect(car.glideGate).toBe(gateRoad.gates[0]);
+  });
+
   it('at 95 m/s a car glides the gate and lands without a rescue', () => {
     const tr = glide({ v: 95, boost: true });
     expect(tr.lift).toBeGreaterThan(92);

@@ -111,6 +111,9 @@ interface Snapshot {
   racers: { progress: number; lap: number; nextCp: number; lastIndex: number; finished: boolean; finishMs: number; wing: number; gate: number; rampSite: number; rampAt: number }[];
   meter: number;
   raise: number[];
+  /** each wing gate's latch and warning (Race.gateLatched, gateWarned) */
+  latched: boolean[];
+  warned: boolean[];
   score: number;
   chain: number;
   mult: number;
@@ -1049,7 +1052,8 @@ export class Race {
       t: this.time,
       cars: this.racers.map((r) => r.car.snapshot()),
       racers: this.racers.map((r) => ({ progress: r.progress, lap: r.lap, nextCp: r.nextCp, lastIndex: r.lastIndex, finished: r.finished, finishMs: r.finishMs, wing: r.wing, gate: r.gate, rampSite: r.rampSite, rampAt: r.rampAt })),
-      meter: this.meter, raise: [...this.track.kickRaise], score: this.score, chain: this.chain, mult: this.mult,
+      meter: this.meter, raise: [...this.track.kickRaise], latched: [...this.gateLatched], warned: [...this.gateWarned],
+      score: this.score, chain: this.chain, mult: this.mult,
       zone: this.zone,
     });
     if (this.snaps.length > 120) this.snaps.shift(); // 6 s at 20 Hz
@@ -1076,6 +1080,9 @@ export class Race {
     });
     this.meter = s.meter;
     this.track.kickRaise.set(s.raise);
+    // a gate opened on the run-up stays open (a closed one needs 2 m/s more to open again)
+    this.gateLatched = [...s.latched];
+    this.gateWarned = [...s.warned];
     this.score = s.score; this.chain = s.chain; this.mult = s.mult;
     this.zone = s.zone; // so a rewind inside a drift zone doesn't announce it again
     // the ghost recording and the replay follow the rewind
