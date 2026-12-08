@@ -185,7 +185,8 @@ const FIG_SEEDS = [0, 66, 130, 196];
 function crowd(k: MadridKit) {
   FIG_CELLS.forEach((cell, variant) => k.add('crowd', card(FIG_W, FIG_H), CROWD.FIGURES, cell, undefined, { tile: [FIG_W, FIG_H], seed: FIG_SEEDS[variant], variant }));
   // the pennants' flags (variants 4-7): four GP designs in turn, so no row reads as one plain colour
-  [CELL_D.BANNER_WING, CELL_D.BANNER_CHEVRONS, CELL_D.BANNER_CHEQUER, CELL_D.BANNER_STRIPES].forEach((cell, i) =>
+  // (the wing design fills a narrow flag and read as a plain amber board, so the patterned ones only)
+  [CELL_D.BANNER_CHEVRONS, CELL_D.BANNER_CHEQUER, CELL_D.BANNER_STRIPES, CELL_D.BANNER_CHEVRONS].forEach((cell, i) =>
     k.add('crowd', card(0.9, 2.3), CROWD.STATIC, cell, at(0, 5.4, 0), { tile: [0.9, 2.3], variant: 4 + i }));
 }
 
