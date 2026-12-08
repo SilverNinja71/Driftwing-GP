@@ -118,7 +118,7 @@
 | A 13th zone's LOD | three.js `THREE.LOD` updates itself during render | §9.2 |
 | `PropsBuild.update(time, lights)` | no camera, no preset | small props only (§8.1); zones are extras |
 | Wing gate structure | `roadMesh.ts` builds a steel cantilever over the kicker lane, with a sign lettered DRIFTWING GATE, and a holographic barrier along the wall gap | E3 (PE) |
-| Barriers | `CityKit.barriers` | `wood { colour: '#8a7560', cap: '#6e5039' }`, `stone { colour: '#c9a27a' }` |
+| Barriers | `CityKit.barriers` | `wood { colour: '#8a7560', cap: '#6e5039' }`, `stone { colour: '#a86a4e' }` (red sandstone, M3 review) |
 | `RouteDef.theme` | any string | `'mesas'` (sprint) and `'goldspur'` (loop) |
 
 ### 3.2 Engine changes: four in Tier 1 (package PE), four later
