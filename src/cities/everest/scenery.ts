@@ -29,7 +29,9 @@ export const SCATTER_MIN_Y = 62;
 export const PASTURE_CUT_Z = -160;
 /** P7's budget cuts (CITY.md 12.3, DECISIONS P7), on in the game. ATMOSPHERE 3.3's count table predates
  *  them, so P6's count test turns them off while it compares. */
-export const CUTS = { pasture: true, farSnow: true };
+export const CUTS = { pasture: true, farSnow: true, snowLine: true, moraineGrass: true, iceOnly: true };
+/** Where boulders become snowrocks (P7's cut; ATMOSPHERE blends them across y 260-330). */
+export const SNOW_LINE = 295;
 /** The engine's far band starts here (sceneryLayout.ts BANDS). */
 export const FAR_BAND = 150;
 
@@ -72,23 +74,32 @@ export function pickKind(biome: string, x: number, z: number, h: number, slope: 
       if (CUTS.pasture && z < PASTURE_CUT_Z) { w.tussock += w.shrub; w.shrub = 0; w.rhodo = 0; }
       break;
     }
-    case 'moraine': w.rock = 0.2 + rocky(x, z, slope) * 0.3; w.tussock = z > -1150 ? 0.14 * (vn(x, z, 0.012) * 0.5 + 0.5) : 0; none = 1.6; break;
+    // P7 (Yak Bends Drift's frame): the moraine grows stones only, no tussock (one kind fewer per cell)
+    case 'moraine': w.rock = 0.2 + rocky(x, z, slope) * 0.3; w.tussock = !CUTS.moraineGrass && z > -1150 ? 0.14 * (vn(x, z, 0.012) * 0.5 + 0.5) : 0; none = 1.6; break;
     case 'tarn': w.tussock = 0.4; w.rock = 0.2; none = 1.0; break;
-    case 'glacier': w.serac = 0.15 + 0.3 * ss(0.6, 0.85, vn(x, z, 0.012) * 0.5 + 0.5); w.snowrock = 0.1; none = 1.6; break;
+    // P7 (Starlight's frame): the glacier and the ice cap hold ice blocks only; the snowrock's weight goes
+    // to the serac (one kind fewer per cell)
+    case 'glacier': w.serac = 0.15 + 0.3 * ss(0.6, 0.85, vn(x, z, 0.012) * 0.5 + 0.5); w.snowrock = 0.1; if (CUTS.iceOnly) { w.serac += 0.1; w.snowrock = 0; } none = 1.6; break;
     case 'icefall': w.serac = 1.2; none = 0.6; break;
     case 'crevasse': w.serac = 0.45; none = 1.0; break;
-    case 'icecap': w.serac = 0.15; w.snowrock = 0.12; none = 1.6; break;
+    case 'icecap': w.serac = 0.15; w.snowrock = 0.12; if (CUTS.iceOnly) { w.serac = 0.27; w.snowrock = 0; } none = 1.6; break;
     case 'snow': w.snowrock = 0.22 + rocky(x, z, slope) * 0.25; none = 1.6; break;
     case 'rock': w.rock = 0.2 + rocky(x, z, slope) * 0.25; none = 1.6; break;
     case 'rift': w.snowrock = 0.25; w.serac = 0.08; none = 1.4; break;
   }
-  if (high > 0) { w.snowrock += w.rock * high; w.rock *= 1 - high; w.tussock *= 1 - high; w.shrub *= 1 - high; w.rhodo *= 1 - high; }
+  if (high > 0) {
+    // P7 (Starlight's frame): boulders turn to snowrocks at one snow line (y 295) instead of across the
+    // whole 260-330 band, so fewer cells hold both kinds; the small kinds still fade across the band
+    const stone = CUTS.snowLine ? (h >= SNOW_LINE ? 1 : 0) : high;
+    w.snowrock += w.rock * stone; w.rock *= 1 - stone; w.tussock *= 1 - high; w.shrub *= 1 - high; w.rhodo *= 1 - high;
+  }
   if (slope > 0.8) { w.shrub = w.rhodo = w.tussock = 0; w.serac *= 0.4; }
   if (far) {
     w.shrub = w.rhodo = w.tussock = 0; w.rock *= 0.6; w.snowrock *= 0.6; none += 0.4;
     // P7 (the High grid's share, DECISIONS): the far band's stones are all snow-capped, so each far cell
     // draws one stone kind instead of two
-    if (CUTS.farSnow) { w.snowrock += w.rock; w.rock = 0; }
+    // and (Yak Bends and Starlight's frames) the far ice blocks too: one kind in every far cell
+    if (CUTS.farSnow) { w.snowrock += w.rock + w.serac; w.rock = 0; w.serac = 0; }
   }
   // base camp's tent rectangle: boulders only, at a third of the weight
   if (inCamp(x, z)) { w.shrub = w.rhodo = w.tussock = w.serac = w.snowrock = 0; w.rock /= 3; }
