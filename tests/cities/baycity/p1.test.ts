@@ -345,17 +345,17 @@ describe('P1 ground, routes and events', () => {
   });
 
   it('events: five in the cup\'s order, every class, five rivals a race, the sunset\'s deadline', () => {
-    const ids = ['baycity-above-the-fog', 'baycity-marine-layer', 'baycity-squall', 'baycity-between-the-towers', 'baycity-lamplighter'];
+    const ids = ['baycity-lamplighter', 'baycity-marine-layer', 'baycity-squall', 'baycity-between-the-towers', 'baycity-above-the-fog'];
     expect(EVENTS.map((e) => e.id)).toEqual(ids);
     expect(CUP_ORDER).toEqual(ids);
     expect(city.events).toBe(EVENTS);
-    expect(city.firstEvent).toBe('baycity-above-the-fog');
+    expect(city.firstEvent).toBe('baycity-lamplighter');
     expect(CHAMPIONSHIPS.map((c) => c.id)).toEqual(['baycity-cup']);
     expect(CHAMPIONSHIPS[0].events).toEqual(ids);
-    const types = ['sprint', 'drift', 'sprint', 'sunset', 'circuit'];
-    const routes = ['baycity-fogline', 'baycity-lantern', 'baycity-fogline', 'baycity-lantern', 'baycity-lantern'];
-    const laps = [1, 2, 1, 2, 3];
-    const sweeps = [[17.8, 18.9], [6.0, 6.9], [15.8, 16.6], [18.0, SUNSET_GAP.hour], [19.1, 19.8]];
+    const types = ['circuit', 'drift', 'sprint', 'sunset', 'sprint'];
+    const routes = ['baycity-lantern', 'baycity-lantern', 'baycity-fogline', 'baycity-lantern', 'baycity-fogline'];
+    const laps = [3, 2, 1, 2, 1];
+    const sweeps = [[19.1, 19.8], [6.0, 6.9], [15.8, 16.6], [18.0, SUNSET_GAP.hour], [17.8, 18.9]];
     EVENTS.forEach((e, k) => {
       expect(e.type).toBe(types[k]);
       expect(e.route).toBe(routes[k]);
@@ -371,11 +371,11 @@ describe('P1 ground, routes and events', () => {
     expect(sunset.deadline).toBe(sunset.sweep.to);
     expect(sunset.deadline).toBe(SUNSET_GAP.hour);
     // the weather, pinned
-    expect(EVENTS[0].sweep.weather).toEqual(clear(0.2));
+    expect(EVENTS[0].sweep.weather).toEqual(clear(0.25));
     expect(EVENTS[1].sweep.weather).toBe(MARINE_LAYER);
     expect(EVENTS[2].sweep.weather).toBe(SQUALL);
     expect(EVENTS[3].sweep.weather).toEqual(clear(0.15));
-    expect(EVENTS[4].sweep.weather).toEqual(clear(0.25));
+    expect(EVENTS[4].sweep.weather).toEqual(clear(0.2));
     expect(MARINE_LAYER.map((k) => [k.t, k.fog])).toEqual([[0, 0.45], [0.55, 0.25], [1, 0.1]]);
     expect(SQUALL.map((k) => [k.t, k.rain])).toEqual([[0, 0.1], [0.18, 0.6], [0.5, 0.45], [0.72, 0.08], [1, 0.03]]);
     expect(EVENTS.map(weatherLabel)).toEqual(['Clear', 'Low cloud', 'Showers', 'Clear', 'Clear']);

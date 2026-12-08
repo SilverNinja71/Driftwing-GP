@@ -1,6 +1,185 @@
-// Stub until its package lands: no pieces yet.
+// The bay city's streets (CITY.md sections 8.3, 8.4 and 8.6): the lamps' halos and road pools
+// (the posts themselves are props, drawn by buildProps), the Cable Drop's rails, granite kerbs and
+// cast-iron bollards on every `none` barrier zone, and Painted Row (Lantern). The street dress is
+// near detail: districts per 400 m cell, shown only within D0 of the camera.
 
-import type { Track } from '../../../world/track';
+import * as THREE from 'three';
+import type { Track, GroundHit } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
+import { Kit, type V3 } from './kit';
+import { ATLAS_CELL } from './atlas';
+import { district, D0 } from './district';
+import { glowFor } from './glow';
+import { lampPosts, LAMP_HEADS, headWorld, wetAt, onDressedSpan, sampleAt } from '../lamps';
+import { paintedRowExtras } from './paintedRow';
 
-export function streetExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] { return []; }
+const CELL = 400;
+export const LAMP_HALO = '#ffc48a';
+/** The Cable Drop's rails: Lantern s 2,590-2,918, then across the plaza to the turntable. */
+export const RAILS = { from: 2590, to: 2918, turntable: [300, -632] as [number, number], turntableR: 6, tracks: [-2.3, 2.3], gauge: 1.07, rail: 0.07, slot: 0.03, lift: 0.03 };
+export const BOLLARD = { spacing: 6, w: 0.25, h: 0.9, colour: '#2f3438' };
+export const KERB = { w: 0.3, h: 0.15, colour: '#a8a49c' };
+
+/** The road's surface height at sample i and lateral offset lat (bank included). */
+export function roadSurface(t: Track, i: number, lat: number): number {
+  return t.y[i] - Math.tan(t.bank[i]) * lat;
+}
+
+/** A pool's placement on the road's plane at sample i, lateral lat: yaw along the road, pitch
+ *  from the grade, roll from the bank (glow.pool's conventions). */
+export function poolPose(t: Track, i: number, lat: number) {
+  return {
+    x: t.x[i] + t.rx[i] * lat, y: roadSurface(t, i, lat), z: t.z[i] + t.rz[i] * lat,
+    yaw: Math.atan2(t.tx[i], t.tz[i]), pitch: Math.atan(t.grade[i]), roll: -t.bank[i],
+  };
+}
+
+/** Add every lamp post's head halos and road pool to the track's glow batch. */
+export function addLampLights(t: Track): number {
+  const glow = glowFor(t);
+  let n = 0;
+  for (const p of lampPosts(t)) {
+    for (const h of LAMP_HEADS[p.kind]) {
+      const [x, y, z] = headWorld(p, h);
+      glow.halo(x, y, z, h.halo, LAMP_HALO);
+    }
+    const q = poolPose(t, p.i, p.side * (t.halfW[p.i] - 2.5));
+    glow.pool(q.x, q.y, q.z, 5, p.colour, q.yaw, 1.6, q.pitch, q.roll);
+    n++;
+  }
+  return n;
+}
+
+/** A flat strip quad facing up (whatever the corner order). */
+function flatQuad(k: Kit, a: V3, b: V3, c: V3, d: V3) {
+  const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+  if (ny >= 0) k.quad(a, b, c, d); else k.quad(d, c, b, a);
+}
+
+/** The strips of one rail track (two rails and the cable slot), laterals relative to `c`. */
+const STRIPS = (c: number) => [
+  { l: c - RAILS.gauge / 2, w: RAILS.rail, col: '#8f9499' },
+  { l: c, w: RAILS.slot, col: '#1e2124' },
+  { l: c + RAILS.gauge / 2, w: RAILS.rail, col: '#8f9499' },
+];
+
+/** The Cable Drop's rails into k: on the road from the Track samples, then across the plaza. */
+export function cableRails(t: Track, k: Kit): void {
+  const a = sampleAt(t, RAILS.from), b = sampleAt(t, RAILS.to);
+  const P = (j: number, l: number): V3 => [t.x[j] + t.rx[j] * l, roadSurface(t, j, l) + RAILS.lift, t.z[j] + t.rz[j] * l];
+  for (const c of RAILS.tracks) for (const s of STRIPS(c)) {
+    k.paint(ATLAS_CELL.rails, s.col);
+    for (let i = a; i < b; i++) flatQuad(k, P(i, s.l - s.w / 2), P(i, s.l + s.w / 2), P(i + 1, s.l + s.w / 2), P(i + 1, s.l - s.w / 2));
+  }
+  // across the plaza: straight to the turntable's rim, on the ground (the road where it crosses it)
+  const [tx, tz] = RAILS.turntable;
+  const hit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
+  let hint = b;
+  const groundY = (x: number, z: number) => {
+    const g = t.ground(x, z, hint, hit);
+    hint = g.index;
+    return g.onRoad ? g.y : Math.max(g.y, t.terrainHeight(x, z));
+  };
+  const dx0 = tx - t.x[b], dz0 = tz - t.z[b], L0 = Math.hypot(dx0, dz0);
+  const ux = dx0 / L0, uz = dz0 / L0;
+  // the leg's own right, signed to agree with the road's right at the start
+  const sg = -uz * t.rx[b] + ux * t.rz[b] >= 0 ? 1 : -1;
+  const rx = -uz * sg, rz = ux * sg;
+  for (const c of RAILS.tracks) {
+    const x0 = t.x[b] + t.rx[b] * c, z0 = t.z[b] + t.rz[b] * c;
+    const x1 = tx - ux * RAILS.turntableR + rx * c, z1 = tz - uz * RAILS.turntableR + rz * c;
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 2));
+    const px = -(z1 - z0) / L, pz = (x1 - x0) / L; // across this leg
+    const ys: number[] = [];
+    for (let j = 0; j <= n; j++) ys.push(groundY(x0 + ((x1 - x0) * j) / n, z0 + ((z1 - z0) * j) / n));
+    const Q = (jj: number, l: number): V3 => {
+      const f = jj / n;
+      return [x0 + (x1 - x0) * f + px * l, ys[jj] + RAILS.lift + 0.02, z0 + (z1 - z0) * f + pz * l];
+    };
+    for (const s of STRIPS(0)) {
+      k.paint(ATLAS_CELL.rails, s.col);
+      for (let j = 0; j < n; j++) flatQuad(k, Q(j, s.l - s.w / 2), Q(j, s.l + s.w / 2), Q(j + 1, s.l + s.w / 2), Q(j + 1, s.l - s.w / 2));
+    }
+  }
+}
+
+/** The `none` barrier zones of a route (race distance). */
+export function openZones(t: Track): { from: number; to: number }[] {
+  return (t.def.barrierZones ?? []).filter((z) => z.kind === 'none').map((z) => ({ from: z.from, to: z.to }));
+}
+
+/** Kerbs along the corridor's edge and bollards on the wall line of every `none` zone, into the
+ *  cell kits. Returns the bollards' positions. */
+export function kerbsAndBollards(t: Track, kitAt: (x: number, z: number) => Kit): { x: number; z: number; y: number }[] {
+  const bollards: { x: number; z: number; y: number }[] = [];
+  const last = t.closed ? t.n : t.n - 1;
+  for (const zone of openZones(t)) {
+    const a = Math.max(0, Math.round(zone.from / t.ds)), b = Math.min(last, Math.round(zone.to / t.ds));
+    for (const side of [-1, 1] as const) {
+      // kerbs: a granite strip just outside the corridor, its face toward the road
+      for (let i = a; i + 2 <= b; i += 2) {
+        const i0 = t.idx(i), i1 = t.idx(i + 2);
+        if (onDressedSpan(t, i * t.ds, 2)) continue;
+        const k = kitAt(t.x[i0], t.z[i0]);
+        k.paint(ATLAS_CELL.kerb, KERB.colour);
+        const e0 = t.halfW[i0] + t.shoulder, e1 = t.halfW[i1] + t.shoulder;
+        const P = (j: number, l: number, dy: number): V3 => [t.x[j] + t.rx[j] * l * side, roadSurface(t, j, l * side) + dy, t.z[j] + t.rz[j] * l * side];
+        flatQuad(k, P(i0, e0, KERB.h), P(i0, e0 + KERB.w, KERB.h), P(i1, e1 + KERB.w, KERB.h), P(i1, e1, KERB.h));
+        // the face toward the road; (A, B, C)'s horizontal normal is (-uz, ux) along A-B = (ux, uz)
+        const A = P(i0, e0, -0.1), B = P(i1, e1, -0.1), C = P(i1, e1, KERB.h), D = P(i0, e0, KERB.h);
+        const ux = B[0] - A[0], uz = B[2] - A[2];
+        const toward = -uz * -side * t.rx[i0] + ux * -side * t.rz[i0] >= 0;
+        if (toward) k.quad(A, B, C, D); else k.quad(D, C, B, A);
+      }
+      // bollards every 6 m on the wall line
+      const step = Math.max(1, Math.round(BOLLARD.spacing / t.ds));
+      for (let i = a + (side === 1 ? Math.floor(step / 2) : 0); i <= b; i += step) {
+        const j = t.idx(i);
+        if (onDressedSpan(t, i * t.ds, 2)) continue;
+        const off = t.wallOffset(j) * side;
+        const x = t.x[j] + t.rx[j] * off, z = t.z[j] + t.rz[j] * off;
+        if (wetAt(t, x, z)) continue;
+        const y = Math.min(roadSurface(t, j, off), t.terrainHeight(x, z)) - 0.05;
+        const k = kitAt(x, z);
+        k.paint(ATLAS_CELL.plain, BOLLARD.colour);
+        k.box(x, y + BOLLARD.h / 2, z, BOLLARD.w, BOLLARD.h, BOLLARD.w, Math.atan2(t.tx[j], t.tz[j]), true);
+        bollards.push({ x, z, y });
+      }
+    }
+  }
+  return bollards;
+}
+
+/** The street dress of a route as kits per 400 m cell. */
+export function streetKits(t: Track): Map<string, Kit> {
+  const cells = new Map<string, Kit>();
+  const kitAt = (x: number, z: number) => {
+    const key = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`;
+    let k = cells.get(key);
+    if (!k) cells.set(key, (k = new Kit()));
+    return k;
+  };
+  if (t.def.id === 'baycity-lantern') {
+    const i = sampleAt(t, (RAILS.from + RAILS.to) / 2);
+    cableRails(t, kitAt(t.x[i], t.z[i]));
+  }
+  kerbsAndBollards(t, kitAt);
+  return cells;
+}
+
+export function streetExtras(track: Track, ctx: ExtrasContext): CityExtra[] {
+  if (!track.def.id.startsWith('baycity-')) return [];
+  addLampLights(track);
+  const out: CityExtra[] = [];
+  for (const [key, k] of streetKits(track)) {
+    if (k.triangles === 0) continue;
+    const g = k.build();
+    const s = g.boundingSphere ?? new THREE.Sphere();
+    out.push(district({
+      name: `streets-${key}`, centre: [s.center.x, s.center.y, s.center.z], radius: s.radius,
+      lods: [{ solid: g }], near: (p) => [D0[p.name]], shadows: 'never',
+    }, ctx));
+  }
+  out.push(...paintedRowExtras(track, ctx));
+  return out;
+}
