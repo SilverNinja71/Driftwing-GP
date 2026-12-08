@@ -16,6 +16,7 @@ import type { Track } from '../../../world/track';
 import type { Atmosphere } from '../../../render/tod';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { worldUniforms } from '../../../world/terrainMesh';
+import { litFrac } from '../sky';
 import { whiteMap, ATLAS, scheduleAtlas } from './atlas';
 import { glowFor, resetGlow } from './glow';
 
@@ -46,20 +47,8 @@ export function setBlockLevel(block: number, level: number) {
   (t.image.data as Uint8Array)[block & 511] = level & 3;
 }
 
-/** The share of lit window floors by hour (ATMOSPHERE section 9.3), smooth between its keys. */
-const LIT_KEYS: [number, number][] = [[1, 0.3], [5, 0.3], [6, 0.45], [8, 0], [16, 0], [19, 0.55], [23, 0.55], [25, 0.3]];
-export function litFrac(hour: number): number {
-  let h = ((hour % 24) + 24) % 24;
-  if (h < 1) h += 24;
-  for (let i = 0; i < LIT_KEYS.length - 1; i++) {
-    const [h0, v0] = LIT_KEYS[i], [h1, v1] = LIT_KEYS[i + 1];
-    if (h >= h0 && h <= h1) {
-      const t = (h - h0) / (h1 - h0), s = t * t * (3 - 2 * t);
-      return v0 + (v1 - v0) * s;
-    }
-  }
-  return 0;
-}
+/** The share of lit window floors by hour (ATMOSPHERE section 9.3): the city's one copy, in sky.ts. */
+export { litFrac };
 
 export function smoothstep(e0: number, e1: number, x: number) {
   const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
