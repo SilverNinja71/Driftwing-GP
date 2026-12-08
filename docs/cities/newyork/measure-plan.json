@@ -100,5 +100,48 @@
   "quality": "high",
   "event": "newyork-rainlight-run",
   "at": "title"
+ },
+ {
+  "name": "marquees-medium",
+  "quality": "medium",
+  "event": "newyork-lumen-nights",
+  "at": "race",
+  "s": 200,
+  "speed": 0,
+  "cam": {
+   "pos": [
+    -996,
+    11,
+    195
+   ],
+   "look": [
+    -1016,
+    13,
+    228
+   ],
+   "fov": 60
+  }
+ },
+ {
+  "name": "plates-side-dawn-medium",
+  "quality": "medium",
+  "event": "newyork-steam-sunrise",
+  "at": "race",
+  "s": 1100,
+  "speed": 0,
+  "hour": 6.5,
+  "cam": {
+   "pos": [
+    -535,
+    9,
+    622
+   ],
+   "look": [
+    -548,
+    7,
+    662
+   ],
+   "fov": 70
+  }
  }
 ]

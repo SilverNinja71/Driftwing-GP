@@ -208,7 +208,7 @@ function drawPart(c: NyCtx, p: ElPart, _col: THREE.BufferGeometry, _flare: THREE
       break;
     }
     case 'lantern': {
-      boxOf(k, p, { colour: LANTERN, rough: 0.4, glow: 1.6 });
+      boxOf(k, p, { colour: LANTERN, rough: 0.4, glow: 2.6 });
       k.box(p.x1 - p.x0 + 0.6, 0.15, p.z1 - p.z0 + 0.6, cx, p.y1 - 0.15, cz, 0, { colour: SLATE, rough: 0.6 });
       break;
     }
@@ -227,6 +227,13 @@ function drawPart(c: NyCtx, p: ElPart, _col: THREE.BufferGeometry, _flare: THREE
       boxOf(k, p, { colour: '#ffd9a0', rough: 0.4, glow: 1.2 });
       c.glows.push({ x: cx, y: p.y0 + 0.2, z: cz, colour: '#ffc880', size: 2.2, intensity: 0.8, kind: 'lamp' });
       c.lights.push({ x: cx, y: p.y0 + 0.2, z: cz, colour: '#ffc880', radius: 14, gain: 1 });
+      if (cx < EL.x) {
+        // once per lamp bent: a lit strip under the cross girder and a lamp hung at the axis, so
+        // the deck's underside reads at night
+        k.box(EL.colX[1] - EL.colX[0] - 2, 0.14, 0.3, EL.x, EL.underside - 0.14, cz, 0, { colour: '#ffd9a0', rough: 0.4, glow: 1.4 });
+        c.glows.push({ x: EL.x, y: EL.underside - 0.5, z: cz, colour: '#ffc880', size: 5, intensity: 0.7, kind: 'lamp' });
+        c.lights.push({ x: EL.x, y: EL.underside - 0.5, z: cz, colour: '#ffc880', radius: 18, gain: 1 });
+      }
       break;
     }
   }
@@ -263,10 +270,10 @@ export const el: ArtModule = (c) => {
   // the replay cameras' bands along the girders near either route
   for (const z of elBentZs()) if (nearRoad(tracks, EL.x, z, 160)) c.bands.push({ x: EL.x, z, r: 6.5, y0: EL.underside, y1: EL.railingTop });
   // the station's ridge lantern and platform lamps
-  c.glows.push({ x: ST.x, y: 17.6, z: ST.z, colour: LANTERN, size: 6, intensity: 1, kind: 'lamp' });
-  c.lights.push({ x: ST.x, y: 17.6, z: ST.z, colour: LANTERN, radius: 30, gain: 1 });
+  c.glows.push({ x: ST.x, y: 17.6, z: ST.z, colour: LANTERN, size: 10, intensity: 1.5, kind: 'lamp' });
+  c.lights.push({ x: ST.x, y: 17.6, z: ST.z, colour: LANTERN, radius: 40, gain: 1.6 });
   for (const s of [-1, 1]) for (const z of [ST_Z0 + 10, ST.z, ST_Z1 - 10]) {
-    c.glows.push({ x: EL.x + s * 7, y: 15.3, z, colour: '#fff0d0', size: 1.6, intensity: 0.7, kind: 'lamp' });
+    c.glows.push({ x: EL.x + s * 7, y: 15.3, z, colour: '#fff0d0', size: 2.4, intensity: 1.0, kind: 'lamp' });
   }
   return [];
 };

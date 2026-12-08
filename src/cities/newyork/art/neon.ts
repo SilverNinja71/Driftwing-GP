@@ -198,16 +198,18 @@ export const NEON_TABLE: TableSign[] = [
   { x: 360, y: 12, z: 166, w: 5, h: 5, colour: '#39f5e0', picture: 'bird-bowl' },
   { x: 340, y: 14, z: -215, w: 7, h: 7, colour: '#9fd4ff', picture: 'ferry', yaw: -Math.PI / 2 },
   { x: 285, y: 9, z: -395, w: 4, h: 4, colour: '#4aa8ff', picture: 'anchor' },
-  { x: -760, y: 6, z: 278, w: 2.4, h: 2.4, colour: '#ffb347', picture: 'cup' },
-  { x: -618, y: 6, z: 520, w: 3.2, h: 2.4, colour: '#5bff8a', picture: 'boot-coat' },
-  { x: -985, y: 6, z: 220, w: 1.8, h: 2.6, colour: '#ff9ad5', picture: 'ice-cream' },
-  { x: -1018, y: 9, z: 300, w: 1.6, h: 3.2, colour: '#ffcf5a', picture: 'candle' },
-  // the radio mast on the west theatre's street face (its roof is at 70 m, so not on the roof)
-  { x: -1015.6, y: 58, z: 160, w: 7, h: 10, colour: '#ff6a3a', picture: 'radio-mast', yaw: Math.PI / 2 },
-  // the three marquees: bulbs round coloured panels, 14 x 3.6 m
-  { x: -1015.6, y: 6, z: 180, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#ff3b6a', picture: 'marquee', yaw: Math.PI / 2 },
-  { x: -980.4, y: 6, z: 250, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#3a7aff', picture: 'marquee', yaw: -Math.PI / 2 },
-  { x: -1015.6, y: 6, z: 330, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#2fd27a', picture: 'marquee', yaw: Math.PI / 2 },
+  { x: -760, y: 10.6, z: 278, w: 2.4, h: 2.4, colour: '#ffb347', picture: 'cup' },
+  { x: -618, y: 10.2, z: 520, w: 3.2, h: 2.4, colour: '#5bff8a', picture: 'boot-coat' },
+  // Lantern Avenue's shop signs on the theatres' upper fronts (ground 6.5 m), between the canopies
+  { x: -979.4, y: 15, z: 218, w: 2.4, h: 3.4, colour: '#ff9ad5', picture: 'ice-cream', yaw: -Math.PI / 2 },
+  { x: -1015.4, y: 15, z: 206, w: 2.2, h: 4.2, colour: '#ffcf5a', picture: 'candle', yaw: Math.PI / 2 },
+  // the radio mast on the west theatre's tall fly tower (street face x -1038, z 95-150, roof 76.5 m)
+  { x: -1037.6, y: 58, z: 125, w: 7, h: 10, colour: '#ff6a3a', picture: 'radio-mast', yaw: Math.PI / 2 },
+  // the three marquees: bulbs round coloured panels, 14 x 3.6 m, standing on the theatres' canopies
+  // (canopy top 12.5 m: ground 6.5 + 6), a little proud of the canopy's front
+  { x: -1015.6, y: 14.3, z: 180, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#ff3b6a', picture: 'marquee', yaw: Math.PI / 2 },
+  { x: -980.4, y: 14.3, z: 250, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#3a7aff', picture: 'marquee', yaw: -Math.PI / 2 },
+  { x: -1015.6, y: 14.3, z: 232, w: 14, h: 3.6, colour: '#ffe2a0', colour2: '#2fd27a', picture: 'marquee', yaw: Math.PI / 2 },
   // the El station's disc
   { x: -640, y: 13, z: -240, w: 2.6, h: 2.6, colour: '#ffd05a', picture: 'disc' },
 ];

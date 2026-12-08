@@ -45,8 +45,9 @@ class Put {
 const GLOBE = new THREE.OctahedronGeometry(0.28, 0);
 const BELL = new THREE.ConeGeometry(0.32, 0.55, 6);
 const HYDRANT = new THREE.CylinderGeometry(0.14, 0.18, 0.7, 6);
-const RING = new THREE.CylinderGeometry(0.34, 0.34, 0.75, 8, 1, true);
 const DRUM = new THREE.CylinderGeometry(0.29, 0.29, 0.25, 6, 1, true);
+/** the steam stack's bands: 1.2 m across, four 0.875 m bands to the vent's 3.5 m mouth */
+const STACK_RING = new THREE.CylinderGeometry(0.6, 0.6, 0.875, 10, 1, true);
 
 function lamp(k: Kit, f: Furniture) {
   const P = new Put(k, f.x, f.y, f.z, f.rot);
@@ -210,7 +211,7 @@ function plates(k: Kit, f: Furniture) {
 
 function stack(k: Kit, f: Furniture) {
   const P = new Put(k, f.x, f.y, f.z, 0);
-  for (let n = 0; n < 4; n++) P.geo(RING, 0, 0.375 + n * 0.75, 0, { colour: n % 2 ? WHITE : ORANGE, rough: 0.6 });
+  for (let n = 0; n < 4; n++) P.geo(STACK_RING, 0, 0.4375 + n * 0.875, 0, { colour: n % 2 ? WHITE : ORANGE, rough: 0.6, glow: n % 2 ? 0 : 0.25 });
 }
 
 function stand(k: Kit, f: Furniture, c: NyCtx) {

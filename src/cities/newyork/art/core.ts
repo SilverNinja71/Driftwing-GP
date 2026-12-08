@@ -163,10 +163,12 @@ if (wt > 0.5 && abs(vNyN.y) < 0.5) {
   float fw = wt > 3.5 ? 0.03 : 0.06;
   float pane = step(fw, lw.x) * step(lw.x, 1.0 - fw) * step(fw * 1.3, lw.y) * step(lw.y, 1.0 - fw * 1.3);
   if (wt < 2.5) pane *= step(0.03, abs(lw.x - 0.5));
+  // shop fronts: three lights of glass and a dim display counter along the sill
+  else if (wt < 3.5) pane *= step(0.012, abs(fract(lw.x * 3.0 + 0.5) - 0.5)) * mix(0.35, 1.0, step(0.2, lw.y));
   float depth = (1.0 - 0.45 * pow(abs(lw.x - 0.5) * 2.0, 2.0)) * (0.7 + 0.3 * lw.y);
   float blind = step(h4, 0.3) * step(1.0 - (0.25 + 0.5 * h3), lw.y);
   vec3 lamp = mix(vec3(1.0, 0.46, 0.17), vec3(1.0, 0.66, 0.36), h3);
-  lamp = mix(lamp, vec3(0.66, 0.74, 0.92), step(0.94, h2));
+  lamp = mix(lamp, vec3(0.46, 0.52, 0.66), step(0.94, h2));
   nyWc = lamp * (0.35 + 0.65 * h4 * h4 + 0.2 * h3) * mix(0.12, 1.0, pane) * depth * (1.0 - 0.6 * blind);
   // unlit panes: dark blue-grey glass that reflects (more sky in the indirect specular below)
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.045, 0.06), win * 0.85);

@@ -79,7 +79,7 @@ const VERT = /* glsl */ `
   vec3 c = aVent.xyz + vec3(${WIND.x.toFixed(2)}, 0.0, ${WIND.z.toFixed(2)}) * 0.27 * t * (1.0 - 0.6 * ring) + vec3(0.0, h, 0.0);
   // a little sideways wander per puff
   c.xz += (vec2(fract(aPuff.y * 13.7), fract(aPuff.y * 7.3)) - 0.5) * (0.4 + 0.8 * age);
-  float size = (0.8 + 3.7 * age) * (1.0 + 0.3 * uNyFog) * (ring > 0.5 ? 0.8 : 1.0);
+  float size = (0.8 + 3.7 * age) * (1.0 + 0.3 * uNyFog) * (ring > 0.5 ? 1.25 : 1.0);
   vec3 cr = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 cu = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
   float spin = aPuff.y * 6.2832 + age * 0.8 * (fract(aPuff.y * 3.1) - 0.5);
@@ -169,11 +169,12 @@ export const steam: ArtModule = (c) => {
       if (dt === 0) boost = want;
       uniforms.uBoost.value = boost;
       geo.instanceCount = boost > 0.001 ? N : base;
-      // lit by the fog colour and the night light (warm street glow)
+      // lit by the fog colour, the night light (warm street glow) and the low sun (so the column
+      // reads against the street at dawn)
       mat.color.copy(atm.fogColor).multiplyScalar(0.6);
-      mat.color.r += 0.05 + 0.10 * atm.lights + 0.25 * atm.sunIntensity * atm.sunColor.r;
-      mat.color.g += 0.05 + 0.08 * atm.lights + 0.25 * atm.sunIntensity * atm.sunColor.g;
-      mat.color.b += 0.05 + 0.06 * atm.lights + 0.25 * atm.sunIntensity * atm.sunColor.b;
+      mat.color.r += 0.05 + 0.10 * atm.lights + 0.45 * atm.sunIntensity * atm.sunColor.r;
+      mat.color.g += 0.05 + 0.08 * atm.lights + 0.45 * atm.sunIntensity * atm.sunColor.g;
+      mat.color.b += 0.05 + 0.06 * atm.lights + 0.45 * atm.sunIntensity * atm.sunColor.b;
       mat.color.multiply(tint);
     },
     dispose() { geo.dispose(); mat.dispose(); map.dispose(); },
