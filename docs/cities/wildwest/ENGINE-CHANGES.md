@@ -3,7 +3,7 @@
 The four Tier 1 engine changes of CITY.md §3.2. Each is a new optional field or argument; absent,
 every uniform takes today's constant, so every other city renders exactly as before. Each landed as
 its own small commit, so the lead can keep or revert each one alone. `src/cities/wildwest/selftest/engine.ts`
-and `tests/cities/wildwest-engine.test.ts` check the defaults and the plumbing.
+checks the defaults and the plumbing (run by `tests/cities/wildwest.test.ts`).
 
 ## E1: terrain rock mix and bare colour
 

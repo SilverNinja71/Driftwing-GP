@@ -4,8 +4,12 @@
 // patched on a stand-in program to read its source.
 
 import * as THREE from 'three';
+import { expect } from 'vitest';
 import { terrainLook, createTerrainMaterial } from '../../../world/terrainMesh';
-import { roadLook } from '../../../world/roadMesh';
+import { buildRoad, roadLook, type RoadBuild } from '../../../world/roadMesh';
+import { ROUTES } from '../../../world/routes';
+import { Track } from '../../../world/track';
+import worldSource from '../../../game/world.ts?raw';
 import { japan } from '../../japan';
 import { CITY_BY_ID } from '../..';
 import type { CityDef, CityKit } from '../../types';
@@ -102,5 +106,96 @@ export function selftest(): void {
   if (ww?.kit.gateFrame) check(ww.kit.gateFrame === WILDWEST_GATE_FRAME, 'the city\'s gate frame is §3.2\'s');
 }
 
+// ---- the road and gates as built: Japan's route, Japan's kit changed for one build ----
+// (buildRoad paints canvas textures: the test file gives this area a stand-in canvas)
+
+let track: Track | null = null;
+const gatesTrack = () => (track ??= new Track(ROUTES['japan-gates']()));
+
+function named(road: RoadBuild, name: string) {
+  const out: THREE.Object3D[] = [];
+  road.group.traverse((o) => { if (o.name === name) out.push(o); });
+  return out;
+}
+function roadShader(road: RoadBuild) {
+  const mesh = named(road, 'road-surface')[0] as THREE.Mesh;
+  const sh = standInShader();
+  (mesh.material as THREE.Material).onBeforeCompile(sh as never, null as never);
+  return sh;
+}
+/** build the route's road with Japan's kit changed for the call */
+function withKit(kit: Partial<typeof japan.kit>, f: (road: RoadBuild) => void) {
+  const saved = { road: japan.kit.road, gateFrame: japan.kit.gateFrame };
+  Object.assign(japan.kit, kit);
+  let road: RoadBuild | null = null;
+  try {
+    road = buildRoad(gatesTrack());
+    f(road);
+  } finally {
+    road?.dispose();
+    japan.kit.road = saved.road;
+    japan.kit.gateFrame = saved.gateFrame;
+    if (saved.road === undefined) delete japan.kit.road;
+    if (saved.gateFrame === undefined) delete japan.kit.gateFrame;
+  }
+}
+
+/** E2/E3 defaults: Japan's road keeps asphalt, lines, kerbs and the steel cantilever with its sign. */
+export function checkJapanRoad() {
+  const t = gatesTrack();
+  expect(t.gates.length).toBeGreaterThan(0);
+  withKit({}, (road) => {
+    const sh = roadShader(road);
+    const u = sh.uniforms as Record<string, { value: THREE.Color | number }>;
+    expect((u.uRoadColour.value as THREE.Color).toArray().map(Math.fround)).toEqual([0.078, 0.078, 0.082].map(Math.fround));
+    expect((u.uRoadVerge.value as THREE.Color).toArray().map(Math.fround)).toEqual([0.3, 0.27, 0.23].map(Math.fround));
+    expect([u.uRoadLines.value, u.uRoadKerbs.value, u.uRoadRutK.value]).toEqual([1, 1, 0]);
+    const f = sh.fragmentShader;
+    expect(f).toMatch(/uniform vec3 uRoadColour;.*uniform vec3 uRoadVerge;/);
+    expect(f).toContain('vec3 asphalt = uRoadColour *');
+    expect(f).toContain('vec3 gravel = uRoadVerge *');
+    expect(f).toContain('* curb * uRoadKerbs;');
+    expect(f).toContain('* (1.0 - curbZone) * uRoadLines;');
+    expect(f).toContain('if (uRoadRutK > 0.0)');
+    expect(f).not.toContain('vec3(0.078, 0.078, 0.082)');
+    expect(named(road, 'gate-steel').length).toBe(t.gates.length);
+    expect(named(road, 'gate-sign').length).toBe(t.gates.length);
+    expect(named(road, 'kicker').length).toBe(t.gates.length);
+    expect(road.gateBarriers.length).toBe(t.gates.length);
+  });
+}
+
+/** E2/E3 with the Wild West's values: a dirt road with no lines or kerbs, and no gate steel or sign. */
+export function checkWildWestRoad() {
+  const t = gatesTrack();
+  withKit({ road: WILDWEST_ROAD, gateFrame: WILDWEST_GATE_FRAME }, (road) => {
+    const u = roadShader(road).uniforms as Record<string, { value: THREE.Color | number }>;
+    expect('#' + (u.uRoadColour.value as THREE.Color).getHexString()).toBe('#a8835a');
+    expect('#' + (u.uRoadRuts.value as THREE.Color).getHexString()).toBe('#8a6a46');
+    expect('#' + (u.uRoadVerge.value as THREE.Color).getHexString()).toBe('#b89668');
+    expect([u.uRoadLines.value, u.uRoadKerbs.value, u.uRoadRutK.value]).toEqual([0, 0, 1]);
+    expect(named(road, 'gate-steel').filter((o) => o.visible).length).toBe(0);
+    expect(named(road, 'gate-sign').filter((o) => o.visible).length).toBe(0);
+    // the kicker and the holographic barrier stay
+    expect(named(road, 'kicker').length).toBe(t.gates.length);
+    expect(road.gateBarriers.length).toBe(t.gates.length);
+    expect(road.gateUniforms.length).toBe(t.gates.length);
+  });
+  // and Japan's kit is left as it was
+  expect(japan.kit.road).toBeUndefined();
+  expect(japan.kit.gateFrame).toBeUndefined();
+}
+
+/** E1/E6': the world hands the city's terrain look to the material and the focus car to extras. */
+export function checkWorldPlumbing() {
+  expect(worldSource).toContain('createTerrainMaterial(this.city.terrain)');
+  expect(worldSource).toContain('x.update?.(time, a, camera, focus)');
+}
+
 /** For the city's test file (CITY.md §15.1). */
-export const TESTS: [string, () => void][] = [['engine fields: defaults change nothing, the city\'s values carry through', selftest]];
+export const TESTS: [string, () => void][] = [
+  ['engine fields: defaults change nothing, the city\'s values carry through', selftest],
+  ['E2/E3 defaults: Japan\'s road keeps asphalt, lines, kerbs and the gate steel', checkJapanRoad],
+  ['E2/E3 with the Wild West\'s values: a dirt road, no gate steel or sign', checkWildWestRoad],
+  ['E1/E6\': the world passes the terrain look and the focus car', checkWorldPlumbing],
+];

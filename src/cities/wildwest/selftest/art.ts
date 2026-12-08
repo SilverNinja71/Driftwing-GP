@@ -1,6 +1,7 @@
 // P2's checks (CITY.md §15.3): the atlas layout, Model.bake's attributes, zone()'s LOD distances, and no
 // canvas or texture work at import. Plain functions that throw; runs in Node with no WebGL or canvas.
 import * as THREE from 'three';
+import { expect } from 'vitest';
 import type { ExtrasContext } from '../../artTypes';
 import type { Atmosphere } from '../../../render/tod';
 import { PRESETS, PRESET_ORDER } from '../../../render/quality';
@@ -8,6 +9,8 @@ import { ATLAS_H, ATLAS_W, CELL_IDS, CELLS, atlasBuilds, atlasTexture, cellPixel
 import { Model } from '../art/model';
 import { box } from '../art/geo';
 import { HYSTERESIS, NEAR, SHADOW_LAYER, zone, type ZoneSpec } from '../art/zone';
+import { deferBuild, deferZones, flushDeferred, pendingSteps } from '../art/defer';
+import { SCENERY_SHADOW_LAYER } from '../../../world/scenery';
 
 /** Taken when this module is first evaluated, after every art module above has been imported. */
 const BUILDS_AT_IMPORT = atlasBuilds();
@@ -178,11 +181,51 @@ export function selftest(): void {
   checkZone();
 }
 
+/** Shadow copies go on the scenery shadow layer. */
+export function checkShadowLayer() {
+  expect(SHADOW_LAYER).toBe(SCENERY_SHADOW_LAYER);
+}
+
+/** deferBuild runs its steps after the first frame, and can be cancelled (async: vitest awaits it). */
+export async function checkDefer() {
+  const g = new THREE.Group();
+  const ran: number[] = [];
+  deferBuild(g, [() => ran.push(1), () => ran.push(2)]);
+  expect(ran).toEqual([]);
+  expect(pendingSteps()).toBe(2);
+  await new Promise((r) => setTimeout(r, 100));
+  expect(ran).toEqual([1, 2]);
+  const cancel = deferBuild(g, [() => ran.push(3)]);
+  cancel();
+  await new Promise((r) => setTimeout(r, 60));
+  expect(ran).toEqual([1, 2]);
+  expect(pendingSteps()).toBe(0);
+}
+
+/** deferZones builds its zones into one extra, on a flush, and disposes them. */
+export function checkDeferZones() {
+  const ctx = ctxOf('medium');
+  const x = deferZones('wildwest-test', ctx, [
+    () => ({ id: 'a', lods: [sampleHouse(0, 0, 0), sampleHouse(0, 0, 1)], near: NEAR.works, shadows: 'lod0' }),
+    () => null,
+  ]);
+  expect(x.object.children.length).toBe(0);
+  flushDeferred();
+  expect(x.zones.length).toBe(1);
+  expect(x.object.children.length).toBe(1);
+  expect(x.zones[0].lod.levels[1].distance).toBe(250);
+  x.dispose();
+  expect(x.object.children.length).toBe(0);
+}
+
 /** The shape tests/cities/wildwest.test.ts runs (CITY.md §15.1). */
-export const TESTS: [string, () => void][] = [
+export const TESTS: [string, () => void | Promise<void>][] = [
   ['atlas cells', checkCells],
   ['bake attributes', checkBake],
   ['zone LOD and shadows', checkZone],
   ['shader anchors', checkShaders],
   ['no atlas work at import', checkNoCanvasAtImport],
+  ['shadow copies on the scenery shadow layer', checkShadowLayer],
+  ['deferred builds run after the first frame, and cancel', checkDefer],
+  ['deferred zones build into one extra', checkDeferZones],
 ];
