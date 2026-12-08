@@ -1,0 +1,3 @@
+paseo albatross: 93.5 s, avg 153 km/h, top 255 km/h, impacts 0, respawns 0, max slip 7°, drift 0.0 s, air 0.0 s
+anillo albatross: 144.5 s, avg 62 km/h, top 259 km/h, impacts 0, respawns 0, max slip 7°, drift 0.0 s, air 0.0 s
+puffin kittiwake shearwater cormorant gannet skua albatross petrel 

@@ -1,0 +1,12 @@
+lots 6092, blocks 177; triangles per lot: L0 124 (measured x 0.8), L1 33, L2 5
+low     fogline  mean 12.8k  worst 30.5k at s 2256 (L0 0 lots in 0 blocks, L1 0, L2 6092)
+low     lantern  mean 18.2k  worst 40.9k at s 1176.3426679651088 (L0 83 lots in 4 blocks, L1 329, L2 3961)
+medium  fogline  mean 18.5k  worst 35.6k at s 3360 (L0 68 lots in 4 blocks, L1 566, L2 1715)
+medium  lantern  mean 32.1k  worst 69.7k at s 1224.3566544126643 (L0 152 lots in 6 blocks, L1 1044, L2 3326)
+med-500 fogline  mean 16.4k  worst 30.5k at s 2040 (L0 0 lots in 0 blocks, L1 0, L2 6092)
+med-500 lantern  mean 26.2k  worst 54.6k at s 1224.3566544126643 (L0 152 lots in 6 blocks, L1 499, L2 3871)
+high    fogline  mean 23.2k  worst 48.4k at s 3408 (L0 111 lots in 6 blocks, L1 874, L2 1194)
+high    lantern  mean 45.8k  worst 95.7k at s 1200.3496611888866 (L0 224 lots in 8 blocks, L1 1681, L2 2567)
+ultra   fogline  mean 30.7k  worst 71.0k at s 3288 (L0 196 lots in 9 blocks, L1 1254, L2 1121)
+ultra   lantern  mean 62.2k  worst 140.9k at s 1152.335674741331 (L0 345 lots in 11 blocks, L1 2816, L2 1145)
+L0 built for 85 blocks (2793 lots) within 250 m of a race road: 346k triangles; L1 + L2 for all: 230k

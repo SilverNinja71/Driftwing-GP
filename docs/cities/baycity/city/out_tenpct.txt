@@ -1,0 +1,8 @@
+fogline maxGrade 0.13 window 24: over land, max fill 3.3 m (s 342), max cut 6.7 m (s 602), bridge over land 0 m
+fogline maxGrade 0.1 window 24: over land, max fill 3.3 m (s 342), max cut 6.7 m (s 602), bridge over land 0 m
+fogline maxGrade 0.2 window 9: over land, max fill 3.3 m (s 340), max cut 6.7 m (s 602), bridge over land 0 m
+lantern maxGrade 0.13 window 24: over land, max fill 7.8 m (s 2885), max cut 6.0 m (s 1026), bridge over land 38.01107260431474 m
+lantern maxGrade 0.1 window 24: over land, max fill 16.8 m (s 2885), max cut 6.0 m (s 1026), bridge over land 316.0920774464068 m
+lantern maxGrade 0.2 window 9: over land, max fill 5.4 m (s 2269), max cut 6.1 m (s 1026), bridge over land 0 m
+Fort Hill Steps (2,559-3,056) at maxGrade 0.13: steepest 13.0 %, fill 1.9 m, cut 6.5 m
+Fort Hill Steps (2,559-3,056) at maxGrade 0.1: steepest 10.0 %, fill 2.1 m, cut 4.4 m

@@ -1,0 +1,20 @@
+== japan-gates (2952 m)
+  albatross road  72.2 s, min 8.4 m/s at s 1728, wall frames>3 m/s 2684 (hardest 8.8; worst 100 m bins 2000:641 2100:356 2200:245 2300:207 1900:195) 
+  albatross gates 62.8 s, min 26.2 m/s at s 2100, wall frames>3 m/s 2678 (hardest 22.9; worst 100 m bins 2000:458 1700:379 2100:348 2200:245 2300:206) g0 raised at 90 m, 40.3 m/s; g0 glide at 33.5 m/s; landed clean vy 0.0
+  puffin    road  84.7 s, min 8.0 m/s at s 1728, wall frames>3 m/s 3189 (hardest 4.7; worst 100 m bins 2000:655 2100:421 2200:304 2300:271 2400:255) 
+  puffin    gates 74.1 s, min 25.4 m/s at s 2104, wall frames>3 m/s 3195 (hardest 22.3; worst 100 m bins 2000:457 2100:392 1700:378 2200:299 2300:268) g0 raised at 90 m, 37.0 m/s; g0 glide at 32.5 m/s; landed clean vy 0.0
+== japan-lake (2770 m)
+  albatross road  76.4 s, min 6.9 m/s at s 522, wall frames>3 m/s 179 (hardest 11.4; worst 100 m bins 2700:178 0:1) 
+  albatross gates 67.4 s, min 17.2 m/s at s 2678, wall frames>3 m/s 6421 (hardest 27.3; worst 100 m bins 800:588 2600:474 1400:390 2700:384 2100:378) g0 raised at 76 m, 38.5 m/s; g0 glide at 33.3 m/s; landed clean vy 0.0
+  puffin    road  87.4 s, min 6.5 m/s at s 524, wall frames>3 m/s 0 (hardest 0.0; worst 100 m bins ) 
+  puffin    gates 77.2 s, min 16.4 m/s at s 2676, wall frames>3 m/s 7265 (hardest 26.6; worst 100 m bins 800:599 2600:507 1400:427 2100:420 2400:388) g0 raised at 88 m, 38.0 m/s; g0 glide at 32.6 m/s; landed clean vy 0.0
+== newyork-rainlight (3810 m)
+  albatross road  111.4 s, min 12.6 m/s at s 1028, wall frames>3 m/s 11536 (hardest 12.6; worst 100 m bins 900:588 1000:561 1500:561 700:553 3600:527) 
+  albatross gates 90.6 s, min 16.1 m/s at s 1868, wall frames>3 m/s 8519 (hardest 21.3; worst 100 m bins 3300:582 1500:511 1000:490 1300:484 1800:469) g0 raised at 90 m, 31.4 m/s; g0 glide at 33.9 m/s; landed clean vy 0.0; g1 raised at 90 m, 42.8 m/s; g1 glide at 33.4 m/s; landed clean vy 0.0
+  puffin    road  127.4 s, min 11.7 m/s at s 1030, wall frames>3 m/s 1714 (hardest 4.1; worst 100 m bins 3600:546 3700:503 3500:468 3800:164 3400:33) 
+  puffin    gates 104.8 s, min 14.7 m/s at s 1876, wall frames>3 m/s 9807 (hardest 20.9; worst 100 m bins 3300:587 1500:545 1300:538 1800:495 1000:491) g0 raised at 90 m, 27.0 m/s; g0 glide at 32.9 m/s; landed clean vy 0.0; g1 raised at 90 m, 39.7 m/s; g1 glide at 32.4 m/s; landed clean vy 0.0
+== newyork-lumen (2795 m)
+  albatross road  89.5 s, min 14.4 m/s at s 2643, wall frames>3 m/s 1559 (hardest 10.8; worst 100 m bins 2600:537 2500:470 2700:300 2400:251 0:1) 
+  albatross gates 81.3 s, min 15.3 m/s at s 1454, wall frames>3 m/s 1319 (hardest 21.5; worst 100 m bins 2600:613 2300:354 2700:298 2200:53 0:1) g0 raised at 88 m, 35.1 m/s; g0 glide at 33.6 m/s; landed clean vy 0.0
+  puffin    road  102.3 s, min 13.4 m/s at s 2643, wall frames>3 m/s 0 (hardest 0.0; worst 100 m bins ) 
+  puffin    gates 92.3 s, min 14.3 m/s at s 108, wall frames>3 m/s 1376 (hardest 21.0; worst 100 m bins 2600:623 2300:354 2700:346 2200:52 0:1) g0 raised at 88 m, 29.8 m/s; g0 glide at 32.4 m/s; landed clean vy 0.0

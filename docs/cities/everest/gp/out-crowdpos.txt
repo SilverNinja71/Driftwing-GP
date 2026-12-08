@@ -1,0 +1,21 @@
+windhorse Serac crowd              s 1462 lat 15: (209.5, 137.1, -1301.0) ground 138.3 road y 137.1 bearing 351 halfW 7.3
+windhorse Serac crowd L            s 1462 lat -15: (179.9, 137.1, -1296.4) ground 137.8 road y 137.1 bearing 351 halfW 7.3
+windhorse Moraine lip              s 1316 lat 0: (197.5, 131.0, -1152.9) ground 131.4 road y 131.0 bearing 0 halfW 7.0
+windhorse Serac lip                s 1484 lat 0: (190.3, 138.4, -1320.2) ground 139.3 road y 138.4 bearing 345 halfW 7.3
+windhorse Serac land               s 1574 lat 0: (158.5, 142.7, -1404.4) ground 143.9 road y 142.7 bearing 338 halfW 7.0
+windhorse ledge head apex          s 3880 lat -6.2: (280.2, 289.6, -3008.9) ground 289.6 road y 289.6 bearing 322 halfW 8.5
+windhorse ledge s3698 left edge    s 3698 lat -9: (170.9, 291.6, -2919.7) ground 291.6 road y 291.6 bearing 40 halfW 9.2
+windhorse ledge s3760 left edge    s 3760 lat -9: (234.2, 290.8, -2940.8) ground 290.8 road y 290.8 bearing 80 halfW 7.0
+windhorse Cathedral S mid          s 3470 lat 0: (170.7, 275.6, -2690.1) ground 403.0 road y 275.6 bearing 352 halfW 7.7
+windhorse arete mid                s 4140 lat 0: (131.9, 292.6, -3142.9) ground 292.6 road y 292.6 bearing 4 halfW 7.2
+windhorse Stairs hairpin1          s 2542 lat 0: (345.8, 185.9, -2073.2) ground 186.0 road y 185.9 bearing 63 halfW 8.6
+windhorse Pilgrims 300             s 300 lat 0: (0.0, 103.5, -240.0) ground 103.4 road y 103.5 bearing 0 halfW 7.0
+windhorse gate0 ahead 250          s 1654 lat 0: (135.0, 146.7, -1480.5) ground 147.5 road y 146.7 bearing 354 halfW 7.4
+windhorse gate1 ahead 250          s 3406 lat 0: (194.7, 270.2, -2631.2) ground 381.7 road y 270.2 bearing 332 halfW 7.0
+basecamp Snout crowd R            s 580 lat 15: (71.2, 131.5, -1233.6) ground 132.5 road y 131.5 bearing 212 halfW 7.8
+basecamp Snout crowd L            s 580 lat -15: (96.7, 131.5, -1217.7) ground 132.4 road y 131.5 bearing 212 halfW 7.8
+basecamp Snout lip                s 600 lat 0: (71.6, 130.7, -1209.9) ground 131.0 road y 130.7 bearing 224 halfW 7.7
+basecamp Snout land               s 670 lat 0: (18.2, 128.0, -1164.6) ground 128.2 road y 128.0 bearing 230 halfW 7.0
+basecamp tarn shore 1230          s 1230 lat 0: (-60.3, 112.8, -795.8) ground 112.8 road y 112.8 bearing 180 halfW 7.0
+basecamp tarn shore 1230 R edge   s 1230 lat 9: (-69.3, 112.8, -795.8) ground 112.7 road y 112.8 bearing 180 halfW 7.0
+basecamp hairpin apex             s 420 lat 0: (149.0, 139.4, -1353.0) ground 138.5 road y 139.4 bearing 272 halfW 8.4

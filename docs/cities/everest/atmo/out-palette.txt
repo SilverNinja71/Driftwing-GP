@@ -1,0 +1,39 @@
+Merged Everest keys (h, zenith, horizon, away, ground, sun, sunI, env, fog, fogSun, fogD, exp, bloom)
+   0.00 #01030b #121a3e #0b1230 #111830 #8fa6ff 0.18 0.42 #0d1434 #141c44 0.00022 1.30 1.00
+   4.60 #040820 #26305e #121a3c #141a30 #8fa6ff 0.20 0.42 #121a40 #1e2650 0.00022 1.25 1.00
+   5.60 #1b2560 #ef8f86 #4c4a86 #2a2a44 #ff9f8a 0.70 0.50 #575a8a #d98e98 0.00020 1.15 0.90
+   6.05 #26357a #ffa070 #8a6aa0 #34304a #ff8f6e 1.10 0.55 #7e74a2 #f2a08a 0.00020 1.10 0.80
+   6.40 #3557a8 #ffbe86 #a7a8d4 #4a4658 #ffb47e 2.20 0.60 #a6abcc #f6b994 0.00018 1.02 0.60
+   8.50 #1d5ac6 #d9e8f5 #a6c4ea #5c6474 #fff3e0 3.80 0.70 #b3c9e4 #eee8de 0.00015 0.95 0.42
+  12.50 #1149c4 #cde2f5 #9fc0ea #626b7a #fff9f0 4.00 0.70 #b0c8e6 #d9e7f4 0.00013 0.92 0.38
+  16.20 #1752be #e6dccb #a3bee4 #5e626e #ffe8c6 3.70 0.68 #acc2de #ecdcc6 0.00015 0.95 0.45
+  17.90 #1d4ca6 #ffbb74 #9db2d8 #4e4c58 #ffc47e 3.40 0.62 #9aaed0 #f7b57e 0.00018 0.98 0.70
+  18.90 #1c2c70 #ff7c46 #b68fb8 #3e3040 #ff8a4e 2.30 0.55 #977aa0 #ff8e5c 0.00022 1.06 0.95
+  19.25 #18225e #f06a62 #7a5a92 #2e2638 #ff6c5a 1.00 0.50 #5e4c7e #d0607a 0.00024 1.12 1.00
+  19.60 #121a4a #c25270 #3c3a72 #1c1a30 #ff6a5a 0.50 0.45 #30325e #974866 0.00025 1.20 1.05
+  20.60 #01030b #141c42 #0b1230 #111830 #8fa6ff 0.20 0.42 #0d1434 #141c44 0.00022 1.30 1.00
+  24.00 #01030b #121a3e #0b1230 #111830 #8fa6ff 0.18 0.42 #0d1434 #141c44 0.00022 1.30 1.00
+
+Fog share (base 2 m today / base 60 m proposed) on the valley floor (y 120) and the summit (y 1200)
+   0.00  floor 3/21/60   (4/28/74  )  summit 1/12/41 %  [1/3/6 km]   shared key would give floor 35/98/100
+   4.60  floor 3/21/60   (4/28/74  )  summit 1/12/41 %  [1/3/6 km]   shared key would give floor 35/98/100
+   5.60  floor 2/17/53   (3/24/67  )  summit 1/10/35 %  [1/3/6 km]   shared key would give floor 35/98/100
+   6.05  floor 2/17/53   (3/24/67  )  summit 1/10/35 %  [1/3/6 km]   shared key would give floor 2/17/53
+   6.40  floor 2/14/46   (2/20/59  )  summit 1/8/30 %  [1/3/6 km]   shared key would give floor 23/90/100
+   8.50  floor 1/10/35   (2/14/46  )  summit 1/6/22 %  [1/3/6 km]   shared key would give floor 10/62/98
+  12.50  floor 1/8/28    (1/11/37  )  summit 1/4/17 %  [1/3/6 km]   shared key would give floor 8/53/95
+  16.20  floor 1/10/35   (2/14/46  )  summit 1/6/22 %  [1/3/6 km]   shared key would give floor 10/62/98
+  17.90  floor 2/14/46   (2/20/59  )  summit 1/8/30 %  [1/3/6 km]   shared key would give floor 15/76/100
+  18.90  floor 3/21/60   (4/28/74  )  summit 1/12/41 %  [1/3/6 km]   shared key would give floor 23/90/100
+  19.25  floor 3/24/67   (4/33/79  )  summit 2/14/46 %  [1/3/6 km]   shared key would give floor 3/24/67
+  19.60  floor 3/26/70   (5/35/82  )  summit 2/16/49 %  [1/3/6 km]   shared key would give floor 29/95/100
+  20.60  floor 3/21/60   (4/28/74  )  summit 1/12/41 %  [1/3/6 km]   shared key would give floor 35/98/100
+  24.00  floor 3/21/60   (4/28/74  )  summit 1/12/41 %  [1/3/6 km]   shared key would give floor 35/98/100
+
+Snow radiance in linear HDR (bloom reads it before exposure; threshold 0.82 today, 1.10 proposed)
+   6.40 sun el  3  flat snow 0.23  sun-facing 0.75  shade 0.20  -> blooms at 0.82: no  / at 1.10: no
+   8.50 sun el 29  flat snow 0.77  sun-facing 1.26  shade 0.31  -> blooms at 0.82: no  / at 1.10: faces only
+  12.50 sun el 54  flat snow 1.10  sun-facing 1.28  shade 0.29  -> blooms at 0.82: YES / at 1.10: faces only
+  16.20 sun el 35  flat snow 0.81  sun-facing 1.20  shade 0.27  -> blooms at 0.82: no  / at 1.10: faces only
+  17.90 sun el 16  flat snow 0.43  sun-facing 1.05  shade 0.20  -> blooms at 0.82: no  / at 1.10: no
+  18.90 sun el  3  flat snow 0.13  sun-facing 0.68  shade 0.11  -> blooms at 0.82: no  / at 1.10: no

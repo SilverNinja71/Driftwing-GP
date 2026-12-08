@@ -1,0 +1,177 @@
+== RECIPES: triangles per LOD (S stone, M metal, G glass, E emissive, A alpha) ==
+granite tower L0                      1,564  [S1,332 M112 G0 E120 A0]  size 22.0 x 93.8 x 56.0  cells 7
+granite tower L1                        628  [S508 M0 G0 E120 A0]  size 22.0 x 93.8 x 56.0  cells 6
+granite tower L2                        468  [S396 M0 G0 E72 A0]  size 22.0 x 93.8 x 56.0  cells 4
+anchorage W L0                          232  [S208 M24 G0 E0 A0]  size 46.0 x 24.9 x 46.0  cells 4
+anchorage W L1                          120  [S96 M24 G0 E0 A0]  size 46.0 x 24.9 x 46.0  cells 4
+anchorage W L2                          120  [S96 M24 G0 E0 A0]  size 46.0 x 24.9 x 46.0  cells 4
+bridge steel L0                       7,712  [S448 M6,368 G0 E0 A896]  size 672.6 x 66.7 x 24.0  cells 5
+bridge steel L1                       4,088  [S448 M2,744 G0 E0 A896]  size 672.4 x 65.6 x 24.0  cells 5
+bridge steel L2                       4,088  [S448 M2,744 G0 E0 A896]  size 672.4 x 65.6 x 24.0  cells 5
+approach bay h18 L0                     292  [S292 M0 G0 E0 A0]  size 24.0 x 18.0 x 27.4  cells 2
+approach bay h18 L1                      60  [S60 M0 G0 E0 A0]  size 24.0 x 18.0 x 27.4  cells 2
+approach bay h18 L2                      52  [S52 M0 G0 E0 A0]  size 24.0 x 18.0 x 27.4  cells 2
+approach bay h10 L0                      36  [S36 M0 G0 E0 A0]  size 24.0 x 10.0 x 27.4  cells 2
+approach bay h10 L1                      36  [S36 M0 G0 E0 A0]  size 24.0 x 10.0 x 27.4  cells 2
+approach bay h10 L2                      36  [S36 M0 G0 E0 A0]  size 24.0 x 10.0 x 27.4  cells 2
+aurelian L0                           1,128  [S292 M692 G0 E144 A0]  size 72.0 x 381.4 x 72.0  cells 8
+aurelian L1                             696  [S292 M260 G0 E144 A0]  size 71.6 x 381.4 x 71.6  cells 7
+aurelian L2                             696  [S292 M260 G0 E144 A0]  size 71.6 x 381.4 x 71.6  cells 7
+vela L0                                 548  [S4 M152 G44 E348 A0]  size 60.7 x 415.4 x 60.7  cells 6
+vela L1                                 308  [S4 M92 G44 E168 A0]  size 60.7 x 415.4 x 60.7  cells 6
+vela L2                                 308  [S4 M92 G44 E168 A0]  size 60.7 x 415.4 x 60.7  cells 6
+lumen tower L0                          104  [S0 M12 G24 E68 A0]  size 30.0 x 150.0 x 33.0  cells 5
+lumen tower L1                           92  [S0 M12 G24 E56 A0]  size 30.0 x 150.0 x 33.0  cells 5
+lumen tower L2                           92  [S0 M12 G24 E56 A0]  size 30.0 x 150.0 x 33.0  cells 5
+screen block 70x50x140 L0                96  [S12 M0 G12 E60 A12]  size 70.0 x 148.0 x 53.0  cells 6
+screen block 70x50x140 L1                72  [S12 M0 G12 E48 A0]  size 70.0 x 140.0 x 53.0  cells 4
+screen block 70x50x140 L2                72  [S12 M0 G12 E48 A0]  size 70.0 x 140.0 x 53.0  cells 4
+clockworks L0                           600  [S48 M136 G0 E416 A0]  size 25.6 x 72.0 x 25.6  cells 7
+clockworks L1                           280  [S48 M40 G0 E192 A0]  size 25.6 x 72.0 x 25.6  cells 6
+clockworks L2                           280  [S48 M40 G0 E192 A0]  size 25.6 x 72.0 x 25.6  cells 6
+ferry terminal L0                       480  [S24 M172 G28 E256 A0]  size 12.4 x 21.6 x 88.6  cells 6
+ferry terminal L1                       400  [S24 M108 G12 E256 A0]  size 12.4 x 21.6 x 88.6  cells 6
+ferry terminal L2                       400  [S24 M108 G12 E256 A0]  size 12.4 x 21.6 x 88.6  cells 6
+riveter bridge L2                       912  [S24 M868 G0 E0 A20]  size 1160.0 x 115.0 x 50.0  cells 4
+northgate arch L2                       916  [S24 M812 G0 E0 A80]  size 820.0 x 96.5 x 34.0  cells 3
+harbour statue L2                       487  [S192 M289 G0 E6 A0]  size 124.0 x 94.9 x 124.0  cells 6
+el deck bay 15 m L0                     208  [S0 M204 G0 E0 A4]  size 10.7 x 3.4 x 15.0  cells 4
+el deck bay 15 m L1                      56  [S0 M52 G0 E0 A4]  size 10.7 x 3.4 x 15.0  cells 3
+el deck bay 15 m L2                      56  [S0 M52 G0 E0 A4]  size 10.7 x 3.4 x 15.0  cells 3
+el bent L0                              144  [S0 M144 G0 E0 A0]  size 29.5 x 6.1 x 1.5  cells 1
+el bent L1                               28  [S0 M28 G0 E0 A0]  size 28.8 x 6.1 x 0.7  cells 1
+el bent L2                               28  [S0 M28 G0 E0 A0]  size 28.8 x 6.1 x 0.7  cells 1
+el train (4 cars) L0                    320  [S0 M272 G48 E0 A0]  size 3.0 x 4.1 x 69.3  cells 4
+el train (4 cars) L1                    160  [S0 M112 G48 E0 A0]  size 3.0 x 3.3 x 69.3  cells 3
+el station L0                           176  [S40 M120 G0 E12 A4]  size 22.8 x 16.1 x 66.0  cells 6
+el station L1                           100  [S40 M56 G0 E0 A4]  size 22.8 x 14.9 x 66.0  cells 5
+courthouse L0                           824  [S824 M0 G0 E0 A0]  size 60.0 x 35.6 x 50.0  cells 4
+courthouse L1                           344  [S344 M0 G0 E0 A0]  size 60.0 x 35.6 x 50.0  cells 4
+courthouse L2                           252  [S252 M0 G0 E0 A0]  size 60.0 x 35.6 x 50.0  cells 3
+terrace building L0                     212  [S34 M160 G12 E0 A6]  size 47.0 x 26.0 x 27.0  cells 7
+terrace building L1                      52  [S34 M0 G12 E0 A6]  size 47.0 x 26.0 x 27.0  cells 6
+terrace building L2                      52  [S34 M0 G12 E0 A6]  size 47.0 x 26.0 x 27.0  cells 6
+orbella + sign L0                        88  [S34 M48 G0 E4 A2]  size 53.0 x 46.0 x 41.0  cells 6
+orbella + sign L1                        76  [S22 M48 G0 E4 A2]  size 53.0 x 46.0 x 41.0  cells 6
+orbella + sign L2                        76  [S22 M48 G0 E4 A2]  size 53.0 x 46.0 x 41.0  cells 6
+flyover bent h12 L0                      30  [S0 M28 G0 E0 A2]  size 14.8 x 12.0 x 1.0  cells 2
+flyover bent h12 L1                      30  [S0 M28 G0 E0 A2]  size 14.8 x 12.0 x 1.0  cells 2
+flyover bent h12 L2                      28  [S0 M28 G0 E0 A0]  size 14.8 x 12.0 x 1.0  cells 1
+flyover span 18 m L0                    160  [S0 M160 G0 E0 A0]  size 11.3 x 1.8 x 18.0  cells 1
+flyover span 18 m L1                     16  [S0 M16 G0 E0 A0]  size 11.2 x 1.8 x 18.0  cells 1
+flyover span 18 m L2                     16  [S0 M16 G0 E0 A0]  size 11.2 x 1.8 x 18.0  cells 1
+bascule leaf+pit L0                      52  [S24 M24 G0 E0 A4]  size 51.0 x 13.6 x 22.0  cells 4
+bascule leaf+pit L1                      48  [S24 M24 G0 E0 A0]  size 51.0 x 12.5 x 22.0  cells 3
+operator hut L0                         104  [S52 M4 G12 E36 A0]  size 8.0 x 11.2 x 18.3  cells 6
+operator hut L1                          64  [S12 M4 G12 E36 A0]  size 7.7 x 11.2 x 7.6  cells 4
+container crane L2                      104  [S68 M0 G0 E32 A4]  size 110.5 x 83.1 x 32.0  cells 4
+container ship L2                        56  [S56 M0 G0 E0 A0]  size 253.0 x 50.0 x 38.0  cells 4
+ferry L0                                194  [S168 M0 G24 E0 A2]  size 66.0 x 16.5 x 16.0  cells 5
+ferry L1                                136  [S112 M0 G24 E0 A0]  size 64.0 x 16.5 x 16.0  cells 4
+tug L0                                  132  [S120 M0 G12 E0 A0]  size 25.6 x 12.8 x 10.0  cells 5
+tug L1                                   88  [S76 M0 G12 E0 A0]  size 25.6 x 9.4 x 10.0  cells 5
+fireboat L0                             144  [S36 M96 G12 E0 A0]  size 30.0 x 14.4 x 8.0  cells 4
+fireboat L1                              96  [S36 M48 G12 E0 A0]  size 30.0 x 14.4 x 8.0  cells 4
+gravel barge L1                          28  [S16 M12 G0 E0 A0]  size 60.0 x 8.0 x 16.0  cells 2
+crane barge L1                           42  [S12 M12 G0 E16 A2]  size 60.0 x 33.4 x 16.0  cells 4
+warehouse 40x30x30 L0                   210  [S50 M12 G0 E0 A148]  size 41.2 x 33.0 x 33.2  cells 6
+warehouse 40x30x30 L1                    18  [S18 M0 G0 E0 A0]  size 40.0 x 30.0 x 30.0  cells 3
+warehouse 40x30x30 L2                    10  [S10 M0 G0 E0 A0]  size 40.0 x 30.0 x 30.0  cells 2
+brickres 24x20x24 L0                    118  [S56 M0 G0 E0 A62]  size 25.2 x 27.0 x 22.0  cells 6
+brickres 24x20x24 L1                     18  [S18 M0 G0 E0 A0]  size 24.0 x 24.0 x 20.0  cells 3
+brickres 24x20x24 L2                     10  [S10 M0 G0 E0 A0]  size 24.0 x 24.0 x 20.0  cells 2
+castiron 24x30x34 L0                    142  [S56 M0 G0 E0 A86]  size 25.2 x 37.0 x 32.0  cells 7
+castiron 24x30x34 L1                     18  [S18 M0 G0 E0 A0]  size 24.0 x 34.0 x 30.0  cells 3
+castiron 24x30x34 L2                     10  [S10 M0 G0 E0 A0]  size 24.0 x 34.0 x 30.0  cells 2
+brownstone 36x16x14 L0                  202  [S130 M72 G0 E0 A0]  size 36.0 x 14.0 x 20.2  cells 4
+brownstone 36x16x14 L1                   10  [S10 M0 G0 E0 A0]  size 36.0 x 14.0 x 16.0  cells 2
+brownstone 36x16x14 L2                   10  [S10 M0 G0 E0 A0]  size 36.0 x 14.0 x 16.0  cells 2
+office 40x36x110 L0                      74  [S74 M0 G0 E0 A0]  size 40.8 x 110.0 x 36.8  cells 4
+office 40x36x110 L1                      38  [S38 M0 G0 E0 A0]  size 40.0 x 110.0 x 36.0  cells 3
+office 40x36x110 L2                      10  [S10 M0 G0 E0 A0]  size 40.0 x 110.0 x 36.0  cells 2
+glass 40x40x180 L0                       26  [S2 M8 G16 E0 A0]  size 40.0 x 180.0 x 40.0  cells 4
+glass 40x40x180 L1                       26  [S2 M8 G16 E0 A0]  size 40.0 x 180.0 x 40.0  cells 4
+glass 40x40x180 L2                       10  [S2 M0 G8 E0 A0]  size 40.0 x 180.0 x 40.0  cells 2
+deco 44x44x220 L0                        92  [S40 M52 G0 E0 A0]  size 44.6 x 220.0 x 44.6  cells 3
+deco 44x44x220 L1                        44  [S40 M4 G0 E0 A0]  size 44.0 x 220.0 x 44.0  cells 3
+deco 44x44x220 L2                        10  [S10 M0 G0 E0 A0]  size 44.0 x 220.0 x 44.0  cells 2
+theatre 30x40x26 L0                      34  [S10 M0 G0 E24 A0]  size 30.0 x 26.0 x 43.6  cells 4
+theatre 30x40x26 L1                      22  [S10 M0 G0 E12 A0]  size 30.0 x 26.0 x 43.6  cells 3
+theatre 30x40x26 L2                      10  [S10 M0 G0 E0 A0]  size 30.0 x 26.0 x 40.0  cells 2
+water tower L0                          136  [S60 M68 G0 E0 A8]  size 6.6 x 10.6 x 6.6  cells 4
+water tower L1                           62  [S30 M32 G0 E0 A0]  size 5.7 x 10.2 x 6.6  cells 3
+water tower L2                           62  [S30 M32 G0 E0 A0]  size 5.7 x 10.2 x 6.6  cells 3
+lamp (bishop crook) L0                  148  [S0 M112 G0 E36 A0]  size 2.0 x 7.4 x 0.6  cells 2
+lamp (bishop crook) L1                   32  [S0 M20 G0 E12 A0]  size 1.7 x 6.9 x 0.5  cells 2
+signal mast L0                           84  [S0 M72 G0 E12 A0]  size 7.7 x 6.4 x 0.4  cells 3
+signal mast L1                           68  [S0 M56 G0 E12 A0]  size 7.7 x 6.4 x 0.4  cells 3
+harbour-post lamp L0                    100  [S0 M64 G0 E36 A0]  size 0.5 x 4.8 x 0.6  cells 2
+harbour-post lamp L1                     52  [S0 M40 G0 E12 A0]  size 0.5 x 4.6 x 0.5  cells 2
+twin-globe lamp L0                      220  [S0 M60 G0 E160 A0]  size 2.4 x 5.8 x 0.6  cells 2
+twin-globe lamp L1                       82  [S0 M42 G0 E40 A0]  size 2.3 x 5.8 x 0.5  cells 2
+cobra lamp L0                            62  [S0 M60 G0 E2 A0]  size 3.6 x 9.1 x 0.4  cells 2
+cobra lamp L1                            46  [S0 M44 G0 E2 A0]  size 3.6 x 9.1 x 0.4  cells 2
+hydrant L0                              120  [S0 M120 G0 E0 A0]  size 0.6 x 0.9 x 0.4  cells 2
+hydrant L1                               60  [S0 M60 G0 E0 A0]  size 0.4 x 0.9 x 0.4  cells 1
+steam stack L0                           80  [S80 M0 G0 E0 A0]  size 0.7 x 3.0 x 0.7  cells 2
+steam stack L1                           48  [S48 M0 G0 E0 A0]  size 0.6 x 3.0 x 0.7  cells 2
+bollard L0                               80  [S0 M80 G0 E0 A0]  size 0.6 x 0.8 x 0.6  cells 1
+bollard L1                               50  [S0 M50 G0 E0 A0]  size 0.6 x 0.8 x 0.6  cells 1
+taxi L0                                 216  [S0 M192 G12 E12 A0]  size 2.3 x 1.7 x 4.9  cells 4
+taxi L1                                 152  [S0 M128 G12 E12 A0]  size 2.3 x 1.7 x 4.9  cells 4
+cart L0                                  36  [S8 M28 G0 E0 A0]  size 2.6 x 2.8 x 2.6  cells 2
+cart L1                                  34  [S6 M28 G0 E0 A0]  size 2.3 x 2.8 x 2.6  cells 2
+stair kiosk L0                          198  [S0 M32 G0 E160 A6]  size 2.9 x 2.8 x 6.3  cells 3
+stair kiosk L1                           70  [S0 M32 G0 E32 A6]  size 2.8 x 2.8 x 6.2  cells 3
+newsstand L0                             26  [S0 M24 G0 E2 A0]  size 3.6 x 2.6 x 2.4  cells 2
+traffic drum L0                          48  [S48 M0 G0 E0 A0]  size 0.5 x 1.0 x 0.6  cells 2
+tow truck L0                            240  [S12 M204 G12 E12 A0]  size 10.0 x 3.3 x 2.6  cells 4
+market stall L0                          46  [S14 M16 G0 E16 A0]  size 4.4 x 2.6 x 2.6  cells 4
+grandstand 40 m L0                       64  [S0 M60 G0 E2 A2]  size 40.0 x 7.5 x 6.4  cells 3
+
+== ASSEMBLIES ==
+GRANITE BRIDGE L0 (hangers 220, lamps 44)   11,304  [S3,528 M6,640 G0 E240 A896]  size 746.0 x 93.8 x 56.0  cells 11
+GRANITE BRIDGE L1 (hangers 220, lamps 44)    5,584  [S1,656 M2,792 G0 E240 A896]  size 746.0 x 93.8 x 56.0  cells 11
+GRANITE BRIDGE L2 (hangers 220, lamps 44)    5,264  [S1,432 M2,792 G0 E144 A896]  size 746.0 x 93.8 x 56.0  cells 9
+approach arches, 32 bays, L0: 7,040
+approach arches, 32 bays, L1: 1,704
+flyover (25 bents and spans): L0 4,570, L1 970
+El per 15 m: L0 352, L1 84; 450 m in view (30 bays) L0 10,560; whole line (190 bays) L1 15,960
+
+== DISTRICTS (zone grid): 4953 lots ==
+wharf 224, brooklyn 2232, heights 70, civic 67, manhattan 1532, midtown 446, downtown 382
+all lots at L0: 532,832, at L1: 105,388, at L2: 49,530
+-- Medium: L0 within 450 m (200 m tiles), L1 to 1200 m (1,200 m sectors), the skyline card beyond --
+sprint grid                  L0   17 lots in  6 tiles (+0 water towers), L1  198 lots in 2 sectors: 6,162 tris, 9 draws
+Wharf Road reveal            L0    5 lots in  4 tiles (+0 water towers), L1  188 lots in 5 sectors: 4,304 tris, 10 draws
+Granite crown                L0   23 lots in  4 tiles (+0 water towers), L1  449 lots in 6 sectors: 10,596 tris, 11 draws
+Leap lip                     L0   61 lots in  9 tiles (+12 water towers), L1  630 lots in 3 sectors: 21,740 tris, 13 draws
+Lantern Avenue               L0   96 lots in 10 tiles (+22 water towers), L1  377 lots in 2 sectors: 28,172 tris, 13 draws
+Iron Avenue (under the El)   L0   75 lots in 10 tiles (+8 water towers), L1  190 lots in 2 sectors: 15,082 tris, 13 draws
+Quay (under the bridge)      L0   16 lots in  6 tiles (+0 water towers), L1  300 lots in 4 sectors: 7,328 tris, 11 draws
+-- Low: L0 within 300 m (200 m tiles), L1 to 700 m (1,200 m sectors), the skyline card beyond --
+sprint grid                  L0   14 lots in  6 tiles (+0 water towers), L1    3 lots in 1 sectors: 1,574 tris, 8 draws
+Wharf Road reveal            L0    4 lots in  3 tiles (+0 water towers), L1   17 lots in 2 sectors: 800 tris, 6 draws
+Granite crown                L0    4 lots in  2 tiles (+0 water towers), L1   84 lots in 2 sectors: 2,484 tris, 5 draws
+Leap lip                     L0   14 lots in  3 tiles (+3 water towers), L1  177 lots in 3 sectors: 5,274 tris, 7 draws
+Lantern Avenue               L0   33 lots in  7 tiles (+7 water towers), L1  191 lots in 4 sectors: 9,938 tris, 12 draws
+Iron Avenue (under the El)   L0   41 lots in  6 tiles (+8 water towers), L1   97 lots in 2 sectors: 9,528 tris, 9 draws
+Quay (under the bridge)      L0    4 lots in  3 tiles (+0 water towers), L1   67 lots in 4 sectors: 1,410 tris, 8 draws
+-- High: L0 within 600 m (200 m tiles), L1 to 1600 m (1,200 m sectors), the skyline card beyond --
+sprint grid                  L0   17 lots in  6 tiles (+0 water towers), L1  593 lots in 6 sectors: 15,312 tris, 13 draws
+Wharf Road reveal            L0   10 lots in  6 tiles (+0 water towers), L1  466 lots in 6 sectors: 10,520 tris, 13 draws
+Granite crown                L0   56 lots in 11 tiles (+2 water towers), L1  952 lots in 6 sectors: 23,472 tris, 18 draws
+Leap lip                     L0  124 lots in 15 tiles (+24 water towers), L1 1034 lots in 3 sectors: 40,742 tris, 19 draws
+Lantern Avenue               L0  177 lots in 16 tiles (+35 water towers), L1  377 lots in 2 sectors: 41,054 tris, 19 draws
+Iron Avenue (under the El)   L0  111 lots in 15 tiles (+8 water towers), L1  169 lots in 2 sectors: 16,520 tris, 18 draws
+Quay (under the bridge)      L0   44 lots in  7 tiles (+1 water towers), L1  417 lots in 4 sectors: 15,152 tris, 12 draws
+-- Ultra: L0 within 800 m (200 m tiles), L1 to 2000 m (1,200 m sectors), the skyline card beyond --
+sprint grid                  L0   17 lots in  6 tiles (+0 water towers), L1 1180 lots in 6 sectors: 29,614 tris, 13 draws
+Wharf Road reveal            L0   38 lots in 11 tiles (+0 water towers), L1  757 lots in 6 sectors: 19,716 tris, 18 draws
+Granite crown                L0  136 lots in 17 tiles (+17 water towers), L1 1506 lots in 6 sectors: 47,790 tris, 24 draws
+Leap lip                     L0  266 lots in 22 tiles (+63 water towers), L1 1010 lots in 3 sectors: 67,006 tris, 26 draws
+Lantern Avenue               L0  266 lots in 24 tiles (+43 water towers), L1  288 lots in 2 sectors: 46,450 tris, 27 draws
+Iron Avenue (under the El)   L0  170 lots in 19 tiles (+8 water towers), L1  110 lots in 2 sectors: 17,816 tris, 22 draws
+Quay (under the bridge)      L0  104 lots in 11 tiles (+9 water towers), L1  422 lots in 3 sectors: 26,004 tris, 15 draws
+
+crown scene: 41,378 tris dumped

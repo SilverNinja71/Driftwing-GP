@@ -1,0 +1,39 @@
+grid (sprint)
+    0 deg: horizon  10.0 deg, set by terrain 1169 m high, 6.07 km away
+   45 deg: horizon  22.2 deg, set by terrain 376 m high, 0.67 km away
+   90 deg: horizon  36.0 deg, set by terrain 510 m high, 0.56 km away
+  135 deg: horizon  23.7 deg, set by terrain 568 m high, 1.06 km away
+  180 deg: horizon   3.0 deg, set by terrain 301 m high, 3.82 km away
+  225 deg: horizon  19.0 deg, set by terrain 457 m high, 1.03 km away
+  270 deg: horizon  38.6 deg, set by terrain 806 m high, 0.88 km away
+  315 deg: horizon  25.7 deg, set by terrain 670 m high, 1.18 km away
+circuit line (base camp)
+    0 deg: horizon  10.7 deg, set by terrain 1096 m high, 5.14 km away
+   45 deg: horizon  36.4 deg, set by terrain 752 m high, 0.85 km away
+   90 deg: horizon  36.1 deg, set by terrain 621 m high, 0.68 km away
+  135 deg: horizon  31.1 deg, set by terrain 746 m high, 1.03 km away
+  180 deg: horizon   4.2 deg, set by terrain 468 m high, 4.69 km away
+  225 deg: horizon  21.9 deg, set by terrain 709 m high, 1.45 km away
+  270 deg: horizon  22.0 deg, set by terrain 542 m high, 1.03 km away
+  315 deg: horizon  24.0 deg, set by terrain 651 m high, 1.18 km away
+cave mouth
+    0 deg: horizon  14.3 deg, set by terrain 1114 m high, 3.22 km away
+   45 deg: horizon  53.6 deg, set by terrain 334 m high, 0.03 km away
+   90 deg: horizon  71.5 deg, set by terrain 353 m high, 0.02 km away
+  135 deg: horizon  72.7 deg, set by terrain 358 m high, 0.02 km away
+  180 deg: horizon  73.1 deg, set by terrain 359 m high, 0.02 km away
+  225 deg: horizon  72.5 deg, set by terrain 357 m high, 0.02 km away
+  270 deg: horizon  -1.5 deg, set by cloud sea 60 m high, 8.98 km away
+  315 deg: horizon  10.6 deg, set by terrain 683 m high, 2.08 km away
+Roof Col finish
+    0 deg: horizon  16.5 deg, set by terrain 1129 m high, 2.80 km away
+   45 deg: horizon  13.0 deg, set by terrain 885 m high, 2.53 km away
+   90 deg: horizon  -1.5 deg, set by cloud sea 60 m high, 8.98 km away
+  135 deg: horizon  24.3 deg, set by terrain 862 m high, 1.24 km away
+  180 deg: horizon   9.8 deg, set by terrain 401 m high, 0.58 km away
+  225 deg: horizon  21.5 deg, set by terrain 836 m high, 1.36 km away
+  270 deg: horizon   0.0 deg, set by terrain 303 m high, 2.14 km away
+  315 deg: horizon   8.0 deg, set by terrain 527 m high, 1.60 km away
+Lantern from grid: bearing 170, 3.52 km, top at 10.9 deg, foreground 2.9 deg: the top 497 m in view
+Lantern from circuit west road (s 1000): bearing 172, 4.55 km, top at 8.3 deg, foreground 4.8 deg: the top 284 m in view
+Lantern from Mani Sweep: bearing 171, 4.15 km, top at 9.2 deg, foreground 2.4 deg: the top 497 m in view

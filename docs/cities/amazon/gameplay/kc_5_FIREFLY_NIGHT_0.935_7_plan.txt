@@ -1,0 +1,1 @@
+court circuit x5 FIREFLY_NIGHT eff 0.935 plan seed 7: pilot 271.5 s P1; rivals Nyx 280.5, Mags 291.2, Celeste 292.0, Dario 295.5, Rook 296.7; margin 3.3%; glides You 5, Nyx 4, Dario 1; respawns none [7 s]

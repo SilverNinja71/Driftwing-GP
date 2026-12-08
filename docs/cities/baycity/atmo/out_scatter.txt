@@ -1,0 +1,49 @@
+placed (density 1, rows): 1785
+  headland    cypress 232, scrub 325
+  park        cypress 170, scrub 25
+  bluff       eucalyptus 879
+  promenade   palm 154
+ zone areas within 720 m (km2): headland 2.05, beach 0.07, park 0.28, bluff 0.55, city 2.42, waterfront 0.09, downtown 0.24
+ fabric (all grid lots within HOUSEMAX of a route): 4836 houses 4459 rowhouse
+ fabric tiles: 27
+
+Low: kept fogline 861 lantern 330; calls median 7 p95 14 max 16 (lantern s2329 {"cypress":7,"scrub":2,"fabric":7}); tris median 17.8k p95 42.4k max 50.6k (lantern s1801)
+   fogline calls med 7 p95 14 max 15, tris med 9.8k p95 28.0k | lantern calls med 7 p95 14 max 16, tris med 28.8k p95 45.4k
+      lantern s2329 16 {"cypress":7,"scrub":2,"fabric":7} 42.9k
+      fogline s400 15 {"cypress":8,"scrub":7} 10.4k
+      fogline s2142 15 {"eucalyptus":15} 19.9k
+      fogline s2168 15 {"eucalyptus":15} 22.9k
+      fogline s36 14 {"scrub":8,"cypress":6} 8.2k
+      fogline s374 14 {"cypress":6,"scrub":8} 9.5k
+
+Medium: kept fogline 1384 lantern 554; calls median 12 p95 22 max 25 (fogline s36 {"cypress":11,"scrub":14}); tris median 39.5k p95 65.4k max 74.1k (lantern s1801)
+   fogline calls med 12 p95 22 max 25, tris med 25.0k p95 55.5k | lantern calls med 11 p95 22 max 25, tris med 47.3k p95 70.0k
+      fogline s36 25 {"cypress":11,"scrub":14} 26.9k
+      lantern s1512 25 {"cypress":8,"scrub":4,"palm":3,"fabric":10} 68.7k
+      fogline s62 24 {"cypress":12,"scrub":12} 23.6k
+      lantern s2329 24 {"cypress":9,"scrub":2,"palm":2,"fabric":11} 70.0k
+      lantern s2353 24 {"cypress":9,"scrub":2,"palm":2,"fabric":11} 70.0k
+      fogline s88 23 {"cypress":11,"scrub":12} 21.9k
+
+High: kept fogline 1785 lantern 673; calls median 16 p95 28 max 30 (fogline s36 {"cypress":16,"scrub":14}); tris median 54.6k p95 83.3k max 101.3k (lantern s1392)
+   fogline calls med 16 p95 27 max 30, tris med 40.8k p95 73.3k | lantern calls med 13 p95 28 max 30, tris med 58.0k p95 90.1k
+      fogline s36 30 {"cypress":16,"scrub":14} 40.3k
+      lantern s1392 30 {"cypress":9,"scrub":4,"palm":2,"fabric":15} 101.3k
+      fogline s1466 29 {"cypress":4,"eucalyptus":25} 58.9k
+      fogline s1492 29 {"cypress":4,"eucalyptus":25} 62.8k
+      lantern s1368 29 {"cypress":9,"scrub":4,"palm":2,"fabric":14} 100.4k
+      fogline s62 28 {"cypress":15,"scrub":13} 36.7k
+
+Ultra: kept fogline 1785 lantern 673; calls median 20 p95 32 max 37 (lantern s1368 {"cypress":11,"scrub":4,"palm":2,"fabric":20}); tris median 62.9k p95 96.1k max 114.4k (lantern s1392)
+   fogline calls med 21 p95 32 max 33, tris med 58.5k p95 81.9k | lantern calls med 15 p95 34 max 37, tris med 66.6k p95 102.4k
+      lantern s1368 37 {"cypress":11,"scrub":4,"palm":2,"fabric":20} 107.8k
+      lantern s1392 37 {"cypress":11,"scrub":4,"palm":2,"fabric":20} 114.4k
+      lantern s1440 36 {"cypress":11,"scrub":4,"palm":2,"fabric":19} 96.9k
+      lantern s1416 35 {"cypress":11,"scrub":4,"palm":2,"fabric":18} 96.4k
+      lantern s1464 35 {"cypress":10,"scrub":4,"palm":2,"fabric":19} 96.1k
+      lantern s1512 35 {"cypress":10,"scrub":4,"palm":3,"fabric":18} 105.1k
+
+Low	7	14	16	17832	42402	50646
+Medium	12	22	25	39474	65366	74060
+High	16	28	30	54572	83264	101254
+Ultra	20	32	37	62888	96138	114408

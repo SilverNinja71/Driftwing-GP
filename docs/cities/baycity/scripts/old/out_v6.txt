@@ -1,0 +1,40 @@
+
+=== Lantern Hill Circuit (lantern) circuit, 413 control points
+  [current pipeline: window 24 m, max grade 0.13]
+  lantern      circuit race  3213 m | min radius  17.9 m (at 2393 m), line  11.1 m | max grade 13.0 % (at 2959 m) | y 5..88, up 89 down 89 | width 11.5..17.5 m | crossings 0 | AI-profile time 92.6 s, avg 125 km/h | corners <30 m: 8
+    crests R<400 m: 2219 m R392 (take-off 223 km/h, AI 80); 2587 m R383 (take-off 221 km/h, AI 59)
+    tight corners (<30 m): 2249 m R17.9, 2263 m R17.9, 2375 m R18.0, 2385 m R17.9, 2393 m R17.9, 2507 m R17.9, 2521 m R17.9, 2577 m R20.1
+  [proposed: window 9 m, max grade 0.2]
+  lantern      circuit race  3213 m | min radius  17.9 m (at 2393 m), line  11.1 m | max grade 20.0 % (at 2695 m) | y 5..88, up 89 down 89 | width 11.5..17.5 m | crossings 0 | AI-profile time 92.6 s, avg 125 km/h | corners <30 m: 8
+    crests R<400 m: 1462 m R255 (take-off 180 km/h, AI 96); 1624 m R323 (take-off 203 km/h, AI 107); 2193 m R374 (take-off 218 km/h, AI 113); 2223 m R263 (take-off 183 km/h, AI 74); 2293 m R389 (take-off 222 km/h, AI 71); 2591 m R162 (take-off 144 km/h, AI 62); 2681 m R66 (take-off 91 km/h, AI 134); 2791 m R90 (take-off 107 km/h, AI 187); 2903 m R182 (take-off 152 km/h, AI 126)
+    tight corners (<30 m): 2249 m R17.9, 2263 m R17.9, 2375 m R18.0, 2385 m R17.9, 2393 m R17.9, 2507 m R17.9, 2521 m R17.9, 2577 m R20.1
+    stretches steeper than 15%: start at 2595 m, 2687 m, 2801 m
+    gates: span 225 m, apex 6.4 m, dy 5.3 m, lip at 1384.4033224969908 m (-403, 53, -75), land at 1714.499490433412 m (-178, 58, -80), leaves by the right
+    bridge samples (y - ground > 7): 330-352 m (22 m), 488-504 m (16 m)
+    marks: waterfront 0 m (40, 5.0, -605); marinaCorner 640 m (-600, 5.0, -605); lagoonRise 766 m (-680, 5.1, -524); lagoonSweep 971 m (-680, 21.3, -320); ridge 1348 m (-439, 50.9, -80); reservoir 1398 m (-389, 52.0, -80); paintedRow 1691 m (-202, 57.2, -80); hydrangea 2192 m (300, 88.3, -80); cableDrop 2590 m (300, 56.4, -217); plaza 2918 m (300, 8.9, -545)
+    length 3213 m, race 3213 m, start (40, 5.0, -605), finish (40, 5.0, -605), raceEnd 3211 m, n 1606
+    closest other stretches (plan gap vs corridor need): none within need + 12 m
+    road vs ground off bridges: max fill 5.4 m at 2269 m (350, 84.2, -110), max cut 6.1 m at 1026 m (-674, 26.2, -265)
+    Headland Gully: road corridor (+4 m) clear of the cut
+    the Hollow: road corridor (+4 m) clear of the cut
+    Old Reservoir: corridor (+4 m) min e 1.07 at 1644 m (-240, 55.3, -102) (rim e = 1), centreline at least 16.9 m from the rim
+
+=== Fogline Run (fogline) sprint, 361 control points
+  [current pipeline: window 24 m, max grade 0.13]
+  fogline      sprint  race  3690 m | min radius  43.3 m (at 312 m), line  38.2 m | max grade 13.0 % (at 2924 m) | y 5..114, up 5 down 115 | width 12.0..15.1 m | crossings 0 | AI-profile time 80.2 s, avg 166 km/h | corners <30 m: 0
+    crests R<400 m: 2580 m R249 (take-off 178 km/h, AI 133); 2736 m R258 (take-off 181 km/h, AI 205); 2890 m R226 (take-off 169 km/h, AI 257)
+    tight corners (<30 m): 
+  [proposed: window 9 m, max grade 0.2]
+  fogline      sprint  race  3690 m | min radius  43.3 m (at 312 m), line  38.2 m | max grade 13.3 % (at 2904 m) | y 5..114, up 5 down 115 | width 12.0..15.1 m | crossings 0 | AI-profile time 80.2 s, avg 166 km/h | corners <30 m: 0
+    crests R<400 m: 8 m R310 (take-off 198 km/h, AI 196); 2580 m R111 (take-off 119 km/h, AI 133); 2740 m R175 (take-off 149 km/h, AI 206); 2890 m R121 (take-off 124 km/h, AI 257)
+    tight corners (<30 m): 
+    gates: span 227 m, apex 10.4 m, dy -19.1 m, lip at 112 m (-1192, 108, -1935), land at 444 m (-1419, 89, -1940), leaves by the left; span 227 m, apex 7.3 m, dy -4.1 m, lip at 2212 m (-1438, 52, -505), land at 2544 m (-1211, 47, -500), leaves by the left
+    bridge samples (y - ground > 7): 894-1898 m (1004 m), 3306-3322 m (16 m), 3458-3480 m (22 m)
+    marks: headland 0 m (-1080, 114.5, -1940); gully 126 m (-1206, 105.8, -1940); bridgeBend 555 m (-1529, 79.7, -1940); bridge 857 m (-1640, 52.4, -1700); bridgeEnd 1897 m (-1640, 52.1, -660); anchorageCorner 1947 m (-1640, 50.4, -610); hollow 2226 m (-1424, 50.3, -500); landing2 2519 m (-1235, 47.8, -500); steps 2559 m (-1195, 46.9, -500); waterfront 3056 m (-712, 5.0, -605)
+    length 3756 m, race 3690 m, start (-1116, 112.4, -1940), finish (-42, 5.0, -605), raceEnd 3756 m, n 2029
+    closest other stretches (plan gap vs corridor need): none within need + 12 m
+    road vs ground off bridges: max fill 6.8 m at 1898 m (-1640, 52.1, -660), max cut 6.7 m at 602 m (-1576, 75.6, -1930)
+    Headland Gully: road corridor (+4 m) reaches cut weight 0.20 at 284 m (-1311, 99.2, -2033)
+    the Hollow: road corridor (+4 m) reaches cut weight 0.00 at 2406 m (-1300, 49.2, -417)
+    Old Reservoir: corridor (+4 m) min e 9.00 at 0 m (-1080, 114.5, -1940) (rim e = 1), centreline at least 490.0 m from the rim
+done

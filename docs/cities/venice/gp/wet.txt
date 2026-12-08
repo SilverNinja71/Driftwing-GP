@@ -1,0 +1,23 @@
+player   216.33 s P1 laps 3.0/73.1/70.3/69.9  0:136=163 0:1135=156 0:1261=191 0:1531=93 0:1797=76 0:1990=124 0:2025=123 0:2413=120 1:136=188 1:1135=156 1:1261=191 1:1531=93 1:1797=76 1:1990=123 1:2025=122 1:2413=119
+celeste  251.37 s P2 laps 1.4/74.7/87.7/87.6  0:136=161 0:1135=151 0:1261=188 0:1531=89 0:1797=74 0:1990=123 0:2025=122 0:2413=119 1:136=183 1:1135=151 1:1261=188 1:1531=89 1:1797=74 1:1990=123 1:2025=92 1:2413=75
+mags     255.23 s P3 laps 2.3/91.0/73.4/88.5  0:136=161 0:1135=149 0:1261=187 0:1531=89 0:1797=74 0:1990=89 0:2025=50 0:2413=75 1:136=181 1:1135=149 1:1261=187 1:1531=88 1:1797=73 1:1990=122 1:2025=122 1:2413=107
+nyx      270.27 s P4 laps 2.3/91.3/88.7/88.0  0:136=160 0:1135=151 0:1261=188 0:1531=89 0:1797=73 0:1990=90 0:2025=49 0:2413=75 1:136=182 1:1135=151 1:1261=188 1:1531=90 1:1797=73 1:1990=89 1:2025=49 1:2413=75
+pia      274.76 s P5 laps 1.4/93.5/89.9/90.0  0:136=154 0:1135=149 0:1261=187 0:1531=88 0:1797=73 0:1990=89 0:2025=49 0:2413=75 1:136=181 1:1135=149 1:1261=187 1:1531=88 1:1797=75 1:1990=89 1:2025=50 1:2413=75
+dario    276.23 s P6 laps 2.9/92.5/90.7/90.2  0:136=162 0:1135=149 0:1261=187 0:1531=88 0:1797=71 0:1990=89 0:2025=49 0:2413=75 1:136=181 1:1135=149 1:1261=187 1:1531=89 1:1797=73 1:1990=89 1:2025=49 1:2413=75
+gate open t 56.8 player 74 km/h
+celeste launches t 63.5 at 122 km/h (P1)
+player launches t 63.8 at 123 km/h (P2)
+   celeste lands t 69.6 after 6.0 s, align 11.2 deg, lat 4.8: clean
+   player lands t 69.8 after 6.0 s, align 11.3 deg, lat 4.8: clean
+gate open t 127.1 player 74 km/h
+player launches t 134.1 at 122 km/h (P1)
+   player lands t 140.1 after 6.0 s, align 11.2 deg, lat 4.8: clean
+mags launches t 152.9 at 122 km/h (P3)
+   mags lands t 160.2 after 7.3 s, align 12.9 deg, lat 5.1: clean
+gate open t 197.0 player 74 km/h
+player launches t 204.0 at 122 km/h (P1)
+   player lands t 210.0 after 6.0 s, align 11.2 deg, lat 4.8: clean
+no respawns or water
+(node:27885) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

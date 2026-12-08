@@ -1,0 +1,17 @@
+player   70.65 s P1  0:500=255 0:1052=133 0:2412=236 0:2900=129 0:2952=121 0:3342=118 0:3444=156
+nyx      71.22 s P2  0:500=248 0:1052=126 0:2412=222 0:2900=125 0:2952=122 0:3342=119 0:3444=152
+celeste  83.82 s P3  0:500=248 0:1052=127 0:2412=234 0:2900=125 0:2952=57 0:3342=89 0:3444=152
+mags     84.79 s P4  0:500=247 0:1052=125 0:2412=233 0:2900=106 0:2952=56 0:3342=90 0:3444=150
+rook     85.43 s P5  0:500=249 0:1052=125 0:2412=232 0:2900=121 0:2952=56 0:3342=90 0:3444=151
+dario    85.53 s P6  0:500=247 0:1052=124 0:2412=233 0:2900=122 0:2952=56 0:3342=90 0:3444=148
+gate open t 55.3 player 87 km/h
+player launches t 61.6 at 121 km/h (P1)
+nyx launches t 62.1 at 122 km/h (P2)
+   player lands t 67.7 after 6.2 s, align 14.5 deg, lat 0.9: clean
+   nyx lands t 68.2 after 6.1 s, align 14.5 deg, lat 0.9: clean
+player respawn t 49.9 s 2540
+assign: nyx@2 assigned, celeste@2 other, mags@2 other, rook@2 other, dario@2 other, celeste@3 other, mags@3 other, dario@3 other, rook@3 other
+want (last call per 20 s): 
+(node:13427) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

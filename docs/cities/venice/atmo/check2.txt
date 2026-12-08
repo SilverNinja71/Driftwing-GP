@@ -1,0 +1,25 @@
+sprint s 200: (-2362, -665) heading 80.9
+sprint s 500: (-2064, -692) heading 93.7
+sprint s 800: (-1766, -711) heading 83.7
+sprint s 1054: (-1512, -728) heading 79.9
+sprint s 1300: (-1305, -842) heading 95.1
+sprint s 1450: (-1157, -818) heading 99.6
+sprint s 1600: (-1014, -773) heading 110.7
+sprint s 1700: (-920, -739) heading 112.5
+sprint s 1800: (-834, -689) heading 125.6
+sprint s 1930: (-727, -615) heading 128.7
+circuit s 0: (10, 121) heading 90.0
+circuit s 100: (110, 121) heading 90.0
+circuit s 240: (250, 121) heading 89.6
+circuit s 450: (353, -15) heading 0.1
+circuit s 700: (212, -155) heading 270.0
+circuit s 1100: (-167, -70) heading 270.3
+circuit s 1270: (-337, -70) heading 269.9
+circuit s 1900: (-542, 190) heading 89.9
+circuit s 1950: (-492, 190) heading 90.0
+circuit s 2026: (-418, 190) heading 89.8
+circuit s 2500: (-138, 121) heading 90.0
+barge (300, 330) water true | grid: 131 deg, rel 41, 320 m, up 19.0-29.4 | Zattere: 100 deg, rel 10, 804 m, up 7.8-12.6 | glide: 101 deg, rel 11, 732 m, up 8.6-13.8 | Riva: 167 deg, rel 77, 215 m, up 27.1-39.9
+barge (420, 340) water true | grid: 121 deg, rel 31, 423 m, up 14.6-23.0 | Zattere: 99 deg, rel 9, 924 m, up 6.8-11.0 | glide: 100 deg, rel 10, 851 m, up 7.4-11.9 | Riva: 142 deg, rel 53, 277 m, up 21.6-33.0
+barge (520, 300) water true | grid: 111 deg, rel 21, 495 m, up 12.5-20.0 | Zattere: 96 deg, rel 6, 1018 m, up 6.2-10.0 | glide: 97 deg, rel 7, 944 m, up 6.6-10.8 | Riva: 124 deg, rel 34, 324 m, up 18.8-29.1
+mask points: (-328, 40) canal grand water true; (0, 250) canal null water true

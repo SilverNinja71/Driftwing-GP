@@ -1,0 +1,9 @@
+venice-laguna ramps: ok | rings: ok
+  ring centres (-359.9, 8.9, 173.1) r 4.5; (-304.2, 10.3, 144.3) r 3.5; (-357.1, 14.1, -70.0) r 4.5
+  flight zones [{"from":1221,"to":1386,"top":12}]
+  ramp s 1261: nominal start (-327.1, 7.5, -70.0) target (-407.1, 2.6, -70.0) apex 9.6
+venice-ponte ramps: ok | rings: ok
+  ring centres (-2098.8, 11.6, -693.3) r 4.5; (-666.4, 10.4, -117.8) r 4.5; (-360.0, 8.9, 173.1) r 4.5; (-303.8, 10.3, 144.3) r 3.5
+  flight zones [{"from":415,"to":535,"top":12},{"from":2380,"to":2545,"top":12}]
+  ramp s 430: nominal start (-2133.8, 3.8, -694.5) target (-2063.8, 2.6, -692.1) apex 8.4
+  ramp s 2420: nominal start (-668.2, 4.1, -141.7) target (-662.9, 2.6, -72.0) apex 8.4

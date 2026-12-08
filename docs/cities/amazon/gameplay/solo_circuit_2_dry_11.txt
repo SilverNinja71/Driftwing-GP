@@ -1,0 +1,1 @@
+circuit x2 dry seed 11: pilot 108.78 s, glides 2, respawns none

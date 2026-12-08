@@ -1,0 +1,68 @@
+rome-trionfi: 1656 samples, 3060 m, gates 1, checkpoints 168,318,468,618,768,918,1124,1218,1368,1515, built in 75 ms
+| route | type | length m | width | min radius m (centre) @s | min radius m (line) | corners r<25/50/100 | max grade | climb m | y range | bridge m | self-crossings | nearest other stretch m (>120 m along) | min corridor gap m (>60 m along) | speed-profile lap | wing gates (span/apex/road-around ratio/heading error at lip and landing/drop) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rome-trionfi | sprint | 3060 | 13 | 19.4 @1296 | 20.2 | 1/16/16 | 9.1% (9.1% over 30 m) | 23 | 2.6..16.3 | 0 | 0 | 67.6 (dy 0.0) | 28.0 | 87.2 s (126 km/h) | 210 m/apex 6.2/x1.27/lip 3deg/land 1deg/drop -1.0 |
+  nearest other stretch 67.6 m at s 1276/1396; corridor gap 28.0 m at s 1286/1346
+  gate: kick 1950 lip 1968 land 2234 side 1 span 210 apex 6.2 lip y 16.5 target y 15.5
+tight corners: s 602: r 40.8 (line 42.9) right, 76 km/h; s 966: r 31.1 (line 570.2) right, 84 km/h; s 1018: r 34.6 (line 51.3) left, 83 km/h; s 1296: r 19.4 (line 91.2) right, 58 km/h; s 1364: r 28.6 (line 39.0) right, 69 km/h; s 1402: r 48.6 (line 244.3) left, 103 km/h; s 1446: r 47.5 (line 99.2) left, 96 km/h; s 2002: r 31.0 (line 54.8) left, 84 km/h; s 2068: r 34.8 (line 44.9) right, 77 km/h; s 2118: r 35.0 (line 44.4) right, 77 km/h; s 2184: r 32.5 (line 51.9) left, 83 km/h; s 2778: r 31.5 (line 39.0) left, 72 km/h; s 2812: r 34.2 (line 40.9) left, 74 km/h
+grades over 9%: 662-704 m (max 9.1%)
+
+landmark clearances (m from the drivable corridor edge; overhead ones: clearance under them)
+  Vittoriano                        12.7 m at s  1474  glide line  459.1 m
+  PV fountain                        6.3 m at s  1286  glide line  585.0 m
+  Palazzo Venezia                   28.5 m at s  1188  glide line  682.3 m
+  Twin palazzo (east side)          62.0 m at s  1380  glide line  465.9 m
+  Trajan's Column                   61.0 m at s  1520  glide line  451.7 m
+  Trajan's Markets                  75.7 m at s  1544  glide line  384.4 m
+  Basilica of Maxentius             36.9 m at s  1814  glide line   98.3 m
+  Temple of Venus and Rome          55.6 m at s  1974  glide line   60.8 m
+  Colosseum                         30.7 m at s  2744  glide line   24.0 m
+  Arch of Constantine               11.7 m at s  2792  glide line  214.8 m
+  Meta Sudans                       30.2 m at s  2778  glide line  178.2 m
+  Ludus Magnus (gladiator school)    16.7 m at s  2414  glide line   92.2 m
+  Baths of Trajan exedra            62.4 m at s  2094  glide line  139.3 m
+  Arcus Neroniani (aqueduct)       -12.5 m at s  2936  glide line  285.5 m overhead: 3 samples under it, min headroom 17.5 m
+  Palatine palace (substructures)    35.4 m at s    96  glide line  461.7 m
+  Circus obelisk                    23.9 m at s   230  glide line  590.9 m
+  Circus spina                      21.9 m at s   400  glide line  584.0 m
+  Baths of Caracalla               306.2 m at s     0  glide line  744.9 m
+  Temple of Hercules Victor         19.2 m at s   542  glide line  676.9 m
+  Temple of Portunus                42.1 m at s   654  glide line  676.9 m
+  Santa Maria in Cosmedin           14.2 m at s   496  glide line  657.6 m
+  Ponte Fabricio                   -15.0 m at s   850  glide line  681.0 m overhead: 6 samples under it, min headroom 6.8 m
+  Ponte Cestio                     116.9 m at s   778  glide line  832.0 m
+  Ponte Rotto (lone arch)           27.9 m at s   672  glide line  776.7 m
+  Ponte Palatino                    14.5 m at s   624  glide line  778.3 m
+  Theatre of Marcellus               7.9 m at s   896  glide line  565.7 m
+  Portico of Octavia                15.0 m at s   968  glide line  685.3 m
+  Santa Maria in Aracoeli           12.6 m at s  1090  glide line  557.5 m
+  Campidoglio (Palazzo Senatorio)    40.5 m at s  1042  glide line  494.2 m
+  St Peter's dome                 1759.6 m at s  1180  glide line 2414.0 m
+  Castel Sant'Angelo               963.6 m at s  1192  glide line 1607.7 m
+  Pyramid of Cestius               784.0 m at s   182  glide line 1346.4 m
+  San Giovanni in Laterano         488.4 m at s  2442  glide line  651.3 m
+
+ground over the road: max 23.6 m at s 1048; stretches with >9 m of ground over the road (tunnel): 998-1148 m
+water beside the road (24 spots):
+  s 620: water 14.4 m past the left edge (road y 14.1)
+  s 650: water 6.5 m past the left edge (road y 11.9)
+  s 680: water 5.8 m past the left edge (road y 9.2)
+  s 710: water 4.9 m past the left edge (road y 6.5)
+  s 740: water 3.9 m past the left edge (road y 4.1)
+  s 770: water 3.9 m past the left edge (road y 2.7)
+  s 800: water 4.4 m past the left edge (road y 2.9)
+  s 830: water 9.4 m past the left edge (road y 4.4)
+ground under y = 0 outside the Tiber: 0 of 54467 samples
+road heights: min 2.6 max 16.3
+
+spots along the road
+  PV fountain                  s  1286  (-29, -7) y 15.5 grade 0.0% radius 41 heading 12 deg
+  Arch of Constantine          s  2794  (458, 524) y 15.3 grade 0.3% radius 44 heading 235 deg
+  Arcus Neroniani (aqueduct)   s  2936  (440, 660) y 14.5 grade -1.4% radius 7170 heading 180 deg
+  Circus obelisk               s   230  (195, 742) y 10.5 grade 0.0% radius 1000000 heading 298 deg
+  Temple of Hercules Victor    s   542  (-89, 628) y 14.1 grade 3.0% radius 214 heading 266 deg
+  Ponte Fabricio               s   850  (-169, 380) y 6.0 grade 8.6% radius 2794 heading 360 deg
+  Ponte Palatino               s   630  (-164, 600) y 13.5 grade -6.8% radius 49 heading 339 deg
+  Theatre of Marcellus         s   886  (-169, 344) y 9.1 grade 8.7% radius 2037 heading 1 deg
+
+map /tmp/claude-0/s/739445758018/scratchpad/cities/rome/out/map-rome-trionfi.png 856x919 px, 1.5 m/px, x -329..954, z -192..1186

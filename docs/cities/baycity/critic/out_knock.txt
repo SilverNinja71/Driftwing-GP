@@ -1,0 +1,60 @@
+
+== as designed: width 11.5, routes.json heights
+  lap 3212.9 m; smallest radius 17.9 m at s 2393; steepest 20.0 % at s 2697; bridge samples 330-350, 488-502
+  heights 0: 5.0, 1348: 50.9, 2193: 88.3, 2591: 56.4, 2701: 40.2, 2801: 23.6, 2919: 8.9
+  gate lip s 1484.4 -> 1814.5, apex 6.06
+  validateRamps + validateRings: []
+  rings (-190.6, 64.8, -77.7) (-335.1, 14.4, -605.0); flight zones 325-445
+  checkpoints in a ramp window: none
+  half-width at the Leap 5.75, the canal frame 5.75, Painted Row 5.75
+  plain entries, gap beyond the corridor (needs 4): operator-house NE 5.05 m (s 320); operator-house SW 5.05 m (s 356); rotunda 45.15 m (s 820); campanile 31.35 m (s 3123); turntable 30.19 m (s 2975); gatehouse 67.61 m (s 1753); lantern 49.35 m (s 2191); lookout 312.17 m (s 2521); painted-row at z -98 4.15 m (s 1877); painted-row at z -98.5 4.65 m (s 1877)
+  canal frame half 12.1: posts 2.85 / 2.85 m beyond the wall line (needs 2.5)
+  canal frame half 12.35: posts 3.10 / 3.10 m beyond the wall line (needs 2.5)
+  Painted Row's fronts at z -92.4: 4.05 m beyond the corridor (needs 4)
+  Painted Row's fronts at z -92.9: 4.55 m beyond the corridor (needs 4)
+  the Leap's boom posts at +-12.9 (r 0.15): 4.40 m beyond the corridor (needs 4)
+
+== as designed, final placements
+  lap 3212.9 m; smallest radius 17.9 m at s 2393; steepest 20.0 % at s 2697; bridge samples 330-350, 488-502
+  heights 0: 5.0, 1348: 50.9, 2193: 88.3, 2591: 56.4, 2701: 40.2, 2801: 23.6, 2919: 8.9
+  gate lip s 1484.4 -> 1814.5, apex 6.06
+  validateRamps + validateRings: ["baycity-lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air","baycity-lantern ramp 1 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)"]
+  rings (-190.6, 64.8, -77.7) (-335.1, 14.4, -605.0) (300.0, 45.5, -342.1); flight zones 325-445, 2641-2806
+  checkpoints in a ramp window: none
+  half-width at the Leap 5.75, the canal frame 5.75, Painted Row 5.75
+  plain entries, gap beyond the corridor (needs 4): operator-house NE 5.05 m (s 320); operator-house SW 5.05 m (s 356); rotunda 45.15 m (s 820); campanile 31.35 m (s 3123); turntable 30.19 m (s 2975); gatehouse 67.61 m (s 1753); lantern 49.35 m (s 2191); lookout 312.17 m (s 2521); painted-row at z -98 4.15 m (s 1877); painted-row at z -98.5 4.65 m (s 1877)
+  canal frame half 12.1: posts 2.85 / 2.85 m beyond the wall line (needs 2.5)
+  canal frame half 12.35: posts 3.10 / 3.10 m beyond the wall line (needs 2.5)
+  Painted Row's fronts at z -92.4: 4.05 m beyond the corridor (needs 4)
+  Painted Row's fronts at z -92.9: 4.55 m beyond the corridor (needs 4)
+  the Leap's boom posts at +-12.9 (r 0.15): 4.40 m beyond the corridor (needs 4)
+
+== critic: width 12.5, cores at 0.4
+  lap 3212.9 m; smallest radius 17.9 m at s 2393; steepest 20.0 % at s 2697; bridge samples 330-350, 488-502
+  heights 0: 5.0, 1348: 50.9, 2193: 88.3, 2591: 56.4, 2701: 40.2, 2801: 23.6, 2919: 8.9
+  gate lip s 1484.4 -> 1814.5, apex 6.18
+  validateRamps + validateRings: []
+  rings (-190.6, 64.9, -77.6) (-335.1, 14.4, -605.0); flight zones 325-445
+  checkpoints in a ramp window: none
+  half-width at the Leap 6.25, the canal frame 6.25, Painted Row 6.25
+  plain entries, gap beyond the corridor (needs 4): operator-house NE 4.55 m (s 320); operator-house SW 4.55 m (s 356); rotunda 44.65 m (s 820); campanile 30.85 m (s 3123); turntable 29.69 m (s 2975); gatehouse 67.11 m (s 1753); lantern 48.85 m (s 2191); lookout 311.67 m (s 2521); painted-row at z -98 3.65 m (s 1889); painted-row at z -98.5 4.15 m (s 1889)
+  canal frame half 12.1: posts 2.35 / 2.35 m beyond the wall line (needs 2.5)
+  canal frame half 12.35: posts 2.60 / 2.60 m beyond the wall line (needs 2.5)
+  Painted Row's fronts at z -92.4: 3.55 m beyond the corridor (needs 4)
+  Painted Row's fronts at z -92.9: 4.05 m beyond the corridor (needs 4)
+  the Leap's boom posts at +-12.9 (r 0.15): 3.90 m beyond the corridor (needs 4)
+
+== critic: width 12.5, cores at 0.4, final placements
+  lap 3212.9 m; smallest radius 17.9 m at s 2393; steepest 20.0 % at s 2697; bridge samples 330-350, 488-502
+  heights 0: 5.0, 1348: 50.9, 2193: 88.3, 2591: 56.4, 2701: 40.2, 2801: 23.6, 2919: 8.9
+  gate lip s 1484.4 -> 1814.5, apex 6.18
+  validateRamps + validateRings: ["baycity-lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air","baycity-lantern ramp 1 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)"]
+  rings (-190.6, 64.9, -77.6) (-335.1, 14.4, -605.0) (300.0, 45.5, -342.1); flight zones 325-445, 2641-2806
+  checkpoints in a ramp window: none
+  half-width at the Leap 6.25, the canal frame 6.25, Painted Row 6.25
+  plain entries, gap beyond the corridor (needs 4): operator-house NE 4.55 m (s 320); operator-house SW 4.55 m (s 356); rotunda 44.65 m (s 820); campanile 30.85 m (s 3123); turntable 29.69 m (s 2975); gatehouse 67.11 m (s 1753); lantern 48.85 m (s 2191); lookout 311.67 m (s 2521); painted-row at z -98 3.65 m (s 1889); painted-row at z -98.5 4.15 m (s 1889)
+  canal frame half 12.1: posts 2.35 / 2.35 m beyond the wall line (needs 2.5)
+  canal frame half 12.35: posts 2.60 / 2.60 m beyond the wall line (needs 2.5)
+  Painted Row's fronts at z -92.4: 3.55 m beyond the corridor (needs 4)
+  Painted Row's fronts at z -92.9: 4.05 m beyond the corridor (needs 4)
+  the Leap's boom posts at +-12.9 (r 0.15): 3.90 m beyond the corridor (needs 4)

@@ -1,0 +1,8 @@
+player   70.26 s P1  0:500=246 0:1052=131 0:2412=236 0:2900=129 0:2952=121 0:3342=118 0:3444=156
+gate open t 54.9 player 87 km/h
+player launches t 61.2 at 121 km/h (P1)
+   player lands t 67.3 after 6.2 s, align 14.5 deg, lat 0.9: clean
+player respawn t 49.5 s 2540
+(node:13383) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

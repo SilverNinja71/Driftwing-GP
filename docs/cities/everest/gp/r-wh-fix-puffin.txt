@@ -1,0 +1,30 @@
+windhorse car puffin gates true free true eff 0.935 ppace 1 seed 7
+  mags     puffin     126.10 s  glides g0@55.3,g1@114.1  edge -4.3 m (s 4110)  jumps 0  | T1 15.5 · base camp 34.7 · kicker 42.1 · crevasse 55.3 · Stairs 62.4 · portal 102.4 · mouth 114.0 · finish 126.1
+  player   puffin     126.47 s  glides g0@56.1,g1@114.6  edge -2.2 m (s 4196)  jumps 0  | T1 16.7 · base camp 35.7 · kicker 43.1 · crevasse 56.1 · Stairs 63.1 · portal 103.2 · mouth 114.6 · finish 126.5
+  rook     puffin     156.97 s  glides -  edge -1.9 m (s 3784)  jumps 0  | T1 16.6 · base camp 36.4 · kicker 44.0 · crevasse 58.2 · Stairs 77.8 · portal 118.5 · mouth 131.0 · finish 157.0
+  celeste  kittiwake  160.35 s  glides -  edge -0.7 m (s 3786)  jumps 0  | T1 17.7 · base camp 37.6 · kicker 45.3 · crevasse 59.0 · Stairs 79.2 · portal 121.1 · mouth 133.9 · finish 160.4
+  dario    kittiwake  160.36 s  glides -  edge -1.8 m (s 3784)  jumps 0  | T1 16.6 · base camp 36.4 · kicker 44.0 · crevasse 58.0 · Stairs 78.1 · portal 120.5 · mouth 133.3 · finish 160.4
+  nyx      kittiwake  161.25 s  glides -  edge -2.0 m (s 3776)  jumps 0  | T1 16.9 · base camp 37.1 · kicker 44.9 · crevasse 59.3 · Stairs 79.5 · portal 121.9 · mouth 134.6 · finish 161.3
+  player margin over best rival: -0.37 s (-0.3 %)
+PLAYER gate open t 50.9 s 1686 v 163 lat 2.2
+mags gate -1 -> 0 at s 1734 t 51.0 player s 1692 latched true/false
+mags at lip 0: v 119 km/h, heading err -0.02, lat -4.9 (kicker band -0.9..-9.7), gate 0, raise 1.00
+PLAYER glideStart  t 56.1 s 1902 v 119 lat -4.9
+dario at lip 0: v 74 km/h, heading err 0.00, lat 6.2 (kicker band -0.9..-9.7), gate -1, raise 1.00
+rook at lip 0: v 74 km/h, heading err -0.08, lat 3.8 (kicker band -0.9..-9.7), gate -1, raise 1.00
+celeste at lip 0: v 74 km/h, heading err 0.01, lat 6.1 (kicker band -0.9..-9.7), gate -1, raise 1.00
+nyx at lip 0: v 73 km/h, heading err -0.06, lat 3.9 (kicker band -0.9..-9.7), gate -1, raise 1.00
+mags gate 0 -> -1 at s 2274 t 61.0 player s 2248 latched false/false
+PLAYER glideEnd  t 61.8 s 2274 v 119 lat -0.1
+PLAYER gate open t 108.4 s 3438 v 124 lat 5.4
+mags gate -1 -> 1 at s 3486 t 109.2 player s 3462 latched false/true
+mags at lip 1: v 118 km/h, heading err -0.02, lat -4.9 (kicker band -0.8..-9.7), gate 1, raise 1.00
+PLAYER glideStart  t 114.6 s 3654 v 117 lat -5.0
+mags gate 1 -> -1 at s 4064 t 120.1 player s 4046 latched false/false
+PLAYER glideEnd  t 120.7 s 4064 v 118 lat -0.1
+rook gate -1 -> 1 at s 3486 t 125.2 player s 4226 latched false/false
+rook gate 1 -> -1 at s 3526 t 126.5 player s 4278 latched false/false
+rook at lip 1: v 81 km/h, heading err -0.03, lat 4.6 (kicker band -0.8..-9.7), gate -1, raise 0.00
+dario at lip 1: v 81 km/h, heading err -0.10, lat 4.0 (kicker band -0.8..-9.7), gate -1, raise 0.00
+celeste at lip 1: v 81 km/h, heading err 0.06, lat 4.4 (kicker band -0.8..-9.7), gate -1, raise 0.00
+nyx at lip 1: v 80 km/h, heading err 0.04, lat 5.5 (kicker band -0.8..-9.7), gate -1, raise 0.00

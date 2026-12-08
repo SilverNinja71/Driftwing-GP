@@ -19,6 +19,10 @@ export interface VehicleAssists {
   tcs: boolean; // traction control
   stability: boolean; // countersteer help and spin protection
   steerSensitivity: number; // 0.5..1.5
+  /** how fast keyboard steering winds on and off (×, default 1); analogue steering ignores it */
+  steerRate?: number;
+  /** steering sensitivity while a stick steers (0.5..1.5; default steerSensitivity) */
+  padSteerSensitivity?: number;
 }
 
 export interface VehicleEvents {
@@ -237,7 +241,7 @@ export class Vehicle {
     this.handbrake = input.handbrake;
 
     // ---------- steering ----------
-    const sens = this.assists.steerSensitivity;
+    const sens = input.analogSteer ? this.assists.padSteerSensitivity ?? this.assists.steerSensitivity : this.assists.steerSensitivity;
     const speedFactor = this.speedFactor(speed);
     let maxSteer = this.maxSteerAt(speed) * lerp(0.75, 1.2, (sens - 0.5));
     if (this.drifting) maxSteer = Math.max(maxSteer, p.steerLock * 0.7);
@@ -247,7 +251,7 @@ export class Vehicle {
       const counter = clamp(this.slip * 0.85, -p.steerLock, p.steerLock);
       target = clamp(target + counter * (input.analogSteer ? 0.55 : 0.8), -p.steerLock, p.steerLock);
     }
-    const rate = (input.analogSteer ? 7 : Math.abs(target) < Math.abs(this.steer) || Math.sign(target) !== Math.sign(this.steer) ? 5.2 : 2.6) * this.steerRate * lerp(1.4, 0.75, speedFactor);
+    const rate = (input.analogSteer ? 7 : Math.abs(target) < Math.abs(this.steer) || Math.sign(target) !== Math.sign(this.steer) ? 5.2 : 2.6) * this.steerRate * (input.analogSteer ? 1 : this.assists.steerRate ?? 1) * lerp(1.4, 0.75, speedFactor);
     this.steer += clamp(target - this.steer, -rate * DT, rate * DT);
     this.steerInput = input.steer;
 

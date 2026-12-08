@@ -1,0 +1,21 @@
+import { Track } from '../proto/track';
+import { ROUTES } from '../proto/routes';
+const t = new Track(ROUTES['japan-gates']());
+const at = (name: string, x: number, z: number) => { const i = t.nearestGlobal(x, z); console.log(`${name.padEnd(28)} s ${t.sAt(i).toFixed(0).padStart(5)}  race ${(t.sAt(i) - t.sAt(t.startIndex)).toFixed(0).padStart(5)}  y ${t.y[i].toFixed(1).padStart(5)}  heading ${(Math.atan2(t.tx[i], -t.tz[i]) * 57.3).toFixed(0)} deg from north`); };
+console.log(`start s ${t.sAt(t.startIndex).toFixed(0)}, finish s ${t.sAt(t.finishIndex).toFixed(0)}, length ${t.length.toFixed(0)}`);
+at('street north end (start)', -530, -299);
+at('street south end', -522, 55);
+at('esses start', -505, 120);
+at('esses end', -425, 592);
+at('tunnel mid', -235, 632);
+at('great gate', -40, 362);
+for (const g of t.gates) { console.log(`gate kick s ${t.sAt(g.kickFrom).toFixed(0)}, lip s ${t.sAt(g.launch).toFixed(0)} (${t.x[g.launch].toFixed(0)}, ${t.z[g.launch].toFixed(0)}), land s ${t.sAt(g.land).toFixed(0)} (${t.x[g.land].toFixed(0)}, ${t.z[g.land].toFixed(0)})`); }
+at('causeway start', -40, -255);
+at('channel (hump)', -40, -580);
+at('causeway end', -40, -845);
+console.log(`finish at (${t.x[t.finishIndex].toFixed(0)}, ${t.z[t.finishIndex].toFixed(0)})`);
+const c = new Track(ROUTES['japan-lake']());
+const at2 = (name: string, x: number, z: number) => { const i = c.nearestGlobal(x, z); console.log(`lake: ${name.padEnd(22)} s ${c.sAt(i).toFixed(0).padStart(5)} y ${c.y[i].toFixed(1)}`); };
+console.log(`lake: start index ${c.startIndex}, at (${c.x[c.startIndex].toFixed(0)}, ${c.z[c.startIndex].toFixed(0)}), length ${c.length.toFixed(0)}`);
+at2('street mid', -530, -95); at2('plaza', -538, -410); at2('north shore mid', -210, -928); at2('causeway north', -40, -805); at2('channel', -40, -580); at2('causeway south', -40, -255); at2('back road mid', -320, -105);
+for (const g of c.gates) console.log(`lake gate lip s ${c.sAt(g.launch).toFixed(0)} (${c.x[g.launch].toFixed(0)}, ${c.z[g.launch].toFixed(0)}), land s ${c.sAt(g.land).toFixed(0)} (${c.x[g.land].toFixed(0)}, ${c.z[g.land].toFixed(0)})`);

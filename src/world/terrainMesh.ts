@@ -14,13 +14,15 @@ export const worldUniforms = {
   uDetail: { value: null as THREE.Texture | null },
 };
 
-interface ChunkSpec { x0: number; z0: number; size: number; segs: number; carve: boolean; hint: number; far: boolean }
+interface ChunkSpec { x0: number; z0: number; size: number; segs: number; carve: boolean; hint: number; far: boolean; gorge: boolean }
 
 export interface TerrainBuild {
   group: THREE.Group;
   material: THREE.MeshStandardMaterial;
   /** squared-distance coverage test for scenery and the far ring */
   nearCovered: (x: number, z: number) => boolean;
+  /** Per frame: pick each chunk's level of detail for this camera; `frameHeight` in pixels. */
+  update?(camera: THREE.Camera, frameHeight: number): void;
 }
 
 export function createTerrainMaterial() {
@@ -168,14 +170,206 @@ function buildChunk(spec: ChunkSpec, H: Float32Array, track: Track, skirt: boole
     if (Math.abs(ha - he) < Math.abs(hb - hd)) idx.push(a, d, e, a, e, b);
     else idx.push(a, d, b, b, d, e);
   }
+  const groundCount = idx.length;
   for (let k = 0; k < ring.length; k++) {
     if (!skirt[Math.floor(k / (V - 1))]) continue; // the ring runs round the sides in turn, V - 1 cells each
     const a = ring[k], b = ring[(k + 1) % ring.length];
     const sa = skirtStart + k, sb = skirtStart + ((k + 1) % ring.length);
     idx.push(a, b, sa, b, sb, sa, a, sa, b, b, sa, sb); // both windings: skirts seen from either side
   }
-  return { pos: pos.subarray(0, p * 3), nor: nor.subarray(0, p * 3), col: col.subarray(0, p * 3), knd: knd.subarray(0, p * 3), idx, count: p };
+  return { pos: pos.subarray(0, p * 3), nor: nor.subarray(0, p * 3), col: col.subarray(0, p * 3), knd: knd.subarray(0, p * 3), idx, groundCount, count: p };
 }
+
+type Chunk = ReturnType<typeof buildChunk>;
+
+// ---- levels of detail ----
+// A coarse level keeps every chunk's border ring at full resolution and every f-th line of its
+// interior grid, and fans the border cells out to the coarse interior. Its vertices are a subset
+// of level 0's (same heights, normals, colours), so all levels share one vertex buffer and differ
+// only in their index lists, and any mix of levels between neighbours meets vertex for vertex.
+
+/** Coarsening factors tried for a chunk; each keeps at least two cells across. */
+const LOD_FACTORS = [2, 4, 8];
+/** Largest projected error (pixels) a coarse level may show. */
+export const LOD_MAX_PX = 0.5;
+/** Going coarser needs this much margin below LOD_MAX_PX, so a chunk at the limit doesn't flip-flop. */
+const LOD_HYSTERESIS = 0.8;
+/** A coarse surface may rise this far above ground tucked under the near terrain (it sits 25 m down). */
+const HIDDEN_RISE = 10;
+/** A dropped vertex's colour, normal or ground kind may differ this much from the coarse surface's. */
+const SHADE_MAX = 0.02;
+
+/** The grid lines a coarse level keeps across `segs` cells: every f-th, and both borders. */
+function coarseLines(segs: number, f: number) {
+  const lines = [0];
+  for (let i = f; i < segs - f / 2; i += f) lines.push(i);
+  lines.push(segs);
+  return lines;
+}
+
+/** Ground triangles of a coarse level (vertex numbers local to the chunk). */
+function coarseGround(pos: Float32Array, segs: number, f: number) {
+  const V = segs + 1;
+  const lines = coarseLines(segs, f);
+  const out: number[] = [];
+  const poly: number[] = [];
+  for (let bj = 0; bj < lines.length - 1; bj++) for (let bi = 0; bi < lines.length - 1; bi++) {
+    const a0 = lines[bi], a1 = lines[bi + 1], b0 = lines[bj], b1 = lines[bj + 1];
+    const top = b0 === 0, bottom = b1 === segs, left = a0 === 0, right = a1 === segs;
+    const a = b0 * V + a0, b = b0 * V + a1, d = b1 * V + a0, e = b1 * V + a1;
+    if (!top && !bottom && !left && !right) {
+      // the same diagonal rule as level 0
+      const ha = pos[a * 3 + 1], hb = pos[b * 3 + 1], hd = pos[d * 3 + 1], he = pos[e * 3 + 1];
+      if (Math.abs(ha - he) < Math.abs(hb - hd)) out.push(a, d, e, a, e, b);
+      else out.push(a, d, b, b, d, e);
+      continue;
+    }
+    // round the cell a -> d -> e -> b (level 0's winding), with every vertex of a side that lies
+    // on the chunk's border, then fan it from a corner whose two sides are both inside the chunk
+    poly.length = 0;
+    for (let j = b0; j < b1; j += left ? 1 : b1 - b0) poly.push(j * V + a0);
+    const atD = poly.length;
+    for (let i = a0; i < a1; i += bottom ? 1 : a1 - a0) poly.push(b1 * V + i);
+    const atE = poly.length;
+    for (let j = b1; j > b0; j -= right ? 1 : b1 - b0) poly.push(j * V + a1);
+    const atB = poly.length;
+    for (let i = a1; i > a0; i -= top ? 1 : a1 - a0) poly.push(b0 * V + i);
+    const n = poly.length;
+    const start = !left && !top ? 0 : !left && !bottom ? atD : !bottom && !right ? atE : atB;
+    for (let k = 1; k < n - 1; k++) out.push(poly[start], poly[(start + k) % n], poly[(start + k + 1) % n]);
+  }
+  return out;
+}
+
+/** Height of level 0's surface at grid coordinates (u, w), split as buildChunk splits its cells. */
+function fineAt(pos: Float32Array, segs: number, u: number, w: number) {
+  const V = segs + 1;
+  const i = Math.min(Math.floor(u), segs - 1), j = Math.min(Math.floor(w), segs - 1);
+  const s = u - i, t = w - j;
+  const a = j * V + i;
+  const ha = pos[a * 3 + 1], hb = pos[(a + 1) * 3 + 1], hd = pos[(a + V) * 3 + 1], he = pos[(a + V + 1) * 3 + 1];
+  if (Math.abs(ha - he) < Math.abs(hb - hd)) return t >= s ? ha + t * (hd - ha) + s * (he - hd) : ha + s * (hb - ha) + t * (he - hb);
+  return s + t <= 1 ? ha + s * (hb - ha) + t * (hd - ha) : he + (1 - s) * (hd - he) + (1 - t) * (hb - he);
+}
+
+/**
+ * How far a coarse level's ground strays from level 0's, in metres, sampled on the half-cell
+ * lattice (cell corners, edge midpoints and centres) over the ground that shows. Infinity when the
+ * level would change the look of the ground and not just its shape: a dropped vertex whose colour,
+ * normal or ground kind differs by SHADE_MAX or more from what the coarse triangle spreads there
+ * (the change would cover whole coarse cells, pixels wide), or ground tucked under the near
+ * terrain (`hidden`) rising out of it.
+ */
+function levelError(ch: Chunk, spec: ChunkSpec, ground: number[], hidden: (x: number, z: number) => boolean) {
+  const { pos, col, nor, knd } = ch;
+  const { segs, x0, z0, size } = spec;
+  const V = segs + 1, step = size / segs;
+  let err = 0;
+  // two passes: first the look at the vertices (where most levels that fail, fail, and cheaply),
+  // then the shape on the half-cell lattice
+  for (let pass = 0; pass < 2; pass++) {
+    const by = pass === 0 ? 2 : 1;
+    for (let t = 0; t < ground.length; t += 3) {
+      const A = ground[t], B = ground[t + 1], C = ground[t + 2];
+      const ai = A % V, aj = (A - ai) / V, bi = B % V, bj = (B - bi) / V, ci = C % V, cj = (C - ci) / V;
+      const det = (bj - cj) * (ai - ci) + (ci - bi) * (aj - cj);
+      const ha = pos[A * 3 + 1], hb = pos[B * 3 + 1], hc = pos[C * 3 + 1];
+      const a3 = A * 3, b3 = B * 3, c3 = C * 3;
+      for (let w2 = 2 * Math.min(aj, bj, cj); w2 <= 2 * Math.max(aj, bj, cj); w2 += by) {
+        for (let u2 = 2 * Math.min(ai, bi, ci); u2 <= 2 * Math.max(ai, bi, ci); u2 += by) {
+          const u = u2 / 2, w = w2 / 2;
+          const l1 = ((bj - cj) * (u - ci) + (ci - bi) * (w - cj)) / det;
+          const l2 = ((cj - aj) * (u - ci) + (ai - ci) * (w - cj)) / det;
+          const l3 = 1 - l1 - l2;
+          if (l1 < -1e-9 || l2 < -1e-9 || l3 < -1e-9) continue;
+          const shows = !hidden(x0 + u * step, z0 + w * step);
+          if (pass === 0) {
+            if (!shows) continue;
+            const v3 = (w * V + u) * 3;
+            for (let c = 0; c < 3; c++) {
+              if (Math.abs(l1 * col[a3 + c] + l2 * col[b3 + c] + l3 * col[c3 + c] - col[v3 + c]) >= SHADE_MAX
+                || Math.abs(l1 * nor[a3 + c] + l2 * nor[b3 + c] + l3 * nor[c3 + c] - nor[v3 + c]) >= SHADE_MAX
+                || Math.abs(l1 * knd[a3 + c] + l2 * knd[b3 + c] + l3 * knd[c3 + c] - knd[v3 + c]) >= SHADE_MAX) return Infinity;
+            }
+            continue;
+          }
+          const dh = l1 * ha + l2 * hb + l3 * hc - fineAt(pos, segs, u, w);
+          if (shows) err = Math.max(err, Math.abs(dh));
+          else if (dh > HIDDEN_RISE) return Infinity;
+        }
+      }
+    }
+  }
+  return err;
+}
+
+interface ChunkLod {
+  /** index lists per level, offset into the group's vertex buffer; level 0 is buildChunk's own */
+  lists: (Uint32Array | Uint16Array)[];
+  /** where level 0 lies in the group's built index buffer */
+  start: number;
+  end: number;
+  /** each level's error in metres (level 0: none) */
+  err: Float32Array;
+  /** the chunk's ground that shows, for its distance: min x, y, z, max x, y, z */
+  box: Float32Array;
+  /** all of the chunk, skirts too, for culling to the view */
+  bounds: THREE.Box3;
+}
+
+/** A merged mesh's chunks, the level each draws at (CULLED: none) and its index buffer. */
+interface LodGroup { geo: THREE.BufferGeometry; index: THREE.BufferAttribute; chunks: ChunkLod[]; level: Uint8Array }
+const CULLED = 255;
+
+/**
+ * A chunk's levels. Gorges (sheer walls) and the chunks carved for the road keep level 0 only, and
+ * so does ground reaching into `shore` (heights where the water line, the surf and the rock line
+ * fall): there the slightest change of height moves a line across the ground.
+ */
+function chunkLod(spec: ChunkSpec, ch: Chunk, base: number, start: number, hidden: (x: number, z: number) => boolean, shore: [number, number]): ChunkLod {
+  const off = (list: number[]) => Uint32Array.from(list, (v) => v + base);
+  const lists = [new Uint32Array(0)]; // level 0: set once the group's index buffer is built
+  const errs = [0];
+  const { pos } = ch;
+  const V = spec.segs + 1;
+  const box = new Float32Array([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+  let onShore = false;
+  for (let v = 0; v < V * V; v++) {
+    const x = pos[v * 3], y = pos[v * 3 + 1], z = pos[v * 3 + 2];
+    if (y >= shore[0] && y <= shore[1]) onShore = true;
+    if (hidden(x, z)) continue;
+    box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.min(box[2], z);
+    box[3] = Math.max(box[3], x); box[4] = Math.max(box[4], y); box[5] = Math.max(box[5], z);
+  }
+  const bounds = new THREE.Box3().setFromArray(pos);
+  if (box[0] > box[3]) box.set([bounds.min.x, bounds.min.y, bounds.min.z, bounds.max.x, bounds.max.y, bounds.max.z]);
+  if (!spec.gorge && !spec.carve && !onShore) {
+    const skirts = ch.idx.slice(ch.groundCount);
+    for (const f of LOD_FACTORS) {
+      if (f > spec.segs / 2) break;
+      const ground = coarseGround(pos, spec.segs, f);
+      const err = levelError(ch, spec, ground, hidden);
+      if (!Number.isFinite(err)) break; // a coarser level only strays further
+      lists.push(off(ground.concat(skirts)));
+      errs.push(err);
+    }
+  }
+  return { lists, start, end: start + ch.idx.length, err: Float32Array.from(errs), box, bounds };
+}
+
+/**
+ * The coarsest level whose error, at `ppm` pixels per metre, stays under LOD_MAX_PX; `cur` is the
+ * level drawn now (going coarser than it needs a margin).
+ */
+export function pickLevel(err: ArrayLike<number>, ppm: number, cur: number) {
+  for (let l = err.length - 1; l > 0; l--) {
+    if (err[l] * ppm < (l > cur ? LOD_MAX_PX * LOD_HYSTERESIS : LOD_MAX_PX)) return l;
+  }
+  return 0;
+}
+
+/** Metres across a merged group of near chunks. */
+const NEAR_GROUP = 1024;
 
 export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial, detail = 1): TerrainBuild {
   const group = new THREE.Group();
@@ -220,7 +414,7 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     const gorge = track.def.land.fine(gx * NEAR, gz * NEAR, (gx + 1) * NEAR, (gz + 1) * NEAR);
     const carve = d < 70;
     const segs = gorge ? Math.round(44 * detail) : !carve && submerged(gx * NEAR, gz * NEAR, NEAR) ? 8 : d < 170 ? Math.round(32 * detail) : d < 480 ? 16 : 8;
-    specs.push({ x0: gx * NEAR, z0: gz * NEAR, size: NEAR, segs: Math.max(8, segs), carve, hint: 0, far: false });
+    specs.push({ x0: gx * NEAR, z0: gz * NEAR, size: NEAR, segs: Math.max(8, segs), carve, hint: 0, far: false, gorge });
   }
   const nearCovered = (x: number, z: number) => covered.has(Math.floor(x / NEAR) * 100003 + Math.floor(z / NEAR));
   // far ring
@@ -237,7 +431,7 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     // the outer half of the ring is only ever seen kilometres off, through the haze: 64 m cells
     const d = distToRoute((gx + 0.5) * FAR, (gz + 0.5) * FAR) - FAR * 0.71;
     const segs = d > 2200 || submerged(gx * FAR, gz * FAR, FAR) ? 8 : 16;
-    specs.push({ x0: gx * FAR, z0: gz * FAR, size: FAR, segs, carve: false, hint: 0, far: true });
+    specs.push({ x0: gx * FAR, z0: gz * FAR, size: FAR, segs, carve: false, hint: 0, far: true, gorge: false });
   }
   // Heights first, so each chunk knows its neighbours. A side shared with a built chunk on the same
   // grid and height function meets it vertex for vertex, so it needs no skirt: one there only showed
@@ -249,35 +443,86 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
     const k = at.get(`${s.far ? 'f' : 'n'}${s.x0 + ox * s.size},${s.z0 + oz * s.size}`);
     return k !== undefined && heights[k] !== null && specs[k].segs === s.segs && specs[k].carve === s.carve;
   };
-  // build and merge: near chunks into 512 m groups, far ones into 4096 m groups (a far chunk is
-  // cheap, so drawing fewer, larger groups costs a few triangles off screen and saves calls)
-  const groups = new Map<string, { pos: number[]; nor: number[]; col: number[]; knd: number[]; idx: number[]; count: number }>();
+  // build and merge: near chunks into 1024 m groups, far ones into 4096 m groups (each group leaves
+  // out its chunks off screen itself, so larger groups save calls and cost no triangles)
+  // the surf and the rock line are drawn around 0 m (terrain shader), the water at sea level
+  const shore: [number, number] = [Math.min(0, sea ?? 0) - 2, Math.max(1.5, sea ?? 0) + 2];
+  const groups = new Map<string, { pos: number[]; nor: number[]; col: number[]; knd: number[]; idx: number[]; count: number; lods: ChunkLod[] }>();
   for (let k = 0; k < specs.length; k++) {
     const s = specs[k], H = heights[k];
     if (!H) continue;
     const ch = buildChunk(s, H, track, [!twin(s, 0, -1), !twin(s, 1, 0), !twin(s, 0, 1), !twin(s, -1, 0)]);
-    const key = s.far ? `f${Math.floor(s.x0 / 4096)},${Math.floor(s.z0 / 4096)}` : `n${Math.floor(s.x0 / 512)},${Math.floor(s.z0 / 512)}`;
+    const key = s.far ? `f${Math.floor(s.x0 / 4096)},${Math.floor(s.z0 / 4096)}` : `n${Math.floor(s.x0 / NEAR_GROUP)},${Math.floor(s.z0 / NEAR_GROUP)}`;
     let g = groups.get(key);
-    if (!g) groups.set(key, (g = { pos: [], nor: [], col: [], knd: [], idx: [], count: 0 }));
-    const base = g.count;
+    if (!g) groups.set(key, (g = { pos: [], nor: [], col: [], knd: [], idx: [], count: 0, lods: [] }));
+    const base = g.count, start = g.idx.length;
     for (let i = 0; i < ch.pos.length; i++) { g.pos.push(ch.pos[i]); g.nor.push(ch.nor[i]); g.col.push(ch.col[i]); }
     for (let i = 0; i < ch.knd.length; i++) g.knd.push(ch.knd[i]);
     for (const k of ch.idx) g.idx.push(k + base);
     g.count += ch.count;
+    g.lods.push(chunkLod(s, ch, base, start, s.far ? nearCovered : () => false, shore));
   }
+  const lodGroups: LodGroup[] = [];
   for (const [key, g] of groups) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.nor, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(g.col, 3));
     geo.setAttribute('aKind', new THREE.Float32BufferAttribute(g.knd, 3));
-    geo.setIndex(g.count > 65535 ? new THREE.Uint32BufferAttribute(g.idx, 1) : new THREE.Uint16BufferAttribute(g.idx, 1));
+    const index = g.count > 65535 ? new THREE.Uint32BufferAttribute(g.idx, 1) : new THREE.Uint16BufferAttribute(g.idx, 1);
+    index.setUsage(THREE.DynamicDrawUsage);
+    geo.setIndex(index);
+    const built = index.array.slice() as Uint16Array | Uint32Array;
+    for (const c of g.lods) c.lists[0] = built.subarray(c.start, c.end);
     geo.computeBoundingSphere();
     geo.computeBoundingBox();
     const mesh = new THREE.Mesh(geo, material);
     mesh.name = key;
     mesh.receiveShadow = !key.startsWith('f');
     group.add(mesh);
+    lodGroups.push({ geo, index, chunks: g.lods, level: new Uint8Array(g.lods.length) });
   }
-  return { group, material, nearCovered };
+  // Per frame, for the view's camera: each chunk out of the view is left out of its mesh's index
+  // buffer (the terrain neither casts shadows nor shows in the sky's reflection bake, so the view
+  // is the only one that draws it), and each one in it draws at the coarsest level whose error
+  // stays under LOD_MAX_PX. A mesh's index buffer is only rewritten when one of its chunks changes.
+  const frustum = new THREE.Frustum();
+  const viewProj = new THREE.Matrix4();
+  const update = (camera: THREE.Camera, frameHeight: number) => {
+    const lens = camera as THREE.PerspectiveCamera;
+    // pixels a metre of error covers at a metre off: half the frame over the lens's half-height
+    const k = lens.isPerspectiveCamera ? (frameHeight * 0.5 * lens.zoom) / Math.tan(THREE.MathUtils.degToRad(lens.fov) / 2) : Infinity;
+    camera.updateMatrixWorld();
+    frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const cp = camera.position;
+    for (const g of lodGroups) {
+      let first = -1;
+      for (let c = 0; c < g.chunks.length; c++) {
+        const ch = g.chunks[c], cur = g.level[c];
+        let l = CULLED;
+        if (frustum.intersectsBox(ch.bounds)) {
+          const b = ch.box;
+          const dx = Math.max(b[0] - cp.x, 0, cp.x - b[3]), dy = Math.max(b[1] - cp.y, 0, cp.y - b[4]), dz = Math.max(b[2] - cp.z, 0, cp.z - b[5]);
+          l = ch.err.length < 2 ? 0 : pickLevel(ch.err, k / Math.max(1e-3, Math.hypot(dx, dy, dz)), cur === CULLED ? 0 : cur);
+        }
+        if (l !== cur) { g.level[c] = l; if (first < 0) first = c; }
+      }
+      if (first < 0) continue;
+      // the chunks before the first change keep their place: rewrite (and upload) from there on
+      const arr = g.index.array as Uint16Array | Uint32Array;
+      let n = 0, from = 0;
+      for (let c = 0; c < g.chunks.length; c++) {
+        if (c === first) from = n;
+        if (g.level[c] === CULLED) continue;
+        const list = g.chunks[c].lists[g.level[c]];
+        if (c >= first) arr.set(list, n);
+        n += list.length;
+      }
+      g.index.clearUpdateRanges();
+      if (n > from) g.index.addUpdateRange(from, n - from);
+      g.index.needsUpdate = true;
+      g.geo.setDrawRange(0, n);
+    }
+  };
+  return { group, material, nearCovered, update };
 }

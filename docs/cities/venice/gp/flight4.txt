@@ -1,0 +1,30 @@
+landLat -3, flare 0: passive       lands t 0.977 after 6.10 s, align 21.5 deg, road lat -1.2, line lat -0.7..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> rough
+landLat -3, flare 0: right from 0.8 lands t 0.975 after 6.10 s, align 16.6 deg, road lat 3.5, line lat -0.7..5.0, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0: right from 0.85 lands t 0.975 after 6.10 s, align 11.8 deg, road lat 2.1, line lat -0.7..3.4, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0: right from 0.9 lands t 0.976 after 6.10 s, align 11.8 deg, road lat 0.4, line lat -0.7..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0: right from 0.95 lands t 0.977 after 6.10 s, align 16.7 deg, road lat -1.0, line lat -0.7..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0: ring B, right from 0.85 lands t 0.975 after 6.13 s, align 12.8 deg, road lat 2.5, line lat -6.2..3.9, ring B HIT -> clean
+landLat -3, flare 0: ring B, right from 0.9 lands t 0.976 after 6.13 s, align 12.8 deg, road lat 0.8, line lat -6.2..2.1, ring B HIT -> clean
+landLat -3, flare 0: ring B only   lands t 0.977 after 6.13 s, align 22.5 deg, road lat -0.8, line lat -6.2..1.9, ring B HIT -> rough
+landLat -3, flare 0: full right from 0.6 lands t 0.976 after 6.11 s, align 20.4 deg, road lat 3.0, line lat -0.7..6.1, ring B 5.4 m (lat -0.0, y 10.4) -> rough
+landLat -3, flare 0: full left from 0.6 lands t 0.978 after 6.13 s, align 22.8 deg, road lat -5.4, line lat -6.1..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> rough
+landLat -3, flare 0.7: passive     lands t 0.976 after 6.10 s, align 14.6 deg, road lat 1.0, line lat -0.7..2.3, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0.7: right from 0.8 lands t 0.973 after 6.10 s, align 14.6 deg, road lat 5.2, line lat -0.7..6.7, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0.7: right from 0.85 lands t 0.974 after 6.10 s, align 8.1 deg, road lat 4.3, line lat -0.7..5.6, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0.7: right from 0.9 lands t 0.975 after 6.10 s, align 4.9 deg, road lat 2.6, line lat -0.7..3.9, ring B 5.4 m (lat -0.0, y 10.4) -> PERFECT
+landLat -3, flare 0.7: right from 0.95 lands t 0.976 after 6.10 s, align 9.8 deg, road lat 1.2, line lat -0.7..2.5, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 0.7: ring B, right from 0.85 lands t 0.974 after 6.13 s, align 10.6 deg, road lat 4.6, line lat -6.2..6.0, ring B HIT -> clean
+landLat -3, flare 0.7: ring B, right from 0.9 lands t 0.975 after 6.13 s, align 5.9 deg, road lat 3.0, line lat -6.2..4.4, ring B HIT -> PERFECT
+landLat -3, flare 0.7: ring B only lands t 0.976 after 6.13 s, align 15.5 deg, road lat 1.4, line lat -6.2..2.8, ring B HIT -> clean
+landLat -3, flare 0.7: full right from 0.6 lands t 0.976 after 6.11 s, align 20.8 deg, road lat 3.5, line lat -0.7..6.1, ring B 5.4 m (lat -0.0, y 10.4) -> rough
+landLat -3, flare 0.7: full left from 0.6 lands t 0.978 after 6.13 s, align 15.5 deg, road lat -3.8, line lat -6.0..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 1: passive       lands t 0.976 after 6.10 s, align 11.6 deg, road lat 1.9, line lat -0.7..3.3, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 1: right from 0.8 lands t 0.973 after 6.10 s, align 12.5 deg, road lat 6.0, line lat -0.7..7.4, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 1: right from 0.85 lands t 0.973 after 6.10 s, align 6.9 deg, road lat 5.1, line lat -0.7..6.4, ring B 5.4 m (lat -0.0, y 10.4) -> clean
+landLat -3, flare 1: right from 0.9 lands t 0.974 after 6.10 s, align 2.6 deg, road lat 3.5, line lat -0.7..4.8, ring B 5.4 m (lat -0.0, y 10.4) -> PERFECT
+landLat -3, flare 1: right from 0.95 lands t 0.976 after 6.10 s, align 6.8 deg, road lat 2.1, line lat -0.7..3.5, ring B 5.4 m (lat -0.0, y 10.4) -> PERFECT
+landLat -3, flare 1: ring B, right from 0.85 lands t 0.973 after 6.13 s, align 9.1 deg, road lat 5.4, line lat -6.2..6.8, ring B HIT -> clean
+landLat -3, flare 1: ring B, right from 0.9 lands t 0.974 after 6.13 s, align 5.0 deg, road lat 3.9, line lat -6.2..5.3, ring B HIT -> PERFECT
+landLat -3, flare 1: ring B only   lands t 0.976 after 6.13 s, align 12.6 deg, road lat 2.4, line lat -6.2..3.8, ring B HIT -> clean
+landLat -3, flare 1: full right from 0.6 lands t 0.976 after 6.11 s, align 20.5 deg, road lat 3.6, line lat -0.7..6.2, ring B 5.4 m (lat -0.0, y 10.4) -> rough
+landLat -3, flare 1: full left from 0.6 lands t 0.977 after 6.13 s, align 12.4 deg, road lat -3.0, line lat -6.0..1.9, ring B 5.4 m (lat -0.0, y 10.4) -> clean

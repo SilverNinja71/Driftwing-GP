@@ -1,0 +1,4 @@
+ponte albatross gates=false 82.3 s:
+  s 2420→2546 (126 m) at 237 km/h, up 5.7 m, max |lat| 16.9 (halfW 7.2)
+  s 2548→2560 (12 m) at 219 km/h, up 0.0 m, max |lat| 18.3 (halfW 7.0)
+  RESPAWN at 50.1 s, s 2558

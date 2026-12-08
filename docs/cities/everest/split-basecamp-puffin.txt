@@ -1,0 +1,18 @@
+basecamp / puffin: finished 202.0 s, P1
+GO at race.time 0.00
+  10.4 s Moraine Kicker (192 m), 142 km/h, position 5
+  14.5 s Snout Hairpin (343 m), 85 km/h, position 4
+  26.1 s diagonal (615 m), 116 km/h, position 6
+  33.2 s Tarn Gate launch (830 m), 82 km/h, position 5
+  33.3 s glideStart at progress 832 m, 101 km/h
+  39.3 s glideEnd at progress 1171 m, 108 km/h
+  47.1 s Mani Sweep (1455 m), 94 km/h, position 1
+  54.4 s Yak Bends (1646 m), 89 km/h, position 1
+  71.4 s line (lap 1) (2117 m), 144 km/h, position 1
+  98.6 s glideStart at progress 2949 m, 101 km/h
+  104.5 s glideEnd at progress 3288 m, 108 km/h
+  163.9 s glideStart at progress 5067 m, 101 km/h
+  169.8 s glideEnd at progress 5405 m, 108 km/h
+(node:24673) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

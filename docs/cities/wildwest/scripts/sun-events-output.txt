@@ -1,0 +1,13 @@
+dawn, gully lip: butte top 1411 m away, bearing 89.35, 4.31 deg up (terrain in front at most 0.32 deg) -> sun on the top at 6.525 h with sunYaw -0.0905 (-5.19 deg)
+dawn, gully landing: butte top 1252 m away, bearing 89.29, 4.86 deg up (terrain in front at most 0.87 deg) -> sun on the top at 6.567 h with sunYaw -0.1019 (-5.84 deg)
+dawn race: lap-3 lip at t 0.861; for the sun to crown the butte there, sweep 5.6 -> 6.67
+  t 0.000  5.600 h  sun -7.93 deg at 76.44
+  t 0.250  5.869 h  sun -4.39 deg at 80.18
+  t 0.500  6.137 h  sun -0.83 deg at 83.93
+  t 0.811  6.472 h  sun 3.60 deg at 88.60
+  t 0.861  6.525 h  sun 4.31 deg at 89.35
+  t 1.000  6.675 h  sun 6.28 deg at 91.43
+sunset, Rail Run s 300 (-81, -159): terrain skyline (deg) 268: 0.93, 269: 0.94, 270: 0.91, 271: 0.90, 272: 1.65, 273: 1.52, 274: 1.68, 275: 1.87, 276: 3.01, 277: 4.17, 278: 4.21
+  sunYaw 0.0816: the sun meets the skyline at 18.990 h, 1.46 deg at 273.14
+sunset, Rail Run (-300, -165): terrain skyline (deg) 268: 1.07, 269: 1.06, 270: 1.04, 271: 1.05, 272: 1.91, 273: 1.96, 274: 2.06, 275: 2.24, 276: 2.42, 277: 3.77, 278: 5.05
+  sunYaw 0.0816: the sun meets the skyline at 18.955 h, 1.92 deg at 272.65

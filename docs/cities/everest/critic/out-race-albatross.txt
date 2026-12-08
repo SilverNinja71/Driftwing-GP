@@ -1,0 +1,19 @@
+== everest-windhorse albatross: finish 109.6 s, P1, player respawns 0, glides: 47.3s glideStart @1866; 52.8s glideEnd @2238; 98.8s glideStart @3618; 104.8s glideEnd @4028
+   speed every 250 m (km/h): 55 208 105 87 166 233 223 178 121 117 63 51 59 149 157 120 120
+   P1 You      Albatross  109.6 s
+   P2 Dario    Shearwater running 3528 m
+   P3 Mags     Gannet     running 3264 m
+   P4 Rook     Puffin     running 3048 m
+   P5 Celeste  Kittiwake  running 2996 m
+   P6 Nyx      Cormorant  running 2964 m
+== everest-basecamp albatross: finish 123.3 s, P1, player respawns 0, glides: 29.2s glideStart @832; 35.2s glideEnd @1171; 88.6s glideStart @2949; 94.5s glideEnd @3288
+   speed every 250 m (km/h): 62 177 101 105 108 150 90 83 150 228 91 140 108 108 166 108 88
+   P1 You      Albatross  123.3 s
+   P2 Mags     Gannet     running 3754 m
+   P3 Dario    Shearwater running 3278 m
+   P4 Rook     Puffin     running 3250 m
+   P5 Celeste  Kittiwake  running 3206 m
+   P6 Nyx      Cormorant  running 3176 m
+(node:21390) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

@@ -1,0 +1,7 @@
+greywater: player (autopilot) finished in 84.9 s, position 1; player glides 1 (clean 1); impacts 6 (over 8 m/s: 2); open edges true
+  P1 You      Albatross  84.9 s respawns 0
+  P2 Rook     Puffin     running, 3014 m respawns 0
+  P3 Mags     Gannet     running, 2888 m respawns 0
+  P4 Dario    Shearwater running, 2818 m respawns 0
+  P5 Celeste  Kittiwake  running, 2670 m respawns 0
+  P6 Nyx      Cormorant  running, 2662 m respawns 0

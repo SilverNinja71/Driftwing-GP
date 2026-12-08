@@ -1,0 +1,6 @@
+seed 3 space 45 from 40:   player margin over best rival: 1.87 s (1.7 %) | rows with glides: 3 | player 108.18 nyx 110.05 rook 111.65 
+seed 3 space 15 from 25:   player margin over best rival: 1.74 s (1.6 %) | rows with glides: 6 | player 108.32 nyx 110.06 celeste 110.52 
+seed 5 space 45 from 40:   player margin over best rival: 1.14 s (1.0 %) | rows with glides: 3 | player 108.88 nyx 110.02 dario 111.78 
+seed 5 space 15 from 25:   player margin over best rival: 1.38 s (1.2 %) | rows with glides: 5 | player 108.72 nyx 110.09 mags 110.98 
+seed 9 space 45 from 40:   player margin over best rival: 1.22 s (1.1 %) | rows with glides: 3 | player 108.67 nyx 109.88 rook 111.64 
+seed 9 space 15 from 25:   player margin over best rival: 1.10 s (1.0 %) | rows with glides: 5 | player 108.66 nyx 109.76 celeste 110.46 

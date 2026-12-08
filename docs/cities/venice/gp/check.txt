@@ -1,0 +1,26 @@
+corniche gate 0: span 194 apex 7.7 lip err -0.8 deg, landing err 5.1 deg (0.089 rad), tEnter 0.808 -> dive from 0.81, halfW land 7.3, glide 5.9 s at 33 m/s, minSpeed 24
+corniche gate 1: span 188 apex 7.7 lip err -1.6 deg, landing err 4.7 deg (0.082 rad), tEnter 0.802 -> dive from 0.80, halfW land 7.4, glide 5.7 s at 33 m/s, minSpeed 24
+porto gate 0: span 167 apex 5.4 lip err -6.2 deg, landing err 1.4 deg (0.024 rad), tEnter 0.764 -> dive from 0.76, halfW land 7.0, glide 5.1 s at 33 m/s, minSpeed 24
+gull gate 0: span 198 apex 6.8 lip err -1.0 deg, landing err 3.5 deg (0.060 rad), tEnter 0.804 -> dive from 0.80, halfW land 7.5, glide 6.0 s at 33 m/s, minSpeed 24
+greywater gate 0: span 224 apex 5.0 lip err -2.6 deg, landing err -0.7 deg (0.012 rad), tEnter 0.762 -> dive from 0.76, halfW land 6.3, glide 6.8 s at 33 m/s, minSpeed 24
+halvard gate 0: span 149 apex 9.0 lip err -2.2 deg, landing err -1.9 deg (0.034 rad), tEnter 0.658 -> dive from 0.66, halfW land 6.5, glide 4.5 s at 33 m/s, minSpeed 20
+== venice-laguna: length 2647 start 0 finish 0 shoulder 2.6
+venice-laguna gate 0: span 208 apex 8.0 lip err -20.9 deg, landing err -20.7 deg (0.361 rad), tEnter 0.830 -> dive from 0.83, halfW land 7.0, glide 6.3 s at 33 m/s, minSpeed 24
+venice-laguna ramp at 136 (race 136): lip y 4.0 speed 62.2 m/s, D 60 m, apex 7.2, lands s 196 (y 2.3, halfW 7.0, profile 52.3 m/s), turn 0.012 rad -> FAIL: at 136 (race terms) outside [150, 2397]
+   ring at 160: u 0.40, road y 2.3, nominal flight y 10.1 (7.8 m above the road); with up 5: ring centre y 7.3 -> -2.8 m from the flight
+venice-laguna ramp at 1261 (race 1261): lip y 7.5 speed 62.3 m/s, D 80 m, apex 9.6, lands s 1341 (y 2.3, halfW 7.0, profile 68.7 m/s), turn 0.018 rad -> ok
+   ring at 1291: u 0.38, road y 4.7, nominal flight y 14.1 (9.4 m above the road); with up 5: ring centre y 9.7 -> -4.4 m from the flight
+venice-laguna gate ring: (-304.2, 10.3, 144.3) lat -7 r 3.5
+   road heading minus glide bearing round the landing (s:deg): 2353:-109 2363:-88 2373:-62 2383:-38 2393:-22 2403:-21 2413:-21 2423:-21 2433:-21 2443:-21 2453:-21 2463:-21 2473:-21
+== venice-ponte: length 3474 start 36 finish 3444 shoulder 2.6
+venice-ponte gate 0: span 209 apex 8.0 lip err -20.7 deg, landing err -20.5 deg (0.358 rad), tEnter 0.830 -> dive from 0.83, halfW land 7.0, glide 6.3 s at 33 m/s, minSpeed 24
+venice-ponte ramp at 2412 (race 2376): lip y 4.1 speed 72.1 m/s, D 70 m, apex 8.4, lands s 2482 (y 2.3, halfW 7.1, profile 71.9 m/s), turn 0.196 rad -> ok
+   ring at 2436: u 0.34, road y 2.3, nominal flight y 10.4 (8.1 m above the road); with up 5: ring centre y 7.3 -> -3.1 m from the flight
+venice-ponte gate ring: (-303.8, 10.3, 144.3) lat -7 r 3.5
+   road heading minus glide bearing round the landing (s:deg): 3282:-107 3292:-85 3302:-59 3312:-32 3322:-21 3332:-21 3342:-21 3352:-21 3362:-21 3372:-21 3382:-21 3392:-21 3402:-21
+== laguna with the line 20 m west: length 2647
+laguna-west ramp at 156 (race 156): lip y 4.0 speed 62.2 m/s, D 60 m, apex 7.2, lands s 216 (y 2.3, halfW 7.0, profile 52.3 m/s), turn 0.012 rad -> ok
+   ring at 180: u 0.40, road y 2.3, nominal flight y 10.1 (7.8 m above the road); with up 5: ring centre y 7.3 -> -2.8 m from the flight
+laguna-west ramp at 1281 (race 1281): lip y 7.5 speed 62.3 m/s, D 80 m, apex 9.6, lands s 1361 (y 2.3, halfW 7.0, profile 68.7 m/s), turn 0.018 rad -> ok
+   ring at 1311: u 0.38, road y 4.7, nominal flight y 14.1 (9.4 m above the road); with up 5: ring centre y 9.7 -> -4.4 m from the flight
+laguna-west gate ring: (-304.2, 10.3, 144.3) lat -7 r 3.5

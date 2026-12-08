@@ -1,0 +1,19 @@
+== everest-windhorse puffin: finish 126.3 s, P1, player respawns 0, glides: 56.6s glideStart @1866; 62.2s glideEnd @2240; 114.4s glideStart @3618; 120.4s glideEnd @4028
+   speed every 250 m (km/h): 51 152 98 73 124 165 176 141 119 111 59 46 53 117 125 117 117
+   P1 You      Puffin     126.3 s
+   P2 Mags     Gannet     running 4022 m
+   P3 Dario    Shearwater running 3626 m
+   P4 Rook     Puffin     running 3556 m
+   P5 Nyx      Cormorant  running 3462 m
+   P6 Celeste  Kittiwake  running 3420 m
+== everest-basecamp puffin: finish 137.0 s, P1, player respawns 0, glides: 33.6s glideStart @832; 39.5s glideEnd @1171; 98.9s glideStart @2949; 104.8s glideEnd @3288
+   speed every 250 m (km/h): 54 150 91 99 108 131 82 80 120 159 78 121 108 108 153 100 82
+   P1 You      Puffin     137.0 s
+   P2 Dario    Shearwater running 3966 m
+   P3 Mags     Gannet     running 3820 m
+   P4 Rook     Puffin     running 3630 m
+   P5 Nyx      Cormorant  running 3572 m
+   P6 Celeste  Kittiwake  running 3558 m
+(node:21360) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

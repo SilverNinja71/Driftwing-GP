@@ -1,0 +1,2 @@
+width 11.5: widest half-width on the bends 8.75; stair edge x 241: -8.35 m beyond the corridor (s 2133); stair edge x 359: -6.28 m beyond the corridor (s 2255)
+width 12.5, cores 0.4: widest half-width on the bends 9.25; stair edge x 241: -8.85 m beyond the corridor (s 2133); stair edge x 359: -6.78 m beyond the corridor (s 2255)

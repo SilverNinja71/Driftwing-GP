@@ -1,0 +1,11 @@
+z -1500: water 78.0 m, river 44.8 m wide (x -1628..-1583), bed 75.5 m; rim to rim 160 m, rims 149 / 266 m, depth 71 m
+z -1000: water 78.0 m, river 39.8 m wide (x -1650..-1611), bed 75.5 m; rim to rim 99 m, rims 149 / 154 m, depth 71 m
+z  -800: water 78.0 m, river 34.5 m wide (x -1661..-1626), bed 75.5 m; rim to rim 96 m, rims 150 / 158 m, depth 72 m
+z  -670: water 78.0 m, river 28.0 m wide (x -1663..-1635), bed 75.5 m; rim to rim 74 m, rims 148 / 159 m, depth 70 m
+z  -600: water 78.0 m, river 34.3 m wide (x -1667..-1633), bed 75.5 m; rim to rim 92 m, rims 149 / 159 m, depth 71 m
+z  -560: water 78.0 m, river 39.5 m wide (x -1670..-1631), bed 75.5 m; rim to rim 101 m, rims 150 / 158 m, depth 72 m
+z  -510: water 78.0 m, river 41.0 m wide (x -1672..-1631), bed 75.5 m; rim to rim 112 m, rims 150 / 150 m, depth 72 m
+z  -380: water 78.0 m, river 46.3 m wide (x -1692..-1646), bed 75.5 m; rim to rim 131 m, rims 149 / 149 m, depth 71 m
+z   -40: water 78.0 m, river 58.8 m wide (x -1806..-1748), bed 75.5 m; rim to rim 143 m, rims 150 / 123 m, depth 45 m
+z   380: water 78.0 m, river 61.0 m wide (x -1929..-1868), bed 75.5 m; rim to rim 150 m, rims 149 / 118 m, depth 40 m
+z  1000: water 78.0 m, river 63.3 m wide (x -1960..-1897), bed 75.5 m; rim to rim 154 m, rims 149 / 119 m, depth 41 m

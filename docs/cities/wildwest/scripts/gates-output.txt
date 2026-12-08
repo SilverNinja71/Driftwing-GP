@@ -1,0 +1,8 @@
+sundown: span 230 m, road detour 404 m, ground time at AI target speeds 20.1 s vs glide ~5.7 s -> saves ~14.3 s
+goldspur: span 159 m, road detour 298 m, ground time at AI target speeds 13.4 s vs glide ~4.0 s -> saves ~9.4 s
+corniche: span 194 m, road detour 368 m, ground time at AI target speeds 16.3 s vs glide ~4.9 s -> saves ~11.4 s
+corniche: span 188 m, road detour 356 m, ground time at AI target speeds 16.1 s vs glide ~4.7 s -> saves ~11.4 s
+gull: span 198 m, road detour 314 m, ground time at AI target speeds 14.5 s vs glide ~4.9 s -> saves ~9.5 s
+porto: span 167 m, road detour 200 m, ground time at AI target speeds 10.1 s vs glide ~4.2 s -> saves ~5.9 s
+greywater: span 224 m, road detour 426 m, ground time at AI target speeds 18.2 s vs glide ~5.6 s -> saves ~12.6 s
+halvard: span 149 m, road detour 252 m, ground time at AI target speeds 13.5 s vs glide ~3.7 s -> saves ~9.8 s

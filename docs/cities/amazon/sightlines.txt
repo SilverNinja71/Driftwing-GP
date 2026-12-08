@@ -1,0 +1,78 @@
+sprint grid, pole (36 m) at (92, 524), eye y 6.1:
+   -> falls top (150,-474,46)                CLEAR
+   -> falls middle (150,-474,25)             CLEAR
+   -> falls foot / spray (150,-468,8)        CLEAR
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 697 m (83,-173) canopy 87 > ray 86
+   -> Mother Tree top (78,-508,146)          CLEAR
+   -> east tepui (520,-2900,380)             blocked by ground at 3111 m (478,-2563) ground 373 > ray 343
+   -> west tepui (-1450,-2650,260)           blocked by canopy at 36 m (76,492) canopy 30 > ray 9
+sprint grid, last row (0 m) at (92, 560), eye y 6.4:
+   -> falls top (150,-474,46)                CLEAR
+   -> falls middle (150,-474,25)             CLEAR
+   -> falls foot / spray (150,-468,8)        CLEAR
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 749 m (82,-189) canopy 90 > ray 90
+   -> Mother Tree top (78,-508,146)          CLEAR
+   -> east tepui (520,-2900,380)             blocked by canopy at 116 m (106,445) canopy 33 > ray 19
+   -> west tepui (-1450,-2650,260)           blocked by canopy at 52 m (70,513) canopy 34 > ray 10
+start straight 150 m at (92, 410), eye y 5.9:
+   -> falls top (150,-474,46)                CLEAR
+   -> falls middle (150,-474,25)             CLEAR
+   -> falls foot / spray (150,-468,8)        CLEAR
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 168 m (89,242) canopy 36 > ray 28
+   -> Mother Tree top (78,-508,146)          blocked by canopy at 168 m (89,242) canopy 36 > ray 31
+   -> east tepui (520,-2900,380)             blocked by canopy at 2994 m (476,-2559) canopy 348 > ray 341
+   -> west tepui (-1450,-2650,260)           blocked by canopy at 32 m (78,381) canopy 29 > ray 8
+circuit grid (line) at (92, 470), eye y 5.2:
+   -> falls top (150,-474,46)                CLEAR
+   -> falls middle (150,-474,25)             CLEAR
+   -> falls foot / spray (150,-468,8)        CLEAR
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 228 m (89,242) canopy 36 > ray 33
+   -> Mother Tree top (78,-508,146)          CLEAR
+   -> east tepui (520,-2900,380)             blocked by canopy at 112 m (106,359) canopy 29 > ray 17
+   -> west tepui (-1450,-2650,260)           blocked by canopy at 32 m (78,441) canopy 32 > ray 7
+caiman crossing deck (800 m) at (-367, 115), eye y 7.2:
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 84 m (-318,47) canopy 29 > ray 20
+   -> Mother Tree top (78,-508,146)          blocked by canopy at 84 m (-318,47) canopy 29 > ray 22
+canopy stair, ravine span (1390 m) at (-323, -111), eye y 31.3:
+   -> Mother Tree crown (78,-508,125)        blocked by canopy at 120 m (-238,-196) canopy 54 > ray 51
+   -> Mother Tree top (78,-508,146)          blocked by canopy at 124 m (-235,-199) canopy 57 > ray 57
+   -> east tepui (520,-2900,380)             blocked by canopy at 120 m (-288,-226) canopy 70 > ray 46
+plateau approach (1880 m) at (-26, -425), eye y 52.7:
+   -> falls top (150,-474,46)                blocked by ground at 48 m (20,-438) ground 51 > ray 51
+   -> falls middle (150,-474,25)             blocked by ground at 16 m (-11,-429) ground 51 > ray 50
+   -> Mother Tree top (78,-508,146)          blocked by canopy at 31 m (-2,-445) canopy 89 > ray 75
+   -> east tepui (520,-2900,380)             blocked by canopy at 32 m (-20,-456) canopy 87 > ray 57
+the lip (1955 m) at (50, -425), eye y 53.7:
+   -> falls top (150,-474,46)                blocked by ground at 28 m (75,-437) ground 52 > ray 52
+   -> falls middle (150,-474,25)             blocked by ground at 8 m (57,-428) ground 52 > ray 52
+   -> falls foot / spray (150,-468,8)        blocked by ground at 8 m (57,-428) ground 52 > ray 50
+causeway top (2620 m) at (494, -181), eye y 52.4:
+   -> the river at the finish (1150,420,0)   blocked by canopy at 363 m (762,64) canopy 31 > ray 31
+causeway mid (2830 m) at (702, -148), eye y 32.2:
+   -> the river at the finish (1150,420,0)   blocked by canopy at 64 m (741,-98) canopy 31 > ray 29
+Temple Steps arc apex (2716 m), in the air at (589, -166), eye y 47.8:
+   -> the river at the finish (1150,420,0)           blocked by canopy at 332 m (818,74) canopy 29 > ray 28
+   -> river island (1200,485)                        blocked by canopy at 335 m (818,78) canopy 30 > ray 30
+   -> main river south of the start (300,0,700)      blocked by canopy at 275 m (502,95) canopy 34 > ray 34
+   -> the far bank forest (900,1900 top 30)          blocked by canopy at 1973 m (883,1785) canopy 32 > ray 31
+the Leap, mid-glide (150, 60, -430) at (150, -430), eye y 60.0:
+   -> falls top (150,-472,46)                        CLEAR
+   -> Mother Tree top (78,-508,146)                  CLEAR
+   -> Mother Tree crown (78,-508,125)                blocked by canopy at 43 m (121,-462) canopy 89 > ray 86
+   -> the main river (150,0,620)                     CLEAR
+   -> Sun Terrace top (290,-345,63)                  blocked by canopy at 52 m (194,-403) canopy 82 > ray 61
+   -> east tepui (520,-2900,380)                     blocked by canopy at 112 m (167,-541) canopy 81 > ray 74
+Leap landing (2234 m) at (253, -425), eye y 54.7:
+   -> Sun Terrace top (290,-345,63)                  CLEAR
+boardwalk, lagoon lip (circuit 1301 m) at (-345, 543), eye y 4.0:
+   -> Lily Ring (-235,7.5,550)                       CLEAR
+   -> falls top (150,-472,46)                        blocked by canopy at 60 m (-319,489) canopy 22 > ray 6
+   -> the main river (-235,0,700)                    blocked by canopy at 52 m (-315,586) canopy 23 > ray 3
+over the lagoon, mid-glide (-235, 7.5, 543) at (-235, 543), eye y 7.5:
+   -> the main river through the lagoon mouth (-235,0,700) CLEAR
+   -> Lily Ring (-235,7.5,550)                       CLEAR
+   -> falls top (150,-472,46)                        blocked by canopy at 72 m (-210,476) canopy 33 > ray 10
+finish line (3840 m) at (1296, 365), eye y 4.6:
+   -> river island (1200,485)                        CLEAR
+   -> the far bank forest (1300,1700 top 30)         CLEAR
+   -> escarpment rim above the Lianas (1000,-260,60) blocked by canopy at 32 m (1282,336) canopy 30 > ray 7

@@ -1,0 +1,6 @@
+pine     triangles LOD0  552 / LOD1  50; reach max 6.10 m (95th percentile 5.08); foliage y 11.1..13.8; top 13.8 m
+cypress  triangles LOD0  192 / LOD1  60; reach max 0.86 m (95th percentile 0.86); foliage y 0.6..14.2; top 14.2 m
+plane    triangles LOD0  472 / LOD1  50; reach max 5.66 m (95th percentile 4.87); foliage y 7.0..14.2; top 14.2 m
+oak      triangles LOD0  372 / LOD1  50; reach max 4.06 m (95th percentile 3.42); foliage y 2.7..7.6; top 7.6 m
+shrub    triangles LOD0   80 / LOD1  40; reach max 1.60 m (95th percentile 1.49); foliage y -0.1..1.4; top 1.4 m
+ruin     triangles LOD0  120 / LOD1  48; reach max 1.89 m (95th percentile 1.81); foliage y -..-; top 2.9 m

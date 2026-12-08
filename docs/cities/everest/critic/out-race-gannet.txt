@@ -1,0 +1,19 @@
+== everest-windhorse gannet: finish 116.3 s, P1, player respawns 0, glides: 50.1s glideStart @1866; 55.6s glideEnd @2238; 105.3s glideStart @3618; 111.2s glideEnd @4028
+   speed every 250 m (km/h): 60 191 103 81 152 215 215 184 121 115 61 49 53 135 148 119 119
+   P1 You      Gannet     116.3 s
+   P2 Nyx      Albatross  running 3982 m
+   P3 Mags     Petrel     running 3780 m
+   P4 Celeste  Gannet     running 3514 m
+   P5 Dario    Skua       running 3472 m
+   P6 Rook     Cormorant  running 3124 m
+== everest-basecamp gannet: finish 130.3 s, P1, player respawns 0, glides: 31.5s glideStart @832; 37.4s glideEnd @1171; 93.9s glideStart @2949; 99.9s glideEnd @3288
+   speed every 250 m (km/h): 64 173 85 103 108 146 87 83 134 206 85 131 108 108 162 105 86
+   P1 You      Gannet     130.3 s
+   P2 Celeste  Gannet     running 3938 m
+   P3 Mags     Petrel     running 3938 m
+   P4 Nyx      Albatross  running 3868 m
+   P5 Dario    Skua       running 3678 m
+   P6 Rook     Cormorant  running 3310 m
+(node:21377) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

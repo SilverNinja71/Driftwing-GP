@@ -1,0 +1,106 @@
+
+== greece-helios (variant d) ==
+  max grade 13.35 % -> 9.67 % at s 2796.0; over 10 %: 542 -> 0 m 
+  steepest up 9.57 % at 1136.0, down -9.67 % at 2796.0; bridges none -> none
+  road changed s 584.0..748.0: 0.33..2.90 m
+  road changed s 824.0..1116.0: 0.30..3.68 m
+  road changed s 1134.0..1146.0: -0.64..-0.31 m
+  road changed s 1152.0..1354.0: 0.30..2.78 m
+  road changed s 1370.0..1428.0: -1.79..-0.33 m
+  road changed s 1436.0..1532.0: 0.34..2.86 m
+  road changed s 1548.0..1774.0: -2.42..-0.32 m
+  road changed s 2588.0..2646.0: -1.10..-0.31 m
+  road changed s 3204.0..3250.0: -0.71..-0.31 m
+  road changed s 3264.0..3280.0: 0.32..0.87 m
+  deepest cut 3.5 m at s 1108.0; highest fill (not bridge) 5.0 m at s 716.0
+  pins: 10:6 11:4.6 12:9.2 13:10.8 14:12 32:85.6 45:97.6 47:94.3 63:68.6 64:64.6 15:18.5 16:25.1 17:31.6 18:33.1 19:34.5 20:35.7 21:37.1 22:43.7 23:50.2 24:56.8 25:58.2 26:59.6 27:60.8 28:62.3 29:68.8 30:75.4 31:81.9
+  glide was: (-1540.5, 96.0, -333.1) -> (-1764.2, 74.1, -339.3) apex 8.55 span 223.8 drop 22.0 lip s 2664.0 land s 3052.0
+  glide now: (-1540.5, 96.2, -333.1) -> (-1764.2, 74.1, -339.3) apex 8.35 span 223.8 drop 22.1 lip s 2664.0 land s 3052.0
+  validateRamps: OK; validateRings: OK
+  ramp 0 s 470: lip (-302.0,13.4,94.1) lands (-306.1,10.1,24.2) apex 8.4 [was lip (-302.0,13.4,94.1) lands (-306.1,10.2,24.2)]
+  ramp 1 s 2410: lip (-1287.0,111.8,-335.0) lands (-1356.4,106.2,-344.1) apex 8.4 [was lip (-1287.0,111.8,-335.0) lands (-1356.4,106.2,-344.1)]
+  ring 0: (-304.1, 20.2, 59.2) [was (-304.1, 20.2, 59.2)]
+  ring 1: (-1652.3, 93.5, -336.2) [was (-1652.3, 93.6, -336.2)]
+  s 36: y 22.4 (was 22.4) nat 22.3 grade -4.3 % (was -4.3) halfW 6.52
+  s 470: y 12.0 (was 12.0) nat 10.3 grade -6.1 % (was -6.1) halfW 6.71
+  s 514: y 9.5 (was 9.5) nat 9.3 grade -2.0 % (was -1.8) halfW 6.61
+  s 560: y 10.4 (was 10.5) nat 11.5 grade 1.8 % (was 1.2) halfW 6.88
+  s 576: y 10.3 (was 10.3) nat 10.9 grade -2.3 % (was -4.9) halfW 6.90
+  s 600: y 9.1 (was 8.0) nat 4.8 grade -7.6 % (was -13.0) halfW 6.82
+  s 640: y 6.1 (was 3.2) nat 2.9 grade -5.5 % (was -7.1) halfW 6.98
+  s 700: y 4.6 (was 3.0) nat 0.4 grade 1.2 % (was 0.0) halfW 6.66
+  s 880: y 11.3 (was 9.3) nat 9.4 grade 2.3 % (was -1.0) halfW 6.91
+  s 900: y 12.1 (was 9.5) nat 9.4 grade 5.5 % (was 3.4) halfW 7.10
+  s 974: y 18.5 (was 15.2) nat 15.2 grade 9.1 % (was 8.4) halfW 6.62
+  s 1048: y 25.1 (was 21.9) nat 21.8 grade 8.9 % (was 12.8) halfW 6.52
+  s 1100: y 29.7 (was 28.6) nat 32.2 grade 8.7 % (was 13.0) halfW 6.51
+  s 1122: y 31.6 (was 31.5) nat 34.0 grade 9.1 % (was 13.0) halfW 6.75
+  s 1154: y 34.5 (was 34.0) nat 34.0 grade 8.6 % (was -1.7) halfW 9.50
+  s 1184: y 37.1 (was 34.3) nat 34.0 grade 8.9 % (was 6.9) halfW 6.80
+  s 1258: y 43.7 (was 43.3) nat 43.4 grade 8.9 % (was 10.1) halfW 6.50
+  s 1300: y 47.4 (was 46.5) nat 46.8 grade 8.8 % (was 6.9) halfW 6.50
+  s 1332: y 50.2 (was 49.2) nat 49.1 grade 8.8 % (was 10.5) halfW 6.50
+  s 1406: y 56.8 (was 58.6) nat 59.0 grade 9.0 % (was 10.7) halfW 6.76
+  s 1438: y 59.6 (was 59.0) nat 59.0 grade 8.6 % (was -1.6) halfW 9.50
+  s 1468: y 62.2 (was 59.4) nat 59.0 grade 9.0 % (was 8.2) halfW 6.79
+  s 1500: y 65.1 (was 63.3) nat 65.0 grade 8.7 % (was 13.0) halfW 6.51
+  s 1542: y 68.7 (was 68.8) nat 70.1 grade 8.8 % (was 13.0) halfW 6.51
+  s 1616: y 75.4 (was 76.8) nat 76.8 grade 8.9 % (was 9.5) halfW 6.53
+  s 1690: y 81.9 (was 84.3) nat 84.4 grade 8.5 % (was 8.0) halfW 6.57
+  s 1740: y 85.5 (was 86.5) nat 86.5 grade 3.5 % (was 0.7) halfW 7.03
+  s 1800: y 86.1 (was 86.1) nat 86.0 grade 3.1 % (was 2.4) halfW 7.22
+  s 2100: y 103.1 (was 103.1) nat 103.4 grade 4.1 % (was 4.1) halfW 6.81
+  s 2222: y 109.9 (was 109.9) nat 109.9 grade 3.0 % (was 3.0) halfW 6.60
+  s 2311: y 111.2 (was 111.2) nat 111.1 grade 0.3 % (was 0.3) halfW 6.69
+  s 2410: y 110.2 (was 110.2) nat 110.6 grade -4.7 % (was -4.7) halfW 6.53
+  s 2664: y 94.7 (was 94.5) nat 94.3 grade -7.6 % (was -8.5) halfW 8.58
+  s 3052: y 73.9 (was 73.9) nat 73.5 grade -2.9 % (was -2.9) halfW 7.39
+  s 3150: y 72.6 (was 72.5) nat 72.9 grade 0.1 % (was -0.1) halfW 6.52
+  s 3238: y 68.6 (was 69.2) nat 69.4 grade -8.6 % (was -10.2) halfW 6.52
+  s 3250: y 67.5 (was 67.8) nat 68.0 grade -8.9 % (was -12.9) halfW 6.50
+  s 3282: y 65.5 (was 64.5) nat 63.1 grade -3.8 % (was -6.3) halfW 6.50
+  kamara: highest road under it 109.9; ground-level y should follow the road
+
+== greece-akropolis (variant d) ==
+  max grade 13.12 % -> 9.88 % at s 640.2; over 10 %: 322 -> 0 m 
+  steepest up 9.88 % at 640.2, down -9.49 % at 972.3; bridges 978.3..1088.3 -> 974.3..1152.3
+  road changed s 226.1..360.1: 0.33..3.48 m
+  road changed s 376.1..456.1: -1.61..-0.32 m
+  road changed s 944.3..1214.4: 0.32..8.57 m
+  deepest cut 6.0 m at s 386.1; highest fill (not bridge) 7.0 m at s 1154.3
+  pins: 4:13.2 5:19.4 6:25.6 18:55.5 19:53 20:50.1 21:46.8 22:42.9 23:39.1 24:35.9
+  glide was: (189.0, 57.9, -15.9) -> (413.9, 36.0, -10.8) apex 5.00 span 225.0 drop 21.9 lip s 946.3 land s 1282.4
+  glide now: (189.0, 58.4, -15.9) -> (413.9, 36.0, -10.8) apex 9.53 span 225.0 drop 22.4 lip s 946.3 land s 1282.4
+  validateRamps: OK; validateRings: OK
+  ramp 0 s 1982: lip (296.1,31.2,270.3) lands (226.0,26.6,269.8) apex 8.4 [was lip (296.1,31.2,270.3) lands (226.0,26.6,269.8)]
+  ring 0: (261.1, 37.3, 270.1) [was (261.1, 37.3, 270.1)]
+  ring 1: (312.7, 55.4, -13.1) [was (312.7, 50.7, -13.1)]
+  s 0: y 22.7 (was 22.7) nat 22.8 grade -3.0 % (was -3.0) halfW 6.51
+  s 220: y 11.2 (was 11.1) nat 11.1 grade -1.1 % (was -4.9) halfW 7.10
+  s 276: y 13.2 (was 9.7) nat 9.4 grade 7.4 % (was 9.0) halfW 7.47
+  s 300: y 15.2 (was 12.7) nat 11.5 grade 9.3 % (was 13.0) halfW 6.98
+  s 344: y 19.4 (was 18.5) nat 22.1 grade 9.2 % (was 13.0) halfW 6.64
+  s 414: y 25.6 (was 27.1) nat 27.0 grade 8.7 % (was 6.1) halfW 6.62
+  s 468: y 30.3 (was 30.3) nat 30.2 grade 8.9 % (was 7.4) halfW 6.70
+  s 560: y 39.0 (was 39.0) nat 39.0 grade 9.4 % (was 9.4) halfW 7.37
+  s 672: y 49.6 (was 49.6) nat 49.6 grade 8.1 % (was 8.1) halfW 6.79
+  s 820: y 56.4 (was 56.4) nat 56.5 grade 0.8 % (was 0.8) halfW 6.54
+  s 900: y 56.5 (was 56.5) nat 55.9 grade 1.0 % (was 1.0) halfW 6.50
+  s 946: y 56.8 (was 56.4) nat 57.2 grade -2.9 % (was -11.3) halfW 8.18
+  s 966: y 55.5 (was 53.8) nat 51.9 grade -9.2 % (was -13.1) halfW 9.25
+  s 978: y 54.4 (was 52.2) nat 44.4 grade -9.4 % (was -13.0) halfW 7.35 bridge
+  s 994: y 52.9 (was 50.1) nat 37.8 grade -8.9 % (was -13.0) halfW 6.68 bridge
+  s 1026: y 50.1 (was 46.0) nat 34.2 grade -8.9 % (was -13.0) halfW 7.61 bridge
+  s 1062: y 46.9 (was 41.3) nat 29.7 grade -9.1 % (was -13.0) halfW 7.41 bridge
+  s 1088: y 44.6 (was 37.9) nat 30.5 grade -8.9 % (was -13.0) halfW 7.10 bridge
+  s 1106: y 42.9 (was 35.6) nat 31.5 grade -9.2 % (was -13.0) halfW 7.30 bridge
+  s 1148: y 39.0 (was 31.4) nat 31.4 grade -9.4 % (was 1.1) halfW 7.42 bridge
+  s 1184: y 36.0 (was 32.7) nat 32.6 grade -6.1 % (was 5.9) halfW 7.82
+  s 1216: y 35.0 (was 34.7) nat 34.9 grade -0.3 % (was 4.6) halfW 7.18
+  s 1282: y 35.8 (was 35.8) nat 35.2 grade 4.8 % (was 4.8) halfW 6.89
+  s 1420: y 40.3 (was 40.3) nat 40.3 grade 1.3 % (was 1.3) halfW 7.03
+  s 1760: y 41.3 (was 41.3) nat 41.9 grade -2.7 % (was -2.7) halfW 6.81
+  s 1982: y 29.9 (was 29.9) nat 31.1 grade -6.0 % (was -6.0) halfW 6.50
+  s 2100: y 24.6 (was 24.6) nat 24.3 grade -3.2 % (was -3.2) halfW 6.50
+  Lion band (t: line-ground centre/min over +-12.6 m): 0.15:8.7/6.6 0.20:13.8/8.8 0.25:19.1/11.8 0.30:20.3/14.0 0.35:21.2/19.7 0.40:23.5/23.1 0.45:23.0/22.2 0.50:22.2/21.5 0.55:20.6/20.3 0.60:19.0/18.9 0.65:17.3/17.0 0.70:15.2/14.7 0.75:13.3/12.5 0.80:10.9/9.9 0.85:6.3/6.2 0.90:4.2/3.7
+  propylaia: highest road under it 49.6; ground-level y should follow the road

@@ -1,0 +1,2 @@
+fogline 2580+20: lands at 2600 on -12.6 %; 2742+12: lands at 2754 on -13.1 %; 2890+44: lands at 2934 on -13.1 %; 2580+30: lands at 2610 on -12.6 %; 2736+40: lands at 2776 on -12.6 %; 2872+82: lands at 2954 on -12.6 %
+lantern 2679+38: lands at 2717 on -20.0 %; 2791+50: lands at 2841 on -16.1 %; 2681+56: lands at 2737 on -20.0 %; 2791+68: lands at 2859 on -15.3 %

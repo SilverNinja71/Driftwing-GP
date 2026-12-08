@@ -1,0 +1,14 @@
+round trip OK: 12 tint rows match BAY_KEYS minus the shared KEYS
+
+fog bank (5.3) at 12.5 / 17.9 / 18.9 / 19.6 / 0 / 5.6 / 6.4
+top (lit)      #e8edf0 #e1c6b0 #df8f80 #a45781 #3c314b #c99f9e #e4d0c3
+depths (shade) #acb9c5 #9197b2 #7f5f81 #362d57 #141427 #5c587e #9595ae
+
+lights / night at start and end
+Above the Fog                  0.12 / 0.00  ->  0.45 / 0.39
+Marine Layer                   0.50 / 0.50  ->  0.26 / 0.06
+Noon                           0.09 / 0.00  ->  0.09 / 0.00
+Lamplighter                    0.53 / 0.56  ->  0.87 / 1.00
+Foghorn Run                    1.00 / 1.00  ->  1.00 / 1.00
+Squall (cloud 0.85 at t 0.18)  0.33 / 0.16  ->  0.18 / 0.01
+squall at its darkest (16.0, cloud 0.85): lights 0.51, night 0.52

@@ -1,0 +1,120 @@
+
+== Moraine Kicker (sprint): s 1316, race m 1280 of 4242  (197.5, 131.0, -1152.9) bearing 0
+  rule at in [150, len-250]: ok
+  heading change over 90 m after the lip: 0.001 rad ok
+  landing at D 30: s 1346 halfW 7.0 profile 74.5 m/s ok
+  landing at D 70: s 1386 halfW 7.0 profile 69.2 m/s ok
+  landing at D 90: s 1406 halfW 7.0 profile 66.4 m/s ok
+  nearest gate kicker/landing beyond the ramp+90 m flight: 480 m ok
+  nearest gate kicker/landing beyond the ramp+90 m flight: 2232 m ok
+  gantry at s 36: 1264 m from the ramp and its longest flight (need 40 / 60): ok
+  gantry at s 4278: 2872 m from the ramp and its longest flight (need 40 / 60): ok
+  next drift zone starts 1164 m after the lip
+  nominal flight from lat 0.0: worst |lat| - (halfW-1) = -6.00 ok
+  nominal flight from lat -5.0: worst |lat| - (halfW-1) = -1.00 ok
+  nominal flight from lat 5.0: worst |lat| - (halfW-1) = -1.00 ok
+  albatross  wingLift 1.00 lip 235 km/h: D 70 m, apex 8.4 m, air 1.07 s, lands s 1386 (profile 249 km/h)
+  petrel     wingLift 0.85 lip 235 km/h: D 60 m, apex 7.1 m, air 0.91 s, lands s 1376 (profile 254 km/h)
+  puffin     wingLift 0.95 lip 165 km/h: D 67 m, apex 8.0 m, air 1.45 s, lands s 1383 (profile 251 km/h)
+  kittiwake  wingLift 1.25 lip 165 km/h: D 88 m, apex 10.0 m, air 1.91 s, lands s 1404 (profile 240 km/h)
+  shearwater wingLift 1.10 lip 200 km/h: D 77 m, apex 9.2 m, air 1.39 s, lands s 1393 (profile 245 km/h)
+  cormorant  wingLift 0.80 lip 200 km/h: D 56 m, apex 6.7 m, air 1.01 s, lands s 1372 (profile 256 km/h)
+  gannet     wingLift 1.05 lip 200 km/h: D 74 m, apex 8.8 m, air 1.32 s, lands s 1390 (profile 247 km/h)
+  skua       wingLift 1.20 lip 200 km/h: D 84 m, apex 10.0 m, air 1.51 s, lands s 1400 (profile 242 km/h)
+  ring at s 1358: nominal flight y 141.0 = road + 8.6 m (t 0.60); layout ring y 138.0
+
+== Serac Kicker (sprint): s 1540, race m 1504 of 4242  (171.3, 141.1, -1372.9) bearing 22
+  rule at in [150, len-250]: ok
+  heading change over 90 m after the lip: 0.146 rad ok
+  landing at D 30: s 1570 halfW 7.0 profile 61.0 m/s ok
+  landing at D 70: s 1610 halfW 7.3 profile 54.4 m/s ok
+  landing at D 90: s 1630 halfW 7.4 profile 50.8 m/s ok
+  nearest gate kicker/landing beyond the ramp+90 m flight: 256 m ok
+  nearest gate kicker/landing beyond the ramp+90 m flight: 2008 m ok
+  gantry at s 36: 1488 m from the ramp and its longest flight (need 40 / 60): ok
+  gantry at s 4278: 2648 m from the ramp and its longest flight (need 40 / 60): ok
+  next drift zone starts 940 m after the lip
+  nominal flight from lat 0.0: worst |lat| - (halfW-1) = -5.92 ok
+  nominal flight from lat -5.0: worst |lat| - (halfW-1) = -1.00 ok
+  nominal flight from lat 5.0: worst |lat| - (halfW-1) = -0.91 ok
+  albatross  wingLift 1.00 lip 223 km/h: D 70 m, apex 8.4 m, air 1.13 s, lands s 1610 (profile 196 km/h)
+  petrel     wingLift 0.85 lip 223 km/h: D 60 m, apex 7.1 m, air 0.96 s, lands s 1600 (profile 202 km/h)
+  puffin     wingLift 0.95 lip 174 km/h: D 67 m, apex 8.0 m, air 1.38 s, lands s 1607 (profile 198 km/h)
+  kittiwake  wingLift 1.25 lip 174 km/h: D 88 m, apex 10.0 m, air 1.81 s, lands s 1628 (profile 184 km/h)
+  shearwater wingLift 1.10 lip 199 km/h: D 77 m, apex 9.2 m, air 1.40 s, lands s 1617 (profile 191 km/h)
+  cormorant  wingLift 0.80 lip 199 km/h: D 56 m, apex 6.7 m, air 1.02 s, lands s 1596 (profile 204 km/h)
+  gannet     wingLift 1.05 lip 199 km/h: D 74 m, apex 8.8 m, air 1.33 s, lands s 1614 (profile 193 km/h)
+  skua       wingLift 1.20 lip 199 km/h: D 84 m, apex 10.0 m, air 1.52 s, lands s 1624 (profile 187 km/h)
+  ring at s 1582: nominal flight y 151.6 = road + 8.5 m (t 0.60); layout ring y 138.0
+
+== Moraine Kicker (circuit): s 192, race m 192 of 2117  (197.5, 131.0, -1152.1) bearing 0
+  rule at in [150, len-250]: ok
+  heading change over 90 m after the lip: 0.000 rad ok
+  landing at D 30: s 222 halfW 7.0 profile 55.6 m/s ok
+  landing at D 70: s 262 halfW 7.0 profile 48.3 m/s ok
+  landing at D 90: s 282 halfW 7.0 profile 44.1 m/s ok
+  nearest gate kicker/landing beyond the ramp+90 m flight: 534 m ok
+  gantry at s 0: 176 m from the ramp and its longest flight (need 40 / 60): ok
+  next drift zone starts 150 m after the lip
+  nominal flight from lat 0.0: worst |lat| - (halfW-1) = -6.00 ok
+  nominal flight from lat -5.0: worst |lat| - (halfW-1) = -1.00 ok
+  nominal flight from lat 5.0: worst |lat| - (halfW-1) = -1.00 ok
+  albatross  wingLift 1.00 lip 190 km/h: D 70 m, apex 8.4 m, air 1.33 s, lands s 262 (profile 174 km/h)
+  petrel     wingLift 0.85 lip 190 km/h: D 60 m, apex 7.1 m, air 1.13 s, lands s 252 (profile 181 km/h)
+  puffin     wingLift 0.95 lip 142 km/h: D 67 m, apex 8.0 m, air 1.69 s, lands s 259 (profile 177 km/h)
+  kittiwake  wingLift 1.25 lip 142 km/h: D 88 m, apex 10.0 m, air 2.22 s, lands s 280 (profile 160 km/h)
+  shearwater wingLift 1.10 lip 166 km/h: D 77 m, apex 9.2 m, air 1.67 s, lands s 269 (profile 169 km/h)
+  cormorant  wingLift 0.80 lip 166 km/h: D 56 m, apex 6.7 m, air 1.21 s, lands s 248 (profile 183 km/h)
+  gannet     wingLift 1.05 lip 166 km/h: D 74 m, apex 8.8 m, air 1.59 s, lands s 266 (profile 171 km/h)
+  skua       wingLift 1.20 lip 166 km/h: D 84 m, apex 10.0 m, air 1.82 s, lands s 276 (profile 164 km/h)
+  ring at s 234: nominal flight y 141.0 = road + 8.6 m (t 0.60); layout ring y 138.0
+
+== windhorse gate 0: span 188 m apex 6.7 bearing 358 lip s 1904 land s 2278 kickFrom s 1886
+  tEnter (line over the road corridor again, from the target back): 0.94; dive from 0.94; deepest drop under the line 70 m at t 0.51
+  t 0.0: road s 1904 y 161 ground 160 | t 0.1: road s 1922 y 162 ground 161 | t 0.2: off y 164 ground 161 | t 0.3: off y 166 ground 161 | t 0.4: off y 167 ground 98 | t 0.5: off y 168 ground 98 | t 0.6: off y 167 ground 104 | t 0.7: off y 166 ground 162 | t 0.8: road s 2242 y 164 ground 162 | t 0.9: road s 2260 y 162 ground 162 | t 1.0: road s 2278 y 162 ground 162
+  road round 374 m, profile time 17.6 s; glide ~5.7 s at 33 m/s
+
+== windhorse gate 1: span 199 m apex 8.3 bearing 9 lip s 3656 land s 4066 kickFrom s 3638
+  tEnter (line over the road corridor again, from the target back): 0.94; dive from 0.94; deepest drop under the line 239 m at t 0.48
+  t 0.0: road s 3656 y 292 ground 350 | t 0.1: road s 3676 y 293 ground 292 | t 0.2: off y 295 ground 292 | t 0.3: off y 297 ground 258 | t 0.4: off y 299 ground -220 | t 0.5: off y 299 ground -220 | t 0.6: off y 298 ground -24 | t 0.7: off y 296 ground 283 | t 0.8: road s 4028 y 293 ground 289 | t 0.9: road s 4046 y 291 ground 289 | t 1.0: road s 4066 y 289 ground 289
+  road round 410 m, profile time 18.5 s; glide ~6.0 s at 33 m/s
+
+== basecamp gate 0: span 180 m apex 7.1 bearing 182 lip s 834 land s 1175 kickFrom s 816
+  tEnter (line over the road corridor again, from the target back): 0.94; dive from 0.94; deepest drop under the line 19 m at t 0.43
+  t 0.0: road s 834 y 123 ground 121 | t 0.1: road s 852 y 123 ground 120 | t 0.2: off y 124 ground 119 | t 0.3: off y 125 ground 119 | t 0.4: off y 126 ground 107 | t 0.5: off y 126 ground 107 | t 0.6: off y 125 ground 109 | t 0.7: off y 122 ground 116 | t 0.8: road s 1139 y 120 ground 115 | t 0.9: road s 1157 y 117 ground 115 | t 1.0: road s 1175 y 115 ground 115
+  road round 340 m, profile time 16.7 s; glide ~5.5 s at 33 m/s
+
+== open edge Sky Ledge (s 3660-4040, left): drop at edge+3/+10/+25 m: 3660:-45/-44/-46 3690:2/17/43 3720:-0/219/511 3750:0/16/511 3780:0/12/510 3810:0/18/510 3840:0/15/510 3870:0/12/510 3900:0/11/510 3930:0/27/509 3960:0/12/509 3990:0/11/509 4020:1/12/51
+
+== open edge Sky Ledge (rock wall side, for reference) (s 3660-4040, right): drop at edge+3/+10/+25 m: 3660:-45/-58/-59 3690:3/-43/-57 3720:-15/-50/-58 3750:-8/-50/-55 3780:-29/-47/-51 3810:-26/-35/-36 3840:-13/-20/-18 3870:0/19/54 3900:0/14/44 3930:0/19/47 3960:0/17/53 3990:0/14/40 4020:1/13/40
+
+== open edge arete left (s 4045-4230, left): drop at edge+3/+10/+25 m: 4045:0/17/50 4075:0/15/54 4105:-0/10/50 4135:-0/14/38 4165:-0/7/36 4195:-0/14/39 4225:0/0/49
+
+== open edge arete right (s 4045-4230, right): drop at edge+3/+10/+25 m: 4045:0/14/41 4075:0/14/41 4105:-0/11/55 4135:0/11/50 4165:-0/15/56 4195:-0/15/41 4225:0/0/40
+
+== open edge tarn shore (to the water at 112) (s 1170-1300, right): drop at edge+3/+10/+25 m: 1170:1/1/1 1200:1/1/2 1230:0/1/1 1260:-0/-0/-0 1290:-1/-1/-1
+  ledge racing line lat/halfW/radius: 3660:4.4/7.2/10000L 3680:6.7/8.9/34R 3700:7.0/9.2/32R 3720:5.9/8.1/71R 3740:2.4/7.0/10000R 3760:-1.4/7.0/10000R 3780:-5.1/7.7/115L 3800:-6.3/8.5/46L 3820:-6.2/8.4/48L 3840:-6.2/8.4/49L 3860:-6.3/8.5/46L 3880:-6.3/8.5/46L 3900:-6.2/8.4/49L 3920:-6.2/8.4/48L 3940:-3.6/7.2/640L 3960:0.1/7.0/3652L 3980:3.9/7.2/473R 4000:6.8/9.0/31R 4020:6.9/9.1/34R 4040:6.1/8.3/60R
+
+== rule e: items over 10 m tall within 30 m of a flight line
+
+== spots mapped to s and side
+  crowdStartE                  windhorse s    40 side +1 (right) lat 18.0  road y 100.5
+  crowdStartW                  windhorse s    38 side -1 (left)  lat -20.0  road y 100.4
+  crowdBC                      windhorse s  1284 side +1 (right) lat 20.5  road y 129.8
+  crowdBC                      basecamp  s   160 side +1 (right) lat 20.5  road y 129.8
+  crowdLineE                   windhorse s  1122 side +1 (right) lat 24.5  road y 123.9
+  crowdLineE                   basecamp  s  2115 side +1 (right) lat 24.5  road y 123.8
+  crowdLineW                   windhorse s  1126 side -1 (left)  lat -24.5  road y 124.0
+  crowdLineW                   basecamp  s     2 side -1 (left)  lat -24.5  road y 124.0
+  crowdBCw                     windhorse s  1264 side -1 (left)  lat -20.5  road y 129.1
+  crowdBCw                     basecamp  s   140 side -1 (left)  lat -20.5  road y 129.1
+  crowdCG                      windhorse s  1874 side +1 (right) lat 30.4  road y 159.1
+  crowdSG                      windhorse s  3702 side +1 (right) lat 19.9  road y 291.5
+  crowdRCw                     windhorse s  4290 side -1 (left)  lat -26.7  road y 300.4
+  crowdRCe                     windhorse s  4270 side +1 (right) lat 27.6  road y 299.5
+  crowdTG                      basecamp  s   820 side -1 (left)  lat -20.4  road y 122.1
+  balcony cam (194,-2902)      windhorse s  3702 side +1 (right) lat 20.1  road y 291.5
+  far-rim cam (200,-3013)      windhorse s  3974 side -1 (left)  lat -9.9  road y 289.0
+  White Chorten                windhorse s   156 side +1 (right) lat 27.0  road y 101.8
+  Snout chorten                windhorse s  1550 side -1 (left)  lat -21.6  road y 141.5
+  Snout chorten                basecamp  s   422 side +1 (right) lat 20.9  road y 139.4

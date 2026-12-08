@@ -1,0 +1,3 @@
+windhorse gate 0: kickFrom 1886 launch 1904 land 2278 side -1 holo 1886-1946 gaps 1886-1946 side -1 | 2214-2286 side -1 band lat -0.9..-9.7 minSpeed 24
+windhorse gate 1: kickFrom 3638 launch 3656 land 4066 side -1 holo 3638-3698 gaps 3638-3698 side -1 | 4002-4074 side -1 band lat -0.8..-9.7 minSpeed 24
+basecamp gate 0: kickFrom 816 launch 834 land 1175 side 1 holo 816-876 gaps 816-876 side 1 | 1113-1183 side 1 band lat 0.9..9.7 minSpeed 24

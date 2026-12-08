@@ -1,0 +1,11 @@
+s 3500: road heading 9, arch 166 m away at -9 deg off the heading, road y 276.4
+s 3540: road heading 12, arch 126 m away at -15 deg off the heading, road y 280.2
+s 3570: road heading 3, arch 97 m away at -10 deg off the heading, road y 283.1
+s 3590: road heading 356, arch 78 m away at -6 deg off the heading, road y 285.0
+s 3600: road heading 352, arch 68 m away at -3 deg off the heading, road y 286.0
+s 3610: road heading 350, arch 58 m away at -2 deg off the heading, road y 286.9
+s 3620: road heading 350, arch 48 m away at -2 deg off the heading, road y 287.8
+s 3630: road heading 350, arch 38 m away at -3 deg off the heading, road y 288.8
+s 3640: road heading 350, arch 28 m away at -4 deg off the heading, road y 289.8
+s 3650: road heading 350, arch 18 m away at -6 deg off the heading, road y 290.7
+s 3656: road heading 350, arch 12 m away at -9 deg off the heading, road y 291.2

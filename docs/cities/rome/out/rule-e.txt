@@ -1,0 +1,7 @@
+gate: Colosseum (48 m) 24.0 m; Temple of Venus and Rome (18 m) 60.8 m; Ludus Magnus (gladiator school) (3 m) 92.3 m; Basilica of Maxentius (35 m) 98.0 m
+R1: Arcus Neroniani (aqueduct) (30 m, overhead) -3.4 m; Palatine palace (substructures) (32 m) 83.7 m; Arch of Constantine (21 m) 96.0 m; Meta Sudans (4 m) 124.9 m
+R2: Circus spina (2 m) 31.0 m; Circus obelisk (32 m) 33.0 m; Palatine palace (substructures) (32 m) 47.1 m; Arcus Neroniani (aqueduct) (30 m, overhead) 91.9 m
+R3: Ponte Rotto (lone arch) (15 m) 37.5 m; Ponte Palatino (16 m) 49.1 m; Temple of Portunus (15 m) 52.1 m; Ponte Fabricio (15 m, overhead) 63.1 m
+ring A: Colosseum 25.0 m from its centre; Temple of Venus and Rome 102.9 m from its centre
+ring B: Arcus Neroniani (aqueduct) -3.4 m from its centre; Palatine palace (substructures) 107.5 m from its centre
+ring C: Circus spina 31.0 m from its centre; Circus obelisk 33.0 m from its centre

@@ -1,0 +1,67 @@
+== Japan (the routes the game ships today), today's pipeline
+  japan-gates                race 2952.0 m | min R 11.5 (s 1732) | max grade 9.5 % (s 2206) | width 12.5-18.4 | y 2.5-28.0 | AI-profile 68.5 s | build 108 ms
+    bridge spans: 2624-2652
+    gate 0: lip s 1718 land s 2090 span 198.5 apex 11.9 road round 372 minSpeed 24
+  japan-lake                 race 2769.6 m | min R 9.5 (s 532.3009309763252) | max grade 10.1 % (s 2537.434513075114) | width 13.0-18.9 | y 2.5-15.4 | AI-profile 76.6 s | build 93 ms
+    bridge spans: 1752.9910358468455-1781.0068743192835
+    gate 0: lip s 518.2930117401062 land s 860.4864673677438 span 195.9 apex 7.8 road round 342.19345562763766 minSpeed 24
+
+== The bay city on today's pipeline (13 %, 24 m window), shipped fallback placements
+  baycity-fogline (today)    race 3690.0 m | min R 43.3 (s 312) | max grade 13.0 % (s 2924) | width 12.0-15.1 | y 5.0-112.4 | AI-profile 80.3 s | build 92 ms
+    over 10 %: 728-784, 2592-2678, 2746-2834, 2900-2990
+    bridge spans: 894-1896, 3306-3320, 3458-3478
+    gate 0: lip s 112 land s 444 span 227.3 apex 10.1 road round 332 minSpeed 18
+    gate 1: lip s 2212 land s 2544 span 227.3 apex 7.3 road round 332 minSpeed 24
+    contract: ramps ok, rings ok
+    flight zones: 3453-3573
+    rings: (-1305.6, 108.4, -1937.7) yaw -1.591 r 4.5 | (-1324.7, 56.8, -502.3) yaw 1.550 r 4.5 | (-264.6, 14.4, -605.0) yaw 1.571 r 4.5
+    kicker spots (road s): 746-1770, 2620-2962, 2980-3476
+  baycity-lantern (today)    race 3212.9 m | min R 17.9 (s 2392.6969913031808) | max grade 13.0 % (s 2970.8654114424944) | width 11.5-17.5 | y 5.0-88.3 | AI-profile 92.8 s | build 81 ms
+    over 10 %: 934.2721529586834-956.278563413813, 1684.4906912017375-1724.5023465747004, 2044.5955895584034-2120.617734767033, 2580.751771556106-2976.8671597484386
+    bridge spans: 330.0961568269438-350.10198451342524, 488.1421955501472-502.1462749306842, 2774.808300114976-2776.8088828836244, 2858.8327763981983-2890.8421006965687
+    gate 0: lip s 1484.432414336923 land s 1814.528571163867 span 225.4 apex 6.1 road round 330.0961568269438 minSpeed 24
+    contract: ramps ok, rings ok
+    flight zones: 325-445
+    rings: (-190.6, 64.7, -77.7) yaw 1.591 r 4.5 | (-335.1, 14.4, -605.0) yaw -1.571 r 4.5
+    kicker spots (road s): 150.04370764861082-440.12820910259177, 746.2173727057578-880.2564182051835, 1890.5507163724965-1988.5792720362554, 2600.7575992425877-2750.8013068911982
+
+== With request 1 (maxGrade 0.2, heightWindow 9), fallback placements
+  baycity-fogline (knobs)    race 3690.0 m | min R 43.3 (s 312) | max grade 13.3 % (s 2904) | width 12.0-15.1 | y 5.0-112.4 | AI-profile 80.3 s | build 56 ms
+    over 10 %: 728-786, 2586-2682, 2744-2840, 2896-2994
+    bridge spans: 894-1896, 3306-3320, 3458-3478
+    gate 0: lip s 112 land s 444 span 227.3 apex 10.4 road round 332 minSpeed 18
+    gate 1: lip s 2212 land s 2544 span 227.3 apex 7.3 road round 332 minSpeed 24
+    contract: ramps ok, rings ok
+    flight zones: 3453-3573
+    rings: (-1305.6, 108.6, -1937.7) yaw -1.591 r 4.5 | (-1324.7, 56.8, -502.3) yaw 1.550 r 4.5 | (-264.6, 14.4, -605.0) yaw 1.571 r 4.5
+    kicker spots (road s): 746-1770, 2620-2962, 2980-3476
+  baycity-lantern (knobs)    race 3212.9 m | min R 17.9 (s 2392.6969913031808) | max grade 20.0 % (s 2696.7855721376986) | width 11.5-17.5 | y 5.0-88.3 | AI-profile 92.8 s | build 40 ms
+    over 10 %: 932.2715701900353-958.2791461824611, 1570.4574733887932-1578.4598044633858, 1676.488360127145-1684.4906912017375, 1690.4924395076819-1724.5023465747004, 2044.5955895584034-2120.617734767033, 2586.753519862051-2662.77566507068, 2682.7814927571617-2774.808300114976, 2794.8141278014577-2882.839769621976
+    bridge spans: 330.0961568269438-350.10198451342524, 488.1421955501472-502.1462749306842
+    gate 0: lip s 1484.432414336923 land s 1814.528571163867 span 225.4 apex 6.1 road round 330.0961568269438 minSpeed 24
+    contract: ramps ok, rings ok
+    flight zones: 325-445
+    rings: (-190.6, 64.8, -77.7) yaw 1.591 r 4.5 | (-335.1, 14.4, -605.0) yaw -1.571 r 4.5
+    kicker spots (road s): 150.04370764861082-440.12820910259177, 746.2173727057578-880.2564182051835, 1890.5507163724965-1988.5792720362554, 2600.7575992425877-2750.8013068911982
+
+== With request 1, GAMEPLAY 2.1's final set (expected to fail today's rules 10b and 4: G-1, G-2)
+  baycity-fogline (final)    race 3690.0 m | min R 43.3 (s 312) | max grade 13.3 % (s 2904) | width 12.0-15.1 | y 5.0-112.4 | AI-profile 80.3 s | build 44 ms
+    over 10 %: 728-786, 2586-2682, 2744-2840, 2896-2994
+    bridge spans: 894-1896, 3306-3320, 3458-3478
+    gate 0: lip s 112 land s 444 span 227.3 apex 10.4 road round 332 minSpeed 18
+    gate 1: lip s 2212 land s 2544 span 227.3 apex 7.3 road round 332 minSpeed 24
+    contract: FAIL
+      baycity-fogline ramp 0 (s 2890): not the top of a hump (0.3 m above the road 20 m either side)
+    flight zones: 2850-3015, 3453-3573
+    rings: (-1305.6, 108.6, -1937.7) yaw -1.591 r 4.5 | (-1324.7, 56.8, -502.3) yaw 1.550 r 4.5 | (-840.0, 22.9, -581.6) yaw 1.822 r 4.5 | (-264.6, 14.4, -605.0) yaw 1.571 r 4.5
+    kicker spots (road s): 746-1770, 2620-2962, 2980-3476
+  baycity-lantern (final)    race 3212.9 m | min R 17.9 (s 2392.6969913031808) | max grade 20.0 % (s 2696.7855721376986) | width 11.5-17.5 | y 5.0-88.3 | AI-profile 92.8 s | build 32 ms
+    over 10 %: 932.2715701900353-958.2791461824611, 1570.4574733887932-1578.4598044633858, 1676.488360127145-1684.4906912017375, 1690.4924395076819-1724.5023465747004, 2044.5955895584034-2120.617734767033, 2586.753519862051-2662.77566507068, 2682.7814927571617-2774.808300114976, 2794.8141278014577-2882.839769621976
+    bridge spans: 330.0961568269438-350.10198451342524, 488.1421955501472-502.1462749306842
+    gate 0: lip s 1484.432414336923 land s 1814.528571163867 span 225.4 apex 6.1 road round 330.0961568269438 minSpeed 24
+    contract: FAIL
+      baycity-lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air
+      baycity-lantern ramp 1 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)
+    flight zones: 325-445, 2641-2806
+    rings: (-190.6, 64.8, -77.7) yaw 1.591 r 4.5 | (-335.1, 14.4, -605.0) yaw -1.571 r 4.5 | (300.0, 45.5, -342.1) yaw 3.142 r 4.5
+    kicker spots (road s): 150.04370764861082-440.12820910259177, 746.2173727057578-880.2564182051835, 1890.5507163724965-1988.5792720362554, 2600.7575992425877-2750.8013068911982

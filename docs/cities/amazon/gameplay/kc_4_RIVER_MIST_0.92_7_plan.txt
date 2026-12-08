@@ -1,0 +1,1 @@
+court circuit x4 RIVER_MIST eff 0.92 plan seed 7: pilot 221.6 s P1; rivals Celeste 232.5, Nyx 241.1, Mags 242.0, Pia 245.6, Dario 246.9; margin 4.9%; glides You 4, Celeste 3; respawns none [7 s]

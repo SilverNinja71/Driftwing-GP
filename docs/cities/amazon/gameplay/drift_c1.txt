@@ -1,0 +1,8 @@
+seed 1: score 11403, time 127.4 s, drifting 29 s, respawns 0
+seed 2: score 12729, time 127.4 s, drifting 31 s, respawns 0
+seed 3: score 12260, time 127.5 s, drifting 30 s, respawns 0
+seed 4: score 11770, time 127.3 s, drifting 29 s, respawns 0
+seed 5: score 12819, time 127.3 s, drifting 31 s, respawns 0
+seed 6: score 12156, time 127.6 s, drifting 30 s, respawns 0
+seed 7: score 12205, time 126.9 s, drifting 30 s, respawns 0
+shearwater drift 1 median 12205 targets (Tarnside [4000, 8000, 13000, 21000] x median/31148): 1500, 3000, 5000, 8000

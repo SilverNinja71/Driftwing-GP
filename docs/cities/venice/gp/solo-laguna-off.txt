@@ -1,0 +1,6 @@
+player   150.92 s P1 laps 1.1/76.4/73.4  0:136=170 0:1135=182 0:1261=213 0:1531=109 0:1797=88 0:1990=110 0:2025=60 0:2413=92 1:136=220 1:1135=182 1:1261=213 1:1531=109 1:1797=89 1:1990=110 1:2025=60 1:2413=92
+
+no respawns or water
+(node:13364) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

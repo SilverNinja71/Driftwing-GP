@@ -1,0 +1,12 @@
+windhorse car albatross gates true free true eff 0.935 ppace 1 seed 7
+  player   albatross  109.59 s  glides g0@46.8,g1@98.8  edge -4.2 m (s 4110)  jumps 0  | moraineLip 35.3s 235 · seracLip 38.0s 213 · crevasseLip 46.8s 122 · mouthLip 98.9s 120 · finish 109.6s 200
+  nyx      petrel     109.89 s  glides g0@46.3,g1@99.0  edge -3.8 m (s 4190)  jumps 0  | moraineLip 35.0s 234 · seracLip 37.7s 209 · crevasseLip 46.3s 121 · mouthLip 99.0s 120 · finish 109.9s 197
+  celeste  petrel     110.33 s  glides g0@46.8,g1@99.5  edge -3.4 m (s 4188)  jumps 0  | moraineLip 35.3s 234 · seracLip 38.0s 211 · crevasseLip 46.8s 122 · mouthLip 99.5s 121 · finish 110.3s 197
+  mags     albatross  111.01 s  glides g0@47.1,g1@100.1  edge -4.4 m (s 4110)  jumps 0  | moraineLip 35.7s 232 · seracLip 38.4s 208 · crevasseLip 47.1s 121 · mouthLip 100.1s 120 · finish 111.0s 196
+  dario    albatross  112.08 s  glides g0@47.6,g1@101.2  edge -4.6 m (s 4110)  jumps 0  | moraineLip 36.0s 232 · seracLip 38.7s 206 · crevasseLip 47.6s 121 · mouthLip 101.2s 120 · finish 112.1s 196
+  rook     albatross  137.31 s  glides -  edge 1.7 m (s 3740)  jumps 0  | moraineLip 36.2s 232 · seracLip 38.9s 205 · crevasseLip 48.5s 81 · mouthLip 113.7s 83 · finish 137.3s 196
+  player margin over best rival: 0.30 s (0.3 %)
+GO at 0.00
+(node:23509) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

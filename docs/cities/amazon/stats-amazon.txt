@@ -1,0 +1,15 @@
+sumauma    sprint  len  3870 m (race 3804) | minR 22.7 m @2186 (line 21.6) | corners r<50: 16 (of them r<30: 3) | max grade 9.9% @1590 avg 3.0% | climb 57 / desc 59 m, y 2.2..53.5 | width 12.5-18.3 | bank 4.0° | crossings 0 | near-self 71.0 m @1176/1026 | v 54-264 km/h, line-profile time 114.0 s | bridge 680 m
+  gate @1962 m -> @2234 m: span 198 m, road around 272 m (x1.38), apex 7.8 m, lip y 52.9 -> target y 52.7, side 1, heading error 2.0 deg, PASSES the route tests
+  bridge 780-822 m (44 m) at (-347,115)->(-389,115), deck y 5.0..5.0, max drop under it 7.5 m, over water 28 m
+  bridge 1178-1560 m (384 m) at (-532,-78)->(-175,-184), deck y 9.5..45.5, max drop under it 34.6 m, over water 24 m
+  bridge 2076-2112 m (38 m) at (132,-490)->(168,-490), deck y 53.4..53.4, max drop under it 9.3 m
+  bridge 2732-2944 m (214 m) at (605,-163)->(814,-130), deck y 39.5..19.0, max drop under it 9.5 m
+  no barrier 765-840 m (75 m)
+  no barrier 1150-1585 m (435 m)
+  no barrier 2064-2124 m (60 m)
+  no barrier 2600-3058 m (458 m)
+varzea     circuit len  1829 m (race 1827) | minR 35.6 m @380 (line 32.7) | corners r<50: 10 (of them r<30: 0) | max grade 7.7% @1619 avg 0.8% | climb 8 / desc 8 m, y 1.8..5.4 | width 12.5-16.2 | bank 4.0° | crossings 0 | near-self 94.4 m @1041/1191 | v 66-214 km/h, line-profile time 58.1 s | bridge 374 m
+  gate @1301 m -> @1569 m: span 228 m, road around 268 m (x1.17), apex 5.0 m, lip y 3.0 -> target y 2.0, side 1, heading error 1.6 deg, PASSES the route tests
+  bridge 1207-1579 m (374 m) at (-439,543)->(-106,543), deck y 1.8..1.8, max drop under it 2.5 m, over water 374 m
+  no barrier 1195-1318 m (123 m)
+  no barrier 1543-1592 m (49 m)

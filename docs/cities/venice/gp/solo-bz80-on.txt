@@ -1,0 +1,12 @@
+detour: bridge z 80, r 22, length 2574
+player   127.18 s P1 laps 1.1/64.5/61.6  0:136=170 0:1135=182 0:1261=214 0:1531=110 0:1797=89 0:1990=123 0:2025=121 0:2413=143 1:136=220 1:1135=182 1:1261=214 1:1531=110 1:1797=89 1:1990=123 1:2025=121 1:2413=143
+gate open t 47.6 player 87 km/h
+player launches t 53.9 at 121 km/h (P1)
+   player lands t 60.1 after 6.1 s, align 14.5 deg, lat 0.9: clean
+gate open t 109.2 player 87 km/h
+player launches t 115.5 at 121 km/h (P1)
+   player lands t 121.6 after 6.1 s, align 14.5 deg, lat 0.9: clean
+no respawns or water
+(node:15364) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

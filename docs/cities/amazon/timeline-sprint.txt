@@ -1,0 +1,15 @@
+t+ 0.0 s  player  -22 m race (road 14 m)   0 km/h P6  y 4.2  leader Rook -2 m
+t+ 2.5 s  player   -2 m race (road 34 m)  44 km/h P5  y 3.9  leader Rook 18 m
+t+ 5.0 s  player   52 m race (road 88 m) 105 km/h P3  y 3.1  leader Rook 78 m
+t+ 7.5 s  player  150 m race (road 186 m) 169 km/h P2  y 4.2  leader Rook 162 m
+t+10.0 s  player  242 m race (road 278 m)  93 km/h P1  y 3.5  leader You 242 m
+t+12.5 s  player  314 m race (road 350 m) 124 km/h P1  y 3.8  leader You 314 m
+t+15.0 s  player  410 m race (road 446 m) 111 km/h P1  y 4.5  leader You 410 m
+t+17.5 s  player  478 m race (road 514 m) 108 km/h P1  y 5.3  leader You 478 m
+t+20.0 s  player  568 m race (road 604 m) 121 km/h P1  y 4.5  leader You 568 m
+t+22.5 s  player  670 m race (road 706 m) 172 km/h P1  y 5.0  leader You 670 m
+t+25.0 s  player  780 m race (road 816 m) 119 km/h P1  y 5.0  leader You 780 m
+t+27.5 s  player  854 m race (road 890 m) 115 km/h P1  y 5.3  leader You 854 m
+t+30.0 s  player  946 m race (road 982 m) 115 km/h P1  y 5.7  leader You 946 m
+t+32.5 s  player 1016 m race (road 1052 m)  74 km/h P1  y 5.5  leader You 1016 m
+t+35.0 s  player 1070 m race (road 1106 m)  59 km/h P1  y 5.6  leader You 1070 m

@@ -1,0 +1,7 @@
+sumauma: player (autopilot) finished in 107.8 s, position 1; player glides 1 (clean 1); impacts 8 (over 8 m/s: 1); open edges true
+  P1 You      Albatross  107.8 s respawns 0
+  P2 Dario    Shearwater running, 3410 m respawns 0
+  P3 Mags     Gannet     running, 3346 m respawns 0
+  P4 Nyx      Cormorant  running, 3148 m respawns 0
+  P5 Rook     Puffin     running, 3130 m respawns 0
+  P6 Celeste  Kittiwake  running, 3090 m respawns 0

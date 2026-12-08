@@ -1,0 +1,7 @@
+varzea: player (autopilot) finished in 172.2 s, position 1; player glides 0 (clean 0); impacts 7 (over 8 m/s: 3); open edges true
+  P1 You      Albatross  172.2 s respawns 0
+  P2 Mags     Gannet     running, 5214 m respawns 0
+  P3 Dario    Shearwater running, 5022 m respawns 0
+  P4 Rook     Puffin     running, 4822 m respawns 0
+  P5 Nyx      Cormorant  running, 4810 m respawns 0
+  P6 Celeste  Kittiwake  running, 4756 m respawns 0

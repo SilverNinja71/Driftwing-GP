@@ -1,0 +1,22 @@
+sfide at z -150: top s 2412 y 4.10: venice-ponte ramp 0 (s 2412): the road turns more than 0.25 rad under the flight
+sfide at z -146: top s 2416 y 4.10: venice-ponte ramp 0 (s 2416): the road turns more than 0.25 rad under the flight
+sfide at z -144: top s 2418 y 4.10: ok
+sfide at z -142: top s 2420 y 4.10: ok
+sfide at z -140: top s 2422 y 4.10: ok
+K1 kicker at s 300 (race m 264): ok; profile 95.0 m/s, halfW 7.0
+K1 kicker at s 380 (race m 344): ok; profile 88.5 m/s, halfW 7.1
+K1 kicker at s 400 (race m 364): ok; profile 86.3 m/s, halfW 7.1
+K1 kicker at s 430 (race m 394): ok; profile 85.6 m/s, halfW 7.1
+K1 kicker at s 450 (race m 414): ok; profile 87.0 m/s, halfW 7.1
+K1 kicker at s 500 (race m 464): ok; profile 90.4 m/s, halfW 7.0
+sprint with K1 + R3@2420: ok | rings ok [[-2098.79,11.6,-693.29,1.54,4.5],[-667.02,7.4,-125.78,0.08,4.5],[-303.79,10.31,144.28,1.93,3.5]]
+  flights [{"start":[-2133.76123046875,3.799999952316284,-694.51904296875],"target":[-2063.823974609375,2.599999952316284,-692.051025390625],"apex":8.4},{"start":[-668.2478637695312,3.4099998474121094,-141.722900390625],"target":[-662.8890380859375,2.599999952316284,-71.98702239990234],"apex":8.4}] zones [{"from":415,"to":535,"top":12},{"from":2380,"to":2545,"top":12}]
+laguna R2 + rings E(gate t0.3), B, C: ok [[-359.88,8.88,173.14,1.94,4.5],[-304.2,10.31,144.3,1.94,3.5],[-357.08,13.46,-69.95,-1.57,4.5]]
+gate ring t 0.25: [ -369.6, 7.8, 176.9 ] ok
+gate ring t 0.3: [ -359.9, 8.9, 173.1 ] ok
+gate ring t 0.35: [ -350.2, 9.8, 169.4 ] ok
+gate ring t 0.4: [ -340.5, 10.5, 165.7 ] ok
+laguna kicker at 620: ok; profile 30.4; pos [ 292, -152 ]
+laguna kicker at 650: ok; profile 35.8; pos [ 262, -154 ]
+laguna kicker at 680: ok; profile 40.5; pos [ 232, -155 ]
+laguna kicker at 710: ok; profile 44.8; pos [ 202, -155 ]

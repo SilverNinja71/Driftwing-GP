@@ -1,0 +1,30 @@
+player   189.29 s P1 laps 2.4/63.9/61.5/61.5  0:136=179 0:1135=182 0:1261=213 0:1531=109 0:1797=89 0:1990=123 0:2025=121 0:2413=118 1:136=220 1:1135=182 1:1261=213 1:1531=109 1:1797=89 1:1990=123 1:2025=121 1:2413=118
+dario    199.65 s P2 laps 2.0/67.4/65.1/65.1  0:136=175 0:1135=176 0:1261=210 0:1531=104 0:1797=85 0:1990=105 0:2025=116 0:2413=113 1:136=212 1:1135=176 1:1261=210 1:1531=104 1:1797=85 1:1990=123 1:2025=121 1:2413=106
+mags     220.82 s P3 laps 1.1/79.3/64.6/75.8  0:136=172 0:1135=176 0:1261=210 0:1531=104 0:1797=85 0:1990=123 0:2025=95 0:2413=88 1:136=212 1:1135=176 1:1261=210 1:1531=104 1:1797=85 1:1990=108 1:2025=120 1:2413=106
+celeste  229.92 s P4 laps 1.9/77.9/75.1/75.1  0:136=173 0:1135=176 0:1261=211 0:1531=105 0:1797=86 0:1990=106 0:2025=57 0:2413=88 1:136=214 1:1135=176 1:1261=211 1:1531=105 1:1797=86 1:1990=106 1:2025=58 1:2413=88
+nyx      231.46 s P5 laps 1.1/79.7/75.4/75.2  0:136=170 0:1135=176 0:1261=211 0:1531=105 0:1797=85 0:1990=103 0:2025=57 0:2413=88 1:136=214 1:1135=176 1:1261=211 1:1531=105 1:1797=85 1:1990=106 1:2025=57 1:2413=88
+rook     234.25 s P6 laps 2.4/79.0/76.6/76.3  0:136=179 0:1135=176 0:1261=210 0:1531=105 0:1797=84 0:1990=103 0:2025=57 0:2413=88 1:136=212 1:1135=176 1:1261=210 1:1531=104 1:1797=84 1:1990=105 1:2025=57 1:2413=88
+gate open t 48.5 player 87 km/h
+player launches t 54.7 at 121 km/h (P1)
+dario launches t 57.3 at 116 km/h (P6)
+   player lands t 60.8 after 6.1 s, align 11.2 deg, lat 4.8: clean
+   dario lands t 63.6 after 6.4 s, align 11.1 deg, lat 4.8: clean
+gate open t 109.9 player 87 km/h
+player launches t 116.2 at 121 km/h (P1)
+dario launches t 121.5 at 121 km/h (P2)
+   player lands t 122.3 after 6.1 s, align 11.2 deg, lat 4.8: clean
+   dario lands t 128.8 after 7.3 s, align 12.9 deg, lat 5.1: clean
+mags launches t 132.0 at 120 km/h (P4)
+   mags lands t 139.3 after 7.3 s, align 12.9 deg, lat 5.1: clean
+gate open t 171.4 player 87 km/h
+player launches t 177.7 at 121 km/h (P1)
+   player lands t 183.7 after 6.1 s, align 11.2 deg, lat 4.8: clean
+dario launches t 186.6 at 121 km/h (P2)
+   dario lands t 193.9 after 7.3 s, align 12.9 deg, lat 5.1: clean
+no respawns or water
+assign: mags@2 assigned, nyx@2 other, celeste@2 other, rook@2 other, dario@2 assigned, dario@5 assigned, celeste@6 gap, nyx@6 gap, mags@6 assigned, rook@6 gap, dario@9 assigned
+want (last call per 20 s): mags@6 ok at 2 m (v 120, err -0.308, lane 0.2)
+  dario@9 ok at 2 m (v 121, err -0.298, lane -0.5)
+(node:30949) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

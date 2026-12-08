@@ -1,0 +1,1 @@
+c0.001r1 sprint HUMID_HAZE eff 0.935 plan seed 13: pilot 107.0 s P1; rivals Celeste 115.1, Nyx 115.4, Mags 116.3, Dario 116.7, Rook 116.8; margin 7.6%; glides You 1; respawns none [5 s]

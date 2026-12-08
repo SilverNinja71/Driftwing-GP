@@ -12,6 +12,8 @@ import type { SkySweep, WeatherKey } from '../render/tod';
 import { sweepHour, sweepWeather } from '../render/tod';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
 import { ReplayTape } from './replay';
+import { tuneRival } from './rivalPace';
+import { DEFAULT_TUNE, HOLD_DECEL, HOLD_GAP, type RivalTune } from './gameplay';
 
 export type EventType = 'sprint' | 'circuit' | 'drift' | 'timeattack' | 'sunset';
 
@@ -57,6 +59,8 @@ export interface Racer {
   wing: number;
   /** rivals: the gate they are cleared to glide from, or -1 */
   gate: number;
+  /** rivals: how they race this step (set by tuneRival in src/game/rivalPace.ts) */
+  tune: RivalTune;
 }
 
 export type RaceEvent =
@@ -78,7 +82,18 @@ export type RaceEvent =
   | { type: 'overtake'; by: string; on: string }
   | { type: 'sunset' }
   | { type: 'finalLap' }
-  | { type: 'driftZone'; on: boolean; name: string };
+  | { type: 'driftZone'; on: boolean; name: string }
+  /** any car leaves the ground with its wing out ('player' is the player) */
+  | { type: 'launch'; racer: string; via: 'gate' | 'ramp' }
+  /** any car's flight ends: clean or perfect (and the boost it earned), or rescued; seconds in
+   *  the air and metres flown */
+  | { type: 'land'; racer: string; clean: boolean; perfect: boolean; rescued: boolean; air: number; dist: number }
+  /** any car flies through a glowing ring (count: rings this flight) */
+  | { type: 'ring'; racer: string; count: number }
+  /** the player's boost: starts, stops, and the bar fills up */
+  | { type: 'boostOn' }
+  | { type: 'boostOff' }
+  | { type: 'boostFull' };
 
 export type SkillKind = 'drift' | 'nearMiss' | 'slipstream' | 'clean' | 'air' | 'landing' | 'overtake';
 
@@ -98,6 +113,9 @@ interface Snapshot {
 
 const CHAIN_TIME = 3.2;
 
+/** A held rival standing short of the line. */
+const HOLD_INPUT: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: false, wing: false, analogSteer: true };
+
 /** Drift points scored inside a route's drift zone count this many times over. */
 export const DRIFT_ZONE_MULT = 2;
 
@@ -106,8 +124,6 @@ export const DRIFT_ZONE_MULT = 2;
  *  of it, so a ramp never rises in front of a player who can't glide. */
 const RIVAL_CLEAR = 320;
 const RIVAL_YIELD = 140;
-/** On Normal, how far behind the player (m) a rival must be before it may glide. */
-const RIVAL_CATCHUP = 250;
 /** Seconds of racing that fill a rival's wing with no drifting at all. */
 const RIVAL_TRICKLE = 90;
 /** Seconds after a rival glides from a gate before the next rival may line up for it. */
@@ -169,6 +185,12 @@ export class Race {
   tape: ReplayTape | null = null;
   rubberBand = 1;
   difficulty: 'easy' | 'normal' | 'hard' = 'normal';
+  /** which career race this is (0 = the first), or -1 outside the career */
+  careerIndex = -1;
+  /** the perfect run shown after three losses (simulated, never scored) */
+  demo = false;
+  /** a time trial: starter car, no rivals, ghost */
+  timeTrial = false;
 
   constructor(def: EventDef, track: Track) {
     this.def = def;
@@ -210,7 +232,7 @@ export class Race {
   addRacer(id: string, name: string, def: CarDef, setup: CarSetup | undefined, colour: string, style: AIStyle | null, grid: number) {
     const car = new Vehicle(def, this.track, setup);
     const ai = style ? new AIDriver(car, this.track, style) : null;
-    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: ai ? Math.min(1, 0.15 + Math.random() * 0.3 + (this.track.def.startWing ?? 0)) : 0, gate: -1 };
+    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: ai ? Math.min(1, 0.15 + Math.random() * 0.3 + (this.track.def.startWing ?? 0)) : 0, gate: -1, tune: { ...DEFAULT_TUNE } };
     this.racers.push(r);
     if (!ai) this.player = r;
     this.placeOnGrid(r, grid);
@@ -255,7 +277,7 @@ export class Race {
     }
     this.time += dt;
     const lead = this.leaderProgress();
-    // AI pace: subtle rubber band around the player
+    // rivals' pace and manners: tuneRival, per rival, in the loop below
     for (const r of this.racers) {
       r.car.clearEvents();
       r.car.wetness = this.weather.wet;
@@ -272,15 +294,9 @@ export class Race {
       }
       if (r.ai) {
         r.ai.cooling = r.finished;
-        if (r.finished) { r.ai.pace = 0.7; }
-        else {
-          const gap = this.player.progress - r.progress; // positive: AI is behind the player
-          const band = this.difficulty === 'easy' ? 0.06 : this.difficulty === 'hard' ? 0.025 : 0.04;
-          const diff = (this.def.pace ?? 1) * (this.difficulty === 'easy' ? 0.94 : this.difficulty === 'hard' ? 1.03 : 1);
-          r.ai.pace = diff * (1 + clamp(gap / 400, -1, 1) * band);
-        }
+        tuneRival(this, r, dt);
         r.ai.gateTarget = r.gate;
-        input = r.ai.update(dt, cars, this.gripScale);
+        input = this.rivalInput(r, dt, cars);
         if (r.ai.respawnRequest) { r.ai.respawnRequest = false; this.respawn(r); }
       } else if (this.coolDown && r.finished) {
         input = { ...this.coolDown.update(dt, cars, this.gripScale), wing: false };
@@ -330,6 +346,28 @@ export class Race {
     let p = 0;
     for (const r of this.racers) p = Math.max(p, r.progress);
     return p;
+  }
+
+  /** A rival's controls with its tune applied. A hold brakes it to a stop HOLD_GAP m short of the
+   *  line, pulled over and passing through other cars; speedCap limits its target speed. */
+  private rivalInput(r: Racer, dt: number, cars: Vehicle[]): DriveInput {
+    const ai = r.ai!, tune = r.tune;
+    let cap = tune.speedCap;
+    ai.pullOver = 0;
+    if (tune.hold && !r.finished) {
+      const toLine = this.totalLength - r.progress;
+      cap = Math.min(cap, Math.sqrt(2 * HOLD_DECEL * Math.max(0, toLine - HOLD_GAP)));
+      if (toLine < HOLD_GAP + 90) {
+        r.ghostTimer = Math.max(r.ghostTimer, 0.1);
+        ai.pullOver = r.car.lat >= 0 ? 1 : -1;
+      }
+      // standing: the AI is skipped, so its unstick timer can't respawn it past the line
+      if (cap < 1 && r.car.speed < 2.5) return HOLD_INPUT;
+    }
+    ai.speedCap = cap;
+    ai.fair = tune.fair;
+    ai.player = this.player.car;
+    return ai.update(dt, cars, this.gripScale);
   }
 
   /** Wing boost key and meter announcements. */
@@ -558,7 +596,9 @@ export class Race {
         if (d >= ra + rb || d < 1e-4) continue;
         const nx = dx / d, nz = dz / d;
         const pen = ra + rb - d;
-        const ma = ca.mass, mb = cb.mass;
+        // fair play: a rival playing fair takes the knock, and the player's car isn't turned
+        const fairA = A === this.player && B.tune.fair, fairB = B === this.player && A.tune.fair;
+        const ma = ca.mass * (fairA ? 3 : 1), mb = cb.mass * (fairB ? 3 : 1);
         const wa = mb / (ma + mb), wb = ma / (ma + mb);
         ca.x -= nx * pen * wa; ca.z -= nz * pen * wa;
         cb.x += nx * pen * wb; cb.z += nz * pen * wb;
@@ -571,8 +611,8 @@ export class Race {
           ca.vx -= (j / ma) * nx; ca.vz -= (j / ma) * nz;
           cb.vx += (j / mb) * nx; cb.vz += (j / mb) * nz;
           // a little yaw from off-centre hits
-          ca.yawRate += oa * rel * 0.02;
-          cb.yawRate -= ob * rel * 0.02;
+          if (!fairA) ca.yawRate += oa * rel * 0.02;
+          if (!fairB) cb.yawRate -= ob * rel * 0.02;
           const s = -rel;
           if (s > 2) {
             const who = A === this.player ? B.id : B === this.player ? A.id : '';
@@ -723,9 +763,7 @@ export class Race {
   /** A glide saves a rival several seconds. On Easy they never glide; on Normal only a
    *  rival well behind the player does, which pulls it back into the race; on Hard anyone. */
   private rivalMayGlide(r: Racer) {
-    if (this.difficulty === 'easy') return false;
-    if (this.difficulty === 'hard') return true;
-    return this.player.progress - r.progress > RIVAL_CATCHUP;
+    return r.tune.airWill > 0;
   }
 
   /** Hand charged rivals a gate on their way, and take it back when they pass it, the

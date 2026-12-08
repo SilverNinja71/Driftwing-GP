@@ -1,0 +1,9 @@
+corniche Low: 8101 items, 478 kind-cells; visible meshes 43 mean, 64 max; instances 806 mean, 1258 max
+corniche Medium: 13348 items, 491 kind-cells; visible meshes 72 mean, 107 max; instances 2145 mean, 3371 max
+corniche High: 17828 items, 495 kind-cells; visible meshes 93 mean, 139 max; instances 3596 mean, 5677 max
+porto Low: 2337 items, 159 kind-cells; visible meshes 42 mean, 62 max; instances 639 mean, 1165 max
+porto Medium: 3807 items, 170 kind-cells; visible meshes 63 mean, 98 max; instances 1584 mean, 2721 max
+porto High: 5156 items, 172 kind-cells; visible meshes 69 mean, 106 max; instances 2283 mean, 3960 max
+gull Low: 3761 items, 225 kind-cells; visible meshes 46 mean, 68 max; instances 930 mean, 1670 max
+gull Medium: 6334 items, 235 kind-cells; visible meshes 74 mean, 115 max; instances 2393 mean, 4217 max
+gull High: 8559 items, 237 kind-cells; visible meshes 88 mean, 138 max; instances 3641 mean, 6671 max

@@ -1,0 +1,17 @@
+windhorse / albatross: finished 109.6 s, P1
+GO at race.time 0.00
+  6.5 s White Chorten (120 m), 163 km/h, position 2
+  13.5 s T1 braking (480 m), 111 km/h, position 1
+  17.7 s Yak Bends (617 m), 94 km/h, position 1
+  30.9 s base camp (980 m), 155 km/h, position 1
+  36.2 s Moraine Kicker (1280 m), 235 km/h, position 1
+  39.8 s Serac Kicker (1504 m), 223 km/h, position 1
+  47.0 s Crevasse launch (1860 m), 122 km/h, position 1
+  47.3 s glideStart at progress 1866 m, 121 km/h
+  52.8 s glideEnd at progress 2238 m, 122 km/h
+  54.0 s the Stairs (2277 m), 96 km/h, position 1
+  89.2 s portal (3217 m), 135 km/h, position 1
+  98.8 s glideStart at progress 3618 m, 120 km/h
+  98.8 s cave mouth (3620 m), 120 km/h, position 1
+  104.7 s glideEnd at progress 4028 m, 120 km/h
+  109.6 s finish (4242 m), 200 km/h, position 1

@@ -1,0 +1,33 @@
+tracks built in 132 ms
+
+| Builder | LOD0 | LOD1 | LOD2 |
+|---|---|---|---|
+| Colosseum | 15,376 | 1,354 | 272 |
+| Vittoriano | 4,308 | 670 |
+| Arcus Neroniani (300 m) | 2,154 | 1,158 |
+| Arch of Constantine | 1,062 | 378 |
+| Trajan's Column | 346 | 182 |
+| St Peter's (far only) | 1,340 |
+| umbrella pine | 306 | 36 |
+| palazzo A | 66 | 32 |
+| palazzo B | 80 | 46 |
+Colosseum LOD0 by cell: trav 6514, travPit 3136, brick 1960, tuff 1281, cavea 1280, dark 884, arcadeBrick 228, hypo 80, timber 13
+
+Colosseum ground round its footprint (+4 m): y 14.63 to 15.42; natural at centre 15.37; yaw -0.4363
+Vittoriano base y 15.53 (road in front); natural ground at its front edge 24.27, ground at its centre 38.81, back 38.42; Arch of Constantine y 15.52; Trajan's Column y 9.50
+aqueduct ground along its axis (u: y): -150: 32.1, -125: 30.4, -100: 23.6, -75: 16.9, -50: 15.2, -25: 15.1, 0: 14.2, 25: 14.4, 50: 14.6, 75: 15.1, 100: 15.2, 125: 14.9, 150: 14.7
+
+clearances (vertex-exact):
+  Colosseum LOD0 / anello: nearest part below 6.5 m over the road is 30.9 m outside the corridor at s 1191 (523.5, 17.1, 486.4)
+  Colosseum LOD0 / trionfi: nearest part below 6.5 m over the road is 30.9 m outside the corridor at s 2744 (523.5, 17.1, 486.4)
+  Colosseum LOD0 vs gate flight: plan 23.1 m, 3D 23.5 m
+  Arch of Constantine / anello: nearest part below 6.5 m over the road is 11.3 m outside the corridor at s 1241 (445.2, 18.7, 505.8)
+  Arch of Constantine / trionfi: nearest part below 6.5 m over the road is 11.3 m outside the corridor at s 2794 (445.2, 18.7, 505.8)
+  Arcus Neroniani / anello: nearest part below 6.5 m over the road is 3.1 m outside the corridor at s 1377 (452.2, 19.2, 654.2); lowest part over the corridor 13.8 m above the road at s 1377
+  Arcus Neroniani / trionfi: nearest part below 6.5 m over the road is 3.1 m outside the corridor at s 2930 (452.2, 19.2, 654.2); lowest part over the corridor 13.8 m above the road at s 2930
+  Arcus Neroniani vs R1 flight: plan 0.7 m, 3D 10.0 m, lowest part over the line 9.1 m above it
+  Vittoriano / anello: nearest part below 6.5 m over the road is 12.6 m outside the corridor at s 3078 (68.0, 16.9, 96.0)
+  Vittoriano / trionfi: nearest part below 6.5 m over the road is 12.7 m outside the corridor at s 1474 (68.0, 16.9, 96.0)
+  Trajan's Column / anello: nearest part below 6.5 m over the road is 59.9 m outside the corridor at s 3122 (146.9, 15.4, 33.1)
+  Trajan's Column / trionfi: nearest part below 6.5 m over the road is 59.9 m outside the corridor at s 1518 (146.9, 15.4, 33.1)
+  road arch: piers 12.2 m from the centre line; soffit 17.7 m over the centre, 11.9 m over the wall line

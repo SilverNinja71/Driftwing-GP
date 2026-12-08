@@ -1,0 +1,10 @@
+(globalThis as any).__CITY = 'amazon';
+import { Track } from '../../sim/src/world/track';
+import { sprint, circuit } from '../../sim/routesAmazon';
+import { naturalHeight } from '../../sim/src/world/amazon';
+const S = new Track(sprint()), C = new Track(circuit());
+const at = (t: Track, s: number, lat: number) => { const i = Math.round(s / t.ds), p = t.pointAt(i, lat); return `(${p.x.toFixed(1)}, ${naturalHeight(p.x, p.z).toFixed(1)}, ${p.z.toFixed(1)}) deck ${t.y[i].toFixed(1)} hdg ${(Math.atan2(t.tz[i], t.tx[i]) * 180 / Math.PI).toFixed(0)}`; };
+for (const [s, side] of [[1306, -1], [1338, 1], [1370, -1]] as const) console.log('platform', s, at(S, s, side * 16));
+for (const [s, side] of [[2070, -1], [2118, 1]] as const) console.log('brink anchor', s, at(S, s, side * 16));
+for (const s of [1962, 2600, 2680, 2732, 2944, 3058, 3700, 3840]) console.log('road', s, at(S, s, 0));
+for (const s of [1301, 740]) console.log('circuit', s, at(C, s, 0));

@@ -1,0 +1,16 @@
+== basecamp seed 7 space 15 from 25 tarn minSpeed 22
+  player   albatross  181.04 s  glides g0@27.8,g0@87.1,g0@146.3  edge -6.9 m (s 1251)  jumps 0  | kicker 7.2 Â
+  mags     albatross  184.07 s  glides g0@28.3,g0@88.6,g0@148.7  edge -5.1 m (s 1237)  jumps 0  | kicker 6.9 Â
+  celeste  petrel     192.42 s  glides g0@97.7,g0@157.3  edge -6.4 m (s 1187)  jumps 0  | kicker 7.0 Â· hairpi
+  rook     albatross  196.07 s  glides g0@99.5,g0@160.3  edge -4.9 m (s 1187)  jumps 0  | kicker 7.3 Â· hairpi
+  dario    albatross  198.62 s  glides g0@100.0,g0@161.8  edge -3.9 m (s 1187)  jumps 0  | kicker 7.1 Â· hairp
+  nyx      petrel     202.49 s  glides g0@167.3  edge -6.8 m (s 1171)  jumps 0  | kicker 6.8 Â· hairpin 10.6 Â
+  player margin over best rival: 3.02 s (1.6 %)
+== basecamp seed 3 space 15 from 25 tarn minSpeed 22
+  player   albatross  180.65 s  glides g0@27.7,g0@86.7,g0@145.9  edge -4.8 m (s 1257)  jumps 0  | kicker 7.3 Â
+  mags     albatross  183.57 s  glides g0@27.8,g0@87.8,g0@148.2  edge -6.9 m (s 1251)  jumps 0  | kicker 6.9 Â
+  rook     albatross  185.68 s  glides g0@29.0,g0@89.7,g0@150.3  edge -5.4 m (s 1241)  jumps 0  | kicker 7.2 Â
+  celeste  petrel     192.23 s  glides g0@97.4,g0@157.1  edge -6.8 m (s 1171)  jumps 0  | kicker 7.0 Â· hairpi
+  nyx      petrel     193.18 s  glides g0@98.0,g0@158.0  edge -6.1 m (s 1181)  jumps 0  | kicker 6.8 Â· hairpi
+  dario    albatross  199.24 s  glides g0@100.7,g0@162.5  edge -3.8 m (s 1179)  jumps 0  | kicker 7.1 Â· hairp
+  player margin over best rival: 2.92 s (1.6 %)

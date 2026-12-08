@@ -1,0 +1,182 @@
+## Route stats (the game's own Track builder; NY uses a copy with the NY land plugged in)
+{"label":"ny-rainlight","closed":false,"length":3626,"raceLen":3626,"widthMin":13,"widthMax":19,"minRadius":17.2,"minRadiusAt":786,"minLineRadius":11.4,"cornersUnder60":13,"cornersUnder30":10,"maxGradePct":8.9,"maxGradeAt":3228,"climb":25,"idealLineS":108.6,"avgKmh":120,"selfIntersections":0,"closestCross":"","gates":["span 225 m apex 6.3 m (launch 436 m -> land 842 m, road between 406 m)","span 239 m apex 5.0 m (launch 3078 m -> land 3476 m, road between 398 m)"]}
+{"label":"ny-lumen","closed":true,"length":2795,"raceLen":2793,"widthMin":14,"widthMax":20,"minRadius":19.9,"minRadiusAt":2289,"minLineRadius":16.6,"cornersUnder60":9,"cornersUnder30":7,"maxGradePct":8.9,"maxGradeAt":2427,"climb":17.2,"idealLineS":93.9,"avgKmh":107,"selfIntersections":0,"closestCross":"","gates":["span 239 m apex 5.0 m (launch 2277 m -> land 2675 m, road between 398 m)"]}
+
+## Current routes, same script
+{"label":"corniche","closed":false,"length":3546,"raceLen":3546,"widthMin":13.5,"widthMax":19.5,"minRadius":13.5,"minRadiusAt":2096,"minLineRadius":6.7,"cornersUnder60":10,"cornersUnder30":6,"maxGradePct":13,"maxGradeAt":2402,"climb":46.6,"idealLineS":106.4,"avgKmh":120,"selfIntersections":0,"closestCross":"","gates":["span 194 m apex 7.7 m (launch 696 m -> land 1064 m, road between 368 m)","span 188 m apex 7.7 m (launch 2216 m -> land 2572 m, road between 356 m)"]}
+{"label":"gull","closed":true,"length":2244,"raceLen":2242,"widthMin":14,"widthMax":19.9,"minRadius":15.8,"minRadiusAt":334,"minLineRadius":10.3,"cornersUnder60":9,"cornersUnder30":3,"maxGradePct":13,"maxGradeAt":1993,"climb":25.1,"idealLineS":63.6,"avgKmh":127,"selfIntersections":0,"closestCross":"","gates":["span 198 m apex 6.8 m (launch 318 m -> land 632 m, road between 314 m)"]}
+{"label":"porto","closed":true,"length":1168,"raceLen":1166,"widthMin":13.2,"widthMax":18.7,"minRadius":12.3,"minRadiusAt":792,"minLineRadius":10.7,"cornersUnder60":4,"cornersUnder30":2,"maxGradePct":5.1,"maxGradeAt":958,"climb":4.1,"idealLineS":37.6,"avgKmh":112,"selfIntersections":0,"closestCross":"","gates":["span 167 m apex 5.4 m (launch 618 m -> land 818 m, road between 200 m)"]}
+{"label":"greywater","closed":false,"length":3690,"raceLen":3690,"widthMin":12.5,"widthMax":18.4,"minRadius":18.8,"minRadiusAt":2624,"minLineRadius":15.9,"cornersUnder60":5,"cornersUnder30":4,"maxGradePct":12.2,"maxGradeAt":748,"climb":82.9,"idealLineS":94.2,"avgKmh":141,"selfIntersections":0,"closestCross":"","gates":["span 224 m apex 5.0 m (launch 1516 m -> land 1942 m, road between 426 m)"]}
+{"label":"halvard","closed":false,"length":2604,"raceLen":2604,"widthMin":13,"widthMax":18.9,"minRadius":22.5,"minRadiusAt":2342,"minLineRadius":15.9,"cornersUnder60":12,"cornersUnder30":6,"maxGradePct":12.6,"maxGradeAt":512,"climb":175.6,"idealLineS":95,"avgKmh":99,"selfIntersections":0,"closestCross":"","gates":["span 149 m apex 9.0 m (launch 1982 m -> land 2234 m, road between 252 m)"]}
+
+## ny-rainlight: tagged points (metres along the road)
+    0 m  (560, -480) y 5.5 nat 5.3 r str grade -0.1%  road start (Ropewalk Street)
+  252 m  (308, -480) y 5.0 nat 5.0 r 139 grade -0.1%  Ropewalk Street ends: the Ferry Landing sweep
+  334 m  (256, -428) y 5.0 nat 5.0 r 150 grade 0.0%  Wharf Road, south (river on the right, the Granite tower ahead)
+  464 m  (256, -298) y 5.0 nat 5.0 r 66 grade 0.0%  slip gate: past the lip
+  500 m  (278, -275) y 5.0 nat 5.0 r 76 grade 0.0%  Terminal Loop: east along the slip
+  608 m  (368, -244) y 5.0 nat 5.0 r 138 grade 0.0%  Terminal Loop: south past the ferry terminal
+  714 m  (339, -155) y 5.0 nat 5.0 r 86 grade 0.0%  Terminal Loop: west along the slip
+  810 m  (256, -132) y 5.0 nat 5.0 r 55 grade 0.6%  Terminal Loop rejoins Wharf Road
+  842 m  (256, -100) y 5.3 nat 5.0 r 571 grade 0.5%  Ferry Slip landing
+ 1056 m  (256, 114) y 5.3 nat 5.0 r 90 grade -0.3%  end of the Quay
+ 1104 m  (286, 144) y 5.0 nat 5.0 r 86 grade -0.3%  Dock Street, east
+ 1226 m  (408, 144) y 5.0 nat 5.1 r 70 grade 0.0%  the Jog
+ 1314 m  (465, 200) y 5.2 nat 5.0 r 79 grade 0.4%  end of the Jog
+ 1390 m  (541, 200) y 5.5 nat -9.0 r str grade 0.2%  canal bascule: leaf hinge
+ 1430 m  (581, 200) y 5.5 nat -3.4 r str grade -0.0%  BASCULE: lip (east bank)
+ 1610 m  (761, 200) y 5.6 nat 5.1 r 69 grade 1.1%  end of Dock Street
+ 1654 m  (788, 171) y 6.5 nat 5.1 r 84 grade 3.2%  Anchorage Road, north
+ 1696 m  (788, 129) y 8.2 nat 5.1 r 556 grade 4.1%  the Anchorage Curve
+ 1900 m  (658, 0) y 16.0 nat 5.1 r 435 grade 3.6%  Granite approach (stone arches), heading west
+ 2158 m  (400, 0) y 24.5 nat 5.1 r str grade 2.3%  E anchorage
+ 2342 m  (216, 0) y 27.0 nat -9.5 r str grade 2.0%  E tower arch
+ 2558 m  (-0, 0) y 30.0 nat -14.0 r str grade -0.0%  mid-span (crown, 30 m)
+ 2772 m  (-214, 0) y 27.0 nat -9.6 r str grade -2.5%  W tower arch
+ 2858 m  (-300, 0) y 25.0 nat 5.0 r str grade -2.2%  W anchorage
+ 3078 m  (-520, -0) y 20.4 nat 5.5 r 58 grade -4.3%  LUMEN LEAP: lip
+ 3112 m  (-542, -22) y 18.2 nat 5.5 r 53 grade -7.6%  exit ramp: north off the viaduct
+ 3228 m  (-591, -110) y 8.2 nat 5.7 r 108 grade -8.9%  Cannon Street, west
+ 3264 m  (-627, -110) y 5.7 nat 5.8 r str grade -3.6%  Cannon Street: under the El (street level)
+ 3404 m  (-738, -60) y 5.5 nat 6.1 r 110 grade 0.0%  Lumen Lane, south
+ 3476 m  (-760, 0) y 5.5 nat 6.1 r 57 grade 0.0%  into Lumen Square
+ 3596 m  (-880, 0) y 5.5 nat 6.4 r str grade 0.0%  FINISH (Lumen Square)
+ 3626 m  (-910, 0) y 5.5 nat 6.4 r str grade 0.0%  race road end
+
+## ny-lumen: tagged points (metres along the road)
+    0 m  (-880, 0) y 5.5 nat 6.4 r str grade 0.0%  START / FINISH (Lumen Square)
+   92 m  (-972, 0) y 5.5 nat 6.5 r 78 grade 0.0%  turn-in: Lantern Avenue
+  136 m  (-1000, 28) y 5.5 nat 6.5 r 80 grade 0.1%  Lantern Avenue, south
+  380 m  (-1000, 272) y 6.1 nat 6.5 r 81 grade 0.1%  end of Lantern Avenue
+  424 m  (-972, 300) y 6.1 nat 6.5 r 64 grade 0.0%  Clock Street, east
+  450 m  (-946, 300) y 6.1 nat 6.5 r 692 grade -0.1%  tow ramp: foot
+  490 m  (-906, 300) y 6.0 nat 6.4 r str grade -0.2%  TOW RAMP: lip
+  728 m  (-668, 300) y 5.7 nat 5.9 r 79 grade -0.2%  turn-in: Iron Avenue
+  772 m  (-640, 328) y 5.6 nat 5.8 r 81 grade -0.1%  Iron Avenue, south (under the El)
+ 1066 m  (-640, 622) y 5.4 nat 5.8 r 81 grade -0.0%  end of Iron Avenue
+ 1110 m  (-612, 650) y 5.4 nat 5.7 r 64 grade 0.0%  Pier Street, east
+ 1136 m  (-586, 650) y 5.4 nat 5.6 r 697 grade 0.0%  plate ramp: foot
+ 1176 m  (-546, 650) y 5.4 nat 5.5 r str grade -0.0%  PLATE RAMP: lip
+ 1440 m  (-282, 650) y 5.2 nat 5.0 r 83 grade -0.1%  turn-in: River Drive
+ 1484 m  (-254, 622) y 5.1 nat 5.0 r 76 grade -0.1%  River Drive, north (river on the right, no rail)
+ 1655 m  (-254, 452) y 5.1 nat 5.0 r 234 grade 1.6%  the Flyover leaves the quay
+ 1749 m  (-297, 373) y 8.0 nat 5.0 r str grade 3.2%  the Flyover S
+ 1843 m  (-340, 293) y 11.0 nat 5.1 r 244 grade 3.6%  Flyover S done
+ 2045 m  (-340, 91) y 19.0 nat 5.1 r 248 grade 3.1%  the Big Left
+ 2189 m  (-432, 0) y 22.2 nat 5.2 r 288 grade 0.0%  on the Granite approach, heading west
+ 2277 m  (-520, -0) y 20.4 nat 5.5 r 58 grade -4.3%  LUMEN LEAP: lip
+ 2311 m  (-542, -22) y 18.2 nat 5.5 r 53 grade -7.6%  exit ramp: north off the viaduct
+ 2427 m  (-591, -110) y 8.2 nat 5.7 r 108 grade -8.9%  Cannon Street, west
+ 2463 m  (-627, -110) y 5.7 nat 5.8 r str grade -3.6%  Cannon Street: under the El (street level)
+ 2603 m  (-738, -60) y 5.5 nat 6.1 r 111 grade 0.0%  Lumen Lane, south
+ 2675 m  (-760, 0) y 5.5 nat 6.1 r 57 grade 0.0%  into Lumen Square
+ 2755 m  (-840, 0) y 5.5 nat 6.3 r str grade 0.0%  grid
+
+## ny-rainlight: bridge-flag runs today (y - ground > bridgeAbove 6): 1390-1432 m, 1774-3190 m
+    0: (560,-480) y5.5 nat5.3 g-0.1% r1000000 v269 wharf
+  100: (460,-480) y5.3 nat5.2 g-0.2% r1000000 v218 wharf
+  200: (360,-480) y5.1 nat5.1 g-0.2% r119517 v152 wharf
+  300: (267,-459) y5.0 nat5.0 g0.0% r52 v79 wharf
+  400: (256,-362) y5.0 nat5.0 g0.0% r1000000 v139 wharf
+  500: (278,-275) y5.0 nat5.0 g0.0% r76 v56 wharf
+  600: (367,-252) y5.0 nat5.0 g0.0% r28 v64 wharf
+  700: (352,-158) y5.0 nat5.0 g0.0% r28 v61 wharf
+  800: (258,-142) y5.0 nat5.0 g0.2% r25 v53 wharf
+  900: (256,-42) y5.3 nat5.0 g-0.0% r1000000 v136 wharf
+ 1000: (256,58) y5.3 nat5.0 g0.0% r1000000 v142 wharf
+ 1100: (282,144) y5.0 nat5.0 g-0.4% r48 v71 wharf
+ 1200: (382,144) y5.0 nat5.1 g0.0% r15939 v110 wharf
+ 1300: (451,197) y5.1 nat5.0 g0.5% r27 v62 wharf
+ 1400: (551,200) y5.5 nat-9.1 g0.1% r1000000 v136 river
+ 1500: (651,200) y5.5 nat5.0 g0.0% r1000000 v181 wharf
+ 1600: (751,200) y5.5 nat5.1 g0.4% r299 v89 wharf
+ 1700: (788,125) y8.4 nat5.1 g4.0% r204 v111 wharf
+ 1800: (748,36) y12.2 nat5.1 g3.8% r129 v129 wharf
+ 1900: (658,-0) y16.0 nat5.1 g3.6% r435 v144 wharf
+ 2000: (558,0) y19.3 nat5.1 g3.3% r1000000 v191 wharf
+ 2100: (458,0) y22.6 nat5.1 g3.3% r1000000 v228 wharf
+ 2200: (358,0) y25.1 nat5.1 g1.2% r1000000 v260 wharf
+ 2300: (258,0) y26.4 nat5.0 g1.3% r1000000 v288 wharf
+ 2400: (158,0) y28.4 nat-12.8 g1.9% r1000000 v314 river
+ 2500: (58,0) y29.8 nat-14.0 g0.8% r1000000 v338 river
+ 2600: (-42,0) y29.9 nat-14.0 g-0.6% r1000000 v342 river
+ 2700: (-142,0) y28.6 nat-13.5 g-1.8% r1000000 v313 river
+ 2800: (-242,0) y26.4 nat5.0 g-2.3% r1000000 v270 civic
+ 2900: (-342,0) y24.1 nat5.1 g-2.0% r1000000 v220 civic
+ 3000: (-442,0) y22.1 nat5.3 g-2.0% r1000000 v154 civic
+ 3100: (-539,-10) y19.0 nat5.5 g-7.1% r21 v51 civic
+ 3200: (-565,-102) y10.7 nat5.6 g-8.7% r51 v77 civic
+ 3300: (-663,-110) y5.4 nat5.9 g0.5% r4104 v123 manhattan
+ 3400: (-738,-64) y5.5 nat6.1 g0.0% r65 v91 lumen
+ 3500: (-784,0) y5.5 nat6.2 g0.0% r2384 v88 lumen
+ 3600: (-884,0) y5.5 nat6.4 g0.0% r1000000 v153 lumen
+
+## ny-lumen: bridge-flag runs today (y - ground > bridgeAbove 6): 1845-2391 m
+    0: (-880,0) y5.5 nat6.4 g0.0% r1000000 v151 lumen
+  100: (-980,1) y5.5 nat6.5 g-0.0% r26 v61 lumen
+  200: (-1000,92) y5.7 nat6.5 g0.2% r1000000 v122 manhattan
+  300: (-1000,192) y5.9 nat6.5 g0.2% r1000000 v159 manhattan
+  400: (-993,290) y6.1 nat6.5 g-0.0% r31 v51 manhattan
+  500: (-896,300) y6.0 nat6.4 g-0.2% r1000000 v131 manhattan
+  600: (-796,300) y5.9 nat6.2 g-0.1% r1000000 v181 manhattan
+  700: (-696,300) y5.7 nat6.0 g-0.1% r5528 v111 manhattan
+  800: (-640,356) y5.6 nat5.8 g-0.1% r4430 v96 civic
+  900: (-640,456) y5.5 nat5.8 g-0.1% r1000000 v157 manhattan
+ 1000: (-640,556) y5.4 nat5.8 g-0.1% r1000000 v147 manhattan
+ 1100: (-622,648) y5.4 nat5.8 g0.0% r28 v64 downtown
+ 1200: (-522,650) y5.4 nat5.5 g-0.1% r1000000 v139 downtown
+ 1300: (-422,650) y5.3 nat5.2 g-0.1% r1000000 v187 downtown
+ 1400: (-322,650) y5.2 nat5.0 g-0.1% r2979 v123 downtown
+ 1500: (-254,606) y5.1 nat5.0 g-0.1% r679 v87 manhattan
+ 1600: (-254,506) y5.0 nat5.0 g-0.1% r603597 v152 manhattan
+ 1700: (-265,408) y6.5 nat5.0 g3.2% r93 v109 civic
+ 1800: (-331,334) y9.7 nat5.1 g3.2% r89 v109 civic
+ 1900: (-340,235) y13.3 nat5.1 g4.0% r69014 v154 civic
+ 2000: (-340,135) y17.3 nat5.1 g4.0% r5058 v164 civic
+ 2100: (-357,39) y20.3 nat5.1 g2.3% r100 v105 civic
+ 2200: (-444,-0) y22.1 nat5.3 g-1.6% r1475 v127 civic
+ 2300: (-540,-12) y18.9 nat5.5 g-7.2% r22 v50 civic
+ 2400: (-566,-103) y10.5 nat5.6 g-8.7% r51 v76 civic
+ 2500: (-665,-110) y5.4 nat5.9 g0.5% r3481 v120 manhattan
+ 2600: (-738,-61) y5.5 nat6.1 g0.0% r85 v93 lumen
+ 2700: (-786,0) y5.5 nat6.2 g0.0% r22132 v90 lumen
+
+## ny-rainlight gate 0: lip (251.1, 6.1, -325.8) -> target (256.0, 5.5, -100.4), span 225 m, apex 6.3 m, top of flight y 12.1, bearing 1.2 deg, side 1, inSide 1, launch 436 m, land 842 m, road between 406 m, min ground clearance 0.8 m at t 0.95, minSpeed 24
+   over the Ferry Slip (z -215) at t 0.49: flight y 12.1, x 253.5 (the ferry's stern is at x 270, 16.5 m east of the line)
+## ny-rainlight gate 1: lip (-520.9, 21.8, 5.3) -> target (-759.9, 5.7, -0.0), span 239 m, apex 5.0 m, top of flight y 21.8, bearing -91.3 deg, side -1, inSide -1, launch 3078 m, land 3476 m, road between 398 m, min ground clearance 1.2 m at t 0.95, minSpeed 22
+   over the El (x -640) at t 0.50: flight y 18.8 (train roof 15.6, clearance 3.2 m) with the game's own apex 5.0
+   with apexMin 9: flight y 22.8 over the El (clearance 7.2 m), top of flight 23.7
+   at the Lumen Gate towers (x -690): flight y 16.6, z 1.5
+
+## ny-lumen gate 0: lip (-520.9, 21.9, 5.6) -> target (-760.0, 5.7, -0.0), span 239 m, apex 5.0 m, top of flight y 21.9, bearing -91.4 deg, side -1, inSide -1, launch 2277 m, land 2675 m, road between 398 m, min ground clearance 1.2 m at t 0.95, minSpeed 22
+   over the El (x -640) at t 0.50: flight y 18.8 (train roof 15.6, clearance 3.2 m) with the game's own apex 5.0
+   with apexMin 9: flight y 22.8 over the El (clearance 7.2 m), top of flight 23.7
+   at the Lumen Gate towers (x -690): flight y 16.6, z 1.6
+
+## ramps
+ramp canal-bascule: lip at 1430 m (580.6, 8.1, 200.0) heading 90.0 deg, 176 m of straight road after the lip (to the next corner under r 150)
+ramp tow-flatbed: lip at 490 m (-906.0, 7.4, 303.6) heading 90.0 deg, 236 m of straight road after the lip (to the next corner under r 150)
+ramp steam-plates: lip at 1176 m (-545.9, 7.0, 646.6) heading 90.0 deg, 262 m of straight road after the lip (to the next corner under r 150)
+
+## rings
+ny-rainlight: Slip Ring centre (253.5, 12.1, -215) heading 1.3 deg r 6
+ny-rainlight: Lumen Ring centre (-640, 22.8, 2.6) heading -91.3 deg r 6
+ny-lumen: Lumen Ring centre (-640, 22.8, 2.8) heading -91.3 deg r 6
+ny-lumen: Steam Ring centre (-521.9, 9.4, 646.6) heading 90.0 deg r 2.5
+
+## clearances (horizontal, from the corridor edge = halfW + shoulder; >= 4 m needed; only road samples within the y band count)
+W anchorage block: sprint {"clear":43.8,"at":2932}, circuit {"clear":28.7,"at":2097}
+E anchorage block: sprint {"clear":15.2,"at":2112}, circuit {"clear":711.2,"at":2053}
+E tower foot (in the river): sprint {"clear":23.5,"at":924}, circuit {"clear":540.2,"at":2055}
+W tower foot (in the river): sprint {"clear":293.1,"at":3086}, circuit {"clear":118.4,"at":2075}
+E tower legs either side of the arch (deck level): sprint {"clear":4.5,"at":2334}, circuit {"clear":547.6,"at":2089}
+W tower legs either side of the arch (deck level): sprint {"clear":4.5,"at":2764}, circuit {"clear":131.2,"at":2089}
+Lumen Gate tower N (x -690, z -38): sprint {"clear":24.2,"at":3440}, circuit {"clear":23.7,"at":2639}
+Lumen Gate tower S (x -690, z 38): sprint {"clear":39,"at":3456}, circuit {"clear":38.5,"at":2655}
+El deck over Bridge Street (glide corridor, no road): sprint {"clear":83.2,"at":3446}, circuit {"clear":82.7,"at":2645}
+Ferry terminal shed (slip head, x 342-354): sprint {"clear":4.7,"at":606}, circuit {"clear":721,"at":2077}
+Ferry (in the slip, x 270-336): sprint {"clear":23.9,"at":646}, circuit {"clear":661.3,"at":2083}
+placement map: 59 places, 0 clearance problems
+El columns: 370 kept, 12 dropped for road crossings: -654/-110 -626/-110 -654/295 -654/310 -654/325 -626/325 -626/340 -654/610 -654/625 -626/625 -626/640 -626/655
+the Quay under the Granite E side span: headroom under the deck girders 18.9 m
+

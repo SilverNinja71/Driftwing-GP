@@ -1,0 +1,8 @@
+  50.9s {"type":"respawn"} y=2.3 v=107
+ponte gates=false: finished true in 83.5 s, P1, respawn-like events 1
+  P1 You      83.5 s
+  P2 Nyx      running, 3396 m
+  P3 Mags     running, 3244 m
+  P4 Dario    running, 3162 m
+  P5 Rook     running, 3064 m
+  P6 Celeste  running, 3008 m

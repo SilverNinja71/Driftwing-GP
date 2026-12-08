@@ -1,0 +1,6 @@
+circuit grid and finish (s 0): bearing 136.3 deg, 17.1 km; ridge top 2.95 deg, upper half from 1.45 deg; terrain to 4.2 km peaks at 0.81 deg (3110 m), all the way 0.81 deg (3110 m) -> CLEAR
+circuit: Via Labicana landing (s 690): bearing 137.1 deg, 16.6 km; ridge top 3.05 deg, upper half from 1.50 deg; terrain to 4.2 km peaks at 0.90 deg (2540 m), all the way 0.90 deg (2540 m) -> CLEAR
+circuit: carousel east end (s 830): bearing 137.0 deg, 16.4 km; ridge top 3.08 deg, upper half from 1.51 deg; terrain to 4.2 km peaks at 0.96 deg (2410 m), all the way 0.96 deg (2410 m) -> CLEAR
+circuit: San Gregorio (s 1300): bearing 135.9 deg, 16.6 km; ridge top 3.05 deg, upper half from 1.50 deg; terrain to 4.2 km peaks at 3.43 deg (270 m), all the way 3.43 deg (270 m) -> HIDDEN
+sprint grid (s 36): bearing 135.1 deg, 16.5 km; ridge top 3.09 deg, upper half from 1.52 deg; terrain to 4.2 km peaks at 4.52 deg (30 m), all the way 4.52 deg (30 m) -> HIDDEN
+sprint finish (s 3030): bearing 135.5 deg, 16.5 km; ridge top 3.08 deg, upper half from 1.52 deg; terrain to 4.2 km peaks at 3.04 deg (140 m), all the way 3.04 deg (140 m) -> HIDDEN

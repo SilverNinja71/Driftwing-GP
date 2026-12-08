@@ -1,0 +1,58 @@
+
+=== Lantern Hill Circuit
+  grid 1: (46.0, 5.0, -602.8) lat -2.2
+  grid 2: (46.0, 5.0, -607.2) lat 2.2
+  grid 3: (56.0, 5.0, -602.8) lat -2.2
+  grid 4: (56.0, 5.0, -607.2) lat 2.2
+  grid 5: (66.0, 5.0, -602.8) lat -2.2
+  grid 6: (66.0, 5.0, -607.2) lat 2.2
+  start line: (40.0, 5.0, -605.0) heading 180
+  finish line: (40.0, 5.0, -605.0) heading 180
+  ramp Drawbridge Leap: kicker from 322 m, lip at 340 m (-300.0, 6.2, -600.5), land at 480 m (-440.0, 5.2, -605.0), span 140 m, apex 5.5 m, bearing 182
+     line at 0.25: (-335.0, 9.0, -601.6), ground 6.0
+     line at 0.4: (-356.0, 10.8, -602.3), ground 6.0
+     line at 0.5: (-370.0, 11.2, -602.7), ground 5.9
+     line at 0.6: (-384.0, 10.6, -603.2), ground 5.9
+     line at 0.75: (-405.0, 8.5, -603.9), ground 5.8
+  in sight (terrain only) bridge north tower top: 2640 m of 3106 m: 0-740, 1200-3100
+  in sight (terrain only) bridge south tower top: 2650 m of 3106 m: 0-750, 1200-3100
+  in sight (terrain only) island lighthouse: 2590 m of 3106 m: 0-720, 1230-3100
+  in sight (terrain only) Lantern Hill lamp tower: 2560 m of 3106 m: 0-720, 1240-2370, 2390-3100
+  in sight (terrain only) Tower Hill lookout: 2570 m of 3106 m: 0-720, 1250-3100
+  in sight (terrain only) Twin Summits mast top: 2400 m of 3106 m: 0-740, 1190-2210, 2270-2320, 2510-3100
+
+=== Fogline Run
+  grid 1: (-1114.0, 112.5, -1937.7) lat -2.3
+  grid 2: (-1114.0, 112.5, -1942.3) lat 2.3
+  grid 3: (-1104.0, 113.3, -1937.7) lat -2.3
+  grid 4: (-1104.0, 113.3, -1942.3) lat 2.3
+  grid 5: (-1094.0, 114.0, -1937.7) lat -2.3
+  grid 6: (-1094.0, 114.0, -1942.3) lat 2.3
+  start line: (-1116.0, 112.4, -1940.0) heading 180
+  finish line: (-41.6, 5.0, -605.0) heading 0
+  road end (run-off follows): (-11.6, 5.0, -605.0) heading 0
+  wing gate 1: kicker from 94 m, lip at 112 m (-1192.0, 107.8, -1935.3), land at 444 m (-1419.2, 88.7, -1940.0), span 227 m, apex 10.4 m, bearing 181
+     line at 0.25: (-1248.8, 108.9, -1936.5), ground 100.6
+     line at 0.4: (-1282.9, 109.7, -1937.2), ground 62.5
+     line at 0.5: (-1305.6, 108.6, -1937.7), ground 53.8
+     line at 0.6: (-1328.3, 105.9, -1938.1), ground 82.3
+     line at 0.75: (-1362.4, 99.3, -1938.8), ground 92.3
+  wing gate 2: kicker from 2194 m, lip at 2212 m (-1438.4, 51.5, -504.7), land at 2544 m (-1211.1, 47.4, -500.0), span 227 m, apex 7.3 m, bearing 1
+     line at 0.25: (-1381.6, 54.6, -503.5), ground 50.1
+     line at 0.4: (-1347.5, 56.6, -502.8), ground 19.8
+     line at 0.5: (-1324.7, 56.8, -502.3), ground 12.9
+     line at 0.6: (-1302.0, 55.8, -501.9), ground 36.8
+     line at 0.75: (-1267.9, 52.5, -501.2), ground 48.5
+  ramp Drawbridge Leap: kicker from 3450 m, lip at 3468 m (-299.6, 6.2, -609.7), land at 3618 m (-149.6, 5.2, -605.0), span 150 m, apex 5.5 m, bearing 2
+     line at 0.25: (-262.1, 9.0, -608.5), ground 5.8
+     line at 0.4: (-239.6, 10.8, -607.8), ground 5.8
+     line at 0.5: (-224.6, 11.2, -607.3), ground 5.9
+     line at 0.6: (-209.6, 10.6, -606.9), ground 5.9
+     line at 0.75: (-187.1, 8.5, -606.2), ground 6.0
+  in sight (terrain only) bridge north tower top: 3470 m of 3726 m: 0-2610, 2860-3720
+  in sight (terrain only) bridge south tower top: 3390 m of 3726 m: 0-540, 630-2620, 2860-3720
+  in sight (terrain only) island lighthouse: 2740 m of 3726 m: 800-2600, 2740-2810, 2850-3720
+  in sight (terrain only) Lantern Hill lamp tower: 3290 m of 3726 m: 0-190, 310-490, 680-2610, 2730-3720
+  in sight (terrain only) Tower Hill lookout: 3250 m of 3726 m: 0-180, 340-490, 680-2610, 2730-3720
+  in sight (terrain only) Twin Summits mast top: 3540 m of 3726 m: 0-540, 630-2630, 2720-3720
+done

@@ -1,0 +1,2 @@
+venice-laguna: R1 flight (73 m from the crest): nearest tall landmark DP 20.9 m; R2 flight (109 m from the crest): nearest tall landmark MK 20.4 m; glide: nearest tall landmark MW 21.1 m
+venice-ponte: R3 flight (96 m from the crest): nearest tall landmark FR 134.0 m; glide: nearest tall landmark DT 21.0 m

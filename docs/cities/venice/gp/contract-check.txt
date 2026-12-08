@@ -1,0 +1,22 @@
+laguna length 2647 n 1323 closed true gates [ '2007/2025/2413' ]
+ponte start s 36 finish s 3444 raceEnd s 3474 gates [ '2934/2952/3342' ]
+drift zones laguna [["Campo dei Remi and the Zattere turn",1500,1830]] ponte [["Porta di Terra",1040,1300]]
+kicker spots laguna (road s): 356-412, 604-750, 1000-1333
+kicker spots ponte (road s): 186-870, 1300-1732, 1974-2126, 2214-2496
+laguna R1 crest 136: venice-laguna ramp 0 (s 136): under 150 m after the start (111 m) | venice-laguna ramp 0 (s 136): a car arriving at 55 m/s would have to brake in the air
+laguna R2 crest 1261: ok
+laguna R2 crest 1261 flight 80: ok
+ponte R3 crest 2412: venice-ponte ramp 0 (s 2412): the road turns more than 0.25 rad under the flight
+ponte R3 crest 2396: venice-ponte ramp 0 (s 2396): the road turns more than 0.25 rad under the flight | venice-ponte ramp 0 (s 2396): not the top of a hump (0.3 m above the road 20 m either side)
+ponte R3 crest 2400: venice-ponte ramp 0 (s 2400): the road turns more than 0.25 rad under the flight | venice-ponte ramp 0 (s 2400): not the top of a hump (0.3 m above the road 20 m either side)
+ponte R3 crest 2404: venice-ponte ramp 0 (s 2404): the road turns more than 0.25 rad under the flight
+ponte R3 crest 2408: venice-ponte ramp 0 (s 2408): the road turns more than 0.25 rad under the flight
+ponte R3 crest 2416: venice-ponte ramp 0 (s 2416): the road turns more than 0.25 rad under the flight
+ponte R3 crest 2420: ok
+laguna hump tops: 136 (y 4.0, under 150 m after the start (111 m); a car arriving at 55 m/s would have to brake in the air) || 1261 (y 7.5, ok) || 1897 (y 2.9, a car arriving at 37 m/s would have to brake in the air; within 60 m of a wing gate; the crest throws cars only above 34 m/s (needs 29: a sharper top)) || 2247 (y 3.5, the road turns more than 0.25 rad under the flight; a car arriving at 26 m/s would have to brake in the air; within 60 m of a wing gate; a 70 m flight would leave the road; the crest throws cars only above 44 m/s (needs 18: a sharper top))
+ponte hump tops: 2412 (y 4.1, the road turns more than 0.25 rad under the flight) || 2824 (y 2.9, a car arriving at 37 m/s would have to brake in the air; within 60 m of a wing gate; the crest throws cars only above 34 m/s (needs 29: a sharper top)) || 3174 (y 3.5, the road turns more than 0.25 rad under the flight; a car arriving at 26 m/s would have to brake in the air; within 60 m of a wing gate; a 70 m flight would leave the road; the crest throws cars only above 44 m/s (needs 18: a sharper top))
+laguna rings: ok [[-304.2,10.3,144.3,3.5],[-355.1,13.3,-70,4.5],[-357.1,13.5,-70,4.5]]
+ponte rings: ok [[-303.8,10.3,144.3,3.5],[-666.6,10.4,-125.8,4.5],[-665.9,11.7,-114.8,4.5]]
+laguna R2 nominal flight {"start":[-327.0617370605469,7.5,-69.9998550415039],"target":[-397.0960388183594,2.599999952316284,-69.88589477539062],"apex":8.4}
+ponte R3 nominal flight {"start":[-668.0050048828125,4.099999904632568,-149.71878051757812],"target":[-663.7935180664062,2.599999952316284,-79.93536376953125],"apex":8.4}
+flight zones laguna [{"from":1221,"to":1386,"top":12}] ponte [{"from":2372,"to":2537,"top":12}]

@@ -1,0 +1,14 @@
+t=10s i=132 v=95km/h gear=3 rpm=5639 lat=5.0 slip=-4° y=8.8
+t=20s i=284 v=89km/h gear=3 rpm=5261 lat=4.2 slip=-2° y=39.5
+t=30s i=457 v=97km/h gear=3 rpm=5815 lat=-2.8 slip=1° y=56.7
+t=40s i=587 v=84km/h gear=3 rpm=4975 lat=3.1 slip=-4° y=32.0
+t=50s i=722 v=125km/h gear=4 rpm=5778 lat=4.2 slip=-4° y=40.2
+t=60s i=896 v=140km/h gear=4 rpm=6439 lat=1.8 slip=-1° y=40.3
+t=70s i=16 v=192km/h gear=5 rpm=7126 lat=0.1 slip=-0° y=21.2
+t=80s i=202 v=125km/h gear=4 rpm=5770 lat=1.6 slip=-1° y=26.4
+t=90s i=353 v=128km/h gear=4 rpm=5930 lat=-1.4 slip=1° y=52.1
+t=100s i=509 v=94km/h gear=3 rpm=5644 lat=6.2 slip=0° y=46.6
+t=110s i=639 v=71km/h gear=2 rpm=5676 lat=-4.5 slip=2° y=35.4
+t=120s i=801 v=130km/h gear=4 rpm=6014 lat=3.7 slip=-3° y=41.5
+t=130s i=993 v=172km/h gear=5 rpm=6398 lat=0.1 slip=0° y=29.6
+akropolis puffin: 135.0 s, avg 60 km/h, top 194 km/h, impacts 0, respawns 0, max slip 13°, drift 0.0 s, air 0.7 s

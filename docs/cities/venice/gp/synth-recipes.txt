@@ -1,0 +1,24 @@
+// A. sunset (LAYOUT 2.10), Laguna d'Oro, 3 laps. Ends at 19.0, before the engine's moon swap (5.2)
+{ from: 18.55, to: 19.0, sunYaw: -0.35, baseCloud: 0.22, weather: [{ t: 0, wet: 0, rain: 0, cloud: 0, fog: 0.05 }] },
+// B. golden sprint, Ponte Lungo: the skyline grows ahead, lit gold, the sun behind the car
+{ from: 17.6, to: 18.6, sunYaw: -0.35, baseCloud: 0.2 },
+// C. golden circuit, Laguna d'Oro, 2 laps
+{ from: 17.9, to: 18.7, sunYaw: -0.35, baseCloud: 0.28 },
+// D. dawn mist (caligo), Ponte Lungo: the sun on the Campanile's spire at s 800, the mist lifting by the city
+{ from: 6.3, to: 7.1, sunYaw: 0.3, baseCloud: 0.15, weather: [
+  { t: 0, wet: 0.2, rain: 0, cloud: 0, fog: 0.55 }, { t: 0.3, wet: 0.15, rain: 0, cloud: 0, fog: 0.35 },
+  { t: 0.6, wet: 0.05, rain: 0, cloud: 0, fog: 0.08 }, { t: 1, wet: 0, rain: 0, cloud: 0, fog: 0 }] },
+// E. storm clearing (temporale), Laguna d'Oro, 3 laps: rain on laps 1-2, the rainbow on lap 3
+{ from: 16.4, to: 17.8, sunYaw: -0.35, baseCloud: 0.3, weather: [
+  { t: 0, wet: 0.3, rain: 0.2, cloud: 0.7, fog: 0.1 }, { t: 0.15, wet: 1, rain: 0.9, cloud: 1, fog: 0.3 },
+  { t: 0.45, wet: 1, rain: 0.8, cloud: 0.95, fog: 0.25 }, { t: 0.62, wet: 0.9, rain: 0.25, cloud: 0.6, fog: 0.1 },
+  { t: 0.75, wet: 0.6, rain: 0, cloud: 0.4, fog: 0 }, { t: 1, wet: 0.3, rain: 0, cloud: 0.3, fog: 0 }] },
+// F. bora noon (time attack), Laguna d'Oro: crystal air, the Alps sharp, chop on the Bacino
+{ from: 11.6, to: 12.1, sunYaw: -0.35, baseCloud: 0.12, weather: [{ t: 0, wet: 0, rain: 0, cloud: 0.15, fog: -0.25 }] },
+// G. dusk (blu veneziano), Laguna d'Oro, 3 laps: the lamps come on, the moon ahead on the Piazza and R2
+{ from: 19.2, to: 20.4, sunYaw: -0.35, baseCloud: 0.18 },
+// H. acqua alta (drift), Laguna d'Oro: sirocco, a pearl sky, water in the Piazza
+{ from: 10.0, to: 10.6, sunYaw: -0.35, baseCloud: 0.55, weather: [
+  { t: 0, wet: 0.85, rain: 0.12, cloud: 0.7, fog: 0.25 }, { t: 1, wet: 0.8, rain: 0.05, cloud: 0.62, fog: 0.2 }] },
+// N. Notte dei Fuochi (night), Laguna d'Oro, 3 laps: fireworks, the moon over the Lido ahead on the start straight
+{ from: 21.6, to: 22.4, sunYaw: 2.74, baseCloud: 0.12, weather: [{ t: 0, wet: 0.1, rain: 0, cloud: 0, fog: 0.08 }] },

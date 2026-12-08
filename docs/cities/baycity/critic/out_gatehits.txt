@@ -1,0 +1,30 @@
+
+== Japan japan-gates: gate 0: lip s 1718, land s 2090, side -1
+  You      22.9 m/s at s 1732 (gate 0 lip +14), gliding 0.7 s, lat -10.0 / half-width 9.2, y 31.8 road 28.0, gate wanted -1
+  three seeds: gate 0 lip +14 | gliding: 3
+
+== Japan japan-lake: gate 0: lip s 518.2930117401062, land s 860.4864673677438, side 1
+  You      27.4 m/s at s 534 (gate 0 lip +16), gliding 0.7 s, lat 10.2 / half-width 9.4, y 7.7 road 2.5, gate wanted -1
+  You      27.3 m/s at s 534 (gate 0 lip +16), gliding 0.7 s, lat 10.1 / half-width 9.4, y 7.7 road 2.5, gate wanted -1
+  Mags     27.2 m/s at s 534 (gate 0 lip +16), gliding 0.7 s, lat 10.2 / half-width 9.4, y 7.7 road 2.5, gate wanted 0
+  three seeds: gate 0 lip +16 | gliding: 7
+
+== Fogline: gate 0: lip s 112, land s 444, side -1; gate 1: lip s 2212, land s 2544, side -1
+  You      15.8 m/s at s 146 (gate 0 lip +34), gliding 1.1 s, lat -8.9 / half-width 7.6, y 109.6 road 105.1, gate wanted -1
+  Nyx      8.7 m/s at s 428 (gate 0 land -16), on the road, lat -7.9 / half-width 6.1, y 90.0 road 89.9, gate wanted -1
+  Dario    10.5 m/s at s 428 (gate 0 land -16), on the road, lat -7.8 / half-width 6.1, y 89.9 road 89.9, gate wanted -1
+  Rook     10.1 m/s at s 426 (gate 0 land -18), on the road, lat -8.0 / half-width 6.2, y 90.2 road 90.0, gate wanted -1
+  You      15.5 m/s at s 2246 (gate 1 lip +34), gliding 1.1 s, lat -8.8 / half-width 7.6, y 53.8 road 50.2, gate wanted -1
+  Dario    15.2 m/s at s 2246 (gate 1 lip +34), gliding 1.1 s, lat -9.0 / half-width 7.6, y 53.8 road 50.2, gate wanted 1
+  three seeds: gate 0 lip +34 | gliding: 1; gate 0 land -16 | on the road: 2; gate 0 land -18 | on the road: 2; gate 1 lip +34 | gliding: 5; gate 0 lip +28 | on the road: 1; gate 0 lip +32 | gliding: 2; gate 0 lip +80 | on the road: 1; gate 1 lip +36 | gliding: 1; gate 0 lip +76 | on the road: 1; gate 0 lip +72 | on the road: 1; gate 0 land -12 | on the road: 1
+
+== Lantern: gate 0: lip s 1484.432414336923, land s 1814.528571163867, side 1
+  You      14.1 m/s at s 1516 (gate 0 lip +32), gliding 1.1 s, lat 8.7 / half-width 7.3, y 59.2 road 55.0, gate wanted -1
+  Dario    8.4 m/s at s 1564 (gate 0 lip +80), on the road, lat 7.8 / half-width 5.9, y 54.1 road 54.0, gate wanted -1
+  Dario    11.5 m/s at s 1791 (gate 0 land -24), on the road, lat 8.4 / half-width 6.6, y 61.0 road 60.6, gate wanted -1
+  You      14.2 m/s at s 1518 (gate 0 lip +34), gliding 1.1 s, lat 8.7 / half-width 7.3, y 59.2 road 55.0, gate wanted -1
+  Pia      8.8 m/s at s 1566 (gate 0 lip +82), on the road, lat 7.8 / half-width 5.8, y 53.9 road 53.8, gate wanted -1
+  Dario    11.1 m/s at s 1564 (gate 0 lip +80), on the road, lat 7.9 / half-width 5.9, y 54.2 road 54.0, gate wanted -1
+  Pia      13.3 m/s at s 1793 (gate 0 land -22), on the road, lat 8.2 / half-width 6.4, y 61.1 road 60.7, gate wanted -1
+  Dario    8.8 m/s at s 1803 (gate 0 land -12), on the road, lat 7.6 / half-width 5.8, y 61.2 road 61.1, gate wanted -1
+  three seeds: gate 0 lip +32 | gliding: 2; gate 0 lip +80 | on the road: 2; gate 0 land -24 | on the road: 1; gate 0 lip +34 | gliding: 4; gate 0 lip +82 | on the road: 1; gate 0 land -22 | on the road: 2; gate 0 land -12 | on the road: 1; gate 0 lip +30 | on the road: 1; gate 0 land -26 | on the road: 1; gate 0 lip +36 | gliding: 1; gate 0 lip +76 | on the road: 2; gate 0 land -20 | on the road: 1; gate 0 land -18 | on the road: 1

@@ -1,0 +1,20 @@
+corniche     sprint  len  3546 m, ctrl 44, width 13.5, minR 13.5 m @2096 (line 6.7), maxGrade 13.0% @2402 (50m 13.0%), climb 35 desc 66, y 34.5..81.1, bridge 0 m, cps 11, profile v min 30 mean 140 km/h
+   gates: span 194 apex 7.7 road 368 lip y 74.4 land y 76.3 side 1 | span 188 apex 7.7 road 356 lip y 78.9 land y 74.2 side 1
+   self-intersections: none
+   corners (R<120): 580m:R100R(13deg,126kph) 710m:R16L(-90deg,38kph) 766m:R63R(13deg,99kph) 882m:R43R(114deg,72kph) 984m:R64R(13deg,121kph) 1040m:R16L(-90deg,38kph) 1178m:R30R(36deg,114kph) 1206m:R30L(-51deg,95kph) 1322m:R70R(24deg,106kph) 1432m:R54L(-44deg,93kph) 1836m:R101R(18deg,119kph) 1944m:R110R(5deg,139kph) 2044m:R40R(33deg,107kph) 2096m:R14L(-98deg,30kph) 2176m:R94R(7deg,115kph) 2232m:R16L(-91deg,37kph) 2286m:R61R(12deg,99kph) 2384m:R40R(115deg,69kph) 2494m:R61R(13deg,119kph) 2548m:R16L(-90deg,37kph) 2604m:R81R(11deg,100kph) 2662m:R82L(-32deg,105kph) 2818m:R83R(23deg,110kph) 2924m:R86L(-21deg,113kph) 3058m:R72R(32deg,102kph) 3178m:R103L(-7deg,166kph)
+gull         circuit len  2244 m, ctrl 25, width 14, minR 15.8 m @334 (line 10.3), maxGrade 13.0% @1993 (50m 13.0%), climb 48 desc 48, y 15.9..41.0, bridge 0 m, cps 7, profile v min 37 mean 143 km/h
+   gates: span 198 apex 6.8 road 314 lip y 35.9 land y 33.2 side 1
+   self-intersections: none
+   corners (R<120): 2m:R49L(-25deg,88kph) 154m:R73L(-21deg,174kph) 194m:R64R(16deg,188kph) 334m:R16L(-86deg,37kph) 376m:R44R(21deg,88kph) 458m:R54R(113deg,84kph) 564m:R44R(21deg,107kph) 606m:R16L(-86deg,37kph) 895m:R98L(-11deg,174kph) 1011m:R29L(-77deg,69kph) 1443m:R96L(-11deg,126kph) 1593m:R97R(17deg,119kph) 1721m:R103L(-9deg,165kph) 2111m:R49L(-50deg,87kph) 2242m:R52L(-22deg,89kph)
+porto        circuit len  1168 m, ctrl 22, width 13, minR 12.3 m @792 (line 10.7), maxGrade 5.1% @958 (50m 4.7%), climb 5 desc 5, y 3.2..7.3, bridge 170 m, cps 4, profile v min 38 mean 124 km/h
+   gates: span 167 apex 5.4 road 200 lip y 4.5 land y 4.2 side 1
+   self-intersections: none
+   corners (R<120): 476m:R54L(-85deg,94kph) 570m:R75L(-16deg,134kph) 602m:R81R(6deg,101kph) 636m:R12L(-68deg,42kph) 652m:R28R(129deg,60kph) 792m:R12L(-68deg,42kph) 826m:R74R(8deg,84kph) 858m:R45L(-24deg,99kph) 918m:R51L(-40deg,93kph) 1004m:R91L(-17deg,118kph) 1114m:R89L(-30deg,111kph)
+greywater    sprint  len  3690 m, ctrl 72, width 12.5, minR 18.8 m @2624 (line 15.9), maxGrade 12.2% @748 (50m 12.0%), climb 123 desc 137, y 90.4..173.3, bridge 0 m, cps 11, profile v min 46 mean 169 km/h
+   gates: span 224 apex 5.0 road 426 lip y 151.1 land y 153.4 side 1
+   self-intersections: none
+   corners (R<120): 674m:R98R(8deg,199kph) 782m:R96L(-12deg,124kph) 1096m:R117R(3deg,138kph) 1174m:R95R(10deg,127kph) 1568m:R27L(-89deg,67kph) 1626m:R119R(2deg,114kph) 1792m:R52R(163deg,89kph) 1822m:R119R(1deg,110kph) 1906m:R25L(-86deg,68kph) 2624m:R19R(156deg,53kph) 2996m:R19L(-159deg,50kph)
+halvard      sprint  len  2604 m, ctrl 143, width 13, minR 22.5 m @2342 (line 15.9), maxGrade 12.6% @512 (50m 12.1%), climb 199 desc 32, y 241.8..417.4, bridge 0 m, cps 8, profile v min 46 mean 108 km/h
+   gates: span 149 apex 9.0 road 252 lip y 373.8 land y 395.4 side 1
+   self-intersections: none
+   corners (R<120): 104m:R113L(-3deg,143kph) 148m:R80L(-22deg,111kph) 194m:R85L(-7deg,134kph) 232m:R81R(11deg,154kph) 306m:R53R(85deg,93kph) 418m:R55L(-56deg,97kph) 500m:R56R(51deg,96kph) 590m:R73L(-35deg,96kph) 808m:R66L(-118deg,108kph) 884m:R29R(35deg,112kph) 906m:R48L(-17deg,116kph) 1018m:R55R(27deg,101kph) 1052m:R65R(20deg,107kph) 1294m:R68R(22deg,107kph) 1344m:R86R(6deg,128kph) 1382m:R34L(-40deg,83kph) 1420m:R100R(3deg,112kph) 1464m:R65R(28deg,105kph) 1508m:R66R(20deg,108kph) 1562m:R45R(28deg,117kph) 1588m:R48L(-20deg,133kph) 1634m:R116R(2deg,135kph) 1712m:R51R(59deg,89kph) 1802m:R45L(-123deg,85kph) 2022m:R24L(-90deg,59kph) 2070m:R28R(181deg,69kph) 2184m:R24L(-90deg,59kph) 2304m:R38R(88deg,79kph) 2342m:R22L(-177deg,63kph) 2496m:R29R(178deg,64kph)

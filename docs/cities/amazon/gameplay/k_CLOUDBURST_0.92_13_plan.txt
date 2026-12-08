@@ -1,0 +1,1 @@
+court sprint CLOUDBURST eff 0.92 plan seed 13: pilot 114.4 s P1; rivals Dario 121.0, Nyx 126.3, Celeste 127.0, Rook 128.0, Pia 128.7; margin 5.8%; glides You 1, Dario 1; respawns none [5 s]

@@ -1,0 +1,1 @@
+c1.0r1 sprint CLOUDBURST eff 0.92 none seed 7: pilot 122.8 s P1; rivals Celeste 126.6, Nyx 127.5, Dario 129.7, Pia 129.8, Rook 129.9; margin 3.1%; glides none; respawns none [4 s]

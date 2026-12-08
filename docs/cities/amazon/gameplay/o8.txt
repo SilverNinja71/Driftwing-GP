@@ -1,0 +1,1 @@
+sprint HUMID_HAZE eff 0.935 open seed 13: pilot 108.0 s P1; rivals Celeste 108.8, Dario 110.4, Nyx 115.1, Mags 123.4, Rook 125.3; margin 0.7%; glides You 1, Celeste 1, Dario 1; respawns Mags 2114; Rook 2126 [13 s]

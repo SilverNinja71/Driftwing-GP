@@ -1,0 +1,37 @@
+{
+  "name": "driftwing-gp",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Driftwing GP: an original 3D browser racing game where every race chases the sun.",
+  "type": "module",
+  "license": "MPL-2.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsx scripts/check-world.ts && vite build && node scripts/check-build.mjs",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "playtest": "node scripts/playtest.mjs",
+    "gen:voice": "tsx scripts/gen-voice.ts",
+    "gen:sfx": "tsx scripts/gen-sfx.ts",
+    "gen:music": "tsx scripts/gen-music.ts",
+    "gen:images": "tsx scripts/gen-images.ts",
+    "gen:models": "tsx scripts/gen-models.ts",
+    "check:world": "tsx scripts/check-world.ts",
+    "check:build": "node scripts/check-build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

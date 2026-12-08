@@ -1,0 +1,1 @@
+c1.0r1 sprint CLOUDBURST eff 0.92 plan seed 11: pilot 119.4 s P2; rivals Nyx 117.9, Celeste 128.0, Pia 128.1, Dario 128.3, Rook 128.7; margin -1.3%; glides Nyx 1, You 1; respawns none [4 s]

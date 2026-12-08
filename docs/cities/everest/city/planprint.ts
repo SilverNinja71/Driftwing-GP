@@ -1,0 +1,11 @@
+import { sprintTurtle, circuitTurtle } from './plan';
+const { t, crevasse, sky } = sprintTurtle();
+const f = (m: any) => `${m.name.padEnd(36)} s=${m.s.toFixed(0).padStart(5)}  x=${m.x.toFixed(1).padStart(7)} z=${m.z.toFixed(1).padStart(8)} heading ${(m.a*180/Math.PI).toFixed(1)}`;
+for (const m of t.marks) console.log(f(m));
+console.log('crevasse', JSON.stringify(crevasse));
+console.log('sky', JSON.stringify(sky));
+console.log('---- circuit');
+const c = circuitTurtle();
+for (const m of c.t.marks) console.log(f(m));
+console.log('tarn', JSON.stringify(c.tarn), JSON.stringify(c.check));
+console.log('end', c.t.here());

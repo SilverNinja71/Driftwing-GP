@@ -15,9 +15,9 @@ export type SceneryKind = string;
 
 /** Metres between any scenery footprint and the edge of the drivable corridor. */
 export const SCENERY_CLEARANCE = 4;
-/** Half width of a glide corridor (m): the wing's half span (2.6) plus the 2 m a player can
- * lean off the line at full steer (physics glideStep: lateral * 0.06 balances steer * 0.12). */
-export const GLIDE_HALF_WIDTH = 4.6;
+/** Half width of a glide corridor (m): the wing's half span (2.6) plus the 6 m a player can lean
+ * off the line (placements.ts FLY: wingHalfSpan + gateLean; a test keeps them equal). */
+export const GLIDE_HALF_WIDTH = 8.6;
 
 /** Extra metres placement keeps beyond SCENERY_CLEARANCE. */
 const PLACE_MARGIN = 0.5;

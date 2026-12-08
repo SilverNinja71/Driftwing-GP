@@ -1,0 +1,27 @@
+Mother Tree buttresses (r 18)            ground  51.7 | clear of road edge: sprint 12.6 m @2048 m (road y 53.0) | circuit 643.6 m @508 m (road y 5.0)
+Mother Tree trunk (r 6)                  ground  51.7 | clear of road edge: sprint 24.6 m @2048 m (road y 53.0) | circuit 655.6 m @508 m (road y 5.0)
+Sun Terrace (40x40 box)                  ground  50.5 | clear of road edge: sprint 38.2 m @2338 m (road y 52.1) | circuit 567.6 m @390 m (road y 5.0)
+Turnstile Tree trunk (r 7)               ground   5.1 | clear of road edge: sprint 11.6 m @1068 m (road y 5.9) | circuit 287.5 m @663 m (road y 5.0)
+falls curtain (x 130-170, z -472)        ground  38.0 | clear of road edge: sprint 5.5 m @2068 m (road y 53.3) | circuit 638.4 m @398 m (road y 5.1)
+spectators: start, west (circuit grid)   ground   3.0 | clear of road edge: sprint 9.2 m @68 m (road y 3.3) | circuit 8.8 m @1803 m (road y 3.5)
+spectators: start, east stilt stand      ground   4.3 | clear of road edge: sprint 4.2 m @6 m (road y 4.2) | circuit 10.4 m @1783 m (road y 3.8)
+spectators: finish beach                 ground   0.6 | clear of road edge: sprint 7.5 m @3814 m (road y 2.4) | circuit 1169.2 m @84 m (road y 4.0)
+spectators: finish forest edge           ground   3.5 | clear of road edge: sprint 9.3 m @3824 m (road y 2.4) | circuit 1179.2 m @124 m (road y 4.2)
+spectators: the Leap (east rim)          ground  51.1 | clear of road edge: sprint 13.8 m @2212 m (road y 52.5) | circuit 603.5 m @394 m (road y 5.1)
+spectators: lagoon stilt platform        ground  -0.7 | clear of road edge: sprint 309.1 m @38 m (road y 3.8) | circuit 14.9 m @1417 m (road y 1.8)
+Caiman sandbar under the crossing        ground   0.4 | clear of road edge: sprint -8.7 m @792 m (road y 5.0) | circuit 33.7 m @667 m (road y 5.0)
+jaguar statue, left (causeway head)      ground  49.5 | clear of road edge: sprint 4.2 m @2600 m (road y 50.5) | circuit 589.1 m @228 m (road y 3.8)
+jaguar statue, right (causeway head)     ground  45.3 | clear of road edge: sprint 4.6 m @2600 m (road y 50.5) | circuit 562.1 m @228 m (road y 3.8)
+hollow end sprint 674 m (-241, 115) = circuit 584 m, offset 0.4 m, circuit curv r 1000000
+hollow end sprint 710 m (-277, 115) = circuit 620 m, offset 0.5 m, circuit curv r 86
+  circuit 560 m: (-217.6, 115.1) r 1000000 halfW 6.25
+  circuit 570 m: (-227.6, 115.1) r 1000000 halfW 6.25
+  circuit 580 m: (-237.6, 115.1) r 1000000 halfW 6.25
+  circuit 590 m: (-247.6, 115.1) r 1000000 halfW 6.25
+  circuit 600 m: (-257.6, 115.1) r 3892 halfW 6.29
+  circuit 610 m: (-267.6, 115.1) r 889 halfW 6.44
+  circuit 620 m: (-277.6, 115.0) r 86 halfW 6.94
+  circuit 630 m: (-287.5, 116.0) r 65 halfW 7.40
+  circuit 640 m: (-297.2, 118.5) r 41 halfW 7.86
+  circuit 650 m: (-305.9, 123.3) r 44 halfW 7.87
+  circuit 660 m: (-313.4, 130.0) r 48 halfW 7.64

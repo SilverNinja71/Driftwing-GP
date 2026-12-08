@@ -1,0 +1,55 @@
+paseo length 3972 n 2152 start s 36 finish s 3942 raceEnd s 3972
+paseo checkpoints s 396,1060,1116,1476,1836,2196,2556,2916,3276,3636,3942
+paseo start 0.0 58.3 -1664.0 heading deg 0.0 finish -1433.0 7.0 813.1
+  s 36: (0.0, 58.3, -1664.0) halfW 7.00
+  s 186: (0.0, 58.4, -1514.0) halfW 7.00
+  s 231: (0.0, 58.0, -1468.0) halfW 7.00
+  s 266: (0.0, 57.6, -1434.0) halfW 7.02
+  s 708: (4.0, 53.0, -1011.8) halfW 8.50
+  s 1046: (5.2, 51.5, -787.6) halfW 7.96
+  s 1422: (0.0, 47.5, -412.2) halfW 7.00
+  s 2830: (-914.0, 43.8, -39.2) halfW 7.00
+  s 2920: (-986.9, 39.6, 13.6) halfW 7.00
+  s 2916: (-983.6, 39.9, 11.3) halfW 7.00
+  s 3420: (-1392.0, 7.2, 306.6) halfW 7.04
+  s 3690: (-1433.0, 7.0, 561.1) halfW 7.00
+  s 3780: (-1433.0, 7.0, 651.1) halfW 7.00
+  s 3942: (-1433.0, 7.0, 813.1) halfW 7.00
+  s 3972: (-1433.0, 7.0, 843.1) halfW 7.00
+paseo bridge spans s 218-242
+paseo gate kickFrom s 690 launch s 708 land s 1046 apex 8.301020098142576
+anillo length 2494.282195864843 n 1247 start s 0 finish s 0 raceEnd s 2492.2819695650314
+anillo checkpoints s 300.03394497171325,600.0678899434265,900.1018349151396,1200.135779886853,1500.169724858566,1916.2167952193417,2100.2376148019925,0
+anillo start -280.0 52.3 -1000.0 heading deg 180.0 finish -280.0 52.3 -1000.0
+  s 0: (-280.0, 52.3, -1000.0) halfW 7.00
+  s 1040: (0.0, 58.4, -1514.6) halfW 7.00
+  s 1085: (0.0, 58.0, -1468.6) halfW 7.00
+  s 1120: (0.0, 57.6, -1434.6) halfW 7.01
+  s 1564: (4.5, 52.9, -1010.4) halfW 8.62
+  s 1902: (5.1, 51.5, -786.0) halfW 7.74
+anillo bridge spans s 458-482 1072-1098
+anillo gate kickFrom s 1546 launch s 1564 land s 1902 apex 8.16072223927556
+h grid (0, -1664) = 58.24
+h cutting floor (-600, -1470) = 48.27
+h cutting bank (-600, -1490) = 57.27
+h caldera N plaza (0, -990) = 52.69
+h pitch (0, -900) = 37.79
+h caldera S plaza (0, -810) = 51.49
+h underpass floor (0, -550) = 41.83
+h beside underpass (40, -550) = 49.90
+h diosa plaza out r18 (-48, 30) = 43.42
+h plaza espana (-800, -10) = 43.75
+h temple (-950, -220) = 46.39
+h palace (-980, 450) = 42.90
+h basilica (-1000, 610) = 41.16
+h promenade (-1433, 600) = 7.01
+h casa de campo (-2000, 0) = 23.38
+h casa de campo 2 (-2600, -500) = 78.70
+h sierra 1 (0, -3600) = 240.82
+h sierra 2 (-800, -4200) = 314.35
+h sierra 3 (0, -4800) = 479.33
+h east hills (3000, -800) = 79.39
+h meseta (0, 3000) = 23.89
+h canal bed (-1470, 0) = -3.50
+h diosa centre (-48, 0) = 43.53
+h alameda (520, -80) = 45.34

@@ -1,0 +1,50 @@
+placed (density 1, rows): 1785
+  headland    cypress 232, scrub 325
+  park        cypress 170, scrub 25
+  bluff       eucalyptus 879
+  promenade   palm 154
+ zone areas within 720 m (km2): headland 2.05, beach 0.07, park 0.28, bluff 0.55, city 2.42, waterfront 0.09, downtown 0.24
+ fabric (all grid lots within HOUSEMAX of a route): 4836 houses 4459 rowhouse
+ fabric tiles: 27
+
+Low: kept fogline 861 lantern 330; calls median 6 p95 14 max 16 (fogline s400 {"cypress":8,"scrub":7,"far":1}); tris median 40.5k p95 48.5k max 51.7k (fogline s2168)
+   fogline calls med 8 p95 15 max 16, tris med 37.9k p95 48.7k | lantern calls med 6 p95 12 max 13, tris med 42.8k p95 47.9k
+      fogline s400 16 {"cypress":8,"scrub":7,"far":1} 39.2k
+      fogline s2142 16 {"eucalyptus":15,"far":1} 48.7k
+      fogline s2168 16 {"eucalyptus":15,"far":1} 51.7k
+      fogline s36 15 {"scrub":8,"cypress":6,"far":1} 36.9k
+      fogline s374 15 {"cypress":6,"scrub":8,"far":1} 38.3k
+      fogline s426 15 {"cypress":7,"scrub":7,"far":1} 39.2k
+
+Medium: kept fogline 1384 lantern 554; calls median 9 p95 22 max 26 (fogline s36 {"cypress":11,"scrub":14,"far":1}); tris median 61.8k p95 81.1k max 88.5k (fogline s2038)
+   fogline calls med 11 p95 23 max 26, tris med 61.5k p95 86.3k | lantern calls med 8 p95 17 max 19, tris med 62.0k p95 77.2k
+      fogline s36 26 {"cypress":11,"scrub":14,"far":1} 66.2k
+      fogline s62 25 {"cypress":12,"scrub":12,"far":1} 62.9k
+      fogline s88 24 {"cypress":11,"scrub":12,"far":1} 61.2k
+      fogline s1674 24 {"cypress":4,"eucalyptus":19,"far":1} 81.8k
+      fogline s1700 24 {"cypress":4,"eucalyptus":19,"far":1} 80.3k
+      fogline s114 23 {"cypress":11,"scrub":11,"far":1} 61.0k
+
+High: kept fogline 1785 lantern 673; calls median 11 p95 27 max 31 (fogline s36 {"cypress":16,"scrub":14,"far":1}); tris median 79.8k p95 115.0k max 123.8k (fogline s1648)
+   fogline calls med 14 p95 28 max 31, tris med 84.1k p95 119.4k | lantern calls med 9 p95 19 max 20, tris med 75.5k p95 94.9k
+      fogline s36 31 {"cypress":16,"scrub":14,"far":1} 88.7k
+      fogline s1466 30 {"cypress":4,"eucalyptus":25,"far":1} 107.3k
+      fogline s1492 30 {"cypress":4,"eucalyptus":25,"far":1} 111.2k
+      fogline s62 29 {"cypress":15,"scrub":13,"far":1} 85.1k
+      fogline s1518 29 {"cypress":4,"eucalyptus":24,"far":1} 111.0k
+      fogline s1544 29 {"cypress":4,"eucalyptus":24,"far":1} 111.0k
+
+Ultra: kept fogline 1785 lantern 673; calls median 14 p95 31 max 34 (fogline s1232 {"cypress":4,"eucalyptus":29,"far":1}); tris median 85.8k p95 122.2k max 134.0k (fogline s1700)
+   fogline calls med 17 p95 33 max 34, tris med 90.1k p95 127.3k | lantern calls med 11 p95 21 max 22, tris med 76.3k p95 105.9k
+      fogline s1232 34 {"cypress":4,"eucalyptus":29,"far":1} 99.1k
+      fogline s1258 34 {"cypress":4,"eucalyptus":29,"far":1} 99.1k
+      fogline s36 33 {"cypress":18,"scrub":14,"far":1} 91.7k
+      fogline s1206 33 {"cypress":4,"eucalyptus":28,"far":1} 98.9k
+      fogline s1284 33 {"cypress":4,"eucalyptus":28,"far":1} 107.6k
+      fogline s1310 33 {"cypress":4,"eucalyptus":28,"far":1} 107.8k
+
+Low	6	14	16	40534	48506	51674
+Medium	9	22	26	61766	81134	88458
+High	11	27	31	79764	114952	123796
+Ultra	14	31	34	85804	122152	133988
+done

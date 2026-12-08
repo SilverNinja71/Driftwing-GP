@@ -1,0 +1,16 @@
+chase near t 0.05: pitch -9.1°, vfov 74.1°, frame top 28.0° | summit el 16.1°, 4.0° right | on screen x 53 %, y 81 % up
+chase near t 0.25: pitch -9.1°, vfov 74.1°, frame top 28.0° | summit el 16.2°, 4.0° right | on screen x 53 %, y 81 % up
+chase near t 0.50: pitch -9.1°, vfov 74.1°, frame top 28.0° | summit el 16.4°, 4.1° right | on screen x 53 %, y 82 % up
+chase near t 0.75: pitch -9.1°, vfov 74.1°, frame top 28.0° | summit el 16.7°, 4.2° right | on screen x 53 %, y 82 % up
+chase far  t 0.05: pitch -8.7°, vfov 70.1°, frame top 26.3° | summit el 16.0°, 4.0° right | on screen x 53 %, y 83 % up
+chase far  t 0.25: pitch -8.7°, vfov 70.1°, frame top 26.3° | summit el 16.2°, 4.0° right | on screen x 53 %, y 83 % up
+chase far  t 0.50: pitch -8.7°, vfov 70.1°, frame top 26.3° | summit el 16.4°, 4.1° right | on screen x 53 %, y 83 % up
+chase far  t 0.75: pitch -8.7°, vfov 70.1°, frame top 26.3° | summit el 16.7°, 4.2° right | on screen x 53 %, y 84 % up
+boost chase near t 0.05: pitch -9.1°, vfov 80.1°, frame top 31.0° | summit el 16.1°, 4.0° right | on screen x 52 %, y 78 % up
+boost chase near t 0.25: pitch -9.1°, vfov 80.1°, frame top 31.0° | summit el 16.2°, 4.0° right | on screen x 52 %, y 78 % up
+boost chase near t 0.50: pitch -9.1°, vfov 80.1°, frame top 31.0° | summit el 16.4°, 4.1° right | on screen x 52 %, y 78 % up
+boost chase near t 0.75: pitch -9.1°, vfov 80.1°, frame top 31.0° | summit el 16.7°, 4.2° right | on screen x 52 %, y 79 % up
+boost chase far  t 0.05: pitch -8.7°, vfov 76.1°, frame top 29.3° | summit el 16.0°, 4.0° right | on screen x 53 %, y 79 % up
+boost chase far  t 0.25: pitch -8.7°, vfov 76.1°, frame top 29.3° | summit el 16.2°, 4.0° right | on screen x 53 %, y 80 % up
+boost chase far  t 0.50: pitch -8.7°, vfov 76.1°, frame top 29.3° | summit el 16.4°, 4.1° right | on screen x 53 %, y 80 % up
+boost chase far  t 0.75: pitch -8.7°, vfov 76.1°, frame top 29.3° | summit el 16.7°, 4.2° right | on screen x 53 %, y 80 % up

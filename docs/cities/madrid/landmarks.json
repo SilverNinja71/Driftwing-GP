@@ -1,0 +1,521 @@
+[
+{
+"shape": "dot",
+"x": 0,
+"z": -1664,
+"name": "START sprint (grid to z -1688)",
+"col": [
+0,
+120,
+0
+]
+},
+{
+"shape": "dot",
+"x": -280,
+"z": -1000,
+"name": "S/F circuit (grid to z -960)",
+"col": [
+0,
+120,
+0
+]
+},
+{
+"shape": "dot",
+"x": -1433,
+"z": 813,
+"name": "FINISH sprint",
+"col": [
+0,
+120,
+0
+]
+},
+{
+"shape": "dot",
+"x": -1433,
+"z": 1063,
+"name": "first finisher stops",
+"col": [
+90,
+90,
+90
+]
+},
+{
+"shape": "box",
+"x": -52,
+"z": -1527,
+"w": 36,
+"d": 36,
+"name": "Las Gemelas W",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "box",
+"x": 52,
+"z": -1527,
+"w": 36,
+"d": 36,
+"name": "Las Gemelas E + sky-bridge",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "box",
+"x": 110,
+"z": -1640,
+"w": 44,
+"d": 44,
+"name": "Torre Lumbre 230 m",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "box",
+"x": -115,
+"z": -1600,
+"w": 50,
+"d": 38,
+"name": "Torre Abanico 205 m",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "box",
+"x": 125,
+"z": -1760,
+"w": 40,
+"d": 40,
+"name": "Torre Celosia 180 m",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "box",
+"x": -120,
+"z": -1780,
+"w": 42,
+"d": 42,
+"name": "Torre del Gnomon 190 m",
+"fill": [
+150,
+120,
+170
+]
+},
+{
+"shape": "line",
+"a": [
+-1250,
+-1470
+],
+"b": [
+780,
+-1470
+],
+"name": "rail cutting 9 m deep",
+"col": [
+90,
+90,
+90
+]
+},
+{
+"shape": "ramp",
+"x": 0,
+"z": -1530,
+"name": "R1"
+},
+{
+"shape": "ring",
+"x": 0,
+"z": -1470,
+"name": "Ring A"
+},
+{
+"shape": "ell",
+"x": 16,
+"z": -1272,
+"w": 50,
+"d": 90,
+"name": "Glorieta del Globo",
+"fill": [
+190,
+170,
+120
+]
+},
+{
+"shape": "ramp",
+"x": 4,
+"z": -1012,
+"name": "gate kicker"
+},
+{
+"shape": "ell",
+"x": 0,
+"z": -900,
+"w": 168,
+"d": 152,
+"name": "La Caldera",
+"fill": [
+200,
+120,
+80
+]
+},
+{
+"shape": "ring",
+"x": 5,
+"z": -900,
+"name": "Ring B"
+},
+{
+"shape": "dot",
+"x": -29,
+"z": -1025,
+"name": "fans",
+"col": [
+200,
+0,
+0
+]
+},
+{
+"shape": "dot",
+"x": -29,
+"z": -778,
+"name": "fans",
+"col": [
+200,
+0,
+0
+]
+},
+{
+"shape": "dot",
+"x": -24,
+"z": -1676,
+"name": "",
+"col": [
+200,
+0,
+0
+]
+},
+{
+"shape": "dot",
+"x": 24,
+"z": -1676,
+"name": "crowds",
+"col": [
+200,
+0,
+0
+]
+},
+{
+"shape": "dot",
+"x": -1405,
+"z": 815,
+"name": "crowd",
+"col": [
+200,
+0,
+0
+]
+},
+{
+"shape": "box",
+"x": 0,
+"z": -550,
+"w": 34,
+"d": 100,
+"name": "Plaza de la Columna (lid)",
+"fill": [
+170,
+170,
+170
+]
+},
+{
+"shape": "box",
+"x": 620,
+"z": -85,
+"w": 960,
+"d": 670,
+"name": "Parque de la Alameda",
+"col": [
+40,
+110,
+40
+]
+},
+{
+"shape": "ell",
+"x": -48,
+"z": 0,
+"w": 36,
+"d": 36,
+"name": "Fuente de la Diosa",
+"fill": [
+110,
+160,
+205
+]
+},
+{
+"shape": "box",
+"x": 80,
+"z": 80,
+"w": 80,
+"d": 100,
+"name": "Palacio del Telegrafo",
+"fill": [
+230,
+230,
+230
+]
+},
+{
+"shape": "box",
+"x": 0,
+"z": 230,
+"w": 40,
+"d": 10,
+"name": "Puerta del Poniente",
+"fill": [
+200,
+180,
+140
+]
+},
+{
+"shape": "box",
+"x": -115,
+"z": 88,
+"w": 50,
+"d": 45,
+"name": "Edificio Fenix",
+"fill": [
+200,
+180,
+140
+]
+},
+{
+"shape": "box",
+"x": -460,
+"z": 45,
+"w": 660,
+"d": 120,
+"name": "Gran Via canyon",
+"col": [
+120,
+40,
+40
+]
+},
+{
+"shape": "dot",
+"x": -450,
+"z": 18,
+"name": "Plaza del Cine screens",
+"col": [
+120,
+40,
+40
+]
+},
+{
+"shape": "box",
+"x": -800,
+"z": -10,
+"w": 100,
+"d": 90,
+"name": "Plaza de Espana",
+"col": [
+40,
+110,
+40
+]
+},
+{
+"shape": "box",
+"x": -760,
+"z": -175,
+"w": 40,
+"d": 30,
+"name": "Torre de la Plaza 140 m",
+"fill": [
+180,
+140,
+110
+]
+},
+{
+"shape": "box",
+"x": -880,
+"z": -165,
+"w": 60,
+"d": 40,
+"name": "Edificio Mirador 115 m",
+"fill": [
+180,
+140,
+110
+]
+},
+{
+"shape": "box",
+"x": -950,
+"z": -220,
+"w": 45,
+"d": 20,
+"name": "Templo de Poniente",
+"fill": [
+220,
+190,
+120
+]
+},
+{
+"shape": "ramp",
+"x": -914,
+"z": -39,
+"name": "R2 (Cuesta brow)"
+},
+{
+"shape": "box",
+"x": -1110,
+"z": 60,
+"w": 380,
+"d": 380,
+"name": "Jardines de la Cuesta",
+"col": [
+40,
+110,
+40
+]
+},
+{
+"shape": "box",
+"x": -980,
+"z": 450,
+"w": 140,
+"d": 140,
+"name": "Palacio del Ocaso",
+"fill": [
+235,
+225,
+200
+]
+},
+{
+"shape": "box",
+"x": -1000,
+"z": 610,
+"w": 70,
+"d": 110,
+"name": "Basilica de San Telmo",
+"fill": [
+235,
+225,
+200
+]
+},
+{
+"shape": "box",
+"x": -1372,
+"z": 655,
+"w": 94,
+"d": 410,
+"name": "Playa de los Surtidores",
+"fill": [
+240,
+215,
+150
+]
+},
+{
+"shape": "ramp",
+"x": -1433,
+"z": 561,
+"name": "R3"
+},
+{
+"shape": "ring",
+"x": -1433,
+"z": 621,
+"name": "Ring C"
+},
+{
+"shape": "line",
+"a": [
+-1265,
+900
+],
+"b": [
+-1540,
+900
+],
+"name": "Puente de las Nueve Lunas",
+"col": [
+110,
+80,
+50
+]
+},
+{
+"shape": "line",
+"a": [
+-1455,
+200
+],
+"b": [
+-1505,
+200
+],
+"name": "Pasarela de la Cinta",
+"col": [
+110,
+80,
+50
+]
+},
+{
+"shape": "line",
+"a": [
+-1150,
+-430
+],
+"b": [
+-2150,
+-660
+],
+"name": "teleferico",
+"col": [
+90,
+90,
+90
+]
+}
+]

@@ -1,0 +1,6 @@
+windhorse: chorten moved east nearest s 1524, 41.0 m, right (41.0)
+windhorse: chorten moved east 2 nearest s 1542, 55.3 m, right (55.3)
+windhorse: Snout Hairpin chorten nearest s 1550, 21.6 m, left (-21.6)
+basecamp: chorten moved east nearest s 384, 47.9 m, right (47.9)
+basecamp: chorten moved east 2 nearest s 388, 68.3 m, right (68.3)
+basecamp: Snout Hairpin chorten nearest s 422, 20.9 m, right (20.9)

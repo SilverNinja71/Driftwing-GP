@@ -1,0 +1,3 @@
+windhorse Moraine: lip s 1316 at 233 km/h, lands about s 1406; profile at landing + 40 = 217 km/h (4.4 m/s under the lip speed: no dive) | 1386:249 1406:239 1426:228 1446:217 1466:208 1486:211 1506:218 1526:225 1546:232
+windhorse Serac: lip s 1484 at 210 km/h, lands about s 1574; profile at landing + 40 = 193 km/h (4.7 m/s under the lip speed: no dive) | 1554:228 1574:217 1594:206 1614:193 1634:181 1654:171 1674:176 1694:184 1714:193
+basecamp Snout: lip s 600 at 119 km/h, lands about s 666; profile at landing + 40 = 151 km/h (-8.8 m/s under the lip speed: no dive) | 646:141 666:152 686:162 706:151 726:133 746:113 766:106 786:105 806:115

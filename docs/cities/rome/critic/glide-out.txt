@@ -1,0 +1,10 @@
+rome-anello gate 0 at 26 m/s: wings 1, end 1 (3 = rescued), landed after 7.09 s, top y 22.4, lowest clearance 0.3 m, landed at s 710
+rome-anello gate 0 at 34 m/s: wings 1, end 1 (3 = rescued), landed after 6.97 s, top y 22.4, lowest clearance 0.3 m, landed at s 710
+rome-anello gate 0 at 45 m/s: wings 1, end 1 (3 = rescued), landed after 6.69 s, top y 22.4, lowest clearance 0.3 m, landed at s 710
+rome-anello gate 0: landing-gap slide went 0.00 m past the edge (test needs < 1.5)
+rome-anello: AI pilot finished in 97.2 s, wall-contact frames 188, worst scrape 37.0, slow frames 0, contact near s 568 1267 1615 2972
+rome-trionfi gate 0 at 26 m/s: wings 1, end 1 (3 = rescued), landed after 7.10 s, top y 22.4, lowest clearance 0.3 m, landed at s 2264
+rome-trionfi gate 0 at 34 m/s: wings 1, end 1 (3 = rescued), landed after 6.97 s, top y 22.4, lowest clearance 0.3 m, landed at s 2264
+rome-trionfi gate 0 at 45 m/s: wings 1, end 1 (3 = rescued), landed after 6.72 s, top y 22.4, lowest clearance 0.3 m, landed at s 2264
+rome-trionfi gate 0: landing-gap slide went 0.00 m past the edge (test needs < 1.5)
+rome-trionfi: AI pilot finished in 89.7 s, wall-contact frames 166, worst scrape 30.7, slow frames 0, contact near s 658 2124 2822

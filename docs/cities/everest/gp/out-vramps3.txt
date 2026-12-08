@@ -1,0 +1,38 @@
+== windhorse
+  validateRamps: PASS
+  validateRings: PASS
+  ring 0: (197.5, 141.6, -1187.9) yaw 180 deg, bearing 180?, r 4.5, road below y 
+  ring 1: (162.9, 167.9, -1821.6) yaw 178 deg, bearing 182?, r 4.5, road below y 
+  ring 2: (153.4, 299.2, -2971.2) yaw -171 deg, bearing 171?, r 4.5, road below y 
+  ramp 0 s 1316: lip (197.5, 131.0, -1152.9) heading 180 (rad 3.142), halfW 7.0, nominal line apex 8.4 m, highest 9.3 m over the road at s 1351, lands s 1386
+     passes for s 1116..1364
+     at 100 km/h: D albatross 56, petrel 47, puffin 53, kittiwake 69, cormorant 44, skua 67
+     at 140 km/h: D albatross 78, petrel 66, puffin 74, kittiwake 90, cormorant 62, skua 90
+     at 165 km/h: D albatross 90, petrel 78, puffin 87, kittiwake 90, cormorant 73, skua 90
+     at 190 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 84, skua 90
+     at 205 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+     at 235 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+  ramp 1 s 1484: lip (190.3, 138.4, -1320.2) heading 195 (rad -2.888), halfW 7.3, nominal line apex 8.4 m, highest 9.2 m over the road at s 1519, lands s 1554
+     passes for s 1460..1506
+     at 100 km/h: D albatross 56, petrel 47, puffin 53, kittiwake 69, cormorant 44, skua 67
+     at 140 km/h: D albatross 78, petrel 66, puffin 74, kittiwake 90, cormorant 62, skua 90
+     at 165 km/h: D albatross 90, petrel 78, puffin 87, kittiwake 90, cormorant 73, skua 90
+     at 190 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 84, skua 90
+     at 205 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+     at 235 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+  heading/halfW/y 1420-1640: 1420:180/7.0/y134.8 1440:184/7.3/y135.8 1460:188/7.3/y137.0 1480:194/7.3/y138.2 1500:198/7.3/y139.2 1520:202/7.1/y140.1 1540:202/7.0/y141.1 1560:202/7.0/y142.0 1580:202/7.0/y143.0 1600:202/7.1/y144.0 1620:197/7.4/y144.9 1640:191/7.3/y146.0
+== basecamp
+  validateRamps: PASS
+  validateRings: PASS
+  ring 0: (44.9, 138.7, -1187.3) yaw -50 deg, bearing 50?, r 4.5, road below y 
+  ring 1: (-63.1, 126.0, -941.8) yaw 2 deg, bearing 358?, r 4.5, road below y 
+  ramp 0 s 600: lip (71.6, 130.7, -1209.9) heading 316 (rad -0.771), halfW 7.7, nominal line apex 8.4 m, highest 9.3 m over the road at s 635, lands s 670
+     passes for s 588..628
+     at 100 km/h: D albatross 56, petrel 47, puffin 53, kittiwake 69, cormorant 44, skua 67
+     at 140 km/h: D albatross 78, petrel 66, puffin 74, kittiwake 90, cormorant 62, skua 90
+     at 165 km/h: D albatross 90, petrel 78, puffin 87, kittiwake 90, cormorant 73, skua 90
+     at 190 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 84, skua 90
+     at 205 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+     at 235 km/h: D albatross 90, petrel 90, puffin 90, kittiwake 90, cormorant 90, skua 90
+  profile 540-840: 540:123 550:117 560:106 570:107 580:107 590:106 600:113 610:120 620:126 630:132 640:138 650:143 660:149 670:154 680:159 690:163 700:155 710:147 720:139 730:129 740:120 750:109 760:106 770:107 780:109 790:103 800:111 810:117 820:110 830:98 840:85
+  heading/halfW/y 560-760: 560:341/7.8/y132.4 580:328/7.8/y131.5 600:316/7.7/y130.7 620:310/7.0/y129.9 640:310/7.0/y129.2 660:310/7.0/y128.4 680:310/7.0/y127.6 700:310/7.0/y126.8 720:310/7.1/y126.0 740:317/7.8/y125.2 760:329/7.7/y124.4

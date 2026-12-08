@@ -1,0 +1,5 @@
+ponte petrel gates=true 69.0 s:
+  s 2420→2550 (130 m) at 243 km/h, up 5.8 m, max |lat| 1.6 (halfW 7.1)
+  s 2570→2586 (16 m) at 217 km/h, up 0.2 m, max |lat| 0.6 (halfW 7.0)
+  s 2826→2840 (14 m) at 136 km/h, up 0.3 m, max |lat| 3.0 (halfW 7.0)
+  s 2952→3336 (384 m) at 122 km/h, up 8.9 m, max |lat| 68.5 (halfW 7.0)

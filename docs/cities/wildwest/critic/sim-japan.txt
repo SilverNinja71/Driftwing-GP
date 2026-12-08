@@ -1,0 +1,37 @@
+  player at s 870: t 22.6 s, 147 km/h, y 22.6
+  41.3s {"type":"glideStart"}
+  player at s 2080: t 47.0 s, 121 km/h, y 16.9
+  47.1s {"type":"glideEnd","clean":true,"rescued":false}
+  player at s 2484: t 55.5 s, 236 km/h, y 2.5
+japan-gates gates=true: finished in 62.9 s, position 1, respawn events 0
+  P1 You      Albatross  62.9 s
+  P2 Mags     Gannet     running, 2098 m
+  P3 Dario    Shearwater running, 2022 m
+  P4 Rook     Puffin     running, 2004 m
+  P5 Nyx      Cormorant  running, 2004 m
+  P6 Celeste  Kittiwake  running, 1968 m
+
+  player at s 870: t 22.7 s, 147 km/h, y 22.6
+  player at s 2080: t 57.3 s, 52 km/h, y 16.0
+  player at s 2484: t 66.4 s, 236 km/h, y 2.5
+japan-gates gates=false: finished in 73.8 s, position 1, respawn events 0
+  P1 You      Albatross  73.8 s
+  P2 Mags     Gannet     running, 2636 m
+  P3 Dario    Shearwater running, 2370 m
+  P4 Rook     Puffin     running, 2284 m
+  P5 Nyx      Cormorant  running, 2200 m
+  P6 Celeste  Kittiwake  running, 2198 m
+
+  13.9s {"type":"glideStart"}
+  19.7s {"type":"glideEnd","clean":true,"rescued":false}
+  78.0s {"type":"glideStart"}
+  83.7s {"type":"glideEnd","clean":true,"rescued":false}
+  142.0s {"type":"glideStart"}
+  147.7s {"type":"glideEnd","clean":true,"rescued":false}
+japan-lake gates=true: finished in 195.1 s, position 1, respawn events 0
+  P1 You      Albatross  195.1 s
+  P2 Mags     Gannet     running, 7468 m
+  P3 Dario    Shearwater running, 6484 m
+  P4 Celeste  Kittiwake  running, 6248 m
+  P5 Nyx      Cormorant  running, 6131 m
+  P6 Rook     Puffin     running, 6129 m

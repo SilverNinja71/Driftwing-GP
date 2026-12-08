@@ -1,0 +1,11 @@
+== 2. scatter (both routes' 720 m bands, density 1): 5395 items in 10092 ms
+ground area in the bands by biome (ha): mainland 108, park 4, lagoon 312, islet 1, canal 19, fabric 258, campo 1, garden 9
+items: tree near 1311, barena near 779, mooring near 401, tree far 2574, barena far 260, mooring far 70
+triangles [detailed, simple]: tree [ 392, 60 ] mooring [ 168, 36 ] barena [ 64, 16 ] | fixed cypress [ 192, 90 ] umbrella pine [ 472, 50 ]
+Low (density 0.45, 380 m): 2487 items; cells 113. Laguna: calls 7 mean, 13 max (s 1081); tris 5978 mean, 15156 max (s 1297); inst 47 mean, 90 max (s 1273). Ponte: calls 8 mean, 18 max (s 0); tris 12754 mean, 182204 max (s 0); inst 117 mean, 860 max (s 0). Mean calls by kind: Laguna tree 1.4, barena 0.0, mooring 5.2; Ponte tree 1.8, barena 2.5, mooring 4.1.
+Medium (density 0.75, 650 m): 4078 items; cells 119. Laguna: calls 13 mean, 26 max (s 1057); tris 18795 mean, 33808 max (s 984); inst 145 mean, 239 max (s 984). Ponte: calls 16 mean, 31 max (s 0); tris 29394 mean, 311020 max (s 0); inst 276 mean, 1781 max (s 0). Mean calls by kind: Laguna tree 3.3, barena 0.0, mooring 9.4; Ponte tree 3.2, barena 3.8, mooring 8.7.
+High (density 1, 850 m): 5395 items; cells 124. Laguna: calls 17 mean, 33 max (s 864); tris 29957 mean, 51164 max (s 984); inst 231 mean, 421 max (s 792). Ponte: calls 20 mean, 35 max (s 0); tris 45108 mean, 438472 max (s 0); inst 421 mean, 2510 max (s 0). Mean calls by kind: Laguna tree 4.4, barena 0.0, mooring 12.4; Ponte tree 4.0, barena 4.3, mooring 12.1.
+Ultra (density 1, 1100 m): 5395 items; cells 124. Laguna: calls 19 mean, 36 max (s 816); tris 34925 mean, 64624 max (s 864); inst 259 mean, 497 max (s 792). Ponte: calls 23 mean, 39 max (s 78); tris 50842 mean, 450660 max (s 0); inst 448 mean, 2572 max (s 0). Mean calls by kind: Laguna tree 5.0, barena 0.0, mooring 14.0; Ponte tree 4.5, barena 4.4, mooring 13.6.
+quay furniture (moorings) laguna: 471 groups in 21 sectors; sectors in reach 10 mean, 13 max; groups drawn 342 mean, 381 max (x 60 triangles)
+quay furniture (moorings) ponte: 471 groups in 21 sectors; sectors in reach 9 mean, 14 max; groups drawn 233 mean, 396 max (x 60 triangles)
+

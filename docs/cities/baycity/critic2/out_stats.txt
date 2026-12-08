@@ -1,0 +1,12 @@
+japan-gates: race 2952 m; width 12.5; halfW 6.25-9.22; min R 11.5 m (s 1732); road with R<20/25/30/40: 32/40/40/48 m
+   steepest 9.5 % (s 2206), up 5.8 %, down -9.5 %; road over 10/13/16 %: 0/0/0 m; sharpest crest R 264 m (s 2638, throws above 50.9 m/s)
+   gates: lip 1718 span 198.5 apex 11.9 minSpeed 24
+japan-lake: race 2770 m; width 13; halfW 6.50-9.46; min R 9.5 m (s 532); road with R<20/25/30/40: 30.01696979189804/36.02036375027765/46.02602034757702/104.05882861191333 m
+   steepest 10.1 % (s 2537), up 10.1 %, down -6.2 %; road over 10/13/16 %: 6.003393958379608/0/0 m; sharpest crest R 264 m (s 1767, throws above 50.9 m/s)
+   gates: lip 518 span 195.9 apex 7.8 minSpeed 24
+baycity-fogline: race 3690 m; width 12; halfW 6.00-7.57; min R 43.3 m (s 312); road with R<20/25/30/40: 0/0/0/0 m
+   steepest 13.3 % (s 2904), up 2.5 %, down -13.3 %; road over 10/13/16 %: 356/56/0 m; sharpest crest R 111 m (s 2580, throws above 33.0 m/s)
+   gates: lip 112 span 227.3 apex 10.4 minSpeed 18; lip 2212 span 227.3 apex 7.3 minSpeed 24
+baycity-lantern: race 3213 m; width 11.5; halfW 5.75-8.75; min R 17.9 m (s 2393); road with R<20/25/30/40: 108.03146950699978/152.04429041725896/176.0512836410367/208.060607939407 m
+   steepest 20.0 % (s 2697), up 13.4 %, down -20.0 %; road over 10/13/16 %: 424.12354695340656/256.0745943869625/202.05885963346256 m; sharpest crest R 66 m (s 2681, throws above 25.4 m/s)
+   gates: lip 1484 span 225.4 apex 6.1 minSpeed 24

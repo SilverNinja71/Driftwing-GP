@@ -1,0 +1,29 @@
+
+== rome-anello: n 1577, ds 2.0010101503274433, start s 0, race 3156 m, lap clock 106.7 s (no flights, no gate)
+   min radius 19.5 m at s 2897; max grade 9.1 % at s 2291; widest halfW 9.1
+   gate: kick 396, lip 414, land 680, span 210, apex 6.3, lip y 16.4, target y 15.5
+   checkpoints: 320, 694, 960, 1281, 1601, 1921, 2241, 2561, 2881, 0
+   valid default-kicker lips: 150-198, 1269-1377, 1631-1863, 2241-2361, 2637-2667
+   ramp 0 s 180: start (312.6, 16.4, 186.5) target (379.7, 15.2, 217.8) apex 9.0 lip speed 230 km/h
+   ramp 1 s 1323: start (440.0, 16.6, 600.1) target (440.0, 14.3, 690.2) apex 10.0 lip speed 121 km/h
+   ramp 2 s 2263: start (-169.2, 12.4, 569.2) target (-169.0, 3.7, 479.1) apex 10.0 lip speed 109 km/h
+   flight zones: 165-285, 1308-1428, 2248-2368
+   validateRamps: clean
+   ring 0: (618.7, 22.2, 332.1)
+   ring 1: (440.0, 23.0, 660.2)
+   validateRings: clean
+   corners under 110 km/h (s:km/h): 436:71 526:67 642:76 1198:90 1236:64 1586:56 2218:72 2250:99 2548:79 2554:71 2782:108 2894:52 3032:90
+
+== rome-trionfi: n 1656, ds 2, start s 36, race 2994 m, lap clock 98.4 s (no flights, no gate)
+   min radius 19.4 m at s 1296; max grade 9.1 % at s 690; widest halfW 9.1
+   gate: kick 1950, lip 1968, land 2234, span 210, apex 6.2, lip y 16.5, target y 15.5
+   checkpoints: 416, 796, 1176, 1556, 1936, 2316, 2696, 3030
+   valid default-kicker lips: 186-286, 640-758, 1034-1066, 1452-1750
+   ramp 0 s 286: start (146.0, 12.0, 716.0) target (78.9, 10.8, 680.2) apex 9.0 lip speed 240 km/h
+   ramp 1 s 660: start (-169.1, 12.5, 570.1) target (-169.0, 3.8, 480.1) apex 10.0 lip speed 109 km/h
+   flight zones: 271-391, 645-765
+   validateRamps: clean
+   ring 0: (619.0, 22.2, 332.2)
+   ring 1: (112.5, 20.4, 698.1)
+   validateRings: clean
+   corners under 110 km/h (s:km/h): 614:72 636:90 934:95 952:70 1180:108 1292:52 1430:90 1984:78 2080:67 2196:76 2790:64

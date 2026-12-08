@@ -4,7 +4,8 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { Track } from '../src/world/track';
-import { ROUTES, ROUTE_ORDER } from '../src/world/routes';
+import { ROUTES } from '../src/world/routes';
+import { CITY_BY_ID } from '../src/cities';
 import { EVENT_BY_ID } from '../src/game/events';
 import { Race, DRIFT_ZONE_MULT, type EventDef, type RaceEvent, type SkillKind } from '../src/game/race';
 import { CAR_BY_ID } from '../src/car/carDefs';
@@ -160,7 +161,8 @@ describe('where the drift zone is', () => {
   });
 
   it('the routes without one have none (Thousand Gates has its own)', () => {
-    const others = ROUTE_ORDER.filter((id) => id !== 'japan-gates');
+    // the lead's city; a later city pins its own drift zones in tests/cities/<key>.test.ts
+    const others = CITY_BY_ID.japan.routeOrder.filter((id) => id !== 'japan-gates');
     expect(others.length).toBe(1);
     for (const id of others) {
       const t = new Track(ROUTES[id]());

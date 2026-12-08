@@ -1,0 +1,7 @@
+laguna gates=false: finished true in 79.2 s, P1, respawn-like events 0
+  P1 You      79.2 s
+  P2 Nyx      running, 2621 m
+  P3 Mags     running, 2411 m
+  P4 Dario    running, 2329 m
+  P5 Rook     running, 2287 m
+  P6 Celeste  running, 2233 m

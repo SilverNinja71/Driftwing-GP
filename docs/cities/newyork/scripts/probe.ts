@@ -1,0 +1,3 @@
+import { nyNaturalHeight, nyZoneAt, manhattanLand, brooklynLand } from './nycLand';
+const pts: [number, number, string][] = [[0, 0, 'mid-river'], [-880, 0, 'Lumen Sq'], [600, -480, 'Ropewalk'], [300, -215, 'in the slip'], [560, 400, 'in the canal'], [560, 100, 'canal head north'], [256, 0, 'the Quay'], [-254, 500, 'River Drive'], [-246, 500, 'River Drive edge'], [-235, 500, 'River Drive just off'], [0, 2000, 'harbour'], [-3000, 0, 'far river'], [-3800, 0, 'cliffs'], [400, 600, 'the Heights'], [0, 4700, 'far shore'], [2000, 0, 'Brooklyn inland'], [-1500, -300, 'Aurelian']];
+for (const [x, z, n] of pts) console.log(n.padEnd(20), x, z, 'h', nyNaturalHeight(x, z).toFixed(1), nyZoneAt(x, z), 'dm', manhattanLand(x, z).toFixed(0), 'db', brooklynLand(x, z).toFixed(0));

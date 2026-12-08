@@ -1,0 +1,69 @@
+{
+  "sprint": {
+    "ramps": [
+      {
+        "s": 316,
+        "kind": "kicker",
+        "style": "planks"
+      },
+      {
+        "s": 922,
+        "kind": "kicker",
+        "style": "stone"
+      },
+      {
+        "s": 2960,
+        "kind": "kicker",
+        "style": "planks"
+      }
+    ],
+    "rings": [
+      {
+        "ramp": 0,
+        "t": 0.5,
+        "lat": -3
+      },
+      {
+        "ramp": 1,
+        "t": 0.5
+      },
+      {
+        "gate": 0,
+        "t": 0.413
+      },
+      {
+        "ramp": 2,
+        "t": 0.5
+      }
+    ]
+  },
+  "circuit": {
+    "ramps": [
+      {
+        "s": 280,
+        "kind": "kicker",
+        "style": "planks"
+      },
+      {
+        "s": 610,
+        "kind": "kicker",
+        "style": "planks"
+      }
+    ],
+    "rings": [
+      {
+        "ramp": 0,
+        "t": 0.5,
+        "lat": -3
+      },
+      {
+        "ramp": 1,
+        "t": 0.5
+      },
+      {
+        "gate": 0,
+        "t": 0.45
+      }
+    ]
+  }
+}

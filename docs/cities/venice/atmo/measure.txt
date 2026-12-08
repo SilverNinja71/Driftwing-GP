@@ -1,0 +1,42 @@
+== 1. fog: share fogged (FogExp2 with the shared height term), Venice keys, fogScale 1
+hour | fogD | 300 m y2 | 650 m y2 | 650 m y20 | 1000 m y2 | far Low 2600 y0 | far Med 3600 y0 | skyline 2.2 km y15 (x0.5) | belfry 2.2 km y60 (x0.5) | belfry 2.2 km y60 (x1)
+0 | 0.00085 | 8% | 32% | 28% | 59% | 100% | 100% | 62% | 49% | 93%
+4.6 | 0.00095 | 10% | 38% | 33% | 68% | 100% | 100% | 70% | 57% | 97%
+5.6 | 0.0011 | 13% | 47% | 42% | 78% | 100% | 100% | 80% | 68% | 99%
+6.4 | 0.0009 | 9% | 35% | 31% | 64% | 100% | 100% | 66% | 53% | 95%
+8.5 | 0.0005 | 3% | 12% | 11% | 27% | 88% | 98% | 29% | 21% | 61%
+12.5 | 0.00045 | 2% | 10% | 9% | 22% | 82% | 96% | 24% | 17% | 53%
+16.2 | 0.0005 | 3% | 12% | 11% | 27% | 88% | 98% | 29% | 21% | 61%
+17.9 | 0.0006 | 4% | 17% | 15% | 36% | 95% | 100% | 38% | 29% | 74%
+18.9 | 0.00075 | 6% | 26% | 22% | 50% | 99% | 100% | 53% | 41% | 88%
+19.6 | 0.00085 | 8% | 32% | 28% | 59% | 100% | 100% | 62% | 49% | 93%
+20.6 | 0.00085 | 8% | 32% | 28% | 59% | 100% | 100% | 62% | 49% | 93%
+weather fog: dawn mist (fog 0.55) at 5.6 h, D x 2.38 -> 0.00261 | 150 m 17% | 300 m 54% | skyline 2.2 km x0.5 100%
+storm (rain 0.9, fog 0.3) at 16.2 h, D x 3.19 -> 300 m 25% | 650 m 74%
+LAYOUT fogScale 1.2 on the shared 18.9 key (0.0007): 2.2 km at y15 98% belfry 93%
+far-plane floor 1.55/far: Low 0.000596 Medium 0.000431 -> water at far plane 95%
+
+== 2. scatter (both routes' 720 m bands, density 1): 1749 items in 8885 ms
+ground area in the bands by biome (ha): mainland 108, park 4, lagoon 312, islet 1, canal 19, fabric 258, campo 1, garden 9
+items: tree near 358, mooring near 401, tree far 660, barena far 260, mooring far 70
+triangles [detailed, simple]: tree [ 392, 60 ] mooring [ 168, 36 ] barena [ 64, 16 ] | fixed cypress [ 192, 90 ] umbrella pine [ 472, 50 ]
+Low (density 0.45, 380 m): 585 items; cells 44. Laguna: calls 1 mean, 5 max (s 1321); tris 2279 mean, 7772 max (s 2305); inst 13 mean, 44 max (s 1705). Ponte: calls 2 mean, 9 max (s 0); tris 2830 mean, 22396 max (s 26); inst 31 mean, 148 max (s 0). Mean calls by kind: Laguna tree 1.4, barena 0.0; Ponte tree 1.7, barena 0.7.
+Medium (density 0.75, 650 m): 956 items; cells 46. Laguna: calls 3 mean, 7 max (s 888); tris 8659 mean, 23260 max (s 984); inst 55 mean, 113 max (s 888). Ponte: calls 4 mean, 15 max (s 0); tris 8175 mean, 43276 max (s 0); inst 73 mean, 370 max (s 0). Mean calls by kind: Laguna tree 3.3, barena 0.0; Ponte tree 3.0, barena 1.0.
+High (density 1, 850 m): 1278 items; cells 47. Laguna: calls 4 mean, 10 max (s 768); tris 14064 mean, 29792 max (s 816); inst 94 mean, 159 max (s 768). Ponte: calls 5 mean, 18 max (s 0); tris 13419 mean, 76048 max (s 0); inst 115 mean, 516 max (s 0). Mean calls by kind: Laguna tree 4.4, barena 0.0; Ponte tree 4.0, barena 1.2.
+Ultra (density 1, 1100 m): 1278 items; cells 47. Laguna: calls 5 mean, 11 max (s 792); tris 16207 mean, 38376 max (s 984); inst 114 mean, 214 max (s 792). Ponte: calls 6 mean, 19 max (s 0); tris 15322 mean, 76080 max (s 0); inst 130 mean, 518 max (s 0). Mean calls by kind: Laguna tree 5.0, barena 0.0; Ponte tree 4.5, barena 1.2.
+quay furniture (moorings) laguna: 471 groups in 21 sectors; sectors in reach 10 mean, 13 max; groups drawn 342 mean, 381 max (x 60 triangles)
+quay furniture (moorings) ponte: 471 groups in 21 sectors; sectors in reach 9 mean, 14 max; groups drawn 233 mean, 396 max (x 60 triangles)
+
+== 3. water in the city box 2700 x 1460 m at 4 m: canal 18.7 ha, open 107.3 ha, quay edge about 18.6 km; mask 675 x 365 px (RG8 481 KB), baked in 597 ms in Node
+
+== 4. road lamp pools laguna: 49 (0-320: 14; 998-1240: 18; 1850-2010: 7; 2420-2647: 10)
+
+== 4. road lamp pools ponte: 98 (200-1054: 58; 1300-1930: 27; 2780-2940: 7; 3350-3474: 6)
+
+== 5. recipe E (Laguna, 3 laps, 16.4 -> 17.8 h, yaw -0.35): rainbow
+lap 3 s 450 Fondamenta dei Greci (north): 17.41 h, sun 21.7 deg at 226; bow centre 46 (46 off the nose), top 20.3 deg, feet at 10 and 83
+lap 3 s 2026 THE GLIDE: 17.69 h, sun 18.3 deg at 230; bow centre 50 (-19 off the nose), top 23.7 deg, feet at 12 and 89
+lap 3 s 2500 the Molo after landing: 17.77 h, sun 17.3 deg at 231; bow centre 51 (-39 off the nose), top 24.7 deg, feet at 13 and 90
+lap 3 s 240 the Riva: 17.38 h, sun 22.2 deg at 226; bow centre 46 (-44 off the nose), top 19.8 deg, feet at 9 and 83
+lap 2 s 2026 the glide, lap 2: 17.22 h, sun 24.0 deg at 224; bow centre 44 (-25 off the nose), top 18.0 deg, feet at 8 and 79
+from the glide's middle (-321, 156): Campanile at compass 60, 368 m; the bow crosses that bearing 22.8 deg up; spire top 13.3 deg up

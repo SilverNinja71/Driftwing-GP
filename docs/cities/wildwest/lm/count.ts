@@ -1,0 +1,50 @@
+// Triangle counts per model and LOD, from the prototype builders in kit.ts.
+import * as K from './kit.ts';
+import { Model } from './geo.ts';
+const rows: [string, number, number, number, string][] = [];
+function measure(name: string, b: (lod: number) => Model) {
+  const a = b(0), c = b(1), d = b(2);
+  const bb = a.bounds(); const s = bb.getSize(new (bb.min.constructor as any)());
+  rows.push([name, a.tris(), c.tris(), d.tris(), `${s.x.toFixed(1)} x ${s.y.toFixed(1)} x ${s.z.toFixed(1)}`]);
+}
+measure('Sundown Arch (+ talus)', (l) => K.sundownArch(l));
+measure('Water tower', (l) => K.waterTower(l));
+for (const [k, s] of Object.entries(K.SPECS)) measure(`Building: ${k}`, (l) => K.building(s, l));
+measure('Church', (l) => K.church(l));
+measure('Depot (+100 m platform)', (l) => K.depot(l));
+measure('Windmill + stock tank', (l) => K.windmill(l));
+measure('Headframe', (l) => K.headframe(l));
+measure('Hoist house', (l) => K.hoistHouse(l));
+measure('Stamp mill', (l) => K.stampMill(l));
+measure('Tram tower', (l) => K.tramTower(l));
+measure('Tunnel portal', (l) => K.tunnelPortal(l));
+measure('Tunnel set (one)', () => K.tunnelSet());
+measure('Trestle bent 74 m', (l) => K.trestleBent(74, l));
+measure('Trestle bent 12 m', (l) => K.trestleBent(12, l));
+measure('Howe pony truss 30 m (Washout)', (l) => K.howeTruss(30, 5, 1.9, 6, l, false));
+measure('Howe through truss 68 m (Narrows)', (l) => K.howeTruss(68, 9, 10, 14, l, true));
+measure('Locomotive 4-4-0', (l) => K.loco(l));
+measure('Tender', (l) => K.tender(l));
+measure('Coach', (l) => K.coach(l));
+measure('Caboose', (l) => K.coach(l, true));
+measure('Hero saguaro 14 m, 4 arms', (l) => K.saguaro(14, [[4.4, 0.2, 2.1, 4.6], [6.6, 2.5, 1.8, 3.4], [5.4, 4.0, 2.2, 5.0], [8.8, 5.6, 1.5, 2.4]], l, 0.5));
+measure('Scenery saguaro 6 m, 2 arms', (l) => K.saguaro(6, [[2.4, 0.4, 1.1, 2.0], [3.1, 3.4, 0.95, 1.5]], l, 0.3));
+measure('Tumbleweed', (l) => K.tumbleweed(l));
+measure('Covered wagon', (l) => K.wagon(l));
+measure('Horse', (l) => K.horse(l));
+measure('Longhorn', (l) => K.steer(l));
+measure('Cross', (l) => K.cross(l));
+measure('Telegraph pole', (l) => K.telegraphPole(l));
+measure('Water stop', (l) => K.waterStop(l));
+measure('Ore bucket', () => K.bucket());
+measure('Ore cart', () => K.oreCart());
+measure('Barrel', () => K.barrel());
+const w = Math.max(...rows.map((r) => r[0].length));
+console.log('model'.padEnd(w), 'LOD0'.padStart(7), 'LOD1'.padStart(7), 'LOD2'.padStart(7), '  bounds (x y z, m)');
+for (const [n, a, b, c, s] of rows) console.log(n.padEnd(w), String(a).padStart(7), String(b).padStart(7), String(c).padStart(7), ' ', s);
+// the two trestles as built from the terrain
+import { naturalHeight } from '../scripts/wwTerrain';
+const sun = (l: number) => K.trestle(-1708, -1596, 150.5, (x) => naturalHeight(x, -510), l, 5);
+const wash = (l: number) => K.trestle(-665, -555, 125.8, (x) => naturalHeight(x, -237 + (x + 610) * 0.055), l, 5, [-621, -590]);
+console.log('SITE Sundown Trestle rim to rim (-1708..-1596):', sun(0).tris(), sun(1).tris());
+console.log('SITE Washout Trestle approaches (truss gap -621..-590):', wash(0).tris(), wash(1).tris());

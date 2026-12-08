@@ -1,0 +1,32 @@
+venice-laguna: n 1323 len 2647 raceEnd 2645 start 0 finish 0 | minR 20.2 @2183 | maxGrade 10.0% @1229 | width 14.0-20.0 | est lap 78.8 s avg 121 km/h
+  tight corners (<60 m): 314:49m/82kmh 334:41m/77kmh 566:47m/82kmh 590:50m/85kmh 1573:43m/81kmh 1613:50m/97kmh 1811:53m/82kmh 1835:53m/91kmh 2043:22m/55kmh 2063:20m/49kmh 2183:20m/47kmh 2203:22m/58kmh 2291:22m/56kmh 2305:22m/52kmh 2367:22m/53kmh 2381:21m/55kmh
+  bridge runs outside dressedSpans: none
+  gate lip (-418.1, 3.5, 195.5) target (-224.1, 2.5, 121.1) span 207.7 apex 8.03 minSpeed 24
+  validateRamps: []
+  validateRings: []
+  rings: (-359.9, 8.9, 173.1) r 4.5; (-304.2, 10.3, 144.3) r 3.5; (-357.1, 14.1, -70.0) r 4.5
+  flight zones: [{"from":1221,"to":1386,"top":12}]
+  ramp s 1261: start (-327.1, 7.5, -70.0) target (-407.1, 2.6, -70.0) apex 9.6
+  hump R1 Ponte dei Fanali (Rio di Palazzo, on the Riva): top y 4.00 at s 136 (146.1, 121.0), 0.9 m from at
+  hump R2 Ponte Grande (Grand Canal): top y 7.50 at s 1261 (-327.1, -70.0), 0.9 m from at
+  hump Ponte di Legno (Grand Canal, the detour): top y 3.50 at s 2247 (-327.8, 40.0), 0.2 m from at
+  hump Ponte di San Trovaso (Zattere): top y 2.90 at s 1897 (-546.1, 190.0), 0.1 m from at
+venice-ponte: n 1835 len 3670 raceEnd 3474 start 36 finish 3444 | minR 20.7 @2990 | maxGrade 10.0% @2426 | width 14.0-20.0 | est lap 78.3 s avg 157 km/h
+  tight corners (<60 m): 1956:60m/93kmh 2738:53m/82kmh 2762:53m/90kmh 2970:21m/53kmh 2990:21m/52kmh 3110:21m/48kmh 3130:22m/58kmh 3218:22m/55kmh 3234:22m/54kmh 3294:22m/55kmh 3310:21m/51kmh
+  bridge runs outside dressedSpans: none
+  gate lip (-418.8, 3.5, 195.4) target (-223.0, 2.5, 121.1) span 209.4 apex 8.04 minSpeed 24
+  validateRamps: []
+  validateRings: []
+  rings: (-2098.8, 11.6, -693.3) r 4.5; (-666.4, 10.4, -117.8) r 4.5; (-360.0, 8.9, 173.1) r 4.5; (-303.8, 10.3, 144.3) r 3.5
+  flight zones: [{"from":415,"to":535,"top":12},{"from":2380,"to":2545,"top":12}]
+  ramp s 430: start (-2133.8, 3.8, -694.5) target (-2063.8, 2.6, -692.1) apex 8.4
+  ramp s 2420: start (-668.2, 4.1, -141.7) target (-662.9, 2.6, -72.0) apex 8.4
+  hump R3 Ponte delle Sfide (Rio di San Polo; sprint): top y 4.10 at s 2420 (-668.2, -141.7), 0.4 m from at
+  hump Ponte di Legno (Grand Canal, the detour): top y 3.50 at s 3174 (-328.6, 40.0), 0.6 m from at
+  hump Ponte di San Trovaso (Zattere): top y 2.90 at s 2824 (-546.8, 190.0), 0.8 m from at
+japan-gates: n 1835 len 3670 raceEnd 3018 start 36 finish 2988 | minR 11.5 @1732 | maxGrade 9.5% @2206 | width 12.5-18.4 | est lap 68.4 s avg 155 km/h
+  tight corners (<60 m): 1732:11m/25kmh 1770:55m/79kmh 1900:49m/80kmh 2028:51m/96kmh 2064:12m/26kmh
+  gate lip (-48.3, 29.5, 166.6) target (-41.9, 16.0, -31.9) span 198.5 apex 11.89 minSpeed 24
+japan-lake: n 1384 len 2770 raceEnd 2768 start 0 finish 0 | minR 9.5 @532 | maxGrade 10.1% @2537 | width 13.0-18.9 | est lap 76.6 s avg 130 km/h
+  tight corners (<60 m): 512:51m/66kmh 532:9m/24kmh 684:52m/83kmh 796:58m/102kmh 838:10m/22kmh 1449:54m/87kmh 2133:58m/94kmh 2668:29m/71kmh 2692:30m/62kmh 2718:35m/71kmh
+  gate lip (-521.1, 3.6, -530.5) target (-527.5, 2.7, -726.3) span 195.9 apex 7.84 minSpeed 24

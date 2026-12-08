@@ -1,0 +1,12 @@
+windhorse car albatross gates true free true eff 0.935 ppace 1 seed 11
+  player   albatross  108.76 s  glides g0@46.4,g1@98.0  edge -4.4 m (s 4110)  jumps 0  | T1 12.6 · base camp 30.0 · kicker 35.3 · crevasse 46.4 · Stairs 53.3 · portal 88.4 · mouth 97.9 · finish 108.8
+  nyx      petrel     122.48 s  glides g0@46.4  edge -1.2 m (s 3784)  jumps 0  | T1 12.3 · base camp 29.6 · kicker 35.1 · crevasse 46.3 · Stairs 53.3 · portal 89.6 · mouth 99.6 · finish 122.5
+  celeste  petrel     134.15 s  glides -  edge -1.1 m (s 3784)  jumps 0  | T1 12.5 · base camp 29.8 · kicker 35.3 · crevasse 47.5 · Stairs 65.5 · portal 101.2 · mouth 111.2 · finish 134.2
+  dario    albatross  136.24 s  glides -  edge 1.8 m (s 4050)  jumps 0  | T1 12.7 · base camp 30.5 · kicker 36.0 · crevasse 48.2 · Stairs 66.3 · portal 102.7 · mouth 113.4 · finish 136.2
+  mags     albatross  137.38 s  glides -  edge -1.3 m (s 3762)  jumps 0  | T1 12.5 · base camp 30.5 · kicker 36.0 · crevasse 48.0 · Stairs 66.5 · portal 103.2 · mouth 114.1 · finish 137.4
+  rook     albatross  138.19 s  glides -  edge 1.5 m (s 4066)  jumps 0  | T1 12.8 · base camp 30.6 · kicker 36.1 · crevasse 48.5 · Stairs 67.3 · portal 103.8 · mouth 114.4 · finish 138.2
+  player margin over best rival: 13.73 s (11.2 %)
+GO at 0.00
+(node:7322) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

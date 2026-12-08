@@ -1,0 +1,85 @@
+venice-laguna:
+  0 m: 149 m away, 95 deg left, belfry visible
+  24 m: 153 m away, 104 deg left, belfry visible
+  48 m: 161 m away, 112 deg left, belfry visible
+  72 m: 171 m away, 119 deg left, hidden
+  96 m: 184 m away, 126 deg left, hidden
+  120 m: 199 m away, 132 deg left, hidden
+  144 m: 216 m away, 136 deg left, hidden
+  168 m: 234 m away, 141 deg left, hidden
+  192 m: 253 m away, 144 deg left, hidden
+  216 m: 272 m away, 146 deg left, hidden
+  240 m: 293 m away, 149 deg left, hidden
+  264 m: 313 m away, 149 deg left, hidden
+  288 m: 334 m away, 145 deg left, hidden
+  312 m: 352 m away, 131 deg left, hidden
+  412 m: 358 m away, 84 deg left, hidden
+  512 m: 357 m away, 96 deg left, hidden
+  612 m: 326 m away, 32 deg left, hidden
+  712 m: 239 m away, 31 deg left, hidden
+  812 m: 160 m away, 44 deg left, hidden
+  912 m: 92 m away, 51 deg left, spire visible
+  936 m: 77 m away, 58 deg left, belfry visible
+  960 m: 69 m away, 80 deg left, belfry visible
+  984 m: 70 m away, 108 deg left, belfry visible
+  1008 m: 84 m away, 144 deg left, belfry visible
+  1033 m: 106 m away, 158 deg left, belfry visible
+  1057 m: 128 m away, 160 deg left, belfry visible
+  1081 m: 151 m away, 164 deg left, belfry visible
+  1105 m: 174 m away, 166 deg left, belfry visible
+  1129 m: 198 m away, 168 deg left, hidden
+  1153 m: 221 m away, 169 deg left, hidden
+  1177 m: 245 m away, 170 deg left, hidden
+  1201 m: 268 m away, 171 deg left, spire visible
+  1225 m: 292 m away, 172 deg left, hidden
+  1249 m: 316 m away, 172 deg left, hidden
+  1273 m: 340 m away, 173 deg left, hidden
+  1297 m: 364 m away, 173 deg left, hidden
+  1321 m: 387 m away, 174 deg left, hidden
+  1421 m: 487 m away, 177 deg left, belfry visible
+  1521 m: 587 m away, 171 deg left, belfry visible
+  1621 m: 653 m away, 93 deg left, hidden
+  1721 m: 659 m away, 97 deg left, hidden
+  1821 m: 651 m away, 53 deg left, hidden
+  1921 m: 564 m away, 23 deg left, hidden
+  2021 m: 473 m away, 28 deg left, belfry visible
+  2121 m: 410 m away, 69 deg right, hidden
+  2221 m: 358 m away, ahead, spire visible
+  2321 m: 284 m away, 108 deg left, hidden
+  2421 m: 261 m away, 35 deg left, spire visible
+  2445 m: 242 m away, 38 deg left, belfry visible
+  2469 m: 223 m away, 42 deg left, belfry visible
+  2493 m: 206 m away, 46 deg left, belfry visible
+  2517 m: 190 m away, 52 deg left, belfry visible
+  2541 m: 176 m away, 58 deg left, belfry visible
+  2565 m: 165 m away, 65 deg left, hidden
+  2589 m: 156 m away, 73 deg left, hidden
+  2613 m: 151 m away, 82 deg left, hidden
+  2637 m: 149 m away, 91 deg left, belfry visible
+  glide 0.2: 431 m away, 8 deg left, belfry visible
+  glide 0.4: 390 m away, 9 deg left, belfry visible
+  glide 0.6: 349 m away, 10 deg left, belfry visible
+  glide 0.8: 308 m away, 11 deg left, belfry visible
+venice-ponte:
+  0 m: 2596 m away, 19 deg right, hidden
+  200 m: 2411 m away, 24 deg right, belfry visible
+  400 m: 2228 m away, 18 deg right, belfry visible
+  600 m: 2036 m away, 24 deg right, belfry visible
+  800 m: 1859 m away, 27 deg right, hidden
+  1000 m: 1680 m away, 28 deg right, hidden
+  1200 m: 1585 m away, 57 deg right, hidden
+  1400 m: 1412 m away, 25 deg right, hidden
+  1600 m: 1222 m away, 18 deg right, hidden
+  1800 m: 1026 m away, ahead, spire visible
+  2000 m: 847 m away, 46 deg left, hidden
+  2200 m: 712 m away, 67 deg left, hidden
+  2400 m: 673 m away, 79 deg left, hidden
+  2600 m: 657 m away, 96 deg left, hidden
+  2800 m: 576 m away, 22 deg left, hidden
+  3000 m: 415 m away, 68 deg right, hidden
+  3200 m: 282 m away, 82 deg left, hidden
+  3400 m: 196 m away, 50 deg left, belfry visible
+  glide 0.2: 431 m away, 8 deg left, belfry visible
+  glide 0.4: 390 m away, 9 deg left, belfry visible
+  glide 0.6: 349 m away, 10 deg left, belfry visible
+  glide 0.8: 308 m away, 11 deg left, belfry visible

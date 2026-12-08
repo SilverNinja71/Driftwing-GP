@@ -3,6 +3,8 @@
 
 import type { Land } from '../cities/types';
 import { clamp, lerp, smoothstep } from '../core/math';
+import { rampAt, type CrowdSite, type RampHit, type RampSite, type RingSite } from './placements';
+import { humpParts, humpProfile, type HumpDef } from './humps';
 
 export type BarrierKind = 'guardrail' | 'stone' | 'concrete' | 'wood' | 'none';
 /** A city's tag for the look of a route ('shrine', 'lake', 'cliff'...); the city's kit reads it. */
@@ -23,6 +25,9 @@ export interface WingGateDef {
   /** m/s a car needs to open this gate (default GLIDE.minSpeed): a gate up a climb out of a
    *  slow corner can ask less */
   minSpeed?: number;
+  /** the glide's lowest apex above the straight lip-to-target line, in metres (default: only what
+   *  the ground under the line needs, at least 5); still capped at GLIDE.maxApex */
+  minApex?: number;
 }
 
 /** A stretch where drift points count double, in metres along the road (like barrierZones). */
@@ -47,6 +52,10 @@ export interface RouteDef {
   shoulder?: number;
   barrier: BarrierKind;
   wingGates?: WingGateDef[];
+  /** ramps, glowing rings and crowd spots (src/world/placements.ts) */
+  ramps?: RampSite[];
+  rings?: RingSite[];
+  crowds?: CrowdSite[];
   checkpointSpacing?: number;
   /** minimum road height above the sea */
   minY?: number;
@@ -64,6 +73,12 @@ export interface RouteDef {
   runoff?: RunoffDef;
   /** how the run-off's far end is closed (default: by the theme, else trestles and blocks) */
   closure?: { style: 'trestle' | 'gate'; extras: ('blocks' | 'logs' | 'heap')[] };
+  /** humped bridges laid on the road after its heights are smoothed and grade-limited (src/world/
+   *  humps.ts; default none: the heights are unchanged) */
+  humps?: HumpDef[];
+  /** stretches (m along the road) whose bridge the city dresses itself (an arch, an arcade): the
+   *  road mesh draws no pillars inside them (default none) */
+  dressedSpans?: { from: number; to: number; dress: string }[];
 }
 
 /**
@@ -166,6 +181,8 @@ function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
   const t2 = t * t, t3 = t2 * t;
   return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
 }
+
+const RAMP_HIT: RampHit = { h: 0, slope: 0 };
 
 export class Track {
   def: RouteDef;
@@ -366,6 +383,15 @@ export class Track {
       for (let i = 1; i < n; i++) this.y[i] = clamp(this.y[i], this.y[i - 1] - maxStep, this.y[i - 1] + maxStep);
       for (let i = n - 2; i >= 0; i--) this.y[i] = clamp(this.y[i], this.y[i + 1] - maxStep, this.y[i + 1] + maxStep);
     }
+    for (const h of this.def.humps ?? []) {
+      const i0 = this.nearestGlobal(h.at[0], h.at[1]);
+      const w = Math.ceil(humpParts(h).half / this.ds);
+      for (let k = -w; k <= w; k++) {
+        const i = i0 + k;
+        if (!this.closed && (i < 0 || i >= n)) continue;
+        this.y[this.idx(i)] += humpProfile(Math.abs(k * this.ds), h);
+      }
+    }
     this.bridge = new Uint8Array(n);
     const bank = this.def.bridgeAbove ?? 7;
     for (let i = 0; i < n; i++) {
@@ -450,7 +476,7 @@ export class Track {
         const need = ground + clearance - lerp(y0, ty, t);
         if (need > 0) apex = Math.max(apex, need / glideShape(t));
       }
-      apex = Math.min(apex, GLIDE.maxApex);
+      apex = Math.min(Math.max(apex, g.minApex ?? 0), GLIDE.maxApex);
       const extra = Math.ceil(8 / this.ds);
       const holo = { from: kickFrom, to: Math.max(exitIdx, iL) + extra };
       const gaps = [
@@ -901,6 +927,12 @@ export class Track {
           kickSlope = ((h2 - h) * raise) / (0.25 * this.ds);
           out.surface = 'ramp';
         }
+      }
+      // a kicker from the route's placements
+      if (rampAt(this, p.a, p.f, p.lat, RAMP_HIT).h > 0) {
+        kick = RAMP_HIT.h;
+        kickSlope = RAMP_HIT.slope;
+        out.surface = 'ramp';
       }
       out.y += kick;
       // normal from grade and bank

@@ -1,0 +1,47 @@
+Triangles per kind (detailed / simple): juniper 100/20, rhodo 120/20, tussock 33/5, boulder 80/20, serac 42/10, snowrock 80/20
+
+windhorse Low (density 0.45, distance 380 m): 3815 items  juniper 185+0, rhodo 60+0, tussock 698+0, boulder 1124+537, serac 279+70, snowrock 234+628 (near+far)
+  grid               draws  37 (+1 shadow sets)  triangles 25.7k
+  base camp straight draws  23 (+1 shadow sets)  triangles 9.3k
+  glacier run        draws  27 (+2 shadow sets)  triangles 9.7k
+  Sky Gate lip       draws  25 (+3 shadow sets)  triangles 13.4k
+
+windhorse Medium (density 0.75, distance 650 m): 6441 items  juniper 342+0, rhodo 103+0, tussock 1230+0, boulder 1806+922, serac 462+124, snowrock 412+1040 (near+far)
+  grid               draws  63 (+1 shadow sets)  triangles 73.1k
+  base camp straight draws  43 (+1 shadow sets)  triangles 28.0k
+  glacier run        draws  54 (+3 shadow sets)  triangles 33.3k
+  Sky Gate lip       draws  34 (+3 shadow sets)  triangles 44.2k
+
+windhorse High (density 1, distance 850 m): 8630 items  juniper 454+0, rhodo 142+0, tussock 1623+0, boulder 2404+1274, serac 619+167, snowrock 562+1385 (near+far)
+  grid               draws  75 (+1 shadow sets)  triangles 121.4k
+  base camp straight draws  56 (+1 shadow sets)  triangles 51.8k
+  glacier run        draws  69 (+3 shadow sets)  triangles 59.4k
+  Sky Gate lip       draws  39 (+3 shadow sets)  triangles 73.2k
+
+windhorse Ultra (density 1.25, distance 1100 m): 8630 items  juniper 454+0, rhodo 142+0, tussock 1623+0, boulder 2404+1274, serac 619+167, snowrock 562+1385 (near+far) (Ultra: same items; the distance grows)
+  grid               draws  88 (+1 shadow sets)  triangles 148.7k
+  base camp straight draws  78 (+1 shadow sets)  triangles 67.8k
+  glacier run        draws  86 (+3 shadow sets)  triangles 80.5k
+  Sky Gate lip       draws  41 (+3 shadow sets)  triangles 81.3k
+
+basecamp Low (density 0.45, distance 380 m): 1507 items  juniper 42+0, rhodo 20+0, tussock 328+0, boulder 475+217, serac 15+49, snowrock 9+352 (near+far)
+  start line         draws  24 (+1 shadow sets)  triangles 11.5k
+  Tarn Gate          draws  24 (+1 shadow sets)  triangles 8.5k
+  Mani Sweep         draws  28 (+1 shadow sets)  triangles 17.8k
+
+basecamp Medium (density 0.75, distance 650 m): 2516 items  juniper 75+0, rhodo 26+0, tussock 528+0, boulder 801+385, serac 25+88, snowrock 10+578 (near+far)
+  start line         draws  44 (+1 shadow sets)  triangles 32.9k
+  Tarn Gate          draws  57 (+1 shadow sets)  triangles 35.3k
+  Mani Sweep         draws  46 (+1 shadow sets)  triangles 43.6k
+
+basecamp High (density 1, distance 850 m): 3392 items  juniper 107+0, rhodo 40+0, tussock 709+0, boulder 1064+541, serac 37+126, snowrock 12+756 (near+far)
+  start line         draws  49 (+1 shadow sets)  triangles 56.7k
+  Tarn Gate          draws  63 (+1 shadow sets)  triangles 65.9k
+  Mani Sweep         draws  59 (+1 shadow sets)  triangles 74.8k
+
+basecamp Ultra (density 1.25, distance 1100 m): 3392 items  juniper 107+0, rhodo 40+0, tussock 709+0, boulder 1064+541, serac 37+126, snowrock 12+756 (near+far) (Ultra: same items; the distance grows)
+  start line         draws  56 (+1 shadow sets)  triangles 60.6k
+  Tarn Gate          draws  69 (+1 shadow sets)  triangles 97.5k
+  Mani Sweep         draws  69 (+1 shadow sets)  triangles 86.9k
+
+basecamp: the base-camp straight runs s 0-2115 of 2117 m; start index s 0

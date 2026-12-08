@@ -1,0 +1,7 @@
+detour: bridge z 70, r 22, length 2587
+player   145.28 s P1 laps 1.1/73.6/70.6  0:136=170 0:1135=182 0:1261=214 0:1531=109 0:1797=89 0:1990=110 0:2025=59 0:2413=136 1:136=220 1:1135=182 1:1261=214 1:1531=109 1:1797=89 1:1990=110 1:2025=59 1:2413=136
+
+no respawns or water
+(node:15389) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

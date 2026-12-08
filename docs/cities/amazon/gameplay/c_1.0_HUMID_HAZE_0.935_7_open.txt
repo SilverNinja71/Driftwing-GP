@@ -1,0 +1,1 @@
+c1.0 sprint HUMID_HAZE eff 0.935 open seed 7: pilot 106.4 s P1; rivals Nyx 108.3, Celeste 109.0, Mags 116.5, Dario 117.0, Rook 125.4; margin 1.8%; glides You 1, Nyx 1, Celeste 1; respawns Rook 2124 [10 s]

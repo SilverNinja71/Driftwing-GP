@@ -1,0 +1,41 @@
+kind                 LOD0      LOD1      LOD2   (S solid / L leaf / A glow)
+mother tree          7671 {S:2751,L:4920}             1775 {S:735,L:1040}               312 {S:132,L:180}            
+turnstile tree       3964 {S:2764,L:1200}              896 {S:416,L:480}                180 {L:180}                  
+terrace fig          2096 {S:1296,L:800}               564 {S:244,L:320}                 80 {L:80}                   
+sun terrace          1676 {S:1484,L:192}               628 {S:628}                      140 {S:140}                  
+jaguar                596 {S:572,A:24}                 262 {S:238,A:24}                 104 {S:104}                  
+hollow               1556 {S:1124,A:72,L:360}          256 {S:256}                      160 {S:160}                  
+riverboat             924 {S:924}                      336 {S:336}                       60 {S:60}                   
+caiman                192 {S:168,A:24}                  92 {S:92}                        92 {S:92}                   
+lily pad               72 {S:72}                        48 {S:48}                        48 {S:48}                   
+fire bowl             160 {S:120,A:40}                  96 {S:72,A:24}                   96 {S:72,A:24}              
+falls curtain        1008 {A:528,S:480}                276 {A:156,S:120}                276 {A:156,S:120}            
+stilt stand 30 m      320 {S:320}                      152 {S:152}                      152 {S:152}                  
+palafita              122 {S:122}                      104 {S:104}                      104 {S:104}                  
+liana arch (22 m)     464 {S:320,L:144}                136 {S:136}                      136 {S:136}                  
+canoe                  60 {S:60}                        60 {S:60}                        60 {S:60}                   
+tepui east (96 segs) 960  west (96) 960  Low (48) 480
+
+span dress (sprint), deck width = 2 (halfW + shoulder)
+  rope-plank      780-822 m: width 17.7 m, 3 modules every 14 m, tallest 7.1 m, LOD0 1110 tris, LOD1 282
+  trestle         1178-1290 m: width 17.7 m, 14 modules every 8 m, tallest 13.6 m, LOD0 3836 tris, LOD1 1220
+  tree-platforms  1290-1385 m: width 17.7 m, 12 modules every 8 m, tallest 23.7 m, LOD0 4152 tris, LOD1 1416
+  rope-span       1385-1450 m: width 17.7 m, 1 modules every 65 m, tallest 31.2 m, LOD0 2560 tris, LOD1 728
+  trestle         1450-1560 m: width 18.7 m, 14 modules every 8 m, tallest 30.4 m, LOD0 5480 tris, LOD1 1936
+  rope-plank      2076-2112 m: width 19.7 m, 3 modules every 14 m, tallest 9.3 m, LOD0 1002 tris, LOD1 270
+  stone-viaduct   2732-2944 m: width 17.7 m, 13 modules every 16 m, tallest 9.5 m, LOD0 1020 tris, LOD1 708
+  boardwalk       1207-1579 m (circuit): 93 post rows, LOD0 7812 tris, LOD1 3348
+  all spans: LOD0 26972, LOD1 9908
+
+lamps: causeway fire bowls 32, beach torches 10, boardwalk lanterns 40
+liana arches: 9, post-to-post spans 29.3, 29.2, 27.9, 29.8, 29.9, 29.6, 29.2, 29.4, 29.6
+tree-platform trunks (x, ground, z, deck y): -408.3 6.0 -112.9 21.4 | -372.1 6.3 -88.8 24.3 | -345.1 6.0 -122.9 27.3
+Brink Bridge anchor tree @2070 m side -1: (123.3, 52.5, -505.7), deck y 53.3
+Brink Bridge anchor tree @2118 m side 1: (171.0, 52.3, -473.0), deck y 53.3
+Sun Terrace stair yaw: 24.2 deg (local -z towards the landing)
+finish (1296, 2.4, 365); run-off end (1783, 3.5, 330)
+  bank at x 1350: waterline z 390, 16.0 m from the road edge
+  bank at x 1420: waterline z 390, 16.0 m from the road edge
+  bank at x 1500: waterline z 389, 15.1 m from the road edge
+  bank at x 1560: waterline z 387, 14.7 m from the road edge
+  bank at x 1620: waterline z 384, 16.3 m from the road edge

@@ -1,0 +1,20 @@
+windhorse / puffin: finished 126.3 s, P1
+GO at race.time 0.00
+  7.9 s White Chorten (120 m), 124 km/h, position 4
+  16.8 s T1 braking (480 m), 107 km/h, position 5
+  21.6 s Yak Bends (617 m), 88 km/h, position 5
+  35.9 s base camp (980 m), 118 km/h, position 3
+  43.3 s Moraine Kicker (1280 m), 165 km/h, position 5
+  48.1 s Serac Kicker (1504 m), 174 km/h, position 5
+  56.4 s Crevasse launch (1860 m), 120 km/h, position 4
+  56.6 s glideStart at progress 1866 m, 119 km/h
+  62.2 s glideEnd at progress 2238 m, 119 km/h
+  63.5 s the Stairs (2277 m), 92 km/h, position 1
+  103.0 s portal (3217 m), 108 km/h, position 1
+  114.4 s glideStart at progress 3618 m, 117 km/h
+  114.4 s cave mouth (3620 m), 117 km/h, position 1
+  120.4 s glideEnd at progress 4028 m, 118 km/h
+  126.3 s finish (4242 m), 151 km/h, position 1
+(node:24692) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

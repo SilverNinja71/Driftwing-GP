@@ -1,0 +1,4 @@
+R < 40 m, grade < -0.04
+cut 2 m/s (344.1002362074808 m of road) albatross hard hits per lap: pilot 0.00, each rival 0.80; pilot 2 laps 169.5 s; reservoir 18, drop+plaza 6
+cut 2 m/s (344.1002362074808 m of road) gannet    hard hits per lap: pilot 0.83, each rival 0.73; pilot 2 laps 179.0 s; reservoir 15, elsewhere 6, drop+plaza 6
+done

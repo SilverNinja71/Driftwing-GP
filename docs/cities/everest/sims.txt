@@ -1,0 +1,22 @@
+{"routeId":"windhorse","carId":"albatross","skill":1,"time":128.6,"avgKmh":119,"topKmh":243,"impacts":0,"respawns":0,"glides":0,"air":0,"splits":{"T1":12,"base camp":28.6,"kicker":34,"crevasse":46.6,"Stairs":62.3,"portal":97.1,"mouth":107.6,"finish":128.4}}
+{"routeId":"basecamp","carId":"albatross","skill":1,"time":133.3,"avgKmh":57,"topKmh":230,"impacts":0,"respawns":0,"glides":0,"air":0,"splits":{"kicker":11.8,"hairpin":21.5,"tarn":55.6,"mani":89.4,"yak":105.2,"line":133}}
+{"routeId":"windhorse","carId":"puffin","skill":1,"time":148.3,"avgKmh":103,"topKmh":175,"impacts":0,"respawns":0,"glides":0,"air":0,"splits":{"T1":15,"base camp":33.6,"kicker":41,"crevasse":55.7,"Stairs":72.8,"portal":112.2,"mouth":124.6,"finish":148.1}}
+{"routeId":"basecamp","carId":"puffin","skill":1,"time":150.4,"avgKmh":51,"topKmh":167,"impacts":0,"respawns":0,"glides":0,"air":0,"splits":{"kicker":14.1,"hairpin":24.8,"tarn":62.3,"mani":101.3,"yak":118.2,"line":150}}
+98.6s glideStart y=292.1 v=120
+104.5s glideEnd {"type":"glideEnd","clean":true,"rescued":false} y=289.1 v=120
+windhorse: player finished in 109.4 s, position 1, respawns 0
+  P1 You      Albatross  109.4 s
+  P2 Dario    Shearwater running, 3518 m
+  P3 Mags     Gannet     running, 3250 m
+  P4 Rook     Puffin     running, 3034 m
+  P5 Celeste  Kittiwake  running, 2982 m
+  P6 Nyx      Cormorant  running, 2972 m
+147.8s glideStart y=122.6 v=101
+153.7s glideEnd {"type":"glideEnd","clean":true,"rescued":false} y=115.2 v=108
+basecamp: player finished in 182.4 s, position 1, respawns 0
+  P1 You      Albatross  182.4 s
+  P2 Mags     Gannet     running, 5189 m
+  P3 Dario    Shearwater running, 5041 m
+  P4 Rook     Puffin     running, 4966 m
+  P5 Celeste  Kittiwake  running, 4890 m
+  P6 Nyx      Cormorant  running, 4832 m

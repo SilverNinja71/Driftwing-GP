@@ -1,0 +1,150 @@
+
+== A sunset (Laguna, 3 laps, 18.6 -> 19.1, clock-driven ~ distance)  [LAYOUT 2.10]  race 7942 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+1 | 0 | grid / line (Molo, east) | 10, 121 | 90 | 18.60 | 6.6 | 243 | 153
+1 | 136 | R1 crest (Fanali) | 146, 121 | 90 | 18.61 | 6.5 | 243 | 153
+1 | 240 | the Riva | 250, 121 | 90 | 18.62 | 6.4 | 243 | 154
+1 | 450 | Fondamenta dei Greci (north) | 353, -15 | 0 | 18.63 | 6.2 | 243 | -117
+1 | 700 | Fond. di San Lorenzo (west) | 212, -155 | 270 | 18.64 | 6.0 | 244 | -26
+1 | 930 | the Leoncini | -8, -108 | 230 | 18.66 | 5.8 | 244 | 14
+1 | 1100 | the Piazza (west, the arch) | -167, -70 | 270 | 18.67 | 5.7 | 244 | -26
+1 | 1261 | R2 crest (Ponte Grande) | -327, -70 | 270 | 18.68 | 5.6 | 244 | -26
+1 | 1400 | the Pescheria (west) | -467, -72 | 272 | 18.69 | 5.5 | 244 | -28
+1 | 1583 | Campo dei Remi apex | -642, -49 | 216 | 18.70 | 5.3 | 244 | 28
+1 | 1700 | Dorsoduro (south) | -652, 66 | 177 | 18.71 | 5.2 | 244 | 67
+1 | 1950 | the Zattere (east) | -492, 190 | 90 | 18.72 | 5.0 | 245 | 155
+1 | 2025 | the lip | -418, 190 | 90 | 18.73 | 4.9 | 245 | 155
+1 | 2026 | THE GLIDE | -418, 190 | 69 | 18.73 | 4.9 | 245 | 176
+1 | 2247 | Ponte di Legno (detour) | -328, 40 | 90 | 18.74 | 4.7 | 245 | 155
+1 | 2500 | the Molo after landing | -138, 121 | 90 | 18.76 | 4.5 | 245 | 155
+3 | 0 | grid / line (Molo, east) | 10, 121 | 90 | 18.93 | 2.2 | 248 | 158
+3 | 136 | R1 crest (Fanali) | 146, 121 | 90 | 18.94 | 2.1 | 248 | 158
+3 | 240 | the Riva | 250, 121 | 90 | 18.95 | 2.0 | 248 | 158
+3 | 450 | Fondamenta dei Greci (north) | 353, -15 | 0 | 18.96 | 1.8 | 248 | -112
+3 | 700 | Fond. di San Lorenzo (west) | 212, -155 | 270 | 18.98 | 1.6 | 248 | -22
+3 | 930 | the Leoncini | -8, -108 | 230 | 18.99 | 1.4 | 248 | 19
+3 | 1100 | the Piazza (west, the arch) | -167, -70 | 270 | 19.00 | 1.3 | 249 | -22
+3 | 1261 | R2 crest (Ponte Grande) | -327, -70 | 270 | 19.01 | 1.2 | 249 | -21
+3 | 1400 | the Pescheria (west) | -467, -72 | 272 | 19.02 | 1.0 | 249 | -23
+3 | 1583 | Campo dei Remi apex | -642, -49 | 216 | 19.03 | 0.9 | 249 | 33
+3 | 1700 | Dorsoduro (south) | -652, 66 | 177 | 19.04 | 0.8 | 249 | 72
+3 | 1950 | the Zattere (east) | -492, 190 | 90 | 19.06 | 0.6 | 249 | 159
+3 | 2025 | the lip | -418, 190 | 90 | 19.06 | 0.5 | 249 | 160
+3 | 2026 | THE GLIDE | -418, 190 | 69 | 19.06 | 0.5 | 249 | -180
+3 | 2247 | Ponte di Legno (detour) | -328, 40 | 90 | 19.07 | 0.3 | 250 | 160
+3 | 2500 | the Molo after landing | -138, 121 | 90 | 19.09 | 0.1 | 250 | 160
+
+== B golden sprint (Ponte Lungo, 17.6 -> 18.6)  [proposed opener]  race 3408 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+1 | 36 | grid (mainland quay) | -2524, -643 | 85 | 17.60 | 19.4 | 229 | 144
+1 | 600 | the causeway | -1964, -688 | 89 | 17.77 | 17.4 | 231 | 142
+1 | 1060 | Porta di Terra | -1506, -730 | 78 | 17.90 | 15.7 | 233 | 155
+1 | 1600 | Riva del Vin | -1014, -773 | 111 | 18.06 | 13.7 | 235 | 125
+1 | 2216 | Campo San Polo | -650, -345 | 175 | 18.24 | 11.3 | 238 | 63
+1 | 2412 | R3 crest | -668, -150 | 183 | 18.30 | 10.6 | 239 | 56
+1 | 2860 | the Zattere | -511, 190 | 90 | 18.43 | 8.9 | 241 | 151
+1 | 2952 | the lip | -419, 190 | 90 | 18.46 | 8.5 | 241 | 151
+1 | 2953 | THE GLIDE | -419, 190 | 69 | 18.46 | 8.5 | 241 | 172
+1 | 3444 | finish (Molo) | -121, 121 | 90 | 18.60 | 6.6 | 243 | 153
+
+== C golden circuit (Laguna, 2 laps, 17.9 -> 18.7)  [proposed circuit]  race 5295 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+1 | 0 | grid / line (Molo, east) | 10, 121 | 90 | 17.90 | 15.7 | 233 | 143
+1 | 136 | R1 crest (Fanali) | 146, 121 | 90 | 17.92 | 15.4 | 233 | 143
+1 | 240 | the Riva | 250, 121 | 90 | 17.94 | 15.2 | 234 | 144
+1 | 450 | Fondamenta dei Greci (north) | 353, -15 | 0 | 17.97 | 14.8 | 234 | -126
+1 | 700 | Fond. di San Lorenzo (west) | 212, -155 | 270 | 18.01 | 14.3 | 235 | -35
+1 | 930 | the Leoncini | -8, -108 | 230 | 18.04 | 13.9 | 235 | 5
+1 | 1100 | the Piazza (west, the arch) | -167, -70 | 270 | 18.07 | 13.6 | 236 | -35
+1 | 1261 | R2 crest (Ponte Grande) | -327, -70 | 270 | 18.09 | 13.2 | 236 | -34
+1 | 1400 | the Pescheria (west) | -467, -72 | 272 | 18.11 | 13.0 | 236 | -36
+1 | 1583 | Campo dei Remi apex | -642, -49 | 216 | 18.14 | 12.6 | 237 | 21
+1 | 1700 | Dorsoduro (south) | -652, 66 | 177 | 18.16 | 12.4 | 237 | 60
+1 | 1950 | the Zattere (east) | -492, 190 | 90 | 18.19 | 11.9 | 237 | 147
+1 | 2025 | the lip | -418, 190 | 90 | 18.21 | 11.8 | 237 | 148
+1 | 2026 | THE GLIDE | -418, 190 | 69 | 18.21 | 11.8 | 237 | 168
+1 | 2247 | Ponte di Legno (detour) | -328, 40 | 90 | 18.24 | 11.3 | 238 | 148
+1 | 2500 | the Molo after landing | -138, 121 | 90 | 18.28 | 10.8 | 238 | 148
+
+== D dawn mist sprint (Ponte Lungo, 6.0 -> 7.0, yaw +0.30)  [proposed dawn]  race 3408 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+1 | 36 | grid (mainland quay) | -2524, -643 | 85 | 6.00 | -2.7 | 104 | 20
+1 | 600 | the causeway | -1964, -688 | 89 | 6.17 | -0.5 | 107 | 18
+1 | 1060 | Porta di Terra | -1506, -730 | 78 | 6.30 | 1.3 | 109 | 31
+1 | 1600 | Riva del Vin | -1014, -773 | 111 | 6.46 | 3.4 | 111 | 0
+1 | 2216 | Campo San Polo | -650, -345 | 175 | 6.64 | 5.8 | 113 | -61
+1 | 2412 | R3 crest | -668, -150 | 183 | 6.70 | 6.6 | 114 | -68
+1 | 2860 | the Zattere | -511, 190 | 90 | 6.83 | 8.3 | 116 | 26
+1 | 2952 | the lip | -419, 190 | 90 | 6.86 | 8.7 | 116 | 26
+1 | 2953 | THE GLIDE | -419, 190 | 69 | 6.86 | 8.7 | 116 | 47
+1 | 3444 | finish (Molo) | -121, 121 | 90 | 7.00 | 10.5 | 118 | 28
+
+== E storm clearing (Laguna, 3 laps, 15.4 -> 16.6)  [rainbow lap 3]  race 7942 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+3 | 0 | grid / line (Molo, east) | 10, 121 | 90 | 16.20 | 35.3 | 209 | 119
+3 | 136 | R1 crest (Fanali) | 146, 121 | 90 | 16.22 | 35.1 | 210 | 120
+3 | 240 | the Riva | 250, 121 | 90 | 16.24 | 35.0 | 210 | 120
+3 | 450 | Fondamenta dei Greci (north) | 353, -15 | 0 | 16.27 | 34.6 | 210 | -150
+3 | 700 | Fond. di San Lorenzo (west) | 212, -155 | 270 | 16.31 | 34.2 | 211 | -59
+3 | 930 | the Leoncini | -8, -108 | 230 | 16.34 | 33.9 | 211 | -18
+3 | 1100 | the Piazza (west, the arch) | -167, -70 | 270 | 16.37 | 33.6 | 212 | -58
+3 | 1261 | R2 crest (Ponte Grande) | -327, -70 | 270 | 16.39 | 33.4 | 212 | -58
+3 | 1400 | the Pescheria (west) | -467, -72 | 272 | 16.41 | 33.1 | 212 | -59
+3 | 1583 | Campo dei Remi apex | -642, -49 | 216 | 16.44 | 32.9 | 213 | -3
+3 | 1700 | Dorsoduro (south) | -652, 66 | 177 | 16.46 | 32.7 | 213 | 36
+3 | 1950 | the Zattere (east) | -492, 190 | 90 | 16.49 | 32.3 | 214 | 124
+3 | 2025 | the lip | -418, 190 | 90 | 16.51 | 32.1 | 214 | 124
+3 | 2026 | THE GLIDE | -418, 190 | 69 | 16.51 | 32.1 | 214 | 145
+3 | 2247 | Ponte di Legno (detour) | -328, 40 | 90 | 16.54 | 31.8 | 214 | 124
+3 | 2500 | the Molo after landing | -138, 121 | 90 | 16.58 | 31.4 | 215 | 125
+
+== F day time attack / bora (Laguna, 2 laps, 11.6 -> 12.1)  [noon]  race 5295 m
+lap | s | spot | x, z | heading | hour | sun elev | sun compass | sun rel (0 ahead, 180 behind)
+1 | 0 | grid / line (Molo, east) | 10, 121 | 90 | 11.60 | 52.7 | 145 | 55
+1 | 136 | R1 crest (Fanali) | 146, 121 | 90 | 11.61 | 52.7 | 145 | 55
+1 | 240 | the Riva | 250, 121 | 90 | 11.62 | 52.7 | 146 | 56
+1 | 450 | Fondamenta dei Greci (north) | 353, -15 | 0 | 11.64 | 52.8 | 146 | 146
+1 | 700 | Fond. di San Lorenzo (west) | 212, -155 | 270 | 11.67 | 52.9 | 146 | -124
+1 | 930 | the Leoncini | -8, -108 | 230 | 11.69 | 52.9 | 147 | -83
+1 | 1100 | the Piazza (west, the arch) | -167, -70 | 270 | 11.70 | 53.0 | 147 | -124
+1 | 1261 | R2 crest (Ponte Grande) | -327, -70 | 270 | 11.72 | 53.0 | 147 | -123
+1 | 1400 | the Pescheria (west) | -467, -72 | 272 | 11.73 | 53.1 | 147 | -125
+1 | 1583 | Campo dei Remi apex | -642, -49 | 216 | 11.75 | 53.1 | 147 | -69
+1 | 1700 | Dorsoduro (south) | -652, 66 | 177 | 11.76 | 53.2 | 148 | -30
+1 | 1950 | the Zattere (east) | -492, 190 | 90 | 11.78 | 53.2 | 148 | 58
+1 | 2025 | the lip | -418, 190 | 90 | 11.79 | 53.2 | 148 | 58
+1 | 2026 | THE GLIDE | -418, 190 | 69 | 11.79 | 53.2 | 148 | 79
+1 | 2247 | Ponte di Legno (detour) | -328, 40 | 90 | 11.81 | 53.3 | 148 | 58
+1 | 2500 | the Molo after landing | -138, 121 | 90 | 11.84 | 53.4 | 149 | 59
+
+== sun elevation by hour (any yaw)
+5.6: -7.9 | 6: -2.7 | 6.2: 0.0 | 6.4: 2.7 | 6.8: 7.9 | 7: 10.5 | 8.5: 28.9 | 11.6: 52.7 | 12.5: 54.4 | 15.4: 42.7 | 16: 37.3 | 16.6: 31.1 | 17.6: 19.4 | 17.9: 15.7 | 18.3: 10.5 | 18.6: 6.6 | 18.9: 2.7 | 19: 1.3 | 19.1: -0.0 | 19.3: -2.7 | 19.6: -6.6 | 20: -11.8 | 20.6: -19.4
+compass at yaw -0.35: 5.6: 62 | 6: 67 | 6.2: 70 | 6.4: 73 | 6.8: 78 | 7: 81 | 8.5: 102 | 11.6: 145 | 12.5: 158 | 15.4: 198 | 16: 207 | 16.6: 215 | 17.6: 229 | 17.9: 233 | 18.3: 239 | 18.6: 243 | 18.9: 247 | 19: 249 | 19.1: 250 | 19.3: 253 | 19.6: 257 | 20: 263 | 20.6: 271
+compass at yaw 0.3: 5.6: 99 | 6: 104 | 6.2: 107 | 6.4: 110 | 6.8: 116 | 7: 118 | 8.5: 139 | 11.6: 183 | 12.5: 195 | 15.4: 236 | 16: 244 | 16.6: 252 | 17.6: 266 | 17.9: 270 | 18.3: 276 | 18.6: 280 | 18.9: 284 | 19: 286 | 19.1: 287 | 19.3: 290 | 19.6: 294 | 20: 300 | 20.6: 308
+
+== the moon (tod.ts: fixed at 20 deg after sunset until midnight)
+yaw -0.35: 21 h 20 deg at 273; 23.9 h 273
+yaw -2: 21 h 20 deg at 178; 23.9 h 178
+yaw -2.33: 21 h 20 deg at 159; 23.9 h 159
+yaw -2.6: 21 h 20 deg at 144; 23.9 h 144
+Molo grid (10,121): San Giorgio's campanile at compass 156, dist 360 m; Campanile d'Oro at 355
+Piazzetta (25,56): San Giorgio's campanile at compass 162, dist 415 m; Campanile d'Oro at 342
+Riva (240,121): San Giorgio's campanile at compass 194, dist 340 m; Campanile d'Oro at 302
+Zattere (-500,190): San Giorgio's campanile at compass 112, dist 705 m; Campanile d'Oro at 66
+
+== rainbow (recipe E): antisolar compass and arc top
+16 h: antisolar compass 27, arc top 4.7 deg up, glide heading 69 -> arc centre -42 deg off the nose
+16.3 h: antisolar compass 31, arc top 7.7 deg up, glide heading 69 -> arc centre -38 deg off the nose
+16.6 h: antisolar compass 35, arc top 10.9 deg up, glide heading 69 -> arc centre -34 deg off the nose
+
+== dawn (recipe D): Campanile d'Oro bearing from the causeway and the sun behind it
+s 300: campanile compass 106.1, 2353 m, top 2.30 deg up
+s 500: campanile compass 107.9, 2166 m, top 2.50 deg up
+s 700: campanile compass 109.8, 1979 m, top 2.73 deg up
+s 900: campanile compass 112.6, 1802 m, top 3.00 deg up
+yaw 0.30, 6.2 h: sun 0.00 deg at 107.2
+yaw 0.30, 6.25 h: sun 0.66 deg at 107.9
+yaw 0.30, 6.3 h: sun 1.33 deg at 108.6
+yaw 0.30, 6.35 h: sun 1.99 deg at 109.3
+yaw 0.30, 6.4 h: sun 2.65 deg at 110.0
+yaw 0.30, 6.5 h: sun 3.97 deg at 111.4

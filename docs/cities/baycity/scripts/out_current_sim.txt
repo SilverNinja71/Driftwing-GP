@@ -1,0 +1,9 @@
+corniche puffin: 96.4 s, top 190 km/h, impacts >3 m/s 0, >8 m/s 0
+corniche albatross: 96.1 s, top 243 km/h, impacts >3 m/s 3, >8 m/s 2
+halvard puffin: 93.8 s, top 133 km/h, impacts >3 m/s 1, >8 m/s 0
+halvard albatross: 84.0 s, top 172 km/h, impacts >3 m/s 2, >8 m/s 0
+greywater puffin: 97.2 s, top 198 km/h, impacts >3 m/s 0, >8 m/s 0
+greywater albatross: 85.2 s, top 272 km/h, impacts >3 m/s 1, >8 m/s 0
+gull puffin: 65.2 s, top 174 km/h, impacts >3 m/s 0, >8 m/s 0
+gull albatross: 56.7 s, top 220 km/h, impacts >3 m/s 1, >8 m/s 1
+done

@@ -1,0 +1,8 @@
+gull: player (autopilot) finished in 164.3 s, position 1; player glides 3 (clean 3); impacts 3 (over 8 m/s: 2); open edges true
+    Nyx @2230 m: y 22.5 lat 2.0 v 5 km/h splash false airborne false road y 22.4
+  P1 You      Albatross  164.3 s respawns 0
+  P2 Mags     Gannet     running, 6004 m respawns 0
+  P3 Dario    Shearwater running, 5304 m respawns 0
+  P4 Celeste  Kittiwake  running, 5055 m respawns 0
+  P5 Nyx      Cormorant  running, 4987 m respawns 1 at 2230 m
+  P6 Rook     Puffin     running, 4975 m respawns 0

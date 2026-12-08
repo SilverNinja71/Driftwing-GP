@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Atmosphere } from './tod';
 import { getTextures } from './textures';
 import { sunSideGLSL } from './shaderChunks';
+import { skyLight } from './carEnv';
 
 const skyVert = /* glsl */ `
 varying vec3 vDir;
@@ -299,6 +300,8 @@ export class Sky {
     d.add(f);
     this.sun.target.updateMatrixWorld();
     (this.scene as THREE.Scene & { environmentIntensity?: number }).environmentIntensity = a.envIntensity;
+    // how bright the sky's light is, for the cars' night reflections (carEnv.ts)
+    this.scene.userData.skyLight = skyLight(a);
     const dt = time - this.seenTime, clock = Math.max(0, dt);
     this.sinceFull++;
     this.jumped += Math.max(0, a.sunDir.angleTo(this.seenSun) - SUN_RATE * clock) / SUN_JUMP

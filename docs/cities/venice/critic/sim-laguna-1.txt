@@ -1,0 +1,9 @@
+  55.7s {"type":"glideStart"} y=3.3 v=121
+  61.7s {"type":"glideEnd","clean":false,"rescued":false} y=2.3 v=121
+laguna gates=true: finished true in 67.4 s, P1, respawn-like events 0
+  P1 You      67.4 s
+  P2 Mags     running, 2175 m
+  P3 Dario    running, 2099 m
+  P4 Rook     running, 2051 m
+  P5 Nyx      running, 2049 m
+  P6 Celeste  running, 2015 m

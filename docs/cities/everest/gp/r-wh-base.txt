@@ -1,0 +1,34 @@
+windhorse car albatross gates true free true eff 0.935 ppace 1 seed 7
+  player   albatross  109.03 s  glides g0@46.8,g1@98.3  edge -4.4 m (s 4110)  jumps 0  | T1 12.6 · base camp 30.0 · kicker 35.3 · crevasse 46.8 · Stairs 53.5 · portal 88.7 · mouth 98.2 · finish 109.0
+  nyx      petrel     122.78 s  glides g0@46.3  edge -1.1 m (s 3782)  jumps 0  | T1 12.3 · base camp 29.6 · kicker 35.0 · crevasse 46.3 · Stairs 53.1 · portal 89.8 · mouth 99.8 · finish 122.8
+  celeste  petrel     133.85 s  glides -  edge -0.8 m (s 3782)  jumps 0  | T1 12.5 · base camp 29.8 · kicker 35.3 · crevasse 47.6 · Stairs 65.5 · portal 101.0 · mouth 111.0 · finish 133.9
+  mags     albatross  136.17 s  glides -  edge -0.7 m (s 3780)  jumps 0  | T1 12.5 · base camp 30.3 · kicker 35.7 · crevasse 47.8 · Stairs 66.4 · portal 102.5 · mouth 113.1 · finish 136.2
+  rook     albatross  138.19 s  glides -  edge 1.5 m (s 4066)  jumps 0  | T1 12.8 · base camp 30.7 · kicker 36.2 · crevasse 48.5 · Stairs 67.4 · portal 103.9 · mouth 114.7 · finish 138.2
+  dario    albatross  138.55 s  glides -  edge 1.7 m (s 3742)  jumps 0  | T1 12.7 · base camp 30.5 · kicker 36.0 · crevasse 48.1 · Stairs 67.2 · portal 104.0 · mouth 115.0 · finish 138.6
+  player margin over best rival: 13.75 s (11.2 %)
+GO at 0.00
+PLAYER gate open t 41.8 s 1686 v 163 lat 3.8
+nyx gate -1 -> 0 at s 1734 t 42.3 player s 1712 latched true/false
+nyx at lip 0: v 122 km/h, heading err -0.03, lat -5.0 (kicker band -0.9..-9.7), gate 0, raise 1.00
+PLAYER glideStart  t 46.8 s 1902 v 123 lat -5.0
+celeste at lip 0: v 91 km/h, heading err -0.05, lat 4.6 (kicker band -0.9..-9.7), gate -1, raise 1.00
+mags at lip 0: v 86 km/h, heading err 0.00, lat 3.9 (kicker band -0.9..-9.7), gate -1, raise 1.00
+dario at lip 0: v 77 km/h, heading err -0.08, lat 5.2 (kicker band -0.9..-9.7), gate -1, raise 1.00
+rook at lip 0: v 77 km/h, heading err -0.04, lat 5.7 (kicker band -0.9..-9.7), gate -1, raise 1.00
+nyx gate 0 -> -1 at s 2274 t 51.8 player s 2262 latched false/false
+PLAYER glideEnd  t 52.2 s 2274 v 124 lat -0.1
+PLAYER gate open t 92.8 s 3438 v 133 lat 5.3
+nyx gate -1 -> 1 at s 3486 t 95.4 player s 3538 latched false/true
+PLAYER glideStart  t 98.3 s 3654 v 120 lat -5.1
+nyx gate 1 -> -1 at s 3608 t 98.3 player s 3656 latched false/false
+nyx at lip 1: v 86 km/h, heading err -0.24, lat 3.5 (kicker band -0.8..-9.7), gate -1, raise 1.00
+PLAYER glideEnd  t 104.2 s 4064 v 120 lat -0.1
+celeste gate -1 -> 1 at s 3486 t 106.6 player s 4154 latched false/false
+celeste gate 1 -> -1 at s 3588 t 109.0 player s 4278 latched false/false
+celeste at lip 1: v 87 km/h, heading err -0.15, lat 4.1 (kicker band -0.8..-9.7), gate -1, raise 0.00
+mags at lip 1: v 88 km/h, heading err -0.03, lat 5.4 (kicker band -0.8..-9.7), gate -1, raise 0.00
+rook at lip 1: v 89 km/h, heading err -0.02, lat 4.9 (kicker band -0.8..-9.7), gate -1, raise 0.00
+dario at lip 1: v 86 km/h, heading err 0.06, lat 2.6 (kicker band -0.8..-9.7), gate -1, raise 0.00
+(node:7287) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

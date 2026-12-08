@@ -1,0 +1,110 @@
+
+**Goldspur (town)**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Gilded Spur saloon | -28.5, 42 | 11 × 15 | 11 m | two storeys, false front, balcony over the boardwalk; the grid is outside its doors |
+| Assay office | -25.5, 8 | 8 × 9 | 6 m |  |
+| Goldspur Mercantile | -28.5, -28 | 11 × 13 | 10 m | general store: tall false front, porch of barrels and crates |
+| Livery stable | -29.5, -66 | 12 × 14 | 9 m |  |
+| Blacksmith | -25.5, -96 | 8 × 8 | 6 m | open forge: an orange glow after dusk |
+| Goldspur Hotel | 29.5, 42 | 12 × 16 | 14 m | three storeys, balconies; spectators on them |
+| Bank | 26.5, 8 | 9 × 10 | 9 m |  |
+| Sheriff's office | 25.5, -22 | 8 × 9 | 6 m |  |
+| Barber and bath house | 25.5, -52 | 8 × 9 | 6 m |  |
+| Telegraph office | 25.5, -86 | 8 × 8 | 6 m | its poles follow the railway |
+| Boardwalk west | -15.6, -24 | 1.5 × 80 | 0.6 m | x -14.1..-17.1, z -104..56; facades from 17.2 m |
+| Boardwalk east | 15.6, -24 | 1.5 × 80 | 0.6 m |  |
+| Back-lot sheds west | -70, -20 | 18 × 70 | 5 m | outhouses, wagons, corrals behind the west row |
+| Back-lot sheds east | 72, -10 | 20 × 80 | 5 m |  |
+| Water tower | 8, -221 | 5 × 5 | 20 m | painted GOLDSPUR; dead ahead up Main Street; spout swung over the track |
+| Windmill pump | -120, 60 | 4 × 4 | 14 m | multi-blade windmill and a stock tank |
+
+**The railway**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Goldspur depot | 92, -212 | 18 × 6 | 8 m | station, platform x 40..140 on the south side of the track |
+| Idling locomotive | 150, -241 | 9 × 2 | 5 m | static, on a siding north of the main line, steam drifting; the Sundown Mail is a second, scripted train |
+| Washout Trestle | -610, -237 | 55 × 4 (0.055 rad) | 14 m | spans the road: 10.5 m headroom; timber trestle, deck at 125.6-126.0 m; bents clear of the corridor |
+| The Cut | -1350, -508 | 125 × 6 | – | rail notch through the Reef, floor 147-150 m, walls 60 m |
+
+**Last Chance Mine**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Headframe | -1162, -618 | 6 × 6 | 22 m | timber headframe with sheave wheel |
+| Hoist house | -1188, -628 | 9 × 6 | 7 m |  |
+| Stamp mill | -1172, -522 | 14 × 12 | 16 m | tin roofs stepping down towards the railway; a loading chute over a siding |
+| Ore tramway | -1166, -572 | 2 × 46 | 20 m | spans the road: 12 m headroom; cable buckets from the headframe to the mill; towers outside the road |
+| Tailings heap | -1120, -650 | 40 × 25 | 9 m | pale yellow spoil fan |
+| East portal (Last Chance Tunnel) | -1233, -563.5 | 3 × 12 | 12 m | spans the road: 7 m headroom; timbered portal in the Reef's cliff, lanterns |
+| West portal (Last Chance Tunnel) | -1441, -560 | 3 × 12 | 12 m | spans the road: 7 m headroom; frames the arch and the sun |
+
+**Sundown Gorge**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Sundown Trestle | -1657, -510 | 85 × 4 | 75 m | tall timber trestle, deck 150.5 m, bents on the river bed at ~76 m |
+| Narrows Bridge | -1648, -670 | 40 × 6 | 9 m | spans the road: 6.5 m headroom; timber-and-iron through truss, deck ~152 m, 77 m over the river |
+
+**The west bench**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Sundown Arch | -1862, -560 | 8 × 30 | 42 m | spans the road: 34 m headroom; natural sandstone arch: legs at z -590..-577 and -543..-530, 34 m clear span, 34 m clear height |
+
+**The Sundown Flats**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Finish water stop | -3240, -446 | 8 × 8 | 14 m | water tank on the railway, wagons and the finish crowd |
+| Wagon train camp | -3000, -700 | 40 × 25 | 4 m | covered wagons in a circle, campfire glow after sunset |
+
+**Goldspur Loop extras**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Church | 12, 206 | 8 × 14 | 9 m | white clapboard, bell tower 18 m; inside Church Corner |
+| Boot Hill | -40, 192 | 24 × 22 | 6 m | graveyard on a knoll (terrain bump), wooden crosses against the sky |
+| Stockyards | -270, -48 | 44 × 58 | 3 m | timber pens, cattle (instanced), dust |
+
+**Spectators**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| East-rim spectators | -1540, -532 | 10 × 6 | 2 m | south of the lip, behind a rope; the train passes below them |
+| West-rim spectators | -1805, -590 | 12 × 6 | 2 m | north of the landing, by the arch's foot |
+| Finish crowd | -3236, -530 | 14 × 5 | 2 m | wagons and horses south of the line |
+| Gully spectators | -282, 244 | 12 × 6 | 2 m | south of the lip on the gully's west rim |
+| Start crowd west | -15.8, 42 | 1.2 × 12 | 2 m | on the saloon boardwalk |
+| Start crowd east | 15.8, 42 | 1.2 × 12 | 2 m | on the hotel boardwalk and balconies |
+
+**Hero cacti and dust devils**
+
+| Name | Centre x, z | Half size x × z (rot) | Height | Notes |
+|---|---|---|---|---|
+| Hero cactus: Rail Run north | -150, -195 | 2 × 2 | 13 m | between the road and the railway, against the sun from Depot Corner |
+| Hero cactus: Rail Run south | -470, -130 | 2 × 2 | 14 m | on the left before Wash Turn |
+| Hero cactus: east rim | -1525, -592 | 2 × 2 | 15 m | north of the lip: in frame right as the car leaves the tunnel |
+| Hero cactus: west rim | -1835, -612 | 2 × 2 | 14 m | north of the landing straight, beside the arch |
+| Hero cactus: Sundown Grade | -2600, -625 | 2 × 2 | 13 m | on a crest of the esses, against the setting sun |
+| Dust devil: Sundown Flats | -2950, -720 | 60 × 60 | 80 m | north of the Lake Road (on the right); wanders inside this box, drifts ENE with the wind |
+| Dust devil: Sundown Gap | -3700, -640 | 60 × 60 | 80 m | west of the finish, on the sun's bearing from the Lake Road: backlit against the Sundown Gap |
+| Dust devil: badlands | 250, 620 | 60 × 60 | 70 m | south of town, seen from Church Corner and Boot Hill Bends |
+
+**Mesas and buttes** (terrain; top = absolute height)
+
+| Name | Centre x, z | Top half size x × z, rot | Top | Cliff | Talus reach | Shape p |
+|---|---|---|---|---|---|---|
+| Broken Bow Mesa | -700, -1650 | 820 × 330, 0.08 | 268 m | 90 m | 260 m | 3 |
+| Last Chance Reef | -1352, -880 | 105 × 560, 0.04 | 214 m | 48 m | 90 m | 3.2 |
+| Anvil Butte | -230, 700 | 120 × 70, -0.3 | 196 m | 46 m | 120 m | 2.6 |
+| Redhorse Mesa | -2050, -1150 | 260 × 190, -0.2 | 214 m | 44 m | 150 m | 3 |
+| Saddleback Mesa | 1550, -1250 | 520 × 260, 0.35 | 232 m | 60 m | 220 m | 3 |
+| Lone Chimney Butte | 1150, 200 | 70 × 60, 0.6 | 228 m | 70 m | 110 m | 2.4 |
+| Teapot Butte | 2350, 950 | 160 × 120, -0.2 | 210 m | 50 m | 160 m | 2.8 |
+| Coffer Mesa | -1200, 1900 | 700 × 300, -0.15 | 236 m | 70 m | 240 m | 3.2 |
+| Sentinel Butte | 600, 1750 | 110 × 90, 0.2 | 250 m | 90 m | 130 m | 2.6 |
+| High Table | -300, -3400 | 1300 × 500, 0.05 | 330 m | 110 m | 320 m | 3.4 |
+| Blackhat Mesa | -3300, -2300 | 520 × 380, 0.3 | 250 m | 80 m | 260 m | 3 |

@@ -1,0 +1,10 @@
+  50.7s {"type":"respawn"} y=2.3 v=107
+  62.0s {"type":"glideStart"} y=3.3 v=121
+  68.1s {"type":"glideEnd","clean":false,"rescued":false} y=2.3 v=121
+ponte gates=true: finished true in 71.2 s, P1, respawn-like events 1
+  P1 You      71.2 s
+  P2 Mags     running, 2988 m
+  P3 Dario    running, 2930 m
+  P4 Nyx      running, 2866 m
+  P5 Rook     running, 2780 m
+  P6 Celeste  running, 2706 m

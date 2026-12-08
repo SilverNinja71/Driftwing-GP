@@ -4,6 +4,14 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ## 7 December 2026
 
+### Flying and boosting
+
+- (Package A: replace this line with your entries.)
+
+### Career, cars and modes
+
+- (Package B: replace this line with your entries.)
+
 ### The world tour begins at Lake Kagami
 - **Driftwing GP is now a world tour of cinematic roads, and its first stop is Lake Kagami** in an invented corner of Japan, under Mount Takane, a snow-capped volcano that is in view from almost everywhere.
 - **Thousand Gates**, a sprint: slide through the Bamboo Esses (a drift zone where every slide counts double), climb the shrine hill through a tunnel of vermilion torii gates to the great gate with the volcano dead ahead, fly the Koi Garden's wing gate over the pond and its red bridge, then plunge to the lake and race the Mirror Causeway to the line.
@@ -23,6 +31,7 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **Your money, cars, upgrades and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
 
 ### Fixes
+- Cars are easier to see at night: their paint keeps its shine after dark instead of turning almost black.
 - Rivals no longer ride the outside wall through fast bends: running wide with the wheel at full lock, they lift off the throttle until the nose comes back, as a driver would.
 - A car slowing to a stop by itself (past the line, or when the sun sets on a point-to-point run) now brakes hard enough for a tight bend ahead instead of running into the wall.
 - Rocks and bushes on slopes sit into the ground instead of hanging off it.

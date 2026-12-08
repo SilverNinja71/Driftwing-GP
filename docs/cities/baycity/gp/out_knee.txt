@@ -1,0 +1,28 @@
+
+-- fogline: Fort Hill bottom crest + the Leap: ramps ok, rings ok
+   ring 0 {"gate":0,"t":0.5}: (-1305.6, 108.6, -1937.7) yaw -91 deg
+   ring 1 {"gate":1,"t":0.5}: (-1324.7, 56.8, -502.3) yaw 89 deg
+   ring 2 {"ramp":0,"t":0.5}: (-840.0, 22.9, -581.6) yaw 104 deg
+   ring 3 {"ramp":1,"t":0.5}: (-264.6, 14.4, -605.0) yaw 90 deg
+   ramp 0 s 2890: nominal (-873.9, 18.7, -572.9) -> (-806.1, 10.3, -590.3), apex 8.4, zone {"from":2850,"to":3015,"top":12}
+   ramp 1 s 3468: nominal (-299.6, 6.7, -605.0) -> (-229.6, 5.3, -605.0), apex 8.4, zone {"from":3453,"to":3573,"top":12}
+
+-- fogline: Fort Hill middle crest + the Leap: ramps ok, rings ok
+   ring 0 {"gate":0,"t":0.5}: (-1305.6, 108.6, -1937.7) yaw -91 deg
+   ring 1 {"gate":1,"t":0.5}: (-1324.7, 56.8, -502.3) yaw 89 deg
+   ring 2 {"ramp":0,"t":0.5}: (-985.3, 36.3, -544.2) yaw 104 deg
+   ring 3 {"ramp":1,"t":0.5}: (-264.6, 14.4, -605.0) yaw 90 deg
+   ramp 0 s 2740: nominal (-1019.2, 32.1, -535.5) -> (-951.4, 23.6, -553.0), apex 8.4, zone {"from":2700,"to":2865,"top":12}
+   ramp 1 s 3468: nominal (-299.6, 6.7, -605.0) -> (-229.6, 5.3, -605.0), apex 8.4, zone {"from":3453,"to":3573,"top":12}
+
+-- fogline: both lower crests + the Leap: ramps FAIL
+   fogline ramps 0 and 1 overlap
+
+-- lantern: the Leap + Drop crest 1: ramps FAIL
+   lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air
+
+-- lantern: the Leap + Drop crest 2: ramps FAIL
+   lantern ramp 1 (s 2791): a car arriving at 52 m/s would have to brake in the air
+
+Lantern AI speed profile over the Cable Drop (s: km/h): 2560:78 2580:53 2600:74 2620:92 2640:108 2660:121 2680:134 2700:145 2720:155 2740:165 2760:174 2780:183 2800:191 2820:190 2840:177 2860:162 2880:146 2900:128 2920:107 2940:87 2960:82
+Fogline AI speed profile over Fort Hill Steps (s: km/h): 2540:107 2560:121 2580:133 2600:144 2620:155 2640:165 2660:174 2680:183 2700:191 2720:199 2740:206 2760:214 2780:221 2800:228 2820:235 2840:241 2860:248 2880:254 2900:260 2920:266 2940:272 2960:276 2980:267 3000:258 3020:251 3040:257 3060:263

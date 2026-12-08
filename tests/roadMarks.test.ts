@@ -77,7 +77,7 @@ describe('two-sided sheets (the checkpoint flags)', () => {
 });
 
 describe('snow poles on the stone walls, where a city asks for them', () => {
-  // no city asks for them yet, so lend Lake Kagami's kit the shrine road's stone walls for the test
+  // lend Lake Kagami's kit the shrine road's stone walls for the test
   const kit = cityOf('japan').kit;
   const t = new Track(ROUTES['japan-gates']());
   let poles: { p: THREE.Vector3; q: THREE.Quaternion; s: THREE.Vector3 }[] = [];
@@ -124,7 +124,11 @@ describe('snow poles on the stone walls, where a city asks for them', () => {
   it('stand on no route of a city that asks for none', () => {
     delete kit.snowPoles;
     try {
-      for (const id of Object.keys(ROUTES)) expect(snowPoles(new Track(ROUTES[id]())), id).toEqual([]);
+      for (const id of Object.keys(ROUTES)) {
+        const def = ROUTES[id]();
+        if (cityOf(def.city).kit.snowPoles?.length) continue; // that city asks for them (Everest)
+        expect(snowPoles(new Track(def)), id).toEqual([]);
+      }
     } finally { kit.snowPoles = ['shrine']; }
   });
 });

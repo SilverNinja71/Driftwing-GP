@@ -41,7 +41,7 @@ const PLACES = [...new Set(CITIES.flatMap((c) => c.audio.places))];
 const STREAMS = [...PLACES.map((p) => `amb_${p}`), 'amb_night', 'amb_rain', 'amb_crowd', 'amb_glide',
   'music_title', 'music_race_day', 'music_race_dusk', 'music_race_night', 'music_results'];
 const RACE_MUSIC = ['music_race_day', 'music_race_dusk', 'music_race_night'];
-const SHOTS = ['sfx_wing_deploy', 'sfx_glide_land', 'sfx_gate_ready', 'sfx_crowd_win', 'sfx_shutter'];
+const SHOTS = ['sfx_wing_deploy', 'sfx_glide_land', 'sfx_gate_ready', 'sfx_crowd_win', 'sfx_shutter', 'sfx_crowd_start', 'sfx_crowd_gate', 'sfx_crowd_flight'];
 
 interface Stream { el: HTMLAudioElement; gain: GainNode; target: number; playing: boolean; quietAt: number }
 
@@ -369,6 +369,20 @@ export class AudioEngine {
   private tmp = new THREE.Vector3();
   private right = new THREE.Vector3();
   muted = false;
+
+  /** For other sound makers (the crowd): the effects bus and the shared noise, once audio is on. */
+  get sfxBus(): GainNode | null {
+    return this.ctx ? this.sfxGain : null;
+  }
+
+  get noise(): AudioBuffer | null {
+    return this.ctx ? this.noiseBuf : null;
+  }
+
+  /** Whether a baked sound (a sponsor one-shot or ambient stream) is loaded. */
+  isBaked(id: string) {
+    return this.shots.has(id) || this.streams.has(id);
+  }
 
   /** Create the audio graph. Call from a click handler (browsers block autoplay). */
   unlock() {

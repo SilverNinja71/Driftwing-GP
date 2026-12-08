@@ -1,0 +1,123 @@
+
+== venice-laguna (n 1323, ds 2.001)
+BT   road   49.7 m (at 974 m)  glide 259.2 m  land  Campanile d'Oro (hero bell tower)
+BA   road   10.7 m (at 926 m)  glide 280.8 m  land  Basilica delle Cinque Cupole
+CT   road    5.6 m (at 944 m)  glide 295.8 m  land  Torre dell'Ora (clock tower)
+PN   road   10.8 m (at 962 m)  glide 230.4 m  land  Procuratie, north arcade
+PS   road   25.5 m (at 1017 m)  glide 148.6 m  land  Procuratie, south arcade
+AR   road   -9.6 m (at 1125 m)  glide 143.6 m  land  Arco della Sera (west wing and gateway arch)
+LI   road    7.4 m (at 2573 m)  glide 159.0 m  land  Libreria (library)
+DP   road   10.4 m (at 126 m)  glide 286.8 m  land  Palazzo del Doge
+PR   road   11.4 m (at 146 m)  glide 379.7 m  land  Prigioni (prison)
+C1   road   21.9 m (at 2641 m)  glide 228.8 m  land  Column of the Helmsman
+C2   road   21.9 m (at 36 m)  glide 271.5 m  land  Column of the Sea-horse
+FL   road   16.9 m (at 940 m)  glide 283.4 m  land  three bronze flagstaffs (game pennants)
+LN   road   12.7 m (at 886 m)  glide 349.2 m  land  Leoncini: two red marble lions
+MW   road   11.1 m (at 2393 m)  glide 21.1 m  land  Molo palazzi (hotels), west
+GR   road    7.4 m (at 2469 m)  glide 56.7 m  land  Giardini Reali (garden, pavilion)
+RE   road    9.4 m (at 280 m)  glide 446.6 m  land  Riva palazzi (Palazzo delle Lanterne hotel, Pieta church)
+ZA   road   30.1 m (at 506 m)  glide 509.3 m  land  San Zaccaria (church, campo, campanile 45 m)
+LT   road   34.5 m (at 480 m)  glide 642.8 m  land  leaning campanile dei Greci (1.5 deg towards the rio)
+SL   road   10.2 m (at 600 m)  glide 425.5 m  land  San Lorenzo blocks (between the north leg and the Rio di Palazzo)
+PG   road   -9.6 m (at 1307 m)  glide 185.4 m  WATER  Ponte Grande shop arcades (on the deck, outside the parapet)
+MK   road    9.7 m (at 1403 m)  glide 255.6 m  land  Pescheria market (Gothic loggia, awnings, crates)
+GE   road    6.3 m (at 2293 m)  glide 95.1 m  land  Grand Canal palazzi, east bank (Ponte Grande to Ponte di Legno)
+GW   road   15.3 m (at 2203 m)  glide 154.9 m  land  Grand Canal palazzi, west bank (Rio Foscari to the Pescheria)
+DO   road    5.3 m (at 2099 m)  glide 31.4 m  land  Dogana da Mar (customs house)
+DT   road    5.2 m (at 2087 m)  glide 21.1 m  land  Dogana tower and golden globe with weathervane Fortune
+SA   road   24.2 m (at 2157 m)  glide 61.8 m  land  Santa Maria della Bonaccia (octagonal domed basilica)
+ZT   road   20.4 m (at 1909 m)  glide 71.4 m  land  Zattere: salt warehouses and the Gesuiti church (twin towers)
+CR   road    9.2 m (at 1509 m)  glide 328.4 m  land  Campo dei Remi (wide campo: wellhead, plane trees, cafe tables)
+ZP   road    4.4 m (at 2003 m)  glide 23.5 m  WATER  Zattere cafe pontoons (crowd at the gate)
+BF   road   46.5 m (at 2063 m)  glide 26.4 m  water  spectator boat flotilla, Bacino (south of the glide)
+BG   road   21.6 m (at 2357 m)  glide 29.3 m  water  moored gondolas, Grand Canal mouth (north of the glide)
+VP   road    4.5 m (at 236 m)  glide 469.3 m  water  vaporetto pontoons on the Riva
+SB   road   11.4 m (at 0 m)  glide 195.2 m  water  spectator boats off the Piazzetta
+CPW  road   20.4 m (at 2633 m)  glide 220.2 m  land  Piazzetta crowd, west of the aisle (start/finish)
+CPE  road    6.4 m (at 34 m)  glide 268.6 m  land  Piazzetta crowd, east of the aisle (start/finish)
+CM   road    4.4 m (at 2435 m)  glide 14.1 m  land  Molo crowd at the glide landing
+CZ   road    8.7 m (at 2061 m)  glide 23.2 m  land  Punta crowd (inside the detour, north of the glide)
+gate: lip (-418.1, 3.5, 195.5), target (-224.1, 2.5, 121.1), bearing 111.0 deg, span 208, apex 8.0, side 1
+  glide at 0.25: (-369.6, y 7.8, 176.9), ground 2.0
+  glide at 0.5: (-321.1, y 11.0, 158.3), ground -3.4
+  glide at 0.6: (-301.7, y 10.3, 150.8), ground -3.4
+  glide at 0.75: (-272.6, y 7.3, 139.7), ground -3.4
+  S/F              0 m (10, 2.3, 121) heading 90 deg compass, speed 58 m/s
+  R1 crest         136 m (146, 4.0, 121) heading 90 deg compass, speed 62 m/s
+  Greci corner     338 m (341, 2.3, 95) heading 32 deg compass, speed 22 m/s
+  north leg        454 m (353, 2.3, -19) heading -0 deg compass, speed 42 m/s
+  Lorenzo corner   576 m (332, 2.3, -136) heading -49 deg compass, speed 21 m/s
+  Palazzo bridge   776 m (136, 2.3, -153) heading -92 deg compass, speed 53 m/s
+  Leoncini in      864 m (49, 2.3, -140) heading -109 deg compass, speed 50 m/s
+  Leoncini out     998 m (-65, 2.3, -72) heading -105 deg compass, speed 27 m/s
+  arch             1135 m (-201, 2.3, -70) heading -90 deg compass, speed 49 m/s
+  R2 crest         1261 m (-327, 7.5, -70) heading -90 deg compass, speed 62 m/s
+  campo corner in  1531 m (-597, 2.3, -72) heading -100 deg compass, speed 33 m/s
+  campo apex       1583 m (-642, 2.3, -49) heading -144 deg compass, speed 23 m/s
+  Foscari bridge   1629 m (-655, 2.3, -6) heading 180 deg compass, speed 30 m/s
+  Zattere corner   1797 m (-636, 2.3, 160) heading 150 deg compass, speed 24 m/s
+  Zattere          1873 m (-570, 2.3, 190) heading 96 deg compass, speed 33 m/s
+  San Trovaso      1897 m (-546, 2.9, 190) heading 90 deg compass, speed 37 m/s
+  kicker lip       2025 m (-418, 2.3, 190) heading 90 deg compass, speed 21 m/s
+  Punta corner     2051 m (-394, 2.3, 184) heading 49 deg compass, speed 13 m/s
+  Ponte di Legno   2247 m (-328, 3.5, 40) heading 90 deg compass, speed 26 m/s
+  Molo corner      2377 m (-259, 2.3, 118) heading 122 deg compass, speed 15 m/s
+  glide target     2413 m (-224, 2.3, 121) heading 90 deg compass, speed 22 m/s
+
+== venice-ponte (n 1835, ds 2.000)
+BT   road   48.8 m (at 3668 m)  glide 258.3 m  land  Campanile d'Oro (hero bell tower)
+BA   road   59.6 m (at 3668 m)  glide 279.9 m  land  Basilica delle Cinque Cupole
+PS   road   56.4 m (at 3668 m)  glide 148.3 m  land  Procuratie, south arcade
+LI   road    7.4 m (at 3500 m)  glide 157.9 m  land  Libreria (library)
+DP   road   25.0 m (at 3600 m)  glide 285.7 m  land  Palazzo del Doge
+C1   road    9.3 m (at 3602 m)  glide 227.7 m  land  Column of the Helmsman
+C2   road   10.4 m (at 3602 m)  glide 270.4 m  land  Column of the Sea-horse
+MW   road   11.1 m (at 3322 m)  glide 21.1 m  land  Molo palazzi (hotels), west
+GR   road    7.4 m (at 3396 m)  glide 55.7 m  land  Giardini Reali (garden, pavilion)
+GE   road    6.3 m (at 3222 m)  glide 95.1 m  land  Grand Canal palazzi, east bank (Ponte Grande to Ponte di Legno)
+GW   road   15.3 m (at 3130 m)  glide 154.9 m  land  Grand Canal palazzi, west bank (Rio Foscari to the Pescheria)
+DO   road    5.3 m (at 3026 m)  glide 31.3 m  land  Dogana da Mar (customs house)
+DT   road    5.2 m (at 3016 m)  glide 21.0 m  land  Dogana tower and golden globe with weathervane Fortune
+SA   road   24.2 m (at 3086 m)  glide 61.6 m  land  Santa Maria della Bonaccia (octagonal domed basilica)
+ZT   road   20.4 m (at 2836 m)  glide 70.8 m  land  Zattere: salt warehouses and the Gesuiti church (twin towers)
+CR   road   20.3 m (at 2472 m)  glide 328.0 m  land  Campo dei Remi (wide campo: wellhead, plane trees, cafe tables)
+FR   road   59.3 m (at 2230 m)  glide 464.1 m  land  Ca dei Frati: brick Gothic basilica, campanile 70 m
+ZP   road    4.4 m (at 2930 m)  glide 22.9 m  WATER  Zattere cafe pontoons (crowd at the gate)
+BF   road   46.6 m (at 2990 m)  glide 26.4 m  water  spectator boat flotilla, Bacino (south of the glide)
+BG   road   21.6 m (at 3286 m)  glide 29.4 m  water  moored gondolas, Grand Canal mouth (north of the glide)
+SB   road    8.9 m (at 3568 m)  glide 194.1 m  water  spectator boats off the Piazzetta
+CPW  road    6.4 m (at 3602 m)  glide 219.1 m  land  Piazzetta crowd, west of the aisle (start/finish)
+CPE  road    7.0 m (at 3600 m)  glide 267.5 m  land  Piazzetta crowd, east of the aisle (start/finish)
+CM   road    4.4 m (at 3364 m)  glide 14.1 m  land  Molo crowd at the glide landing
+CZ   road    8.7 m (at 2988 m)  glide 23.0 m  land  Punta crowd (inside the detour, north of the glide)
+VI   road   51.2 m (at 0 m)  glide 2273.5 m  land  Villa Foscolo (Palladian villa, cypress avenue) behind the grid
+GS   road    4.4 m (at 0 m)  glide 2214.5 m  land  mainland grandstand at the start
+RS   road   47.9 m (at 1068 m)  glide 1281.7 m  land  railway station (low hall, long canopy) where the viaduct lands
+IF   road   41.9 m (at 476 m)  glide 1852.7 m  land  Isola del Faro: chapel, cypresses, lighthouse 22 m
+PT1  road    5.7 m (at 1072 m)  glide 1434.2 m  land  Porta di Terra, north tower (brick, lantern)
+PT2  road   12.4 m (at 1052 m)  glide 1399.3 m  land  Porta di Terra, south tower
+SP   road   14.3 m (at 2230 m)  glide 545.9 m  land  Campo San Polo (oval campo, church, wellhead)
+gate: lip (-418.8, 3.5, 195.4), target (-223.0, 2.5, 121.1), bearing 110.8 deg, span 209, apex 8.0, side 1
+  glide at 0.25: (-369.8, y 7.8, 176.9), ground 2.0
+  glide at 0.5: (-320.9, y 11.0, 158.3), ground -3.4
+  glide at 0.6: (-301.3, y 10.3, 150.8), ground -3.4
+  glide at 0.75: (-271.9, y 7.3, 139.7), ground -3.4
+  first pt         0 m (-2560, 3.0, -640) heading 84 deg compass, speed 95 m/s
+  grid             36 m (-2524, 3.0, -643) heading 85 deg compass, speed 95 m/s
+  shore            206 m (-2356, 2.4, -666) heading 81 deg compass, speed 95 m/s
+  islet            514 m (-2050, 2.3, -691) heading 94 deg compass, speed 91 m/s
+  Porta di Terra   1052 m (-1514, 2.3, -728) heading 80 deg compass, speed 38 m/s
+  Piazzale left    1138 m (-1442, 2.3, -771) heading 42 deg compass, speed 37 m/s
+  bank right       1264 m (-1341, 2.3, -842) heading 81 deg compass, speed 31 m/s
+  Riva del Vin     1598 m (-1016, 2.3, -774) heading 111 deg compass, speed 71 m/s
+  Ca Dorata        1758 m (-869, 2.3, -712) heading 122 deg compass, speed 66 m/s
+  turn south       1942 m (-718, 2.3, -607) heading 133 deg compass, speed 30 m/s
+  Campo San Polo   2216 m (-650, 2.3, -345) heading 175 deg compass, speed 54 m/s
+  R3 crest         2412 m (-668, 4.1, -150) heading -177 deg compass, speed 72 m/s
+  campo            2522 m (-658, 2.3, -40) heading 172 deg compass, speed 66 m/s
+  Zattere corner   2724 m (-636, 2.3, 159) heading 150 deg compass, speed 25 m/s
+  kicker lip       2952 m (-419, 2.3, 190) heading 90 deg compass, speed 21 m/s
+  glide target     3342 m (-223, 2.3, 121) heading 90 deg compass, speed 23 m/s
+  finish           3446 m (-119, 2.3, 121) heading 90 deg compass, speed 42 m/s
+  last pt          3476 m (-89, 2.3, 121) heading 90 deg compass, speed 48 m/s
+  start 36 m, finish 3444 m, run-off end (26, 32), stop point (25, 56)

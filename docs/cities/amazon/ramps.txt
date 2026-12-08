@@ -1,0 +1,6 @@
+Temple Steps  lip @2680 m (554, 44.5, -172), 1.6 m at 9 deg on a -9.7% road, 171 km/h: lands @2762 m (82 m, 1.72 s), apex 4.5 m over the road @2716 m (589, 45.6, -166), then 142 m before the line brakes
+Temple Steps  lip @2680 m (554, 44.5, -172), 1.6 m at 9 deg on a -9.7% road, 205 km/h: lands @2794 m (114 m, 2.00 s), apex 5.8 m over the road @2732 m (605, 45.3, -163), then 110 m before the line brakes
+Beach Launch  lip @3700 m (1156, 2.2, 365), 1.2 m at 10 deg on a 0.3% road, 131 km/h: lands @3752 m (52 m, 1.45 s), apex 3.2 m over the road @3722 m (1178, 5.5, 365), then 120 m before the line brakes
+Beach Launch  lip @3700 m (1156, 2.2, 365), 1.2 m at 10 deg on a 0.3% road, 157 km/h: lands @3772 m (72 m, 1.68 s), apex 4.1 m over the road @3732 m (1188, 6.4, 365), then 100 m before the line brakes
+Root Hop      lip @740 m (-352, 4.5, 200), 1.2 m at 8 deg on a -1.3% road, 138 km/h: lands @789 m (49 m, 1.25 s), apex 2.6 m over the road @761 m (-362, 6.9, 217), then 124 m before the line brakes
+Root Hop      lip @740 m (-352, 4.5, 200), 1.2 m at 8 deg on a -1.3% road, 165 km/h: lands @805 m (65 m, 1.41 s), apex 3.2 m over the road @771 m (-366, 7.4, 226), then 108 m before the line brakes

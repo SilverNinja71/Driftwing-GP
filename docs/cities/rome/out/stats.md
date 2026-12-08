@@ -1,0 +1,9 @@
+| route | type | length m | width | min radius m (centre) @s | min radius m (line) | corners r<25/50/100 | max grade | climb m | y range | bridge m | self-crossings | nearest other stretch m (>120 m along) | min corridor gap m (>60 m along) | speed-profile lap | wing gates (span/apex/road-around ratio/heading error at lip and landing/drop) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| rome-anello | circuit | 3156 | 13 | 19.5 @2897 | 20.3 | 1/17/17 | 9.1% (9.1% over 30 m) | 23 | 2.6..16.3 | 0 | 0 | 67.7 (dy 0.0) | 28.0 | 95.9 s (119 km/h) | 210 m/apex 6.3/x1.27/lip 3deg/land 0deg/drop -0.9 |
+| rome-trionfi | sprint | 3060 | 13 | 19.4 @1296 | 20.2 | 1/16/16 | 9.1% (9.1% over 30 m) | 23 | 2.6..16.3 | 0 | 0 | 67.6 (dy 0.0) | 28.0 | 87.2 s (126 km/h) | 210 m/apex 6.2/x1.27/lip 3deg/land 1deg/drop -1.0 |
+| corniche | sprint | 3546 | 13.5 | 13.5 @2096 | 6.7 | 5/10/22 | 13.0% (13.0% over 30 m) | 35 | 34.5..81.1 | 0 | 0 | 85.5 (dy -2.2) | 26.1 | 106.4 s (120 km/h) | 194 m/apex 7.7/x1.89/lip 1deg/land 5deg/drop 2.0; 188 m/apex 7.7/x1.89/lip 2deg/land 5deg/drop -4.8 |
+| gull | circuit | 2244 | 14 | 15.8 @334 | 10.3 | 2/7/14 | 13.0% (13.0% over 30 m) | 48 | 15.9..41.0 | 0 | 0 | 95.6 (dy 1.9) | 28.7 | 63.7 s (127 km/h) | 198 m/apex 6.8/x1.59/lip 1deg/land 3deg/drop -2.6 |
+| porto | circuit | 1168 | 13 | 12.3 @792 | 10.7 | 2/5/11 | 5.1% (5.0% over 30 m) | 5 | 3.2..7.3 | 170 | 0 | 105.0 (dy 0.1) | 32.1 | 37.7 s (112 km/h) | 167 m/apex 5.4/x1.20/lip 6deg/land 1deg/drop -0.3 |
+| greywater | sprint | 3690 | 12.5 | 18.8 @2624 | 15.9 | 2/4/8 | 12.2% (12.0% over 30 m) | 123 | 90.4..173.3 | 0 | 0 | 53.9 (dy -12.3) | 23.2 | 94.2 s (141 km/h) | 224 m/apex 5.0/x1.90/lip 3deg/land 1deg/drop 2.3 |
+| halvard | sprint | 2604 | 13 | 22.5 @2342 | 15.9 | 3/12/27 | 12.6% (12.3% over 30 m) | 199 | 241.8..417.4 | 0 | 0 | 51.9 (dy 13.0) | 22.0 | 95.0 s (99 km/h) | 149 m/apex 9.0/x1.70/lip 2deg/land 2deg/drop 21.5 |

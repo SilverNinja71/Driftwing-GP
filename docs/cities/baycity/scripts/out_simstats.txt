@@ -1,0 +1,17 @@
+# simstats.ts, 8 runs per route and car (2026-12-07); proposed pipeline unless the id ends in -cur
+fogline      puffin    runs 8: time median 85.5 s (85.5-85.5), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 2
+fogline      albatross runs 8: time median 71.6 s (71.6-71.6), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 2
+lantern-cur  puffin    runs 8: time median 97.8 s (97.8-107.9), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,2,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,1,0,0,0,0 of 1
+lantern-cur  albatross runs 8: time median 87.4 s (86.7-88.1), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 3,3,3,3,3,3,3,3, >8 m/s 2,1,1,1,2,2,2,1, gates missed 0,0,0,0,0,0,0,0 of 1
+lantern      puffin    runs 8: time median 98.8 s (98.3-99.5), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,1,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+lantern      albatross runs 8: time median 88.1 s (87.9-88.6), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 4,4,4,4,5,4,4,4, >8 m/s 2,2,2,2,2,2,1,1, gates missed 0,0,0,0,0,0,0,0 of 1
+fogline-cur  puffin    runs 8: time median 84.5 s (84.5-84.6), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 2
+fogline-cur  albatross runs 8: time median 71.0 s (70.9-71.0), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 2
+corniche     puffin    runs 8: time median 107.6 s (96.2-108.4), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,1,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 1,0,0,0,1,1,1,1 of 2
+corniche     albatross runs 8: time median 96.2 s (95.7-96.4), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 3,3,3,3,3,3,3,3, >8 m/s 1,1,2,2,2,1,3,2, gates missed 1,1,1,1,1,1,1,1 of 2
+halvard      puffin    runs 8: time median 93.7 s (93.1-94.4), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 1,1,1,1,0,1,1,1, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+halvard      albatross runs 8: time median 84.9 s (83.8-85.4), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 2,1,2,2,2,2,1,1, >8 m/s 1,0,1,2,1,1,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+greywater    puffin    runs 8: time median 98.1 s (97.2-98.8), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+greywater    albatross runs 8: time median 84.8 s (84.6-86.0), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 1,1,1,3,1,3,1,1, >8 m/s 0,0,0,1,0,1,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+gull         puffin    runs 8: time median 65.2 s (65.2-65.4), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,0,0,0,0,0,0,0, >8 m/s 0,0,0,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 1
+gull         albatross runs 8: time median 56.8 s (56.7-56.9), P1 in 8/8 (places 1,1,1,1,1,1,1,1), hits >3 m/s 0,1,1,1,1,1,1,1, >8 m/s 0,0,1,0,0,0,0,0, gates missed 0,0,0,0,0,0,0,0 of 1

@@ -1,0 +1,53 @@
+## ny-rainlight: standing start, ideal line, taking every glide
+   8.7 s  127 km/h    252 m  Ropewalk Street ends: the Ferry Landing sweep
+  10.8 s  158 km/h    334 m  Wharf Road, south (river on the right, the Granite tower ahead)
+  12.9 s  186 km/h  GLIDE 225 m, 4.4 s
+  23.4 s   80 km/h   1056 m  end of the Quay
+  26.0 s   75 km/h   1104 m  Dock Street, east
+  30.4 s   75 km/h   1226 m  the Jog
+  34.9 s   72 km/h   1314 m  end of the Jog
+  37.7 s  124 km/h   1390 m  canal bascule: leaf hinge
+  38.7 s  142 km/h   1430 m  BASCULE: lip (east bank)
+  43.5 s   74 km/h   1610 m  end of Dock Street
+  46.1 s   72 km/h   1654 m  Anchorage Road, north
+  47.8 s  106 km/h   1696 m  the Anchorage Curve
+  53.5 s  140 km/h   1900 m  Granite approach (stone arches), heading west
+  58.8 s  207 km/h   2158 m  E anchorage
+  61.8 s  234 km/h   2342 m  E tower arch
+  65.0 s  256 km/h   2558 m  mid-span (crown, 30 m)
+  67.9 s  272 km/h   2772 m  W tower arch
+  69.1 s  242 km/h   2858 m  W anchorage
+  72.3 s  253 km/h   3078 m  LUMEN LEAP: lip
+  72.3 s  253 km/h  GLIDE 239 m, 3.4 s
+  79.8 s  141 km/h   3596 m  FINISH (Lumen Square)
+  80.6 s  152 km/h   3626 m  race road end
+finish/lap at 80.6 s
+
+## ny-lumen: standing start, ideal line, taking every glide
+   1.3 s   33 km/h      0 m  START / FINISH (Lumen Square)
+   5.7 s   74 km/h     92 m  turn-in: Lantern Avenue
+   8.3 s   70 km/h    136 m  Lantern Avenue, south
+  15.8 s   74 km/h    380 m  end of Lantern Avenue
+  18.4 s   73 km/h    424 m  Clock Street, east
+  19.5 s   95 km/h    450 m  tow ramp: foot
+  20.8 s  120 km/h    490 m  TOW RAMP: lip
+  27.1 s   74 km/h    728 m  turn-in: Iron Avenue
+  29.8 s   70 km/h    772 m  Iron Avenue, south (under the El)
+  38.4 s   74 km/h   1066 m  end of Iron Avenue
+  41.0 s   73 km/h   1110 m  Pier Street, east
+  42.1 s   95 km/h   1136 m  plate ramp: foot
+  43.4 s  120 km/h   1176 m  PLATE RAMP: lip
+  50.3 s   73 km/h   1440 m  turn-in: River Drive
+  52.9 s   71 km/h   1484 m  River Drive, north (river on the right, no rail)
+  58.1 s  130 km/h   1655 m  the Flyover leaves the quay
+  61.0 s  129 km/h   1749 m  the Flyover S
+  64.0 s  118 km/h   1843 m  Flyover S done
+  68.9 s  127 km/h   2045 m  the Big Left
+  73.0 s  157 km/h   2189 m  on the Granite approach, heading west
+  74.8 s  181 km/h   2277 m  LUMEN LEAP: lip
+  74.8 s  181 km/h  GLIDE 239 m, 4.7 s
+  82.6 s  123 km/h   2755 m  grid
+  83.7 s  140 km/h      0 m  START / FINISH (Lumen Square)
+  83.7 s  lap done (flying lap from the line: see the second lap)
+finish/lap at 83.7 s
+

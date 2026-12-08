@@ -7,9 +7,18 @@ import {
 import { CHAMPIONSHIPS, EVENTS, EVENT_BY_ID, isRace } from '../src/game/events';
 import { POINTS } from '../src/game/roster';
 import { CAR_BY_ID } from '../src/car/carDefs';
+import { CITY_BY_ID } from '../src/cities';
 import { defaultProgress, defaultSave, defaultCarSetup, mergeSaves, SaveStore, LAYOUT, type Progress, type SaveData } from '../src/core/save';
 
 const champ = (id: string) => CHAMPIONSHIPS.find((c) => c.id === id)!;
+
+// The lead's city. Every later city pins its own events, cup and labels in tests/cities/<key>.test.ts,
+// so registering one (at the end of CITIES) changes nothing here.
+const LEAD = [CITY_BY_ID.japan];
+const LEAD_EVENTS = LEAD.flatMap((c) => c.events);
+const LEAD_CHAMPS = LEAD.flatMap((c) => c.championships);
+/** The event after `id` in tour order, or null at the end of the tour. */
+const after = (id: string) => EVENTS[EVENTS.findIndex((e) => e.id === id) + 1]?.id ?? null;
 
 function withMedals(ids: string[], medal = 1): Progress {
   const p = defaultProgress();
@@ -19,8 +28,8 @@ function withMedals(ids: string[], medal = 1): Progress {
 
 describe('season', () => {
   it('has 5 events in the Kagami Cup, each event in exactly one championship', () => {
-    expect(EVENTS.length).toBe(5);
-    expect(CHAMPIONSHIPS.map((c) => c.id)).toEqual(['japan-cup']);
+    expect(LEAD_EVENTS.length).toBe(5);
+    expect(LEAD_CHAMPS.map((c) => c.id)).toEqual(['japan-cup']);
     const all = CHAMPIONSHIPS.flatMap((c) => c.events);
     expect(new Set(all).size).toBe(all.length);
     expect(all.sort()).toEqual(EVENTS.map((e) => e.id).sort());
@@ -35,7 +44,7 @@ describe('season', () => {
   });
 
   it('runs each championship through the day after its opener: no event ends before the one before it', () => {
-    for (const c of CHAMPIONSHIPS) {
+    for (const c of LEAD_CHAMPS) {
       // the Kagami Cup opens with its golden-hour showcase, then starts the day again at dawn
       const ends = c.events.slice(c.id === 'japan-cup' ? 1 : 0).map((id) => EVENT_BY_ID[id].sweep.to);
       expect(ends, c.id).toEqual([...ends].sort((a, b) => a - b));
@@ -76,8 +85,10 @@ describe('unlocks and the next event', () => {
     const p = withMedals(['japan-golden-gates']);
     expect(nextEvent('japan-golden-gates', p)).toBe('japan-mirror-dawn');
     expect(nextEvent('japan-diamond', p)).toBe('japan-lanterns');
-    expect(nextEvent('japan-lanterns', p)).toBeNull();
-    expect(nextEvent('japan-lanterns', p, true)).toBeNull();
+    expect(nextEvent('japan-lanterns', p, true)).toBe(after('japan-lanterns')); // the next city's first event, if any
+    const last = EVENTS[EVENTS.length - 1].id;
+    expect(nextEvent(last, p)).toBeNull();
+    expect(nextEvent(last, p, true)).toBeNull();
   });
 });
 
@@ -187,7 +198,7 @@ describe('labels', () => {
   });
 
   it('names the weather of each event', () => {
-    expect(Object.fromEntries(EVENTS.map((e) => [e.id, weatherLabel(e)]))).toEqual({
+    expect(Object.fromEntries(LEAD_EVENTS.map((e) => [e.id, weatherLabel(e)]))).toEqual({
       'japan-golden-gates': 'Clear', 'japan-mirror-dawn': 'Mist', 'japan-plum-rain': 'Showers', 'japan-diamond': 'Clear',
       'japan-lanterns': 'Showers',
     });

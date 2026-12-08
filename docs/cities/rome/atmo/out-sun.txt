@@ -1,0 +1,116 @@
+Colosseum centre (563.6, 419.4), ground 15.4; glide side face normals 295 (west tip) .. 25 (middle) .. 115 (east tip)
+Circuit flying lap at the AI's speed profile, gate flown: 91.7 s (standing lap 1 with the gate: 102.6 s, LAYOUT 2.6)
+
+rome-oro (LAYOUT: 18.7-19.5, 300 deg)  sunYaw 0.621
+  grid/line              s    0 h 18.70 sun el   5.3 brg 300 (road 115, sun -175 off the nose)  skyline 4.6 (Palazzo Venezia) -> car in sun
+  Basilica of Maxentius  s  238 h 18.76 sun el   4.5 brg 301 (road 115, sun -174 off the nose)  skyline 2.5 (Palazzo Venezia) -> car in sun
+  gate lip               s  414 h 18.80 sun el   3.9 brg 301 (road 117, sun -176 off the nose)  skyline -0.0 (terrain) -> car in sun
+  glide mid              s  547 h 18.84 sun el   3.5 brg 302 (road 125, sun +177 off the nose)  skyline 3.0 (Trajan's Markets) -> car in sun
+  landing                s  680 h 18.87 sun el   3.0 brg 302 (road 114, sun -172 off the nose)  skyline 1.8 (Twin palazzo (east side)) -> car in sun
+  carousel               s  880 h 18.92 sun el   2.3 brg 303 (road 210, sun +93 off the nose)  skyline 17.1 (Colosseum) -> car in shade
+  Arch of Constantine    s 1235 h 19.01 sun el   1.2 brg 304 (road 241, sun +63 off the nose)  skyline 10.0 (Vittoriano) -> car in shade
+  aqueduct arch          s 1383 h 19.05 sun el   0.7 brg 305 (road 180, sun +125 off the nose)  skyline 6.8 (terrain) -> car in shade
+  Porta Capena           s 1575 h 19.10 sun el   0.0 brg 306 (road 240, sun +66 off the nose)  skyline 40.3 (terrain) -> car in shade
+  Chariot Straight mid   s 1825 h 19.16 sun el  -0.8 brg 306 (road 298, sun +8 off the nose)  skyline 1.7 (terrain) -> car in shade
+  Forum Boarium          s 2100 h 19.23 sun el  -1.8 brg 307 (road 274, sun +34 off the nose)  skyline 24.4 (terrain) -> car in shade
+  R3 lip                 s 2263 h 19.27 sun el  -2.3 brg 308 (road 357, sun -49 off the nose)  skyline 2.3 (terrain) -> car in shade
+  quay                   s 2400 h 19.31 sun el  -2.8 brg 308 (road 0, sun -52 off the nose)  skyline 1.9 (terrain) -> car in shade
+  Ponte Fabricio         s 2453 h 19.32 sun el  -2.9 brg 309 (road 360, sun -51 off the nose)  skyline 1.9 (terrain) -> car in shade
+  tunnel mid             s 2670 h 19.38 sun el  -3.7 brg 309 (road 2, sun -53 off the nose)  skyline 82.2 (terrain) -> car in shade
+  hairpin                s 2897 h 19.43 sun el  -4.4 brg 310 (road 29, sun -79 off the nose)  skyline -0.0 (terrain) -> car in shade
+  line                   s 3156 h 19.50 sun el  -5.3 brg 311 (road 115, sun -164 off the nose)  skyline -0.0 (terrain) -> car in shade
+  glide-side face at s 414 (h 18.80, sun 301/3.9 deg): 35 % in sun, mean N.L 0.50; shaded by Vittoriano 6, Temple of Venus and Rome 4, Basilica of Maxentius 3
+  glide-side face at s 480 (h 18.82, sun 302/3.7 deg): 35 % in sun, mean N.L 0.51; shaded by Vittoriano 6, Temple of Venus and Rome 4, Basilica of Maxentius 3
+  glide-side face at s 547 (h 18.84, sun 302/3.5 deg): 35 % in sun, mean N.L 0.51; shaded by Vittoriano 6, Temple of Venus and Rome 4, Basilica of Maxentius 3
+  glide-side face at s 614 (h 18.86, sun 302/3.2 deg): 35 % in sun, mean N.L 0.51; shaded by Vittoriano 6, Temple of Venus and Rome 4, Basilica of Maxentius 3
+  glide-side face at s 680 (h 18.87, sun 302/3.0 deg): 40 % in sun, mean N.L 0.48; shaded by Temple of Venus and Rome 4, Vittoriano 4, Basilica of Maxentius 4
+
+rome-oro (proposed: 18.2-19.3, 312 deg at the glide)  sunYaw 0.907
+  grid/line              s    0 h 18.20 sun el  11.8 brg 309 (road 115, sun -166 off the nose)  skyline 1.4 (PV fountain) -> car in sun
+  Basilica of Maxentius  s  238 h 18.28 sun el  10.8 brg 311 (road 115, sun -164 off the nose)  skyline 6.4 (Trajan's Column) -> car in sun
+  gate lip               s  414 h 18.34 sun el  10.0 brg 311 (road 117, sun -166 off the nose)  skyline 3.7 (Trajan's Markets) -> car in sun
+  glide mid              s  547 h 18.39 sun el   9.4 brg 312 (road 125, sun -173 off the nose)  skyline 1.6 (terrain) -> car in sun
+  landing                s  680 h 18.44 sun el   8.7 brg 313 (road 114, sun -161 off the nose)  skyline 2.5 (Trajan's Markets) -> car in sun
+  carousel               s  880 h 18.51 sun el   7.8 brg 314 (road 210, sun +104 off the nose)  skyline 15.1 (Colosseum) -> car in shade
+  Arch of Constantine    s 1235 h 18.63 sun el   6.2 brg 315 (road 241, sun +74 off the nose)  skyline 38.8 (Arch of Constantine) -> car in shade
+  aqueduct arch          s 1383 h 18.68 sun el   5.5 brg 316 (road 180, sun +136 off the nose)  skyline 8.8 (Vittoriano) -> car in shade
+  Porta Capena           s 1575 h 18.75 sun el   4.6 brg 317 (road 240, sun +77 off the nose)  skyline 40.3 (terrain) -> car in shade
+  Chariot Straight mid   s 1825 h 18.84 sun el   3.5 brg 318 (road 298, sun +20 off the nose)  skyline 4.0 (Theatre of Marcellus) -> car in shade
+  Forum Boarium          s 2100 h 18.93 sun el   2.2 brg 320 (road 274, sun +46 off the nose)  skyline 24.3 (terrain) -> car in shade
+  R3 lip                 s 2263 h 18.99 sun el   1.5 brg 320 (road 357, sun -36 off the nose)  skyline 0.4 (terrain) -> car in sun
+  quay                   s 2400 h 19.04 sun el   0.8 brg 321 (road 0, sun -39 off the nose)  skyline 2.7 (terrain) -> car in shade
+  Ponte Fabricio         s 2453 h 19.06 sun el   0.6 brg 321 (road 360, sun -39 off the nose)  skyline 3.3 (terrain) -> car in shade
+  tunnel mid             s 2670 h 19.13 sun el  -0.4 brg 322 (road 2, sun -40 off the nose)  skyline 82.1 (terrain) -> car in shade
+  hairpin                s 2897 h 19.21 sun el  -1.5 brg 323 (road 29, sun -66 off the nose)  skyline 2.4 (terrain) -> car in shade
+  line                   s 3156 h 19.30 sun el  -2.7 brg 325 (road 115, sun -151 off the nose)  skyline 1.2 (terrain) -> car in shade
+  glide-side face at s 414 (h 18.34, sun 311/10.0 deg): 55 % in sun, mean N.L 0.63; shaded by Temple of Venus and Rome 4
+  glide-side face at s 480 (h 18.37, sun 312/9.7 deg): 55 % in sun, mean N.L 0.63; shaded by Temple of Venus and Rome 4
+  glide-side face at s 547 (h 18.39, sun 312/9.4 deg): 55 % in sun, mean N.L 0.63; shaded by Temple of Venus and Rome 4
+  glide-side face at s 614 (h 18.41, sun 312/9.1 deg): 55 % in sun, mean N.L 0.64; shaded by Temple of Venus and Rome 4
+  glide-side face at s 680 (h 18.44, sun 313/8.7 deg): 55 % in sun, mean N.L 0.64; shaded by Temple of Venus and Rome 4
+
+rome-trionfo (9.5-10.3, yaw 0)  sunYaw 0.000
+  p 0.00 s   36 h 9.50 sun el 39.2 brg 136 road 298 (sun -162 off the nose) skyline 22.4 (terrain)
+  p 0.15 s  485 h 9.62 sun el 40.3 brg 138 road 275 (sun -137 off the nose) skyline 31.1 (terrain)
+  p 0.30 s  934 h 9.74 sun el 41.3 brg 139 road 15 (sun +124 off the nose) skyline 46.8 (Theatre of Marcellus)
+  p 0.45 s 1383 h 9.86 sun el 42.3 brg 141 road 178 (sun -37 off the nose) skyline 0.9 (terrain)
+  p 0.51 s 1563 h 9.91 sun el 42.7 brg 142 road 115 (sun +26 off the nose) skyline 8.0 (Basilica of Maxentius)
+  p 0.60 s 1832 h 9.98 sun el 43.3 brg 143 road 115 (sun +28 off the nose) skyline 16.5 (Colosseum)
+  p 0.75 s 2282 h 10.10 sun el 44.3 brg 144 road 132 (sun +12 off the nose) skyline 1.0 (terrain)
+  p 0.90 s 2731 h 10.22 sun el 45.2 brg 146 road 297 (sun -151 off the nose) skyline 3.5 (terrain)
+  p 1.00 s 3030 h 10.30 sun el 45.8 brg 147 road 180 (sun -33 off the nose) skyline 11.2 (terrain)
+
+rome-sampietrini (7.2-8.0, yaw 0)  sunYaw 0.000
+  p 0.00 s   36 h 7.20 sun el 13.1 brg 104 road 298 (sun +166 off the nose) skyline 25.3 (terrain)
+  p 0.15 s  485 h 7.32 sun el 14.7 brg 106 road 275 (sun -169 off the nose) skyline 30.9 (terrain)
+  p 0.30 s  934 h 7.44 sun el 16.2 brg 107 road 15 (sun +92 off the nose) skyline 41.7 (Theatre of Marcellus)
+  p 0.45 s 1383 h 7.56 sun el 17.7 brg 109 road 178 (sun -69 off the nose) skyline 0.7 (terrain)
+  p 0.51 s 1563 h 7.61 sun el 18.3 brg 110 road 115 (sun -6 off the nose) skyline -0.0 (terrain)
+  p 0.60 s 1832 h 7.68 sun el 19.2 brg 111 road 115 (sun -4 off the nose) skyline -0.0 (terrain)
+  p 0.75 s 2282 h 7.80 sun el 20.7 brg 112 road 132 (sun -20 off the nose) skyline -0.0 (terrain)
+  p 0.90 s 2731 h 7.92 sun el 22.1 brg 114 road 297 (sun +177 off the nose) skyline 3.3 (San Giovanni in Laterano)
+  p 1.00 s 3030 h 8.00 sun el 23.1 brg 115 road 180 (sun -65 off the nose) skyline 11.9 (terrain)
+
+rome-sampietrini (proposed: 7.2-8.0, yaw 0.30: the sun over the Colosseum from the avenue)  sunYaw 0.300
+  p 0.00 s   36 h 7.20 sun el 13.1 brg 121 road 298 (sun -177 off the nose) skyline 23.8 (terrain)
+  p 0.15 s  485 h 7.32 sun el 14.7 brg 123 road 275 (sun -152 off the nose) skyline 31.1 (terrain)
+  p 0.30 s  934 h 7.44 sun el 16.2 brg 124 road 15 (sun +109 off the nose) skyline 46.8 (Theatre of Marcellus)
+  p 0.45 s 1383 h 7.56 sun el 17.7 brg 126 road 178 (sun -52 off the nose) skyline 4.5 (Colosseum)
+  p 0.51 s 1563 h 7.61 sun el 18.3 brg 127 road 115 (sun +12 off the nose) skyline 8.7 (Basilica of Maxentius)
+  p 0.60 s 1832 h 7.68 sun el 19.2 brg 128 road 115 (sun +13 off the nose) skyline 14.6 (Colosseum)
+  p 0.75 s 2282 h 7.80 sun el 20.7 brg 130 road 132 (sun -3 off the nose) skyline 3.7 (San Giovanni in Laterano)
+  p 0.90 s 2731 h 7.92 sun el 22.1 brg 131 road 297 (sun -166 off the nose) skyline 1.6 (terrain)
+  p 1.00 s 3030 h 8.00 sun el 23.1 brg 132 road 180 (sun -48 off the nose) skyline 11.5 (terrain)
+
+Glide-side face (s 470-680, 3 heights): % in sun / mean N.L by sun bearing (rows) and elevation (columns)
+  brg           3 deg         4 deg         6 deg         8 deg        10 deg        12 deg
+  290         0%/0.00       0%/0.00       5%/0.18      23%/0.47      36%/0.52      37%/0.51
+  296         8%/0.18       8%/0.18      13%/0.30      28%/0.53      39%/0.58      39%/0.58
+  300        31%/0.44      31%/0.44      32%/0.45      40%/0.55      44%/0.58      44%/0.58
+  305        43%/0.55      43%/0.55      43%/0.55      49%/0.60      49%/0.60      49%/0.59
+  310        49%/0.58      49%/0.58      49%/0.58      55%/0.61      55%/0.61      55%/0.61
+  315        51%/0.65      51%/0.65      51%/0.64      55%/0.67      55%/0.66      55%/0.66
+  320        56%/0.66      56%/0.66      56%/0.66      59%/0.67      59%/0.67      59%/0.66
+  330        67%/0.68      67%/0.68      67%/0.68      67%/0.67      67%/0.67      67%/0.66
+
+rome-cupolone: dome at (-1760, -560), ground 37.1, lantern top y 173.1
+  2 laps at the AI pace (standing): 194.3 s; targets on Gull's ratios: 232.5, 209.5, 193.5, 180.5 s
+  s 1700: dome 2480 m at brg 303.4, lantern 3.72 deg up; sun centre aimed at 4.92 deg -> sunToward hour 18.728, yaw 0.673; AI clock 150.3 s; sweep fraction at bronze/silver/gold/platinum pace 0.774/0.697/0.644/0.601
+  s 1825: dome 2357 m at brg 303.6, lantern 3.92 deg up; sun centre aimed at 5.12 deg -> sunToward hour 18.713, yaw 0.681; AI clock 153.1 s; sweep fraction at bronze/silver/gold/platinum pace 0.788/0.710/0.656/0.612
+  s 1950: dome 2231 m at brg 304.0, lantern 4.14 deg up; sun centre aimed at 5.34 deg -> sunToward hour 18.697, yaw 0.691; AI clock 155.1 s; sweep fraction at bronze/silver/gold/platinum pace 0.798/0.719/0.664/0.620
+  solved sweep (deadline 19.1): from 17.77 to 19.1, sunYaw 0.681
+    bronze   pace: on the straight at h 18.817: sun el 3.75 brg 305.1 -> -0.17 deg above the lantern, 1.45 deg right of it
+    silver   pace: on the straight at h 18.713: sun el 5.12 brg 303.6 -> 1.20 deg above the lantern, 0.00 deg right of it
+    gold     pace: on the straight at h 18.641: sun el 6.07 brg 302.6 -> 2.15 deg above the lantern, -1.01 deg right of it
+    platinum pace: on the straight at h 18.582: sun el 6.84 brg 301.8 -> 2.92 deg above the lantern, -1.83 deg right of it
+  solved sweep (deadline 19.2): from 17.52 to 19.2, sunYaw 0.681
+    bronze   pace: on the straight at h 18.844: sun el 3.39 brg 305.5 -> -0.53 deg above the lantern, 1.82 deg right of it
+    silver   pace: on the straight at h 18.713: sun el 5.12 brg 303.6 -> 1.20 deg above the lantern, 0.00 deg right of it
+    gold     pace: on the straight at h 18.622: sun el 6.32 brg 302.4 -> 2.40 deg above the lantern, -1.27 deg right of it
+    platinum pace: on the straight at h 18.549: sun el 7.29 brg 301.3 -> 3.37 deg above the lantern, -2.30 deg right of it
+
+rome-carosello (21.0-22.0): the moon is fixed at elevation 20.1 deg, bearing 292.9 + sunYaw (deg) all evening
+  sunYaw 0.000: moon brg 292.9, el 20.1
+  sunYaw -2.896: moon brg 127.0, el 20.1
+  sunYaw -2.620: moon brg 142.8, el 20.1
+  from the line the Colosseum's centre is at brg 126.7, 517 m; its rim 6.4 deg up

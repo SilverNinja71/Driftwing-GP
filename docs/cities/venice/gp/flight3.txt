@@ -1,0 +1,30 @@
+cEnd 2.4, flare 0.7: passive       launch 121 km/h, lands t 0.975 after 6.06 s, align 14.1 deg, vy -1.5, road lat 3.9, line lat -0.7..2.2, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 2.4, flare 0.7: right from 0.8 launch 121 km/h, lands t 0.974 after 6.07 s, align 15.6 deg, vy -1.5, road lat 7.6, line lat -0.7..6.0, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 2.4, flare 0.7: right from 0.85 launch 121 km/h, lands t 0.972 after 6.06 s, align 10.5 deg, vy -1.5, road lat 6.8, line lat -0.7..5.1, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 2.4, flare 0.7: right from 0.9 launch 121 km/h, lands t 0.973 after 6.06 s, align 6.8 deg, vy -1.5, road lat 5.4, line lat -0.7..3.7, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+cEnd 2.4, flare 0.7: ring B, right from 0.85 launch 121 km/h, lands t 0.973 after 6.08 s, align 12.5 deg, vy -1.5, road lat 7.1, line lat -6.1..5.4, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough
+cEnd 2.4, flare 1: passive         launch 121 km/h, lands t 0.974 after 6.06 s, align 11.2 deg, vy -1.5, road lat 4.8, line lat -0.7..3.1, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 2.4, flare 1: right from 0.8  launch 121 km/h, lands t 0.973 after 6.07 s, align 13.1 deg, vy -1.5, road lat 8.3, line lat -0.7..6.8, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 2.4, flare 1: right from 0.85 launch 121 km/h, lands t 0.972 after 6.06 s, align 8.5 deg, vy -1.5, road lat 7.5, line lat -0.7..5.8, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 2.4, flare 1: right from 0.9  launch 121 km/h, lands t 0.973 after 6.06 s, align 5.7 deg, vy -1.5, road lat 6.2, line lat -0.7..4.5, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+cEnd 2.4, flare 1: ring B, right from 0.85 launch 121 km/h, lands t 0.972 after 6.08 s, align 10.4 deg, vy -1.5, road lat 7.8, line lat -6.1..6.1, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough
+cEnd 3, flare 0.7: passive         launch 121 km/h, lands t 0.975 after 6.06 s, align 14.1 deg, vy -1.5, road lat 3.9, line lat -0.7..2.2, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 3, flare 0.7: right from 0.8  launch 121 km/h, lands t 0.973 after 6.07 s, align 15.1 deg, vy -1.5, road lat 7.7, line lat -0.7..6.2, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 3, flare 0.7: right from 0.85 launch 121 km/h, lands t 0.972 after 6.06 s, align 9.6 deg, vy -1.5, road lat 6.9, line lat -0.7..5.2, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 3, flare 0.7: right from 0.9  launch 121 km/h, lands t 0.973 after 6.06 s, align 5.4 deg, vy -1.5, road lat 5.4, line lat -0.7..3.7, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+cEnd 3, flare 0.7: ring B, right from 0.85 launch 121 km/h, lands t 0.972 after 6.08 s, align 11.8 deg, vy -1.5, road lat 7.2, line lat -6.1..5.5, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough
+cEnd 3, flare 1: passive           launch 121 km/h, lands t 0.974 after 6.06 s, align 11.2 deg, vy -1.5, road lat 4.8, line lat -0.7..3.1, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+cEnd 3, flare 1: right from 0.8    launch 121 km/h, lands t 0.973 after 6.07 s, align 12.7 deg, vy -1.5, road lat 8.5, line lat -0.7..6.9, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 3, flare 1: right from 0.85   launch 121 km/h, lands t 0.972 after 6.06 s, align 7.9 deg, vy -1.5, road lat 7.7, line lat -0.7..6.0, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+cEnd 3, flare 1: right from 0.9    launch 121 km/h, lands t 0.973 after 6.06 s, align 4.8 deg, vy -1.5, road lat 6.2, line lat -0.7..4.5, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+cEnd 3, flare 1: ring B, right from 0.85 launch 121 km/h, lands t 0.972 after 6.08 s, align 9.8 deg, vy -1.5, road lat 7.9, line lat -6.1..6.3, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough
+edgePull 0.15, flare 0.7: passive  launch 121 km/h, lands t 0.975 after 6.06 s, align 14.1 deg, vy -1.5, road lat 3.9, line lat -0.7..2.2, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+edgePull 0.15, flare 0.7: right from 0.8 launch 121 km/h, lands t 0.973 after 6.07 s, align 15.8 deg, vy -1.5, road lat 8.0, line lat -0.7..6.4, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+edgePull 0.15, flare 0.7: right from 0.85 launch 121 km/h, lands t 0.972 after 6.06 s, align 7.5 deg, vy -1.5, road lat 7.1, line lat -0.7..5.4, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+edgePull 0.15, flare 0.7: right from 0.9 launch 121 km/h, lands t 0.973 after 6.06 s, align 4.5 deg, vy -1.5, road lat 5.4, line lat -0.7..3.7, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+edgePull 0.15, flare 0.7: ring B, right from 0.85 launch 121 km/h, lands t 0.972 after 6.08 s, align 10.6 deg, vy -1.5, road lat 7.5, line lat -6.1..5.8, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough
+edgePull 0.15, flare 1: passive    launch 121 km/h, lands t 0.974 after 6.06 s, align 11.2 deg, vy -1.5, road lat 4.8, line lat -0.7..3.1, ring B 7.0 m (lat -0.0, y 10.5) -> clean
+edgePull 0.15, flare 1: right from 0.8 launch 121 km/h, lands t 0.973 after 6.07 s, align 13.7 deg, vy -1.5, road lat 8.6, line lat -0.7..7.1, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+edgePull 0.15, flare 1: right from 0.85 launch 121 km/h, lands t 0.971 after 6.06 s, align 7.1 deg, vy -1.5, road lat 7.9, line lat -0.7..6.2, ring B 7.0 m (lat -0.0, y 10.5) -> rough
+edgePull 0.15, flare 1: right from 0.9 launch 121 km/h, lands t 0.973 after 6.06 s, align 1.6 deg, vy -1.5, road lat 6.3, line lat -0.7..4.6, ring B 7.0 m (lat -0.0, y 10.5) -> PERFECT
+edgePull 0.15, flare 1: ring B, right from 0.85 launch 121 km/h, lands t 0.971 after 6.08 s, align 9.7 deg, vy -1.5, road lat 8.2, line lat -6.1..6.5, ring B 1.6 m (lat -5.4, y 10.5) HIT -> rough

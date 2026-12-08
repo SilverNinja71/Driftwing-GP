@@ -1,0 +1,19 @@
+== everest-windhorse: length 4308.0 m, ds 2, samples 2305, max grade 9.77 % at s 2440, min radius 22.9 m at s 2774
+   checkpoints: 386, 736, 1086, 1436, 1786, 2292, 2486, 2836, 3186, 3536, 4080, 4278
+   gate 0: span 188.3 m, apex 6.6 m, minSpeed 86 km/h, lip y 160.9, target y 161.6
+   gate 1: span 198.7 m, apex 8.5 m, minSpeed 86 km/h, lip y 292.3, target y 289.4
+   validateRamps: PASS
+   validateRings: PASS
+   ring 0: (197.5, 141.6, -1187.9)
+   ring 1: (162.9, 167.9, -1821.6)
+   ring 2: (153.4, 299.3, -2971.2)
+== everest-basecamp: length 2117.1 m, ds 2.0010035768344925, samples 1058, max grade 6.20 % at s 494, min radius 26.1 m at s 884
+   checkpoints: 360, 720, 1189, 1441, 1801, 0
+   gate 0: span 180.0 m, apex 7.1 m, minSpeed 79 km/h, lip y 122.7, target y 115.2
+   validateRamps: PASS
+   validateRings: PASS
+   ring 0: (47.8, 138.8, -1190.0)
+   ring 1: (-63.1, 126.0, -941.8)
+(node:21223) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

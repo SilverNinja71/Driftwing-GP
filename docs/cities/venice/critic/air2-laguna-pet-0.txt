@@ -1,0 +1,6 @@
+laguna petrel gates=false 77.8 s:
+  s 136→208 (72 m) at 180 km/h, up 3.6 m, max |lat| 0.1 (halfW 7.0)
+  s 224→236 (12 m) at 165 km/h, up 0.2 m, max |lat| 0.6 (halfW 7.0)
+  s 1261→1363 (102 m) at 213 km/h, up 6.2 m, max |lat| 0.4 (halfW 7.0)
+  s 1379→1395 (16 m) at 208 km/h, up 0.2 m, max |lat| 0.9 (halfW 7.0)
+  s 1899→1913 (14 m) at 136 km/h, up 0.3 m, max |lat| 3.2 (halfW 7.0)

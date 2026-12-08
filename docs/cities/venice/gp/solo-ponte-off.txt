@@ -1,0 +1,6 @@
+player   82.13 s P1  0:500=246 0:1052=131 0:2412=236 0:2900=129 0:2952=60 0:3342=93 0:3444=156
+
+player respawn t 49.5 s 2540
+(node:13402) [THREE_CJS_DEPRECATED] DeprecationWarning: `require("three")` is deprecated and will be removed.
+Replace `const THREE = require("three")` with `import * as THREE from "three"`.
+(Use `node --trace-deprecation ...` to show where the warning was created)

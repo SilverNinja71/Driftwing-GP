@@ -1,0 +1,8 @@
+madrid-paseo sprint  len  3972 m, ctrl 73, width 14, minR 16.1 m @1026 (line 21.2), maxGrade 12.4% @1194 (50m 11.0%), climb 10 desc 61, y 6.8..58.4, bridge 26 m, cps 11, profile v min 53 mean 177 km/h
+   gates: span 223 apex 8.3 road 338 lip y 54.5 land y 51.7 side 1
+   self-intersections: none
+   corners (R<120): 362m:R42R(30deg,115kph) 392m:R58L(-13deg,131kph) 440m:R49L(-39deg,90kph) 486m:R54L(-14deg,118kph) 516m:R44R(33deg,117kph) 728m:R18L(-76deg,63kph) 752m:R38R(18deg,78kph) 878m:R83R(114deg,105kph) 1002m:R38R(18deg,88kph) 1026m:R16L(-71deg,56kph) 1080m:R69L(-10deg,102kph) 1898m:R29R(83deg,77kph) 2258m:R119R(1deg,167kph) 2318m:R100R(11deg,134kph) 2736m:R43L(-52deg,88kph) 3446m:R36L(-14deg,92kph) 3492m:R51L(-32deg,96kph)
+madrid-anillo circuit len  2494 m, ctrl 52, width 14, minR 15.5 m @1882 (line 17.5), maxGrade 2.1% @1150 (50m 1.9%), climb 9 desc 9, y 51.4..59.0, bridge 54 m, cps 8, profile v min 48 mean 144 km/h
+   gates: span 222 apex 8.2 road 338 lip y 54.5 land y 51.7 side 1
+   self-intersections: none
+   corners (R<120): 656m:R23R(84deg,64kph) 924m:R23R(84deg,63kph) 1216m:R42R(30deg,115kph) 1248m:R58L(-13deg,130kph) 1294m:R49L(-39deg,90kph) 1342m:R55L(-14deg,119kph) 1370m:R44R(32deg,116kph) 1582m:R18L(-76deg,64kph) 1606m:R38R(19deg,78kph) 1732m:R83R(115deg,105kph) 1856m:R38R(19deg,88kph) 1882m:R16L(-70deg,58kph) 1928m:R53L(-7deg,89kph) 1970m:R20R(84deg,51kph) 2238m:R20R(84deg,54kph)

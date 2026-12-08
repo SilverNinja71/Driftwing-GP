@@ -1,0 +1,20 @@
+rome-anello: AI pilot finished in 97.2 s, wall-contact frames 206, worst scrape 28.9, slow frames 0, contact near s 568 1267 1613 2969
+rome-trionfi: AI pilot finished in 89.1 s, wall-contact frames 190, worst scrape 29.6, slow frames 0, contact near s 656 1372 2130 2826
+rome-anello: AI pilot finished in 97.3 s, wall-contact frames 195, worst scrape 27.7, slow frames 0, contact near s 568 1269 1611 2972
+rome-trionfi: AI pilot finished in 89.1 s, wall-contact frames 169, worst scrape 34.1, slow frames 0, contact near s 674 1374 2820
+rome-anello: AI pilot finished in 96.9 s, wall-contact frames 171, worst scrape 27.6, slow frames 0, contact near s 568 1291 2967
+rome-trionfi: AI pilot finished in 89.3 s, wall-contact frames 171, worst scrape 28.1, slow frames 0, contact near s 650 2124 2820
+rome-anello: AI pilot finished in 97.1 s, wall-contact frames 192, worst scrape 33.6, slow frames 0, contact near s 568 1267 1619 2972
+rome-trionfi: AI pilot finished in 88.5 s, wall-contact frames 135, worst scrape 27.4, slow frames 0, contact near s 1366 2122 2848
+rome-anello: AI pilot finished in 97.1 s, wall-contact frames 213, worst scrape 33.5, slow frames 0, contact near s 568 1267 1611 2969
+rome-trionfi: AI pilot finished in 87.6 s, wall-contact frames 66, worst scrape 29.4, slow frames 0, contact near s 648 2132
+japan-gates: AI pilot finished in 72.0 s, wall-contact frames 33, worst 32.0
+japan-lake: AI pilot finished in 76.6 s, wall-contact frames 45, worst 22.3
+japan-gates: AI pilot finished in 72.1 s, wall-contact frames 37, worst 30.7
+japan-lake: AI pilot finished in 76.7 s, wall-contact frames 48, worst 21.9
+japan-gates: AI pilot finished in 72.1 s, wall-contact frames 72, worst 33.3
+japan-lake: AI pilot finished in 76.9 s, wall-contact frames 60, worst 25.2
+japan-gates: AI pilot finished in 72.1 s, wall-contact frames 37, worst 30.7
+japan-lake: AI pilot finished in 76.9 s, wall-contact frames 84, worst 25.6
+japan-gates: AI pilot finished in 72.2 s, wall-contact frames 99, worst 33.1
+japan-lake: AI pilot finished in 76.9 s, wall-contact frames 67, worst 24.8

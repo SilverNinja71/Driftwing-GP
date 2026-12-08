@@ -1,0 +1,11 @@
+sprint solo, no fall: 105.6 s
+  reset at 790 (Caiman Crossing) at 145 km/h: +0.6 s (plus about 2 s for the fall itself)
+  reset at 1300 (Canopy Stair, trestle) at 171 km/h: +1.1 s (plus about 2 s for the fall itself)
+  reset at 1520 (Canopy Stair, rope span) at 147 km/h: +0.8 s (plus about 2 s for the fall itself)
+  reset at 2090 (Brink Bridge) at 0 km/h: +0.1 s (plus about 2 s for the fall itself)
+  reset at 2640 (causeway head) at 147 km/h: +1.5 s (plus about 2 s for the fall itself)
+  reset at 2850 (causeway, after Temple Steps) at 231 km/h: +1.4 s (plus about 2 s for the fall itself)
+  reset at 3000 (causeway foot) at 201 km/h: +0.8 s (plus about 2 s for the fall itself)
+circuit solo lap, no fall: 55.3 s
+  reset at 1250 (boardwalk, open straight) at 146 km/h: +0.9 s (plus about 1 s for the splash)
+  reset at 1560 (boardwalk, after the landing) at 122 km/h: +10.4 s (plus about 1 s for the splash)

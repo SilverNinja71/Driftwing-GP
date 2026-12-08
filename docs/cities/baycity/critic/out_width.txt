@@ -1,0 +1,16 @@
+albatross E3 off width 11.5: hard hits per lap: pilot 2.0, each rival 2.23; pilot 2 laps 171.8 s; by place reservoir road 1,480-1,830 20, hairpins 2,200-2,620 47, the Drop and plaza 2,620-3,000 12
+albatross E3 off width 12  : hard hits per lap: pilot 1.7, each rival 2.03; pilot 2 laps 171.6 s; by place reservoir road 1,480-1,830 19, hairpins 2,200-2,620 40, the Drop and plaza 2,620-3,000 11, elsewhere 1
+albatross E3 off width 12.5: hard hits per lap: pilot 1.8, each rival 1.60; pilot 2 laps 171.0 s; by place reservoir road 1,480-1,830 16, hairpins 2,200-2,620 34, the Drop and plaza 2,620-3,000 9
+albatross E3 off width 13  : hard hits per lap: pilot 2.0, each rival 1.43; pilot 2 laps 171.5 s; by place reservoir road 1,480-1,830 12, hairpins 2,200-2,620 32, the Drop and plaza 2,620-3,000 10, elsewhere 1
+albatross E3 on  width 11.5: hard hits per lap: pilot 2.7, each rival 2.00; pilot 2 laps 171.9 s; by place reservoir road 1,480-1,830 15, hairpins 2,200-2,620 55, the Drop and plaza 2,620-3,000 6
+albatross E3 on  width 12  : hard hits per lap: pilot 2.3, each rival 2.07; pilot 2 laps 170.9 s; by place reservoir road 1,480-1,830 18, hairpins 2,200-2,620 49, the Drop and plaza 2,620-3,000 8, elsewhere 1
+albatross E3 on  width 12.5: hard hits per lap: pilot 1.7, each rival 1.77; pilot 2 laps 171.0 s; by place reservoir road 1,480-1,830 16, hairpins 2,200-2,620 36, the Drop and plaza 2,620-3,000 9, elsewhere 2
+albatross E3 on  width 13  : hard hits per lap: pilot 1.7, each rival 1.37; pilot 2 laps 171.7 s; by place reservoir road 1,480-1,830 11, hairpins 2,200-2,620 32, the Drop and plaza 2,620-3,000 7, elsewhere 1
+gannet    E3 off width 11.5: hard hits per lap: pilot 0.0, each rival 1.33; pilot 2 laps 181.5 s; by place reservoir road 1,480-1,830 15, hairpins 2,200-2,620 14, the Drop and plaza 2,620-3,000 8, elsewhere 3
+gannet    E3 off width 12  : hard hits per lap: pilot 0.0, each rival 1.00; pilot 2 laps 180.8 s; by place reservoir road 1,480-1,830 10, hairpins 2,200-2,620 9, the Drop and plaza 2,620-3,000 6, elsewhere 5
+gannet    E3 off width 12.5: hard hits per lap: pilot 0.2, each rival 1.13; pilot 2 laps 180.6 s; by place reservoir road 1,480-1,830 6, hairpins 2,200-2,620 10, the Drop and plaza 2,620-3,000 11, elsewhere 8
+gannet    E3 off width 13  : hard hits per lap: pilot 0.0, each rival 0.97; pilot 2 laps 179.9 s; by place reservoir road 1,480-1,830 7, the Drop and plaza 2,620-3,000 8, elsewhere 9, hairpins 2,200-2,620 5
+gannet    E3 on  width 11.5: hard hits per lap: pilot 0.0, each rival 1.10; pilot 2 laps 181.0 s; by place reservoir road 1,480-1,830 14, hairpins 2,200-2,620 7, the Drop and plaza 2,620-3,000 4, elsewhere 8
+gannet    E3 on  width 12  : hard hits per lap: pilot 0.0, each rival 0.80; pilot 2 laps 180.9 s; by place reservoir road 1,480-1,830 10, hairpins 2,200-2,620 6, the Drop and plaza 2,620-3,000 5, elsewhere 3
+gannet    E3 on  width 12.5: hard hits per lap: pilot 0.0, each rival 1.00; pilot 2 laps 179.8 s; by place reservoir road 1,480-1,830 8, hairpins 2,200-2,620 8, elsewhere 8, the Drop and plaza 2,620-3,000 6
+gannet    E3 on  width 13  : hard hits per lap: pilot 0.0, each rival 0.80; pilot 2 laps 179.4 s; by place reservoir road 1,480-1,830 6, hairpins 2,200-2,620 6, elsewhere 6, the Drop and plaza 2,620-3,000 6

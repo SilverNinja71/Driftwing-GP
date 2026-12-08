@@ -1,0 +1,33 @@
+=== ramp and crest sites (proposed pipeline)
+  fogline s 2580: (-1175.2, 46.5, -500.7) yaw 94.0 deg (1.641 rad), grade before 0.1 % after -11.5 %, crest R 138 m, half-width 6.2
+  fogline s 2740: (-1019.2, 32.1, -535.5) yaw 104.4 deg (1.822 rad), grade before -4.4 % after -12.5 %, crest R 198 m, half-width 6.0
+  fogline s 2890: (-873.9, 18.7, -572.9) yaw 104.2 deg (1.818 rad), grade before -1.0 % after -12.1 %, crest R 144 m, half-width 6.0
+  fogline s 3468: (-299.6, 5.0, -605.0) yaw 90.0 deg (1.571 rad), grade before 0.0 % after 0.0 %, crest R 16000000 m, half-width 6.0
+  lantern s 340: (-300.1, 5.0, -605.0) yaw -90.0 deg (-1.571 rad), grade before 0.0 % after 0.0 %, crest R 16000000 m, half-width 5.8
+  lantern s 2681: (300.0, 43.7, -307.1) yaw 180.0 deg (3.142 rad), grade before -1.1 % after -18.9 %, crest R 90 m, half-width 5.8
+  lantern s 2791: (300.0, 24.8, -417.1) yaw 180.0 deg (3.142 rad), grade before -1.3 % after -14.4 %, crest R 123 m, half-width 5.8
+
+=== landmarks relative to the routes (side: + right of travel, - left; gap: plan distance to the nearest glide or ramp flight)
+  bridge north tower (legs at x +-17): (-1640, -11.3, -1530) top y 88.7 | fogline: s 1028, L 0 m (edge -20), road y 54.2, glide gap 446 m | lantern: s 704, R 1366 m (edge 1346), road y 5.0, glide gap 1495 m
+  bridge south tower: (-1640, -12.4, -830) top y 87.6 | fogline: s 1728, L 0 m (edge -20), road y 54.2, glide gap 363 m | lantern: s 742, R 1004 m (edge 984), road y 5.0, glide gap 1201 m
+  north anchorage: (-1640, 50.9, -1700) top y 64.9 | fogline: s 858, L 0 m (edge -22), road y 52.4, glide gap 304 m | lantern: s 698, R 1489 m (edge 1467), road y 5.0, glide gap 1603 m
+  south anchorage: (-1640, 45.2, -660) top y 59.2 | fogline: s 1898, L 0 m (edge -22), road y 52.1, glide gap 232 m | lantern: s 756, R 969 m (edge 947), road y 5.0, glide gap 1179 m
+  Brick Fort (80 x 50): (-1640, 8.8, -750) top y 22.8 | fogline: s 1808, L 0 m (edge -40), road y 53.2, glide gap 278 m | lantern: s 748, R 984 m (edge 944), road y 5.0, glide gap 1169 m
+  Pelican Island lighthouse: (240, 34.2, -1460) top y 58.2 | fogline: s 3756, L 891 m (edge 887), road y 5.0, glide gap 936 m | lantern: s 3017, R 855 m (edge 851), road y 5.0, glide gap 1007 m
+  Pelican Island cellhouse (90 x 25): (310, 38.0, -1460) top y 52.0 | fogline: s 3756, L 913 m (edge 868), road y 5.0, glide gap 926 m | lantern: s 3009, R 858 m (edge 813), road y 5.1, glide gap 1005 m
+  clock tower: (130, -7.2, -655) top y 54.8 | fogline: s 3756, L 150 m (edge 143), road y 5.0, glide gap 277 m | lantern: s 3123, R 50 m (edge 43), road y 5.0, glide gap 426 m
+  pier shed (140 x 30): (130, -13.2, -705) top y -1.2 | fogline: s 3756, L 173 m (edge 103), road y 5.0, glide gap 227 m | lantern: s 3123, R 100 m (edge 30), road y 5.0, glide gap 371 m
+  cable-car turntable: (300, 4.0, -632) top y 8.0 | fogline: s 3756, L 313 m (edge 307), road y 5.0, glide gap 445 m | lantern: s 2977, R 46 m (edge 40), road y 5.7, glide gap 595 m
+  Painted Row (7 houses, x -20..57): (18, 64.1, -102) top y 77.1 | fogline: s 3756, R 504 m (edge 465), road y 5.0, glide gap 491 m | lantern: s 1911, L 22 m (edge -17), road y 65.9, glide gap 59 m
+  Rotunda (dome): (-605, 13.0, -470) top y 51.0 | fogline: s 3162, R 135 m (edge 115), road y 5.0, glide gap 314 m | lantern: s 820, L 75 m (edge 55), road y 8.0, glide gap 193 m
+  Old Reservoir gatehouse: (-195, 58.5, -40) top y 66.5 | fogline: s 3572, R 565 m (edge 561), road y 5.0, glide gap 561 m | lantern: s 1755, R 82 m (edge 78), road y 59.1, glide gap 34 m
+  Lantern Hill lantern: (300, 88.4, -20) top y 102.4 | fogline: s 3756, R 663 m (edge 661), road y 5.0, glide gap 736 m | lantern: s 2193, R 60 m (edge 58), road y 88.3, glide gap 381 m
+  Tower Hill lookout: (700, 58.9, -330) top y 106.9 | fogline: s 3756, R 763 m (edge 756), road y 5.0, glide gap 886 m | lantern: s 2523, R 377 m (edge 370), road y 62.4, glide gap 810 m
+  Grand Hill hotels: (380, 92.8, 330) top y 152.8 | fogline: s 3756, R 1014 m (edge 984), road y 5.0, glide gap 1045 m | lantern: s 2225, R 413 m (edge 383), road y 87.9, glide gap 585 m
+  Twin Summits mast: (-360, 259.1, 1360) top y 369.1 | fogline: s 3408, R 1965 m (edge 1957), road y 5.0, glide gap 1958 m | lantern: s 1428, R 1440 m (edge 1432), road y 52.8, glide gap 1429 m
+  drawbridge operator house NE: (-286, 5.1, -620) top y 12.1 | fogline: s 3482, L 15 m (edge 12), road y 5.0, glide gap 12 m | lantern: s 326, R 15 m (edge 12), road y 5.0, glide gap 18 m
+  drawbridge operator house SW: (-314, 6.7, -590) top y 13.7 | fogline: s 3454, R 15 m (edge 12), road y 5.0, glide gap 18 m | lantern: s 354, L 15 m (edge 12), road y 5.0, glide gap 12 m
+  headland viewpoint terrace: (-1100, 117.5, -1957) top y 118.5 | fogline: s 20, R 17 m (edge 9), road y 113.6, glide gap 87 m | lantern: s 668, R 1437 m (edge 1429), road y 5.0, glide gap 1496 m
+  downtown (towers x 760..1150): (950, 6.1, -100) top y 186.1 | fogline: s 3756, R 1086 m (edge 886), road y 5.0, glide gap 1010 m | lantern: s 2257, R 596 m (edge 396), road y 85.3, glide gap 828 m
+  check fogline: heading (-1.00, 0.00), normal (0.00, -1.00)
+  check lantern: heading (-1.00, 0.00), normal (0.00, -1.00)

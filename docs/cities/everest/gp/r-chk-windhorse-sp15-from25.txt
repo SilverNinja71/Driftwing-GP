@@ -1,0 +1,9 @@
+windhorse car albatross gates true free true eff 0.935 ppace 1 seed 7
+  player   albatross  109.59 s  glides g0@46.8,g1@98.8  edge -4.2 m (s 4110)  jumps 0  | T1 12.6 · base camp 30.0 · kicker 35.3 · crevasse 46.8 · Stairs 53.6 · portal 89.2 · mouth 98.8 · finish 109.6
+  nyx      petrel     109.89 s  glides g0@46.3,g1@99.0  edge -3.8 m (s 4190)  jumps 0  | T1 12.3 · base camp 29.6 · kicker 35.0 · crevasse 46.3 · Stairs 53.1 · portal 89.1 · mouth 98.9 · finish 109.9
+  celeste  petrel     110.33 s  glides g0@46.8,g1@99.5  edge -3.4 m (s 4188)  jumps 0  | T1 12.5 · base camp 29.8 · kicker 35.3 · crevasse 46.8 · Stairs 53.7 · portal 89.6 · mouth 99.4 · finish 110.3
+  mags     albatross  111.01 s  glides g0@47.1,g1@100.1  edge -4.4 m (s 4110)  jumps 0  | T1 12.5 · base camp 30.3 · kicker 35.7 · crevasse 47.1 · Stairs 53.9 · portal 90.2 · mouth 100.0 · finish 111.0
+  dario    albatross  112.08 s  glides g0@47.6,g1@101.2  edge -4.6 m (s 4110)  jumps 0  | T1 12.7 · base camp 30.5 · kicker 36.0 · crevasse 47.6 · Stairs 54.5 · portal 91.2 · mouth 101.1 · finish 112.1
+  rook     albatross  137.31 s  glides -  edge 1.7 m (s 3740)  jumps 0  | T1 12.8 · base camp 30.7 · kicker 36.2 · crevasse 48.4 · Stairs 66.9 · portal 103.0 · mouth 113.6 · finish 137.3
+  player margin over best rival: 0.30 s (0.3 %)
+GO at 0.00

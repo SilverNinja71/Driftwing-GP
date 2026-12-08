@@ -1,0 +1,19 @@
+windhorse: max cut beside the road 44.7 m at s 3786, max fill under the centre line 3.4 m at s 3238
+  stretches over 8 m: cut 3664-3674 m (max 29.2); cut 3706-3846 m (max 44.7)
+  gate 0: lip y 160.9, target y 161.6, span 188 m, apex 6.6 m, min clearance 0.5 m, lowest ground under the glide 98 m (cloud deck 60)
+  gate 1: lip y 292.3, target y 289.4, span 199 m, apex 8.5 m, min clearance 0.6 m, lowest ground under the glide -220 m (cloud deck 60)
+  tunnel s 3253-3659: ground above the road 38 m (at s 3253) to 132 m
+  summit from grid (front row)     6.02 km, elevation 10.3 deg, 1 deg left of the road, foreground horizon 7.3 deg: the top 329 m of the massif in view
+  summit from T1 braking           5.56 km, elevation 11.1 deg, 1 deg left of the road, foreground horizon 8.6 deg: the top 253 m of the massif in view
+  summit from base camp            5.07 km, elevation 12.0 deg, 3 deg left of the road, foreground horizon 8.9 deg: the top 281 m of the massif in view
+  summit from Moraine Kicker       4.86 km, elevation 12.4 deg, 3 deg left of the road, foreground horizon 9.8 deg: the top 228 m of the massif in view
+  summit from crevasse run-up      4.30 km, elevation 13.6 deg, 3 deg left of the road, foreground horizon 13.5 deg: the top 3 m of the massif in view
+  summit from top of the Stairs    3.57 km, elevation 14.9 deg, 4 deg left of the road, foreground horizon 45.0 deg: hidden
+  summit from portal               3.53 km, elevation 15.0 deg, 5 deg left of the road, foreground horizon 81.1 deg: hidden
+  summit from cave mouth           3.13 km, elevation 16.2 deg, 6 deg right of the road, foreground horizon 1.1 deg: the top 846 m of the massif in view
+  summit from Sky Gate apex        3.04 km, elevation 16.5 deg, 6 deg right of the road, foreground horizon 0.2 deg: the top 887 m of the massif in view
+  summit from far rim              2.99 km, elevation 16.9 deg, 80 deg right of the road, foreground horizon 2.1 deg: the top 799 m of the massif in view
+  summit from Roof Col finish      2.74 km, elevation 18.2 deg, 2 deg right of the road, foreground horizon 0.8 deg: the top 859 m of the massif in view
+basecamp: max cut beside the road 2.0 m at s 1211, max fill under the centre line 1.8 m at s 2033
+  stretches over 8 m: none
+  gate 0: lip y 122.7, target y 115.2, span 180 m, apex 7.1 m, min clearance 0.5 m, lowest ground under the glide 107 m (cloud deck 60)

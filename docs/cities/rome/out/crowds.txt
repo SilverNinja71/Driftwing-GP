@@ -1,0 +1,27 @@
+  (Circuit start/finish, north stand (left of the line): ground y 14.5)
+| Circuit start/finish, north stand (left of the line) | (164, 88) | 120 | 30 m | -0.44 | s 4, 16.9 m from the corridor |
+  (Circuit start/finish, south stand (right of the line): ground y 14.7)
+| Circuit start/finish, south stand (right of the line) | (135, 132) | 120 | 30 m | 2.71 | s 3152, 16.9 m from the corridor |
+  (Sprint start, Palatine side (inside the Porta Capena bend): ground y 14.8)
+  (Sprint start, Palatine side (inside the Porta Capena bend): 16.9 m from the sprint's corridor or run-off)
+| Sprint start, Palatine side (inside the Porta Capena bend) | (389, 816) | 100 | 30 m | -0.47 | s 1627, 17.2 m from the corridor |
+  (Sprint start, Circus side (on the grass): ground y 13.0)
+| Sprint start, Circus side (on the grass) | (364, 862) | 100 | 30 m | 2.63 | s 1627, 16.4 m from the corridor |
+  (Gate: Piazza del Colosseo, between the glide and the wall: ground y 15.3)
+| Gate: Piazza del Colosseo, between the glide and the wall | (601, 340) | 60 | 60 m | -2.63 | s 464, 48.1 m from the corridor, 9.5 m from a glide tube |
+  (Gate: Colle Oppio, inside the loop under the pines: ground y 15.2)
+| Gate: Colle Oppio, inside the loop under the pines | (622, 297) | 70 | 40 m | -3.02 | s 516, 22.7 m from the corridor, 28.3 m from a glide tube |
+  (R2: Palatine slope above the Chariot Straight: ground y 13.6)
+| R2: Palatine slope above the Chariot Straight | (212, 711) | 150 | 80 m | -0.51 | s 1833, 25.9 m from the corridor, 30.4 m from a glide tube |
+  (R2: Aventine bank across the Circus (cards): ground y 14.7)
+| R2: Aventine bank across the Circus (cards) | (151, 826) | 200 | 120 m | 2.66 | s 1833, 85.9 m from the corridor |
+  (R3: Isola Tiberina, across the water: ground y 9.0)
+| R3: Isola Tiberina, across the water | (-262, 480) | 60 | 30 m | 1.58 | s 2353, 83.9 m from the corridor |
+  (R3: Lungotevere parapet above the quay: ground y 14.9)
+| R3: Lungotevere parapet above the quay | (-141, 505) | 50 | 50 m | -1.57 | s 2327, 18.9 m from the corridor, 23.5 m from a glide tube |
+  (R1/sprint finish: Celian side of San Gregorio: ground y 15.0)
+| R1/sprint finish: Celian side of San Gregorio | (468, 700) | 80 | 40 m | -1.56 | s 1423, 18.9 m from the corridor, 23.4 m from a glide tube |
+  (R1/sprint finish: Palatine side of San Gregorio: ground y 15.2)
+| R1/sprint finish: Palatine side of San Gregorio | (412, 735) | 80 | 40 m | 1.60 | s 1457, 18.9 m from the corridor, 27.1 m from a glide tube |
+  (Piazza Venezia: outside of the hairpin: ground y 14.9)
+| Piazza Venezia: outside of the hairpin | (0, -60) | 80 | 40 m | 0.01 | s 2931, 16.8 m from the corridor |

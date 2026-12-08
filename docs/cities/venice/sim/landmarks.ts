@@ -1,0 +1,67 @@
+// Landmark and scenery footprints (design check). Axis-aligned boxes: centre (x, z), size w (x) by d (z), height h.
+// kind: hero = always drawn (skyline LOD past the scenery distance); over = overhead/bridge-mounted (clearance exempt);
+// crowd = spectators; ring = glowing ring (gameplay, not scenery); prop = small instanced props.
+export interface Mark { tag: string; name: string; kind: 'hero' | 'building' | 'over' | 'ring' | 'crowd' | 'prop' | 'water'; x: number; z: number; w?: number; d?: number; h: number; y?: number; note?: string; route?: 'venice-laguna' | 'venice-ponte' }
+export const LANDMARKS: Mark[] = [
+  // ---- San Marco ----
+  { tag: 'BT', name: "Campanile d'Oro (hero bell tower)", kind: 'hero', x: -2, z: -28, w: 12, d: 12, h: 98, note: 'brick shaft 50 m, white belfry loggia, green pyramid spire, gilded weathervane (a winged sea-horse)' },
+  { tag: 'BA', name: 'Basilica delle Cinque Cupole', kind: 'hero', x: 40, z: -66, w: 64, d: 58, h: 43, note: 'five lead domes on drums, gold mosaic lunettes facing the Piazza, four bronze horses replaced by four bronze gulls' },
+  { tag: 'CT', name: "Torre dell'Ora (clock tower)", kind: 'building', x: -35, z: -118, w: 14, d: 12, h: 32, note: 'blue-and-gold dial, two bronze bell-ringer figures on the roof; arch into the Mercerie' },
+  { tag: 'PN', name: 'Procuratie, north arcade', kind: 'building', x: -115, z: -112, w: 140, d: 12, h: 20, note: '50 round arches at street level, cafe orchestras under them' },
+  { tag: 'PS', name: 'Procuratie, south arcade', kind: 'building', x: -98, z: -28, w: 172, d: 12, h: 22 },
+  { tag: 'AR', name: 'Arco della Sera (west wing and gateway arch)', kind: 'over', x: -201, z: -70, w: 22, d: 96, h: 20, note: 'road passes under a 26 m wide, 12 m high central arch (z -83..-57); piers 3 m beyond the wall line' },
+  { tag: 'LI', name: 'Libreria (library)', kind: 'building', x: -38, z: 45, w: 56, d: 118, h: 20, note: 'two-storey white arcade, statues on the balustrade' },
+  { tag: 'DP', name: 'Palazzo del Doge', kind: 'hero', x: 99, z: 37.5, w: 74, d: 127, h: 28, note: 'pink-and-white diamond brick over two Gothic arcades; the sunset turns it gold' },
+  { tag: 'PR', name: 'Prigioni (prison)', kind: 'building', x: 185, z: 50, w: 60, d: 100, h: 20 },
+  { tag: 'PS2', name: 'Ponte del Silenzio (enclosed bridge)', kind: 'over', x: 147, z: 40, w: 16, d: 5, h: 12, y: 8, note: 'white enclosed bridge across the Rio di Palazzo, seen from R1 looking up the rio' },
+  { tag: 'C1', name: 'Column of the Helmsman', kind: 'building', x: 4, z: 88, w: 3, d: 3, h: 18 },
+  { tag: 'C2', name: 'Column of the Sea-horse', kind: 'building', x: 47, z: 88, w: 3, d: 3, h: 18 },
+  { tag: 'FL', name: 'three bronze flagstaffs (game pennants)', kind: 'prop', x: 2, z: -66, w: 2, d: 30, h: 24 },
+  { tag: 'LN', name: 'Leoncini: two red marble lions', kind: 'prop', x: 46, z: -110, w: 14, d: 3, h: 2 },
+  { tag: 'MW', name: 'Molo palazzi (hotels), west', kind: 'building', x: -206, z: 78, w: 68, d: 44, h: 16 },
+  { tag: 'GR', name: 'Giardini Reali (garden, pavilion)', kind: 'building', x: -120, z: 82, w: 100, d: 44, h: 10 },
+  { tag: 'RE', name: 'Riva palazzi (Palazzo delle Lanterne hotel, Pieta church)', kind: 'building', x: 255, z: 68, w: 66, d: 64, h: 24 },
+  { tag: 'ZA', name: 'San Zaccaria (church, campo, campanile 45 m)', kind: 'building', x: 290, z: -40, w: 44, d: 60, h: 34 },
+  { tag: 'LT', name: 'leaning campanile dei Greci (1.5 deg towards the rio)', kind: 'hero', x: 400, z: -50, w: 7, d: 7, h: 42 },
+  { tag: 'AS', name: 'Arsenale gate towers and crenellated wall', kind: 'hero', x: 615, z: -20, w: 70, d: 16, h: 26 },
+  { tag: 'SL', name: 'San Lorenzo blocks (between the north leg and the Rio di Palazzo)', kind: 'building', x: 232.5, z: -95, w: 145, d: 66, h: 18 },
+  // ---- Grand Canal, Dorsoduro, San Polo ----
+  { tag: 'PG', name: 'Ponte Grande shop arcades (on the deck, outside the parapet)', kind: 'over', x: -328, z: -70, w: 92, d: 30, h: 6, y: 7.5, note: 'single 60 m stone arch; two rows of arcaded shops with red roofs along the parapets' },
+  { tag: 'MK', name: 'Pescheria market (Gothic loggia, awnings, crates)', kind: 'building', x: -427, z: -111, w: 84, d: 40, h: 12 },
+  { tag: 'GE', name: 'Grand Canal palazzi, east bank (Ponte Grande to Ponte di Legno)', kind: 'building', x: -248, z: -12, w: 50, d: 76, h: 22 },
+  { tag: 'GW', name: 'Grand Canal palazzi, west bank (Rio Foscari to the Pescheria)', kind: 'building', x: -410, z: -10, w: 60, d: 50, h: 22 },
+  { tag: 'DO', name: 'Dogana da Mar (customs house)', kind: 'building', x: -366, z: 107.5, w: 10, d: 65, h: 12 },
+  { tag: 'DT', name: 'Dogana tower and golden globe with weathervane Fortune', kind: 'hero', x: -366, z: 146, w: 10, d: 10, h: 26 },
+  { tag: 'SA', name: 'Santa Maria della Bonaccia (octagonal domed basilica)', kind: 'hero', x: -445, z: 105, w: 50, d: 50, h: 62, note: 'white Istrian stone, one great dome on scroll buttresses, a lantern; second dome and two slim campanili behind' },
+  { tag: 'ZT', name: 'Zattere: salt warehouses and the Gesuiti church (twin towers)', kind: 'building', x: -507.5, z: 145, w: 55, d: 30, h: 18 },
+  { tag: 'CR', name: 'Campo dei Remi (wide campo: wellhead, plane trees, cafe tables)', kind: 'prop', x: -605, z: -105, w: 60, d: 24, h: 9 },
+  { tag: 'FR', name: 'Ca dei Frati: brick Gothic basilica, campanile 70 m', kind: 'hero', x: -560, z: -300, w: 40, d: 90, h: 70 },
+  // ---- Water and islands ----
+  { tag: 'SG', name: 'San Giorgio: white church, dome, campanile 75 m, small lighthouse', kind: 'hero', x: 155, z: 450, w: 260, d: 140, h: 75 },
+  { tag: 'GU', name: 'Giudecca: Il Voto (white domed church), houses, brick mill', kind: 'hero', x: -700, z: 455, w: 1060, d: 130, h: 50 },
+  { tag: 'TS', name: 'three-masted training ship at anchor', kind: 'water', x: 360, z: 290, w: 70, d: 14, h: 40 },
+  { tag: 'ZP', name: 'Zattere cafe pontoons (crowd at the gate)', kind: 'crowd', x: -480, z: 210, w: 80, d: 12, h: 4 },
+  { tag: 'BF', name: 'spectator boat flotilla, Bacino (south of the glide)', kind: 'water', x: -290, z: 205, w: 80, d: 30, h: 3 },
+  { tag: 'BG', name: 'moored gondolas, Grand Canal mouth (north of the glide)', kind: 'water', x: -328, z: 105, w: 50, d: 30, h: 2 },
+  { tag: 'VP', name: 'vaporetto pontoons on the Riva', kind: 'water', x: 265, z: 140, w: 40, d: 10, h: 4 },
+  { tag: 'SB', name: 'spectator boats off the Piazzetta', kind: 'water', x: 30, z: 157, w: 120, d: 30, h: 3 },
+  // ---- Crowds ----
+  { tag: 'CPW', name: 'Piazzetta crowd, west of the aisle (start/finish)', kind: 'crowd', x: 1, z: 76, w: 14, d: 30, h: 2 },
+  { tag: 'CPE', name: 'Piazzetta crowd, east of the aisle (start/finish)', kind: 'crowd', x: 52, z: 92, w: 16, d: 26, h: 2 },
+  { tag: 'CM', name: 'Molo crowd at the glide landing', kind: 'crowd', x: -200, z: 103.5, w: 60, d: 7, h: 2 },
+  { tag: 'CZ', name: 'Punta crowd (inside the detour, north of the glide)', kind: 'crowd', x: -418, z: 150, w: 24, d: 32, h: 2 },
+  // ---- Rings (gameplay) ----
+  { tag: 'RA', name: 'Ring A: over the Riva after R1, facing east', kind: 'ring', x: 170, z: 121, h: 2.8, y: 5.6, route: 'venice-laguna' },
+  { tag: 'RB', name: 'Ring B: on the glide, 7 m left of the line, frames the bell tower', kind: 'ring', x: -302, z: 144, h: 3.5, y: 10.2 },
+  { tag: 'RC', name: 'Ring C: over the Grand Canal after R2, facing west into the sunset', kind: 'ring', x: -358, z: -70, h: 3.0, y: 9.6, route: 'venice-laguna' },
+  { tag: 'RD', name: 'Ring D: after R3 (Ponte delle Sfide), facing south', kind: 'ring', x: -667, z: -127, h: 2.8, y: 5.2, route: 'venice-ponte' },
+  // ---- Sprint (Ponte Lungo) ----
+  { tag: 'VI', name: 'Villa Foscolo (Palladian villa, cypress avenue) behind the grid', kind: 'building', x: -2600, z: -560, w: 60, d: 40, h: 18, route: 'venice-ponte' },
+  { tag: 'GS', name: 'mainland grandstand at the start', kind: 'crowd', x: -2520, z: -620, w: 80, d: 12, h: 8, route: 'venice-ponte' },
+  { tag: 'RS', name: 'railway station (low hall, long canopy) where the viaduct lands', kind: 'building', x: -1440, z: -655, w: 90, d: 40, h: 14, route: 'venice-ponte', note: 'the viaduct runs 25 m south of the road, parallel, and curves into it' },
+  { tag: 'IF', name: 'Isola del Faro: chapel, cypresses, lighthouse 22 m', kind: 'hero', x: -2050, z: -770, w: 70, d: 50, h: 22, route: 'venice-ponte' },
+  { tag: 'PT1', name: 'Porta di Terra, north tower (brick, lantern)', kind: 'building', x: -1505, z: -754, w: 12, d: 12, h: 24, route: 'venice-ponte' },
+  { tag: 'PT2', name: 'Porta di Terra, south tower', kind: 'building', x: -1505, z: -700, w: 12, d: 12, h: 24, route: 'venice-ponte' },
+  { tag: 'CD', name: "Ca' Dorata (gilded Gothic palazzo across the canal)", kind: 'hero', x: -870, z: -818, w: 26, d: 20, h: 22, route: 'venice-ponte' },
+  { tag: 'SP', name: 'Campo San Polo (oval campo, church, wellhead)', kind: 'prop', x: -612, z: -350, w: 26, d: 60, h: 10, route: 'venice-ponte' },
+];

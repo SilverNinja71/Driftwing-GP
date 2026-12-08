@@ -1,0 +1,56 @@
+--- rome-anello: the wing gate
+Gate: Volo del Colosseo: lip s=414 (522.5, 16.4, 290.1) land s=680 (714.9, 15.5, 374.1) span 210 m, road 266 m, apex computed 6.3 -> used 6.3; compass 114deg (yaw 1.159 rad); drop -0.9; speed profile at lip 101 km/h (kicker 396..414, side 1, min speed 86 km/h)
+   heading error: lip 2.8 deg, landing 0.5 deg; road radius at the lip 1037 m
+   height over the road/ground along the glide: 0m:1.4 26m:1.9 52m:4.3 79m:6.2 105m:6.9 131m:6.0 157m:3.7 184m:1.7 210m:0.4
+   glide midpoint (618.7, 22.2, 332.1): 6.9 m over the ground
+   Colosseum: 19.4 m from the glide tube at t 0.42
+--- rome-anello: ramps
+R1 Arco Neroniano: lip s=1323 (440.0, 16.5, 600.1) land s=1443 (440.0, 13.7, 720.2) span 120 m, road 120 m, apex computed 5.6 -> used 7.0; compass 180deg (yaw -0.000 rad); drop -2.8; speed profile at lip 121 km/h (kicker 1301..1323, min speed 86 km/h)
+   heading error: lip 0.2 deg, landing 0.0 deg; road radius at the lip 1582 m
+   height over the road/ground along the glide: 0m:1.6 15m:2.8 30m:5.1 45m:7.2 60m:7.9 75m:6.9 90m:4.6 105m:1.9 120m:0.4
+   glide midpoint (440.0, 22.1, 660.1): 7.9 m over the ground
+   Arcus Neroniani (aqueduct): the glide passes under it at t 0.50; underside 32 m, room over the tube's top 5.3 m
+R2 Salto della Spina: lip s=1763 (256.6, 11.9, 775.0) land s=1903 (133.0, 10.7, 709.1) span 140 m, road 140 m, apex computed 5.4 -> used 8.0; compass 298deg (yaw -2.061 rad); drop -1.2; speed profile at lip 173 km/h (kicker 1741..1763, min speed 72 km/h)
+   heading error: lip 0.0 deg, landing 0.0 deg; road radius at the lip 1000000 m
+   height over the road/ground along the glide: 0m:1.7 18m:3.0 35m:5.9 53m:8.2 70m:9.1 88m:7.9 105m:5.3 123m:2.1 140m:0.4
+   glide midpoint (194.8, 19.3, 742.0): 9.1 m over the ground
+   Circus obelisk: 28.4 m from the glide tube at t 0.49
+   Circus spina: 26.4 m from the glide tube at t 0.00
+R3 Tuffo sul Tevere: lip s=2263 (-169.2, 12.3, 569.2) land s=2383 (-169.0, 2.8, 449.1) span 120 m, road 120 m, apex computed 5.0 -> used 5.0; compass 0deg (yaw 3.140 rad); drop -9.5; speed profile at lip 109 km/h (kicker 2241..2263, min speed 72 km/h)
+   heading error: lip 3.8 deg, landing 0.1 deg; road radius at the lip 133 m
+   height over the road/ground along the glide: 0m:1.7 15m:2.8 30m:4.8 45m:6.6 60m:7.3 75m:6.6 90m:4.8 105m:2.4 120m:0.5
+   glide midpoint (-169.1, 12.6, 509.2): 7.3 m over the ground
+   Ponte Rotto (lone arch): 32.9 m from the glide tube at t 0.10
+--- rome-anello: rings
+A Anello del Colosseo: (618.7, 22.2, 332.1) yaw 1.159 r 5.5; 7.4 m over the road at s 606, 6.9 m over the ground under it; bottom 1.9 m over the road
+B Arco Neroniano: (440.0, 22.1, 660.1) yaw 0.000 r 5.5; 7.6 m over the road at s 1383, 7.9 m over the ground under it; bottom 2.1 m over the road
+C Obelisco: (194.8, 19.3, 742.0) yaw -2.061 r 5.5; 8.8 m over the road at s 1833, 9.0 m over the ground under it; bottom 3.3 m over the road
+checkpoints (s): 320, 694, 960, 1281, 1601, 1921, 2241, 2561, 2881, 0; start index 0 finish 0
+--- rome-trionfi: the wing gate
+Gate: Volo del Colosseo: lip s=1968 (522.8, 16.5, 290.3) land s=2234 (715.1, 15.5, 374.2) span 210 m, road 266 m, apex computed 6.2 -> used 6.2; compass 114deg (yaw 1.159 rad); drop -1.0; speed profile at lip 100 km/h (kicker 1950..1968, side 1, min speed 86 km/h)
+   heading error: lip 3.1 deg, landing 0.5 deg; road radius at the lip 17213 m
+   height over the road/ground along the glide: 0m:1.4 26m:1.9 52m:4.3 79m:6.2 105m:6.9 131m:6.0 157m:3.7 184m:1.7 210m:0.4
+   glide midpoint (619.0, 22.2, 332.2): 6.9 m over the ground
+   Colosseum: 19.4 m from the glide tube at t 0.42
+--- rome-trionfi: ramps
+R1 Arco Neroniano: lip s=2876 (440.0, 16.5, 600.1) land s=2996 (440.0, 13.7, 720.1) span 120 m, road 120 m, apex computed 5.6 -> used 7.0; compass 180deg (yaw -0.000 rad); drop -2.8; speed profile at lip 121 km/h (kicker 2854..2876, min speed 86 km/h)
+   heading error: lip 0.2 deg, landing 0.0 deg; road radius at the lip 1582 m
+   height over the road/ground along the glide: 0m:1.6 15m:2.8 30m:5.1 45m:7.2 60m:7.9 75m:6.9 90m:4.6 105m:1.9 120m:0.4
+   glide midpoint (440.0, 22.1, 660.1): 7.9 m over the ground
+   Arcus Neroniani (aqueduct): the glide passes under it at t 0.50; underside 32 m, room over the tube's top 5.3 m
+R2 Salto della Spina: lip s=160 (257.2, 11.9, 775.3) land s=300 (133.6, 10.7, 709.4) span 140 m, road 140 m, apex computed 5.4 -> used 8.0; compass 298deg (yaw -2.061 rad); drop -1.2; speed profile at lip 297 km/h (kicker 138..160, min speed 72 km/h)
+   heading error: lip 0.0 deg, landing 0.0 deg; road radius at the lip 1000000 m
+   height over the road/ground along the glide: 0m:1.7 18m:3.0 35m:5.8 53m:8.2 70m:9.0 88m:7.9 105m:5.2 123m:2.1 140m:0.4
+   glide midpoint (195.4, 19.3, 742.4): 9.0 m over the ground
+   Circus obelisk: 28.4 m from the glide tube at t 0.50
+   Circus spina: 26.4 m from the glide tube at t 0.00
+R3 Tuffo sul Tevere: lip s=660 (-169.1, 12.4, 570.1) land s=780 (-169.0, 2.8, 450.1) span 120 m, road 120 m, apex computed 5.0 -> used 5.0; compass 0deg (yaw 3.140 rad); drop -9.6; speed profile at lip 109 km/h (kicker 638..660, min speed 72 km/h)
+   heading error: lip 4.2 deg, landing 0.1 deg; road radius at the lip 139 m
+   height over the road/ground along the glide: 0m:1.7 15m:2.8 30m:4.8 45m:6.5 60m:7.2 75m:6.6 90m:4.8 105m:2.4 120m:0.5
+   glide midpoint (-169.1, 12.6, 510.1): 7.2 m over the ground
+   Ponte Rotto (lone arch): 33.0 m from the glide tube at t 0.11
+--- rome-trionfi: rings
+A Anello del Colosseo: (618.7, 22.2, 332.1) yaw 1.159 r 5.5; 7.4 m over the road at s 2160, 6.9 m over the ground under it; bottom 1.9 m over the road
+B Arco Neroniano: (440.0, 22.1, 660.1) yaw 0.000 r 5.5; 7.6 m over the road at s 2936, 7.9 m over the ground under it; bottom 2.1 m over the road
+C Obelisco: (194.8, 19.3, 742.0) yaw -2.061 r 5.5; 8.8 m over the road at s 230, 9.1 m over the ground under it; bottom 3.3 m over the road
+checkpoints (s): 336, 636, 936, 1236, 1536, 1836, 2248, 2436, 2736, 3030; start index 18 finish 3030

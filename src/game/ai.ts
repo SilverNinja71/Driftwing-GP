@@ -6,6 +6,7 @@ import type { DriveInput } from '../core/input';
 import type { Vehicle } from '../car/physics';
 import type { Track, WingGate } from '../world/track';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
+import { fairTraffic, type TrafficAdvice } from './fairPlay';
 
 export interface AIStyle {
   id: string;
@@ -39,6 +40,15 @@ export class AIDriver {
   wingReady = false;
   /** rivals: the gate the race has cleared this driver to glide from, or -1 */
   gateTarget = -1;
+  /** set by the race each step from the rival's tune: a ceiling on the target speed (m/s) */
+  speedCap = Infinity;
+  /** set by the race: pull over to the road's right (+1) or left (-1) edge; 0 = race on */
+  pullOver = 0;
+  /** set by the race: leave the player room (fairTraffic in src/game/fairPlay.ts) */
+  fair = false;
+  /** set by the race: the player's car (for fair play) */
+  player: Vehicle | null = null;
+  private advice: TrafficAdvice = { lane: 0, vt: 0 };
   private flick = 0;
   private flickWait = 0;
   private slideTime = 0;
@@ -91,6 +101,7 @@ export class AIDriver {
         }
       }
     }
+    if (this.pullOver) off = this.pullOver * (t.halfW[k] - 1.8);
     const lim = t.halfW[k] - 1.6;
     return clamp(off, -lim, lim);
   }
@@ -218,6 +229,11 @@ export class AIDriver {
         if (f > -1) vt = Math.min(vt, Math.max(4, o.speed - 2));
       }
     }
+    if (this.fair) {
+      const adv = fairTraffic(car, this.player, others, this.laneTarget, vt, this.advice);
+      this.laneTarget = adv.lane;
+      vt = adv.vt;
+    }
     this.laneOffset += (this.laneTarget - this.laneOffset) * Math.min(1, dt * 0.9);
     // drifters flick the handbrake into tight corners: the slide charges their wing
     this.flickWait = Math.max(0, this.flickWait - dt);
@@ -232,6 +248,7 @@ export class AIDriver {
         this.flickWait = 3;
       }
     }
+    vt = Math.min(vt, this.speedCap);
     const err = vt - speed;
     if (err > 0) {
       inp.throttle = clamp(0.35 + err * 0.4, 0, 1);

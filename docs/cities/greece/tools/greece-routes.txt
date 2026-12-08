@@ -1,0 +1,18 @@
+greece-helios (sprint, width 13, barrier stone): length 3280 m (race 3214 m), ideal time 90.6 s on the speed profile
+  min radius 15.9 m (centreline, at 1170 m), racing line 10.4 m; road under R60 218 m, under R30 132 m
+  grade max +13.4% (at 1136 m), max -13.0% (at 626 m); climb 116 m, descent 74 m; y 3.0..111.6
+  half width 6.5..9.5 m; profile speed 37..244 km/h; bridge 0 m
+  closest other stretch of road: 27.6 m between corridors (at 1396 / 1476 m, height gap 2.9 m), overlapping sample pairs 0
+  gate 0: span 224 m, apex 8.6 m, lip at 2664 m, lands at 3052 m, drop 22.0 m
+  fill max 4.3 m at 1842 m (-804, -572); cut max 4.3 m at 1106 m (-718, -331); over water 24 m
+  start 36 m (34, 268, y 22.4), finish 3250 m (-1962, -336, y 67.8), end 3540 m
+  gate: lip (-1541, 96, -333) -> target (-1764, 74, -339), bearing -92 deg, min clearance 1.0 m at 99%, max height over ground/sea 97 m
+greece-akropolis (circuit, width 13, barrier stone): length 2239 m (race 2239 m), ideal time 58.5 s on the speed profile
+  min radius 19.5 m (centreline, at 964 m), racing line 20.7 m; road under R60 118 m, under R30 32 m
+  grade max +13.0% (at 284 m), max -13.1% (at 964 m); climb 59 m, descent 59 m; y 9.1..56.9
+  half width 6.5..9.4 m; profile speed 53..293 km/h; bridge 112 m
+  closest other stretch of road: 48.6 m between corridors (at 1220 / 1300 m, height gap 1.7 m), overlapping sample pairs 0
+  gate 0: span 225 m, apex 5.0 m, lip at 946 m, lands at 1282 m, drop 21.9 m
+  fill max 13.4 m at 1004 m (220, -65); cut max 5.7 m at 370 m (-243, 124); over water 0 m
+  start 0 m (40, 268, y 22.7), finish 0 m (40, 268, y 22.7), end 2237 m
+  gate: lip (189, 58, -16) -> target (414, 36, -11), bearing 89 deg, min clearance 0.6 m at 2%, max height over ground/sea 19 m

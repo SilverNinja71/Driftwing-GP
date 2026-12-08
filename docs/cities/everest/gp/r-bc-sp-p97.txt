@@ -1,0 +1,8 @@
+basecamp car albatross gates true free true eff 0.935 ppace 0.97 seed 7
+  player   albatross  184.02 s  glides g0@28.1,g0@88.3,g0@148.8  edge -6.9 m (s 1251)  jumps 0  | kicker 7.2 · hairpin 11.0 · tarn lip 28.0 · mani 41.2 · line 63.5
+  mags     albatross  193.51 s  glides g0@27.8,g0@87.7  edge -6.2 m (s 1181)  jumps 0  | kicker 6.9 · hairpin 10.7 · tarn lip 27.6 · mani 40.5 · line 62.7
+  celeste  petrel     211.62 s  glides -  edge -6.9 m (s 1253)  jumps 0  | kicker 7.0 · hairpin 10.8 · tarn lip 27.7 · mani 50.5 · line 72.4
+  nyx      petrel     213.02 s  glides -  edge -5.5 m (s 1187)  jumps 0  | kicker 6.8 · hairpin 10.6 · tarn lip 27.9 · mani 51.5 · line 73.5
+  rook     albatross  218.47 s  glides -  edge -5.0 m (s 1177)  jumps 0  | kicker 7.3 · hairpin 11.1 · tarn lip 29.0 · mani 52.8 · line 75.3
+  dario    albatross  218.81 s  glides -  edge -4.5 m (s 1177)  jumps 0  | kicker 7.1 · hairpin 10.9 · tarn lip 27.8 · mani 52.4 · line 76.1
+  player margin over best rival: 9.48 s (4.9 %)

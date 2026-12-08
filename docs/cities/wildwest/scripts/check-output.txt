@@ -1,0 +1,118 @@
+portals found at (-1233.0, -563.5) road 158.5 m and (-1441.0, -560.0) road 155.3 m
+tunnel span s 1758..1966 (208 m); Prospector's Bends s 1114..1634; Boot Hill Bends s 1247..1457
+{"id":"sundown","name":"Sundown Run","closed":false,"lengthM":4006,"width":13,"minRadiusCentre":13.6,"minRadiusAtM":2202,"minRadiusLine":7.6,"maxGradePct":9.2,"maxGradeAtM":1186,"elevMin":104,"elevMax":158.5,"climbM":51,"bridgeM":70,"radiusUnder20m":14,"radius20to35m":154,"radius35to60m":80,"radius60to120m":376,"corners":16,"aiAvgKmh":167,"aiLapSecEst":86,"gates":[{"span":230,"apex":9.4,"dy":-9.6}],"crossings":[],"closestApproachM":113.8,"closestAt":[2128,2278]}
+  corners (start m: min radius m / turn deg / AI min km/h): 200:28/-84/57 790:18/44/49 818:38/36/60 1058:86/-14/123 1094:71/-63/105 1232:115/-4/142 1262:64/83/105 1422:99/-7/135 1460:64/-60/100 1590:144/-2/145 2082:23/88/50 2186:14/-85/32 2294:25/-89/54 2392:24/87/51 2838:130/-6/168 3424:126/-12/135
+  start s 36.0 finish s 3976.0 checkpoints 12 walls 4626 raceEnd s 4006.0 total with run-off 4626.0
+{"id":"goldspur","name":"Goldspur Loop","closed":true,"lengthM":1635,"width":13,"minRadiusCentre":25.6,"minRadiusAtM":1121,"minRadiusLine":24.6,"maxGradePct":2.8,"maxGradeAtM":930,"elevMin":117.3,"elevMax":120.1,"climbM":4,"bridgeM":0,"radiusUnder20m":0,"radius20to35m":102,"radius35to60m":274,"radius60to120m":222,"corners":13,"aiAvgKmh":113,"aiLapSecEst":52,"gates":[{"span":159,"apex":7.5,"dy":-0.3}],"crossings":[],"closestApproachM":86.4,"closestAt":[1017,1167]}
+  corners (start m: min radius m / turn deg / AI min km/h): 164:28/-83/57 482:32/-82/62 840:28/-84/64 934:26/-71/61 1021:79/11/102 1043:26/137/57 1195:36/-67/65 1255:51/20/93 1329:67/-22/113 1383:35/-83/65 1453:73/-36/95 1537:112/-5/130 1559:58/43/89
+  start s 0.0 finish s 0.0 checkpoints 6 walls 1634 raceEnd s 1632.9 total with run-off 1632.9
+
+wing gates
+  gate on sundown: lip s 2080.0 land s 2484.0 side -1 inSide -1 span 230.0 m apex 9.4 m lip (-1555.1, 159.4, -554.6) target (-1785.1, 149.8, -560.0) bearing(atan2 dx,dz) 268.6 deg; road detour 404.0 m, saves 174.0 m; least clearance over the ground 1.1 m at 6.0 %; gaps [{"from":2062,"to":2108,"side":-1},{"from":2406,"to":2492,"side":-1}]
+  gate on goldspur: lip s 954.5 land s 1252.7 side 1 inSide 1 span 158.8 m apex 7.5 m lip (-260.9, 120.5, 215.9) target (-102.1, 120.3, 215.6) bearing(atan2 dx,dz) 90.1 deg; road detour 298.2 m, saves 139.3 m; least clearance over the ground 0.7 m at 94.5 %; gaps [{"from":936,"to":969,"side":1},{"from":1207,"to":1261,"side":1}]
+  Sundown Trestle: nearest the glide comes to a locomotive's stack top (150.5 + 4.6 m) is 45.2 m, at 7.5 % (glide height 159.4 m, 4.3 m above the stack)
+  gorge at the leap: centre x -1650.0, rim half width 53.3 m, river 78.0 m; the glide over the centre is at 164.3 m (Sundown Ring centre there), 86.3 m over the water
+
+structures
+  Last Chance Tunnel: 208 m, road 158.5 -> 155.3 m; least rock over the road 30.1 m at s 1960; ground over the portals 14.1 m (east) and 12.0 m (west)
+  bridge on sundown: s 2226.0..2296.0 (70.0 m) at (-1613.8, -670.1)..(-1681.8, -670.2), deck 153.4..150.4 m, 76.4 m over the lowest ground
+  sundown meets the railway at (-605.6, -236.3) s 870.0: rail 125.8 m (trestle), road 113.7 m, headroom under a 1.6 m deck 10.5 m
+  railway centre to sundown's corridor edge: at least 39.5 m (at -1567.0, -510.0)
+  railway centre to goldspur's corridor edge: at least 58.2 m (at -304.0, -232.0)
+  gorge rim from the corridor edge: east side 3.8 m at s 2208.0 (-1596.6, -665.4); west side 4.7 m at s 2312.0 (-1699.6, -668.0)
+
+placement clearances (from the corridor: asphalt + shoulder; 4 m needed)
+  Gilded Spur saloon                 sundown 8.4 m (s 20, road 119.9 m); goldspur 7.6 m (s 1617, road 120.0 m)
+  Assay office                       sundown 8.4 m (s 60, road 120.0 m); goldspur 8.4 m (s 24, road 120.0 m)
+  Goldspur Mercantile                sundown 8.4 m (s 92, road 120.0 m); goldspur 8.4 m (s 56, road 120.1 m)
+  Livery stable                      sundown 8.4 m (s 156, road 120.0 m); goldspur 8.4 m (s 120, road 120.0 m)
+  Blacksmith                         sundown 8.4 m (s 164, road 120.0 m); goldspur 8.4 m (s 128, road 120.0 m)
+  Goldspur Hotel                     sundown 8.4 m (s 18, road 119.9 m); goldspur 8.3 m (s 1633, road 120.0 m)
+  Bank                               sundown 8.4 m (s 58, road 120.0 m); goldspur 8.4 m (s 22, road 120.0 m)
+  Sheriff's office                   sundown 8.4 m (s 90, road 120.0 m); goldspur 8.4 m (s 54, road 120.1 m)
+  Barber and bath house              sundown 8.4 m (s 136, road 120.0 m); goldspur 8.4 m (s 100, road 120.0 m)
+  Telegraph office                   sundown 8.3 m (s 170, road 120.0 m); goldspur 8.3 m (s 134, road 120.0 m)
+  Boardwalk west                     sundown 5.0 m (s 158, road 120.0 m); goldspur 4.4 m (s 1617, road 120.0 m)
+  Boardwalk east                     sundown 4.8 m (s 180, road 120.0 m); goldspur 4.8 m (s 144, road 119.9 m)
+  Back-lot sheds west                sundown 42.9 m (s 158, road 120.0 m); goldspur 42.5 m (s 1623, road 120.0 m)
+  Back-lot sheds east                sundown 42.8 m (s 166, road 120.0 m); goldspur 42.1 m (s 1593, road 120.0 m)
+  Water tower                        sundown 54.2 m (s 240, road 120.0 m); goldspur 54.2 m (s 204, road 120.0 m)
+  Goldspur depot                     sundown 90.3 m (s 222, road 120.0 m); goldspur 90.3 m (s 186, road 120.0 m)
+  Idling locomotive                  sundown 164.1 m (s 220, road 120.0 m); goldspur 164.1 m (s 184, road 120.0 m)
+  Church                             sundown 107.0 m (s 0, road 119.9 m); goldspur 21.6 m (s 1391, road 120.0 m)
+  Boot Hill                          sundown 86.3 m (s 0, road 119.9 m); goldspur 4.4 m (s 1287, road 120.1 m)
+  Stockyards                         sundown 48.2 m (s 444, road 119.3 m); goldspur 16.2 m (s 562, road 119.0 m)
+  Windmill pump                      sundown 106.9 m (s 12, road 119.9 m); goldspur 53.0 m (s 1119, road 120.0 m)
+  Washout Trestle                    sundown -9.2 m (s 868, road 113.7 m); goldspur 226.7 m (s 530, road 118.9 m)  [overhead: Sundown Run in Long Wash, headroom 10.5 m]
+  The Cut                            sundown 36.8 m (s 1902, road 156.4 m); goldspur 949.5 m (s 530, road 118.9 m)
+  Sundown Trestle                    sundown 35.4 m (s 2438, road 149.5 m); goldspur 1278.5 m (s 532, road 118.9 m)
+  Headframe                          sundown 28.2 m (s 1672, road 156.8 m); goldspur 935.5 m (s 524, road 118.8 m)
+  Hoist house                        sundown 42.1 m (s 1696, road 157.5 m); goldspur 960.5 m (s 524, road 118.8 m)
+  Stamp mill                         sundown 25.8 m (s 1716, road 158.2 m); goldspur 891.1 m (s 528, road 118.9 m)
+  Ore tramway                        sundown -9.2 m (s 1690, road 157.3 m); goldspur 903.2 m (s 528, road 118.9 m)  [overhead: Sundown Run in the mine yard, headroom 12 m]
+  Tailings heap                      sundown 18.5 m (s 1592, road 155.9 m); goldspur 877.2 m (s 520, road 118.8 m)
+  East portal (Last Chance Tunnel)   sundown -9.3 m (s 1758, road 158.5 m); goldspur 973.8 m (s 528, road 118.9 m)  [overhead: Sundown Run, headroom 7 m]
+  West portal (Last Chance Tunnel)   sundown -9.1 m (s 1964, road 155.4 m); goldspur 1164.7 m (s 530, road 118.9 m)  [overhead: Sundown Run, headroom 7 m]
+  Narrows Bridge                     sundown -10.6 m (s 2220, road 153.9 m); goldspur 1365.3 m (s 530, road 118.9 m)  [overhead: Sundown Run (through truss), headroom 6.5 m]
+  Sundown Arch                       sundown -9.1 m (s 2554, road 149.7 m); goldspur 1556.6 m (s 532, road 118.9 m)  [overhead: Sundown Run, headroom 34 m]
+  East-rim spectators                sundown 12.4 m (s 2076, road 158.0 m); goldspur 1244.4 m (s 532, road 118.9 m)
+  West-rim spectators                sundown 14.9 m (s 2492, road 149.6 m); goldspur 1512.6 m (s 532, road 118.9 m)
+  Finish water stop                  sundown 87.9 m (s 3978, road 104.0 m); goldspur 2900.0 m (s 534, road 118.9 m)
+  Finish crowd                       sundown 6.9 m (s 3968, road 104.0 m); goldspur 2900.5 m (s 534, road 118.9 m)
+  Wagon train camp                   sundown 112.7 m (s 3698, road 104.1 m); goldspur 2667.2 m (s 532, road 118.9 m)
+  Gully spectators                   sundown 305.8 m (s 0, road 119.9 m); goldspur 14.4 m (s 938, road 118.5 m)
+  Start crowd west                   sundown 5.5 m (s 22, road 119.9 m); goldspur 5.0 m (s 1621, road 120.0 m)
+  Start crowd east                   sundown 5.5 m (s 22, road 119.9 m); goldspur 5.4 m (s 1633, road 120.0 m)
+  Hero cactus: Rail Run north        sundown 22.4 m (s 372, road 120.0 m); goldspur 22.4 m (s 336, road 120.0 m)
+  Hero cactus: Rail Run south        sundown 28.9 m (s 686, road 118.8 m); goldspur 120.1 m (s 536, road 118.9 m)
+  Hero cactus: east rim              sundown 21.0 m (s 2048, road 158.2 m); goldspur 1259.0 m (s 530, road 118.9 m)
+  Hero cactus: west rim              sundown 41.0 m (s 2536, road 149.7 m); goldspur 1558.6 m (s 532, road 118.9 m)
+  Hero cactus: Sundown Grade         sundown 29.9 m (s 3352, road 116.2 m); goldspur 2302.2 m (s 532, road 118.9 m)
+  Dust devil: Sundown Flats          sundown 87.4 m (s 3608, road 104.6 m); goldspur 2595.6 m (s 532, road 118.9 m)
+  Dust devil: Sundown Gap            sundown 25.4 m (s 4382, road 104.0 m); goldspur 3322.1 m (s 534, road 118.9 m)
+  Dust devil: badlands               sundown 510.9 m (s 0, road 119.9 m); goldspur 336.5 m (s 1399, road 120.0 m)
+
+sun and sightlines
+  hero event sweep 18.55 -> 19.15 h on Sundown Run; the lip is at progress 51.9 % -> 18.862 h; sunYaw 0.0816 rad puts the sun on the glide's bearing
+  start         p   0.0 %  18.55 h  sun elevation 7.3 deg, compass 267.0 deg
+  Depot Corner  p   3.7 %  18.57 h  sun elevation 7.0 deg, compass 267.3 deg
+  east bench    p  49.9 %  18.85 h  sun elevation 3.3 deg, compass 271.2 deg
+  the lip       p  51.9 %  18.86 h  sun elevation 3.2 deg, compass 271.4 deg
+  landing       p  62.0 %  18.92 h  sun elevation 2.4 deg, compass 272.2 deg
+  finish        p 100.0 %  19.15 h  sun elevation -0.7 deg, compass 275.4 deg
+  sun down the west bench: s 2556 2.2 deg @ 272.3, s 2700 1.9 deg @ 272.6, s 2876 1.6 deg @ 273.0, s 3036 1.3 deg @ 273.3, s 3200 0.9 deg @ 273.7, s 3365 0.6 deg @ 274.0, s 3500 0.3 deg @ 274.3, s 3665 0.0 deg @ 274.7, s 3800 -0.3 deg @ 274.9, s 3976 -0.6 deg @ 275.3
+  lip -> sun (4.2 km): clear over 4200.0 m
+  arch opening seen from the lip spans elevation -2.0..4.3 deg; mid-glide -4.3..5.9 deg; the sun is at 3.2 deg
+  west portal -> Sundown Arch top: clear over 393.5 m
+  west portal -> sun: clear over 4200.0 m
+  grid -> water tower top: clear over 273.7 m
+  grid -> Broken Bow Mesa south face: clear over 1508.6 m
+  Rail Run -> Broken Bow Mesa south face: clear over 1221.6 m
+  Bends -> Last Chance Reef east face: clear over 403.8 m
+  lip -> Redhorse Mesa east face: reaches the face itself (9.8 m short of the aim point)
+  mine yard -> headframe top: clear over 49.7 m
+  lip -> Sundown Trestle middle: clear over 111.5 m
+  landing -> flats horizon (due west): clear over 4200.0 m
+  finish -> horizon (due west): clear over 4000.0 m
+  gully lip -> landing: clear over 161.7 m
+
+ramps and rings
+  R1 Slickrock Ramp (sundown, left lane): s 960.0 at (-609.7, -326.2) road 117.0 m, heading 353.2 deg (compass), road radius 506.9 m, grade 4.3 %; landing zone s 996.0..1026.0
+     a straight hop from the lane's middle stays over the road for 106 m; the road below the launch line's grade (m): 30 m: -0.3, 60 m: -1.3, 90 m: -2.4
+  R2 Culvert Jump (sundown, both lane): s 3034.0 at (-2316.6, -576.0) road 132.5 m, heading 245.8 deg (compass), road radius 1900.5 m, grade -5.8 %; landing zone s 3070.0..3100.0
+     a straight hop from the lane's middle stays over the road for 102 m; the road below the launch line's grade (m): 30 m: -0.1, 60 m: -0.2, 90 m: -0.4
+  R3 Cattle Chute (goldspur, right lane): s 700.4 at (-346.6, 30.9) road 118.4 m, heading 182.9 deg (compass), road radius straight, grade -0.7 %; landing zone s 736.4..766.4
+     a straight hop from the lane's middle stays over the road for 162 m; the road below the launch line's grade (m): 30 m: 0.0, 60 m: 0.0, 90 m: -0.1, 120 m: -0.3, 150 m: -0.1
+  R4 Ore-cart Plank (sundown, right lane): s 1652.0 at (-1128.4, -579.9) road 156.5 m, heading 255.8 deg (compass), road radius 427.7 m, grade 0.8 %; landing zone s 1688.0..1718.0
+     a straight hop from the lane's middle stays over the road for 116 m; the road below the launch line's grade (m): 30 m: -0.3, 60 m: -1.1, 90 m: -1.3
+  Ring A Sundown Ring: on the glide line at 41.3 % of the span, (-1650.0, 164.3, -556.8), facing compass 271.4 deg
+  Ring B Culvert Ring: 30 m past R2, (-2344.2, 136.3, -564.2), 5.5 m over the road, facing compass 249.0 deg
+  Ring C Chute Ring: 28 m past R3, (-348.0, 122.7, 58.8), 4.5 m over the road, facing compass 183.0 deg
+  grid: sprint rows at s 34.0, 24.0, 14.0 (lateral +-2.6 m); line at (0.0, 40.0); finish at (-3231.5, 104.0, -551.0); run-off end (-3877.7, -505.5)
+  circuit grid rows at idx -3, -8, -13 (s 1628.9, 1618.9, 1608.8); gully gate lip (-260.9, 215.9)
+
+0 check(s) failed
+map /tmp/claude-0/s/739445758018/scratchpad/cities/wildwest/map-region.png 1577x885
+map /tmp/claude-0/s/739445758018/scratchpad/cities/wildwest/map-gorge.png 1000x760
+map /tmp/claude-0/s/739445758018/scratchpad/cities/wildwest/map-town.png 1120x1120
+map /tmp/claude-0/s/739445758018/scratchpad/cities/wildwest/map-mine.png 950x713

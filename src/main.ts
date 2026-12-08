@@ -17,8 +17,10 @@ import { CarView } from './game/carView';
 import { GhostCar, packGhost, unpackGhost, type GhostData } from './game/ghost';
 import { Radio, RADIO } from './game/radio';
 import { AudioEngine } from './audio/audio';
+import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
+import { updateCarEnv } from './render/carEnv';
 import { CAR_BY_ID, type CarDef } from './car/carDefs';
 import { DT, type Vehicle } from './car/physics';
 import { Race, type RaceEvent } from './game/race';
@@ -153,6 +155,7 @@ class Game {
   private routeNames = new Map<string, { name: string; area: string; theme: string }>();
   readonly radio: Radio;
   readonly audio = new AudioEngine();
+  readonly crowd = new Crowd(this.audio);
   private others: Vehicle[] = [];
   race!: Race;
   eventId = FIRST_EVENT;
@@ -353,6 +356,7 @@ class Game {
     this.routeId = route;
     this.planner = null;
     this.track = new Track(ROUTES[route]());
+    this.crowd.setTrack(this.track);
     this.world = new World(this.renderer, this.track, this.preset);
     this.world.scene.add(this.tyreFx.group);
     this.post = new PostFX(this.renderer, this.world.scene, this.rig.camera, this.preset);
@@ -775,6 +779,7 @@ class Game {
     const race = this.race;
     this.hud.onEvent(e, race);
     this.audio.onEvent(e);
+    this.crowd.onEvent(e, race);
     const now = this.clock;
     switch (e.type) {
       case 'wingFull':
@@ -1509,6 +1514,7 @@ class Game {
     // the start lights follow the race clock (the tape's in a replay); dark on the title and in the garage
     this.world.road.startLights(replay ? this.replayT : this.mode === 'title' || this.showroom ? -10 : race.state === 'countdown' ? -race.countdown : race.time);
     this.world.update(this.worldClock, this.rig.camera, this.focus, this.forceBake);
+    for (const v of this.views) updateCarEnv(v.root, this.world.scene, this.showroom);
     this.forceBake = false;
     this.updateEffects();
     const live = this.mode === 'race' || this.mode === 'results';
@@ -1526,6 +1532,7 @@ class Game {
         || (this.mode === 'replay' && this.replayPlaying && (this.replaySamples[this.replayCar].flags & FLAG.GLIDE) !== 0),
       paused: still,
     });
+    this.crowd.update(dt, this.focus.x, this.focus.z, live && !race.rewinding, race);
     this.post.update(this.world.atm);
     this.post.render(dt);
     if (this.mode === 'race' || this.mode === 'paused') {

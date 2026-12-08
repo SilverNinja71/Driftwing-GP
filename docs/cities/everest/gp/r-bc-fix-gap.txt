@@ -1,0 +1,46 @@
+basecamp car albatross gates true free true eff 0.935 ppace 1 seed 7
+  player   albatross  180.77 s  glides g0@27.8,g0@87.0,g0@146.1  edge -6.9 m (s 1253)  jumps 0  | kicker 7.2 · hairpin 10.9 · tarn lip 27.7 · mani 40.7 · line 62.5
+  celeste  petrel     211.84 s  glides -  edge -5.5 m (s 1191)  jumps 0  | kicker 7.0 · hairpin 10.8 · tarn lip 28.1 · mani 51.6 · line 73.6
+  nyx      petrel     212.73 s  glides -  edge -6.0 m (s 1173)  jumps 0  | kicker 6.8 · hairpin 10.6 · tarn lip 28.0 · mani 51.4 · line 73.2
+  mags     albatross  214.08 s  glides -  edge -5.6 m (s 1181)  jumps 0  | kicker 6.9 · hairpin 10.7 · tarn lip 28.2 · mani 52.2 · line 74.4
+  rook     albatross  215.46 s  glides -  edge -4.9 m (s 1177)  jumps 0  | kicker 7.3 · hairpin 11.1 · tarn lip 28.0 · mani 51.2 · line 73.7
+  dario    albatross  219.00 s  glides -  edge -3.2 m (s 1179)  jumps 0  | kicker 7.1 · hairpin 10.9 · tarn lip 28.1 · mani 51.4 · line 75.0
+  player margin over best rival: 31.07 s (14.7 %)
+PLAYER gate open t 21.6 s 616 v 132 lat -1.9
+mags gate -1 -> 0 at s 666 t 22.7 player s 662 latched true
+PLAYER gate refused Bad angle t 25.6 s 766 v 106 lat -4.3
+mags gate 0 -> -1 at s 762 t 25.6 player s 766 latched false
+PLAYER gate open t 26.9 s 804 v 116 lat 6.9
+PLAYER glideStart  t 27.8 s 832 v 101 lat 8.4
+rook at lip 0: v 81 km/h, heading err 0.14, lat -3.2 (kicker band 0.9..9.7), gate -1, raise 1.00
+nyx at lip 0: v 78 km/h, heading err 0.15, lat -1.2 (kicker band 0.9..9.7), gate -1, raise 1.00
+dario at lip 0: v 79 km/h, heading err 0.27, lat 4.5 (kicker band 0.9..9.7), gate -1, raise 1.00
+celeste at lip 0: v 77 km/h, heading err 0.15, lat -4.8 (kicker band 0.9..9.7), gate -1, raise 1.00
+mags at lip 0: v 74 km/h, heading err 0.29, lat 5.1 (kicker band 0.9..9.7), gate -1, raise 1.00
+PLAYER glideEnd  t 33.7 s 1171 v 108 lat 0.1
+PLAYER gate open t 80.3 s 616 v 131 lat -3.0
+PLAYER gate refused Bad angle t 84.4 s 766 v 104 lat 8.0
+PLAYER gate open t 84.9 s 778 v 98 lat 9.3
+PLAYER glideStart  t 87.0 s 832 v 101 lat 6.9
+nyx gate -1 -> 0 at s 666 t 92.1 player s 1147 latched false
+PLAYER glideEnd  t 92.9 s 1171 v 108 lat 0.1
+celeste at lip 0: v 79 km/h, heading err 0.02, lat -5.4 (kicker band 0.9..9.7), gate -1, raise 0.00
+nyx at lip 0: v 88 km/h, heading err 0.11, lat 7.3 (kicker band 0.9..9.7), gate 0, raise 0.00
+nyx gate 0 -> -1 at s 846 t 98.2 player s 1399 latched false
+rook at lip 0: v 79 km/h, heading err 0.00, lat -4.3 (kicker band 0.9..9.7), gate -1, raise 0.00
+mags at lip 0: v 79 km/h, heading err 0.03, lat -5.4 (kicker band 0.9..9.7), gate -1, raise 0.00
+dario at lip 0: v 79 km/h, heading err -0.01, lat -4.4 (kicker band 0.9..9.7), gate -1, raise 0.00
+PLAYER gate open t 139.4 s 616 v 131 lat -3.8
+PLAYER gate refused Bad angle t 143.5 s 766 v 104 lat 8.1
+PLAYER gate open t 144.0 s 778 v 98 lat 9.4
+PLAYER glideStart  t 146.1 s 832 v 101 lat 6.9
+PLAYER glideEnd  t 152.0 s 1171 v 108 lat 0.1
+celeste gate -1 -> 0 at s 666 t 161.2 player s 1515 latched false
+celeste at lip 0: v 88 km/h, heading err 0.11, lat 7.3 (kicker band 0.9..9.7), gate 0, raise 0.00
+nyx at lip 0: v 79 km/h, heading err 0.02, lat -4.6 (kicker band 0.9..9.7), gate -1, raise 0.00
+celeste gate 0 -> -1 at s 846 t 167.3 player s 1691 latched false
+dario gate -1 -> 0 at s 704 t 167.3 player s 1691 latched false
+mags at lip 0: v 79 km/h, heading err 0.03, lat -4.8 (kicker band 0.9..9.7), gate -1, raise 0.00
+rook at lip 0: v 78 km/h, heading err 0.02, lat -1.8 (kicker band 0.9..9.7), gate -1, raise 0.00
+dario at lip 0: v 87 km/h, heading err 0.10, lat 7.3 (kicker band 0.9..9.7), gate 0, raise 0.00
+dario gate 0 -> -1 at s 846 t 172.5 player s 1823 latched false

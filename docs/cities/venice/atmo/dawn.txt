@@ -1,0 +1,17 @@
+D s 36: 6.30 h, sun 1.3 deg at 108.6; Campanile at 103.7, 2596 m, spire 2.03 deg, belfry 1.20 deg
+D s 200: 6.34 h, sun 1.8 deg at 109.1; Campanile at 105.1, 2444 m, spire 2.16 deg, belfry 1.27 deg
+D s 300: 6.36 h, sun 2.1 deg at 109.4; Campanile at 106.1, 2353 m, spire 2.24 deg, belfry 1.32 deg
+D s 400: 6.39 h, sun 2.5 deg at 109.8; Campanile at 107.1, 2262 m, spire 2.33 deg, belfry 1.37 deg
+D s 500: 6.41 h, sun 2.8 deg at 110.1; Campanile at 107.9, 2166 m, spire 2.44 deg, belfry 1.43 deg
+D s 600: 6.43 h, sun 3.1 deg at 110.4; Campanile at 108.6, 2070 m, spire 2.55 deg, belfry 1.50 deg
+D s 700: 6.46 h, sun 3.4 deg at 110.8; Campanile at 109.8, 1979 m, spire 2.67 deg, belfry 1.57 deg
+D s 800: 6.48 h, sun 3.7 deg at 111.1; Campanile at 111.2, 1891 m, spire 2.79 deg, belfry 1.64 deg
+D s 900: 6.50 h, sun 4.0 deg at 111.4; Campanile at 112.6, 1802 m, spire 2.93 deg, belfry 1.72 deg
+D s 1054: 6.54 h, sun 4.5 deg at 111.9; Campanile at 114.9, 1665 m, spire 3.17 deg, belfry 1.86 deg
+D s 1600: 6.67 h, sun 6.2 deg at 113.7; Campanile at 126.4, 1257 m, spire 4.20 deg, belfry 2.47 deg
+D s 2952: 6.98 h, sun 10.3 deg at 118.1; Campanile at 62.4, 470 m, spire 11.09 deg, belfry 6.57 deg
+D s 3444: 7.10 h, sun 11.8 deg at 119.7; Campanile at 38.6, 191 m, spire 25.80 deg, belfry 15.87 deg
+A lap 1 s 0: 18.550 h, sun 7.27 deg (dir.y 0.1265) at 242
+A lap 3 s 0: 18.850 h, sun 3.31 deg (dir.y 0.0578) at 246
+A lap 3 s 2026: 18.965 h, sun 1.79 deg (dir.y 0.0313) at 248
+A lap 3 s 2647: 19.000 h, sun 1.33 deg (dir.y 0.0231) at 249

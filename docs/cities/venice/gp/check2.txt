@@ -1,0 +1,42 @@
+R1 Ponte dei Fanali crest at s 136 (race 136): FAIL 1 room: first launch point at race m 111 < 150; 4 braking in the air: profile 42.7 < v0 - 2 = 53.0 at s 244.05335463846887
+   turn 0.026 rad (111..261)
+   v0 55.0, profile min 42.7 at s 244.05335463846887
+   crest kappa 0.0248, lift-off 19.9 m/s, top 4.00 vs 2.30/2.30
+   v 35: D 60 lands s 196 (halfW 7.0, profile 52.3)
+   v 47: D 81 lands s 217 (halfW 7.0, profile 48.5)
+   v 55: D 90 lands s 226 (halfW 7.0, profile 46.5)
+   v 65: D 90 lands s 226 (halfW 7.0, profile 46.5)
+R2 Ponte Grande crest at s 1261 (race 1261): ok
+   turn 0.034 rad (1236..1386)
+   v0 55.0, profile min 62.3 at s 1261
+   crest kappa 0.0232, lift-off 20.6 m/s, top 7.50 vs 5.67/5.67
+   v 35: D 80 lands s 1341 (halfW 7.0, profile 68.7)
+   v 47: D 90 lands s 1351 (halfW 7.0, profile 67.3)
+   v 55: D 90 lands s 1351 (halfW 7.0, profile 67.3)
+   v 65: D 90 lands s 1351 (halfW 7.0, profile 67.3)
+R3 Ponte delle Sfide crest at s 2412 (race 2376): FAIL 2 straight: turns 0.258 rad
+   turn 0.258 rad (2387..2537)
+   v0 55.0, profile min 66.4 at s 2522
+   crest kappa 0.0249, lift-off 19.8 m/s, top 4.10 vs 2.32/2.32
+   v 35: D 70 lands s 2482 (halfW 7.1, profile 71.9)
+   v 47: D 90 lands s 2502 (halfW 7.1, profile 69.2)
+   v 55: D 90 lands s 2502 (halfW 7.1, profile 69.2)
+   v 65: D 90 lands s 2502 (halfW 7.1, profile 69.2)
+R1 with the line 20 m west crest at s 136 (race 156): FAIL 1 room: first launch point at race m 131 < 150; 4 braking in the air: profile 42.7 < v0 - 2 = 53.0 at s 244.05335463846887
+   turn 0.026 rad (111..261)
+   v0 55.0, profile min 42.7 at s 244.05335463846887
+   crest kappa 0.0248, lift-off 19.9 m/s, top 4.00 vs 2.30/2.30
+   v 35: D 60 lands s 196 (halfW 7.0, profile 52.3)
+   v 47: D 81 lands s 217 (halfW 7.0, profile 48.5)
+   v 55: D 90 lands s 226 (halfW 7.0, profile 46.5)
+   v 65: D 90 lands s 226 (halfW 7.0, profile 46.5)
+R1 with the line 40 m west crest at s 136 (race 176): FAIL 4 braking in the air: profile 42.7 < v0 - 2 = 53.0 at s 244.05335463846887
+   turn 0.026 rad (111..261)
+   v0 55.0, profile min 42.7 at s 244.05335463846887
+   crest kappa 0.0248, lift-off 19.9 m/s, top 4.00 vs 2.30/2.30
+   v 35: D 60 lands s 196 (halfW 7.0, profile 52.3)
+   v 47: D 81 lands s 217 (halfW 7.0, profile 48.5)
+   v 55: D 90 lands s 226 (halfW 7.0, profile 46.5)
+   v 65: D 90 lands s 226 (halfW 7.0, profile 46.5)
+Riva speed profile (s:m/s): 100:67 110:66 120:65 130:63 140:62 150:60 160:58 170:57 180:55 190:53 200:52 210:50 220:48 230:46 240:44 250:41 260:39 270:36 280:34 290:31 300:27 310:24 320:21 330:20 340:22
+R3 speed profile (s:m/s): 2380:69 2390:70 2400:71 2410:72 2420:72 2430:72 2440:73 2450:74 2460:74 2470:74 2480:72 2490:71 2500:70 2510:68 2520:67 2530:65 2540:64 2550:62 2560:61

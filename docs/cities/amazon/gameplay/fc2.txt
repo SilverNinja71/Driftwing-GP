@@ -1,0 +1,8 @@
+sprint, road round (no gate): 122.1
+  fall at Brink Bridge 2070 (88 km/h): respawned at road 1948, +-1.0 s plus the fall
+  fall at Brink Bridge 2100 (86 km/h): respawned at road 1948, +5.0 s plus the fall
+  fall at Brink Bridge 2120 (70 km/h): respawned at road 1948, +6.0 s plus the fall
+circuit lap with the glide: 55.3
+  fall after the landing at 1572 (122 km/h): respawned at road 1287, +10.7 s plus the splash
+  fall after the landing at 1580 (125 km/h): respawned at road 1287, +10.9 s plus the splash
+  fall after the landing at 1590 (131 km/h): respawned at road 1585, +0.7 s plus the splash

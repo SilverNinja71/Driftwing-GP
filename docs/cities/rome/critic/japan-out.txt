@@ -1,0 +1,4 @@
+  japan-gates gate span 199 apex 11.9
+japan-gates: race 2952 m, clock 82.9 s, min radius 11.5, max grade 9.5 %, gates 1, corners <110: 966:103 1734:25 1900:80 2064:26 2136:108
+  japan-lake gate span 196 apex 7.8
+japan-lake: race 2770 m, clock 87.4 s, min radius 9.5, max grade 10.1 %, gates 1, corners <110: 530:19 696:83 838:22 900:100 1448:87 2144:90 2442:102 2680:58 2704:60

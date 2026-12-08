@@ -1,0 +1,9 @@
+windhorse: ds 2, 13 checkpoints at s 366, 696, 1026, 1356, 1686, 2292, 2346, 2676, 3006, 3336, 4080, 4080, 4278
+  gate shortcut s 1892..2290
+  gate shortcut s 3644..4078
+  Moraine flight s 1310..1412: checkpoint at 1356
+  Serac flight s 1478..1580: clear
+  duplicate checkpoints at s 4080
+basecamp: ds 2.0010035768344925, 7 checkpoints at s 300, 600, 1189, 1201, 1501, 1801, 0
+  gate shortcut s 822..1187
+  Snout flight s 594..696: checkpoint at 600

@@ -1,0 +1,6 @@
+laguna albatross gates=false 78.4 s:
+  s 136→206 (70 m) at 180 km/h, up 3.6 m, max |lat| 0.1 (halfW 7.0)
+  s 222→234 (12 m) at 164 km/h, up 0.2 m, max |lat| 0.5 (halfW 7.0)
+  s 1261→1361 (100 m) at 213 km/h, up 6.2 m, max |lat| 0.4 (halfW 7.0)
+  s 1377→1395 (18 m) at 202 km/h, up 0.2 m, max |lat| 0.9 (halfW 7.0)
+  s 1901→1911 (10 m) at 138 km/h, up 0.2 m, max |lat| 4.9 (halfW 7.0)

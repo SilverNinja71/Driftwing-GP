@@ -1,0 +1,4 @@
+rome-anello: AI pilot finished in 96.6 s, wall-contact frames 167, worst scrape 32.5, slow frames 0, contact near s 568 1613 2967
+rome-trionfi: AI pilot finished in 88.4 s, wall-contact frames 133, worst scrape 33.0, slow frames 0, contact near s 668 2128 2826
+japan-gates: AI pilot finished in 72.0 s, wall-contact frames 64, worst 33.9
+japan-lake: AI pilot finished in 76.9 s, wall-contact frames 62, worst 24.8

@@ -1,0 +1,139 @@
+built: sprint n 2314 ds 2 start s 36.0 finish s 3976.0 raceEnd s 4006.0; tunnel 1758..1966; bends 1114..1634
+built: circuit n 817 lap 1634.9 m; Boot Hill Bends 1247..1457
+  sundown drift zones: [{"name":"Prospector's Bends","from":1114,"to":1634}]; gates: kickFrom s 2062.0 lip s 2080.0 land s 2484.0
+  goldspur drift zones: [{"name":"Boot Hill Bends","from":1247,"to":1457}]; gates: kickFrom s 936.5 lip s 954.5 land s 1252.7
+
+1. rampSpots (valid lips for a default, full-width kicker), road s:
+  sundown: 244.0..556.0 (race m 208.0..520.0), 840.0..942.0 (race m 804.0..906.0), 1634.0..1846.0 (race m 1598.0..1810.0), 2560.0..2596.0 (race m 2524.0..2560.0), 2680.0..2702.0 (race m 2644.0..2666.0), 2908.0..3034.0 (race m 2872.0..2998.0), 3228.0..3256.0 (race m 3192.0..3220.0), 3468.0..3550.0 (race m 3432.0..3514.0), 3580.0..3726.0 (race m 3544.0..3690.0)
+  goldspur: 208.1..324.2 (race m 208.1..324.2), 532.3..668.4 (race m 532.3..668.4)
+
+2. the layout's ramps, as written and in lane form (lane centre 3.25 m off the middle, w 6 m):
+  R1 Slickrock, both lanes {"s":960,"kind":"kicker","style":"stone"} race m 924.0, profile 159 km/h at the lip, min to +110 m 129 km/h; nominal flight (-609.7, 118.5, -326.2) -> (-623.4, 122.0, -394.7) apex 8.4: FAILS: the road turns more than 0.25 rad under the flight; a car arriving at 44 m/s would have to brake in the air
+  R1 Slickrock, left lane {"s":960,"kind":"kicker","lat":-3.25,"w":6,"style":"stone"} race m 924.0, profile 159 km/h at the lip, min to +110 m 129 km/h; nominal flight (-612.9, 118.4, -325.8) -> (-626.6, 121.9, -393.8) apex 8.4: FAILS: the road turns more than 0.25 rad under the flight; a car arriving at 44 m/s would have to brake in the air; a 70 m flight would leave the road
+  R2 Culvert, both lanes {"s":3034,"kind":"kicker","style":"planks"} race m 2998.0, profile 224 km/h at the lip, min to +110 m 191 km/h; nominal flight (-2316.6, 134.0, -576.0) -> (-2381.9, 128.9, -550.8) apex 8.4: passes
+  R2 Culvert as a crest {"s":3034,"kind":"crest"} race m 2998.0, profile 224 km/h at the lip, min to +110 m 191 km/h; nominal flight (-2316.6, 132.5, -576.0) -> (-2381.9, 128.9, -550.8) apex 8.4: FAILS: the road turns more than 0.25 rad under the flight; a car arriving at 55 m/s would have to brake in the air; the crest throws cars only above 365 m/s (needs 45: a sharper top); not the top of a hump (0.3 m above the road 20 m either side)
+  R4 Ore-cart, right lane {"s":1652,"kind":"kicker","lat":3.25,"w":6,"style":"planks"} race m 1616.0, profile 175 km/h at the lip, min to +110 m 175 km/h; nominal flight (-1129.2, 158.0, -583.1) -> (-1197.7, 158.6, -570.9) apex 8.4: FAILS: a 70 m flight would leave the road
+  R3 Cattle Chute, right lane {"s":700.4,"kind":"kicker","lat":3.25,"w":6,"style":"planks"} race m 700.4, profile 176 km/h at the lip, min to +110 m 126 km/h; nominal flight (-349.8, 119.9, 30.7) -> (-353.3, 118.2, 100.7) apex 8.4: FAILS: a car arriving at 49 m/s would have to brake in the air
+  R3 Cattle Chute, both lanes {"s":700.4,"kind":"kicker","style":"planks"} race m 700.4, profile 176 km/h at the lip, min to +110 m 126 km/h; nominal flight (-346.6, 119.9, 30.9) -> (-350.0, 118.2, 100.8) apex 8.4: FAILS: a car arriving at 49 m/s would have to brake in the air
+
+3. scans (valid lip s, every 2 m):
+  sprint, race m 150..600 (s 186..636), both lanes: 244..556
+  sprint, race m 150..600, left lane:  244..556
+  sprint, race m 150..600, right lane: 244..556
+  sprint, s 880..1060 (Long Wash), both lanes: 880..942
+  sprint, s 880..1060, left lane: none
+  sprint, s 880..1060, flight 40: 880..942
+  sprint, s 2560..3700 (Sundown Grade), both lanes: 2560..2596, 2680..2702, 2908..3034, 3228..3256, 3468..3550, 3580..3700
+  circuit, whole lap, right lane: 208..324, 532..668
+  circuit, whole lap, left lane: 208..324, 532..668
+  circuit, s 520..820, flight 50: 532..668
+  circuit, s 520..820, right lane flight 50: 532..668
+
+   near misses explained:
+  sprint s 400 both lanes: passes
+  sprint s 450 both lanes: passes
+  sprint s 480 both lanes: passes
+  sprint s 500 both lanes: passes
+  sprint s 520 both lanes: passes
+  sprint s 560 both lanes: a car arriving at 55 m/s would have to brake in the air
+  sprint s 900 both lanes: passes
+  sprint s 930 both lanes: passes
+  sprint s 960 both lanes: the road turns more than 0.25 rad under the flight; a car arriving at 44 m/s would have to brake in the air
+  sprint s 990 both lanes: the road turns more than 0.25 rad under the flight; a car arriving at 48 m/s would have to brake in the air
+  circuit s 600 right lane: passes
+  circuit s 640 right lane: passes
+  circuit s 680 right lane: a car arriving at 46 m/s would have to brake in the air
+  circuit s 700 right lane: a car arriving at 49 m/s would have to brake in the air
+
+4. the proposal, validated with the contract (validateRamps + validateRings):
+  sundown: ramps [{"s":316,"kind":"kicker","style":"planks"},{"s":922,"kind":"kicker","style":"stone"},{"s":2960,"kind":"kicker","style":"planks"}]
+  sundown: rings [{"ramp":0,"t":0.5,"lat":-3},{"ramp":1,"t":0.5},{"gate":0,"t":0.413},{"ramp":2,"t":0.5}]
+  sundown: all pass
+    ring 0: centre (-131.7, 129.3, -157.7) facing 272.0 deg (compass), r 4.5; nearest road s 350.0 (3.2 m off it, road y 120.0); 9.2 m over that road, 9.5 m over the ground below
+    ring 1: centre (-610.6, 126.3, -323.1) facing 353.6 deg (compass), r 4.5; nearest road s 956.0 (1.7 m off it, road y 116.8); 9.5 m over that road, 9.7 m over the ground below
+    ring 2: centre (-1650.1, 164.3, -556.8) facing 271.4 deg (compass), r 4.5; nearest road s 2118.0 (69.4 m off it, road y 158.2); 6.1 m over that road, 88.8 m over the ground below
+    ring 3: centre (-2280.8, 144.0, -591.4) facing 246.8 deg (compass), r 4.5; nearest road s 2994.0 (1.0 m off it, road y 134.8); 9.2 m over that road, 9.5 m over the ground below
+    ramp s 316: lip (-96.6, 120.0, -159.4) heading 272.1 deg (compass); profile 125 km/h; expected arrival (capped 55 m/s) 125 km/h -> a 69.2 m flight (wingLift 1), 2.0 s; nominal apex 8.4 m
+    ramp s 922: lip (-606.7, 115.3, -288.3) heading 357.9 deg (compass); profile 140 km/h; expected arrival (capped 55 m/s) 140 km/h -> a 77.6 m flight (wingLift 1), 2.0 s; nominal apex 8.4 m
+    ramp s 2960: lip (-2248.6, 136.6, -605.1) heading 247.6 deg (compass); profile 196 km/h; expected arrival (capped 55 m/s) 196 km/h -> a 90.0 m flight (wingLift 1), 1.6 s; nominal apex 8.4 m
+    flight zone s 301.0..421.0 top 12 m: overhead dressing there needs its underside at road + 16 m or more
+    flight zone s 907.0..1027.0 top 12 m: overhead dressing there needs its underside at road + 16 m or more
+    flight zone s 2945.0..3065.0 top 12 m: overhead dressing there needs its underside at road + 16 m or more
+  goldspur: ramps [{"s":280,"kind":"kicker","style":"planks"},{"s":610,"kind":"kicker","style":"planks"}]
+  goldspur: rings [{"ramp":0,"t":0.5,"lat":-3},{"ramp":1,"t":0.5},{"gate":0,"t":0.45}]
+  goldspur: all pass
+    ring 0: centre (-131.8, 129.3, -157.7) facing 272.0 deg (compass), r 4.5; nearest road s 314.2 (3.2 m off it, road y 120.1); 9.2 m over that road, 9.5 m over the ground below
+    ring 1: centre (-343.8, 128.0, -24.1) facing 182.9 deg (compass), r 4.5; nearest road s 646.3 (1.0 m off it, road y 118.7); 9.3 m over that road, 9.5 m over the ground below
+    ring 2: centre (-189.4, 127.7, 215.8) facing 89.9 deg (compass), r 4.5; nearest road s 1204.6 (53.7 m off it, road y 120.0); 7.7 m over that road, 19.9 m over the ground below
+    ramp s 280: lip (-96.7, 120.0, -159.4) heading 272.1 deg (compass); profile 125 km/h; expected arrival (capped 55 m/s) 125 km/h -> a 69.2 m flight (wingLift 1), 2.0 s; nominal apex 8.4 m
+    ramp s 610: lip (-342.1, 118.8, -59.1) heading 183.1 deg (compass); profile 131 km/h; expected arrival (capped 55 m/s) 131 km/h -> a 72.6 m flight (wingLift 1), 2.0 s; nominal apex 8.4 m
+    flight zone s 265.0..385.0 top 12 m: overhead dressing there needs its underside at road + 16 m or more
+    flight zone s 595.0..715.0 top 12 m: overhead dressing there needs its underside at road + 16 m or more
+
+5. overhead structures (layout PLACES) and where they cross each route:
+  Washout Trestle over sundown at s 870.0, headroom 10.5 m
+  Ore tramway over sundown at s 1690.0, headroom 12 m
+  East portal (Last Chance Tunnel) over sundown at s 1758.0, headroom 7 m
+  West portal (Last Chance Tunnel) over sundown at s 1966.0, headroom 7 m
+  Narrows Bridge over sundown at s 2260.0, headroom 6.5 m
+  Sundown Arch over sundown at s 2560.0, headroom 34 m
+
+6. speed profile around the hard places (track.speed, base grip 1.0):
+  grid to Depot Corner: 0:236 20:225 40:214 60:202 80:190 100:176 120:162 140:146 160:127 180:106 200:80 220:58 240:68 260:82
+  Rail Run to Wash Turn: 260:82 280:100 300:114 320:127 340:139 360:150 380:160 400:169 420:178 440:187 460:195 480:203 500:210 520:217 540:224 560:231 580:238 600:230 620:219 640:207 660:195 680:182 700:167 720:152 740:135 760:115 780:91 800:66 820:60 840:82
+  Long Wash, R1, into the Bends: 860:99 880:114 900:127 920:138 940:149 960:159 980:169 1000:178 1020:170 1040:155 1060:138 1080:124 1100:120 1120:106 1140:108
+  mine yard and tunnel: 1600:151 1620:161 1640:170 1660:179 1680:187 1700:196 1720:203 1740:211 1760:218 1780:225 1800:232 1820:239 1840:245 1860:246 1880:235 1900:225 1920:214 1940:202 1960:189 1980:176 2000:161
+  east bench to the lip: 1980:176 1990:168 2000:161 2010:153 2020:145 2030:136 2040:127 2050:117 2060:105 2070:93 2080:79 2090:61 2100:57
+  road round (Ledge, Narrows, landing corner): 2100:57 2120:65 2140:86 2160:102 2180:80 2200:39 2220:60 2240:82 2260:99 2280:105 2300:78 2320:55 2340:66 2360:87 2380:103 2400:76 2420:52 2440:67 2460:87 2480:104 2500:118
+  landing straight, arch, Grade top: 2480:104 2500:118 2520:130 2540:142 2560:152 2580:162 2600:171 2620:180 2640:189 2660:197 2680:205 2700:212 2720:219
+  R2 and after: 2980:204 3000:212 3020:219 3040:226 3060:233 3080:228 3100:217 3120:206 3140:193 3160:183
+  Lake Road to the line: 3700:242 3725:250 3750:257 3775:265 3800:272 3825:279 3850:286 3875:293 3900:299 3925:306 3950:312 3975:318 4000:324
+  circuit lap: 0:124 40:147 80:165 120:131 160:86 200:64 240:96 280:125 320:147 360:167 400:169 440:136 480:93 520:62 560:96 600:125 640:147 680:167 720:185 760:168 800:136 840:92 880:65 920:100 960:67 1000:95 1040:99 1080:63 1120:67 1160:100 1200:89 1240:81 1280:113 1320:136 1360:117 1400:69 1440:84 1480:108 1520:126 1560:113 1600:101
+  gully gate lip to landing to Church Corner: 900:83 920:100 940:78 960:67 980:77 1000:95 1020:110 1040:99 1060:76 1080:63 1100:63 1120:67 1140:82 1160:100 1180:113 1200:89 1220:68 1240:81 1260:98 1280:113 1300:126 1320:136 1340:117 1360:117 1380:94 1400:69 1420:68
+  sundown gate landing s 2484.0: profile 107 km/h there; slowest point in the next 250 m: 107 km/h at s 2484 (0.0 m on); lip profile 79 km/h
+  goldspur gate landing s 1252.7: profile 92 km/h there; slowest point in the next 250 m: 65 km/h at s 1404.6592608153148 (152.0 m on); lip profile 72 km/h
+
+7. camera spots (ground under the camera, and line of sight to each subject point):
+  S1 Depot Corner crane (LANDMARKS P3): (16, 142, -214) 22.1 m over the ground (119.9), nearest road s 236.0 69.2 m away: sees (0, 121, -114) at 101 m; sees (-3, 121, -139) at 77 m; sees (-21, 121, -155) at 70 m
+  S2 Tie-Pile side, south verge: (-122, 121.6, -147) 1.7 m over the ground (119.9), nearest road s 340.0 13.4 m away: sees (-91, 121, -159) at 34 m; sees (-111, 121, -160) at 17 m; sees (-140, 128, -160) at 22 m; sees (-165, 122, -161) at 45 m
+  S3 Washout Trestle low (LANDMARKS P3): (-626, 117.6, -280) 1.4 m over the ground (116.2), nearest road s 914.0 19.6 m away: sees (-605, 114, -216) at 67 m; sees (-606, 114, -236) at 48 m; sees (-606, 115, -256) at 31 m
+  S4 Slickrock side, east cutbank: (-594, 118.5, -300) 3.0 m over the ground (115.5), nearest road s 932.0 13.3 m away: sees (-606, 116, -276) at 27 m; sees (-607, 116, -288) at 17 m; sees (-607, 124, -327) at 30 m; sees (-610, 118, -326) at 31 m
+  S5 tunnel set piece (LAYOUT), 11 m past the west portal, north verge: (-1452, 156.5, -570) 1.6 m over the ground (154.9), nearest road s 1978.0 10.0 m away: BLOCKED (-1415, 157, -560) at 38 m; sees (-1441, 156, -560) at 15 m; sees (-1465, 156, -560) at 16 m
+  S6 lip side, north verge 19 m before the lip (outside the wall line): (-1536, 160.5, -572) 2.5 m over the ground (158.0), nearest road s 2060.0 12.3 m away: sees (-1541, 159, -560) at 13 m; sees (-1567, 159, -555) at 35 m; sees (-1590, 160, -555) at 56 m; sees (-1624, 163, -556) at 90 m
+  S7 east-rim crowd, over their hats: (-1536, 162, -528) 4.5 m over the ground (157.5), nearest road s 2062.0 31.8 m away: sees (-1578, 160, -555) at 50 m; sees (-1624, 163, -556) at 93 m; sees (-1670, 164, -557) at 137 m
+  S8 river low (LANDMARKS P3): (-1640, 80, -580) 4.4 m over the ground (75.6), nearest road s 2126.0 54.6 m away: sees (-1624, 163, -556) at 29 m; sees (-1650, 164, -557) at 25 m; sees (-1682, 163, -558) at 47 m
+  S9 south of the glide, beside the Sundown Trestle, above the train: (-1650, 163, -486) 87.5 m over the ground (75.5), nearest road s 2104.0 109.5 m away: sees (-1613, 162, -556) at 79 m; sees (-1650, 164, -557) at 71 m; sees (-1693, 162, -558) at 84 m
+  S10 heli, north of the glide over the Narrows: (-1660, 232, -775) 154.6 m over the ground (77.4), nearest road s 2272.0 105.0 m away: sees (-1590, 160, -555) at 231 m; sees (-1650, 164, -557) at 218 m; sees (-1728, 158, -559) at 227 m
+  S11 west rim head-on, north verge past the landing: (-1802, 153.5, -575) 4.0 m over the ground (149.5), nearest road s 2500.0 15.1 m away: sees (-1682, 163, -558) at 122 m; sees (-1739, 156, -559) at 65 m; sees (-1774, 151, -560) at 32 m; sees (-1801, 150, -560) at 15 m
+  S12 Sundown Arch low (LAYOUT): (-1905, 151.5, -548) 2.4 m over the ground (149.1), nearest road s 2604.0 12.6 m away: sees (-1831, 150, -560) at 75 m; sees (-1857, 150, -560) at 49 m; sees (-1877, 150, -560) at 30 m
+  S13 Culvert side, north verge under the apex: (-2290, 136, -604) 1.7 m over the ground (134.3), nearest road s 2998.0 14.9 m away: sees (-2286, 135, -590) at 15 m; sees (-2295, 135, -586) at 19 m; sees (-2328, 133, -571) at 50 m; sees (-2359, 131, -559) at 83 m
+  S14 finish crowd: (-3236, 106, -532) 2.0 m over the ground (104.0), nearest road s 3980.0 19.0 m away: sees (-3155, 105, -551) at 83 m; sees (-3215, 105, -551) at 28 m; sees (-3231, 105, -551) at 20 m
+  C1 Cattle Chute low, east verge: (-329, 120.3, -52) 1.5 m over the ground (118.8), nearest road s 616.3 13.4 m away: sees (-341, 120, -75) at 26 m; sees (-342, 120, -59) at 15 m; sees (-344, 119, -29) at 27 m; sees (-345, 119, 1) at 55 m
+  C2 gully floor, under the glide: (-186, 110, 232) 2.2 m over the ground (107.8), nearest road s 1210.6 58.9 m away: sees (-213, 126, 216) at 32 m; sees (-189, 128, 216) at 17 m; sees (-166, 127, 216) at 26 m
+  C3 gully crowd (LAYOUT box): (-282, 122, 246) 4.4 m over the ground (117.6), nearest road s 934.5 32.0 m away: sees (-253, 121, 216) at 42 m; sees (-229, 124, 216) at 61 m; sees (-189, 128, 216) at 97 m
+  C4 gully far rim, south verge past the landing, head-on: (-96, 122, 230) 2.6 m over the ground (119.4), nearest road s 1260.7 13.6 m away: sees (-181, 128, 216) at 87 m; sees (-134, 123, 216) at 40 m; sees (-110, 121, 216) at 20 m
+  C5 Church Corner crane: (30, 140, 176) 20.0 m over the ground (120.0), nearest road s 1488.8 27.0 m away: sees (-2, 121, 252) at 82 m; sees (20, 121, 252) at 77 m; sees (41, 121, 246) at 71 m
+
+8. the sun against each ring, seen from the car (eye 1.1 m over the road, centred) on the approach:
+  Sundown Run, lap 1, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.2; sun 6.9 deg at 267.4; off-centre 5.5 deg against a ring radius of 2.3 deg (away; sun left by 4.7 deg, above by 2.8) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun 6.8 deg at 267.5; off-centre 2.3 deg against a ring radius of 3.4 deg (IN the ring; sun left by 2.2 deg, above by 0.6) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun 6.7 deg at 267.6; off-centre 3.6 deg against a ring radius of 5.7 deg (IN the ring; sun left by 0.7 deg, below by 3.6)
+  Sundown Run, lap 1, ring 1 (ramp 1): 80 m before the lip: ring at 5.8 deg up, 356.8; sun 5.7 deg at 268.7; off-centre 87.6 deg against a ring radius of 2.2 deg (away; sun left by 88.1 deg, below by 0.1) | 40 m before the lip: ring at 8.5 deg up, 356.2; sun 5.6 deg at 268.8; off-centre 86.5 deg against a ring radius of 3.4 deg (away; sun left by 87.4 deg, below by 2.9) | 10 m before the lip: ring at 12.9 deg up, 354.6; sun 5.5 deg at 268.9; off-centre 83.9 deg against a ring radius of 5.7 deg (away; sun left by 85.7 deg, below by 7.3)
+  Sundown Run, lap 1, ring 2 (gate 0): 80 m before the lip: ring at 2.5 deg up, 271.4; sun 3.3 deg at 271.2; off-centre 0.8 deg against a ring radius of 1.5 deg (IN the ring; sun left by 0.2 deg, above by 0.8) | 40 m before the lip: ring at 2.2 deg up, 271.4; sun 3.2 deg at 271.3; off-centre 1.1 deg against a ring radius of 1.9 deg (IN the ring; sun left by 0.1 deg, above by 1.1) | 10 m before the lip: ring at 2.8 deg up, 271.4; sun 3.2 deg at 271.3; off-centre 0.4 deg against a ring radius of 2.5 deg (IN the ring; sun left by 0.0 deg, above by 0.4)
+  Sundown Run, lap 1, ring 3 (ramp 2): 80 m before the lip: ring at 1.3 deg up, 253.8; sun 1.5 deg at 273.0; off-centre 19.2 deg against a ring radius of 2.3 deg (away; sun right by 19.2 deg, above by 0.2) | 40 m before the lip: ring at 3.2 deg up, 249.3; sun 1.5 deg at 273.1; off-centre 23.8 deg against a ring radius of 3.4 deg (away; sun right by 23.8 deg, below by 1.7) | 10 m before the lip: ring at 7.2 deg up, 247.1; sun 1.4 deg at 273.2; off-centre 26.5 deg against a ring radius of 5.7 deg (away; sun right by 26.1 deg, below by 5.8)
+  First Light, lap 1, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun -7.4 deg at 77.1; off-centre 164.9 deg against a ring radius of 2.3 deg (away; sun right by 164.9 deg, below by 11.4) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun -7.2 deg at 77.2; off-centre 167.0 deg against a ring radius of 3.4 deg (away; sun right by 167.5 deg, below by 13.5) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun -7.2 deg at 77.3; off-centre 167.2 deg against a ring radius of 5.7 deg (away; sun right by 169.0 deg, below by 17.4)
+  First Light, lap 2, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun -2.6 deg at 82.0; off-centre 169.6 deg against a ring radius of 2.3 deg (away; sun right by 169.9 deg, below by 6.7) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun -2.5 deg at 82.1; off-centre 171.7 deg against a ring radius of 3.4 deg (away; sun right by 172.4 deg, below by 8.7) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun -2.4 deg at 82.2; off-centre 171.7 deg against a ring radius of 5.7 deg (away; sun right by 174.0 deg, below by 12.7)
+  First Light, lap 3, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun 2.1 deg at 87.0; off-centre 174.4 deg against a ring radius of 2.3 deg (away; sun right by 174.9 deg, below by 2.0) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun 2.2 deg at 87.1; off-centre 176.4 deg against a ring radius of 3.4 deg (away; sun right by 177.4 deg, below by 4.0) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun 2.3 deg at 87.2; off-centre 176.3 deg against a ring radius of 5.7 deg (away; sun right by 179.0 deg, below by 8.0)
+  First Light, lap 1, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun -6.4 deg at 78.1; off-centre 106.2 deg against a ring radius of 2.2 deg (away; sun left by 105.9 deg, below by 10.4) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun -6.3 deg at 78.2; off-centre 105.0 deg against a ring radius of 3.4 deg (away; sun left by 104.9 deg, below by 12.3) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun -6.2 deg at 78.3; off-centre 104.3 deg against a ring radius of 5.7 deg (away; sun left by 104.7 deg, below by 16.3)
+  First Light, lap 2, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun -1.7 deg at 83.0; off-centre 100.8 deg against a ring radius of 2.2 deg (away; sun left by 100.9 deg, below by 5.7) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun -1.6 deg at 83.2; off-centre 99.6 deg against a ring radius of 3.4 deg (away; sun left by 99.9 deg, below by 7.6) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun -1.5 deg at 83.2; off-centre 98.8 deg against a ring radius of 5.7 deg (away; sun left by 99.7 deg, below by 11.6)
+  First Light, lap 3, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun 3.0 deg at 88.0; off-centre 95.7 deg against a ring radius of 2.2 deg (away; sun left by 95.9 deg, below by 0.9) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun 3.1 deg at 88.1; off-centre 94.4 deg against a ring radius of 3.4 deg (away; sun left by 94.9 deg, below by 2.9) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun 3.2 deg at 88.2; off-centre 93.5 deg against a ring radius of 5.7 deg (away; sun left by 94.7 deg, below by 6.9)
+  First Light, lap 1, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun -5.4 deg at 79.1; off-centre 14.0 deg against a ring radius of 1.7 deg (away; sun left by 10.8 deg, below by 8.9) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun -5.3 deg at 79.2; off-centre 14.4 deg against a ring radius of 2.3 deg (away; sun left by 10.7 deg, below by 9.8) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun -5.2 deg at 79.3; off-centre 15.0 deg against a ring radius of 3.2 deg (away; sun left by 10.6 deg, below by 10.7)
+  First Light, lap 2, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun -0.7 deg at 84.1; off-centre 7.2 deg against a ring radius of 1.7 deg (away; sun left by 5.8 deg, below by 4.2) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun -0.6 deg at 84.2; off-centre 7.6 deg against a ring radius of 2.3 deg (away; sun left by 5.7 deg, below by 5.0) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun -0.5 deg at 84.3; off-centre 8.2 deg against a ring radius of 3.2 deg (away; sun left by 5.6 deg, below by 6.0)
+  First Light, lap 3, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun 4.0 deg at 89.1; off-centre 1.0 deg against a ring radius of 1.7 deg (IN the ring; sun left by 0.8 deg, above by 0.5) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun 4.1 deg at 89.2; off-centre 0.8 deg against a ring radius of 2.3 deg (IN the ring; sun left by 0.7 deg, below by 0.3) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun 4.2 deg at 89.3; off-centre 1.4 deg against a ring radius of 3.2 deg (IN the ring; sun left by 0.6 deg, below by 1.3)
+  Beat the Sundown, lap 1, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun 6.4 deg at 267.9; off-centre 4.8 deg against a ring radius of 2.3 deg (away; sun left by 4.2 deg, above by 2.3) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun 6.4 deg at 268.0; off-centre 1.8 deg against a ring radius of 3.4 deg (IN the ring; sun left by 1.8 deg, above by 0.2) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun 6.3 deg at 268.0; off-centre 3.9 deg against a ring radius of 5.7 deg (IN the ring; sun left by 0.2 deg, below by 3.9)
+  Beat the Sundown, lap 2, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun 4.8 deg at 269.6; off-centre 2.6 deg against a ring radius of 2.3 deg (beside it; sun left by 2.5 deg, above by 0.7) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun 4.7 deg at 269.7; off-centre 1.5 deg against a ring radius of 3.4 deg (IN the ring; sun left by 0.0 deg, below by 1.5) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun 4.7 deg at 269.7; off-centre 5.8 deg against a ring radius of 5.7 deg (beside it; sun right by 1.5 deg, below by 5.6)
+  Beat the Sundown, lap 3, ring 0 (ramp 0): 80 m before the lip: ring at 4.1 deg up, 272.1; sun 3.2 deg at 271.4; off-centre 1.2 deg against a ring radius of 2.3 deg (IN the ring; sun left by 0.8 deg, below by 0.9) | 40 m before the lip: ring at 6.2 deg up, 269.7; sun 3.1 deg at 271.4; off-centre 3.5 deg against a ring radius of 3.4 deg (beside it; sun right by 1.7 deg, below by 3.1) | 10 m before the lip: ring at 10.3 deg up, 268.2; sun 3.1 deg at 271.4; off-centre 7.9 deg against a ring radius of 5.7 deg (beside it; sun right by 3.2 deg, below by 7.2)
+  Beat the Sundown, lap 1, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun 6.1 deg at 268.3; off-centre 84.1 deg against a ring radius of 2.2 deg (away; sun right by 84.3 deg, above by 2.1) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun 6.0 deg at 268.3; off-centre 84.8 deg against a ring radius of 3.4 deg (away; sun right by 85.3 deg, above by 0.0) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun 6.0 deg at 268.3; off-centre 84.2 deg against a ring radius of 5.7 deg (away; sun right by 85.4 deg, below by 4.1)
+  Beat the Sundown, lap 2, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun 4.5 deg at 270.0; off-centre 85.8 deg against a ring radius of 2.2 deg (away; sun right by 86.0 deg, above by 0.5) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun 4.4 deg at 270.0; off-centre 86.5 deg against a ring radius of 3.4 deg (away; sun right by 87.0 deg, below by 1.6) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun 4.4 deg at 270.1; off-centre 86.0 deg against a ring radius of 5.7 deg (away; sun right by 87.1 deg, below by 5.7)
+  Beat the Sundown, lap 3, ring 1 (ramp 1): 80 m before the lip: ring at 4.0 deg up, 184.0; sun 2.8 deg at 271.7; off-centre 87.5 deg against a ring radius of 2.2 deg (away; sun right by 87.7 deg, below by 1.1) | 40 m before the lip: ring at 6.0 deg up, 183.0; sun 2.8 deg at 271.7; off-centre 88.3 deg against a ring radius of 3.4 deg (away; sun right by 88.7 deg, below by 3.2) | 10 m before the lip: ring at 10.1 deg up, 182.9; sun 2.8 deg at 271.8; off-centre 87.8 deg against a ring radius of 5.7 deg (away; sun right by 88.8 deg, below by 7.3)
+  Beat the Sundown, lap 1, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun 5.7 deg at 268.6; off-centre 178.4 deg against a ring radius of 1.7 deg (away; sun right by 178.7 deg, above by 2.2) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun 5.7 deg at 268.7; off-centre 178.2 deg against a ring radius of 2.3 deg (away; sun right by 178.8 deg, above by 1.2) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun 5.7 deg at 268.7; off-centre 178.0 deg against a ring radius of 3.2 deg (away; sun right by 178.8 deg, above by 0.1)
+  Beat the Sundown, lap 2, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun 4.1 deg at 270.3; off-centre 179.2 deg against a ring radius of 1.7 deg (away; sun left by 179.5 deg, above by 0.6) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun 4.1 deg at 270.4; off-centre 179.0 deg against a ring radius of 2.3 deg (away; sun left by 179.5 deg, below by 0.4) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun 4.0 deg at 270.4; off-centre 178.6 deg against a ring radius of 3.2 deg (away; sun left by 179.5 deg, below by 1.5)
+  Beat the Sundown, lap 3, ring 2 (gate 0): 80 m before the lip: ring at 3.5 deg up, 89.9; sun 2.5 deg at 272.1; off-centre 177.5 deg against a ring radius of 1.7 deg (away; sun left by 177.8 deg, below by 1.0) | 40 m before the lip: ring at 4.5 deg up, 89.9; sun 2.4 deg at 272.1; off-centre 177.3 deg against a ring radius of 2.3 deg (away; sun left by 177.8 deg, below by 2.0) | 10 m before the lip: ring at 5.5 deg up, 89.9; sun 2.4 deg at 272.1; off-centre 177.0 deg against a ring radius of 3.2 deg (away; sun left by 177.8 deg, below by 3.1)

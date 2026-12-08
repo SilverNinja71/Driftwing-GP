@@ -1,0 +1,1 @@
+circuit x3 dry seed 7: pilot 162.00 s, glides 3, respawns none

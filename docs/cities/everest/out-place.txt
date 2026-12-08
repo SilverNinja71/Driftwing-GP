@@ -1,0 +1,119 @@
+gompa        (64.0, 36.0) r 30    ground 101  Windhorse Gompa (assembly hall, courtyard, golden roofs)
+wheels       (18.0, 80.0) r 2.4    ground 98  prayer-wheel colonnade
+wheels       (18.0, 69.0) r 2.4    ground 100  prayer-wheel colonnade
+wheels       (18.0, 58.0) r 2.4    ground 100  prayer-wheel colonnade
+wheels       (18.0, 47.0) r 2.4    ground 100  prayer-wheel colonnade
+wheels       (18.0, 36.0) r 2.4    ground 99  prayer-wheel colonnade
+wheels       (18.0, 3.0) r 2.4    ground 101  prayer-wheel colonnade
+wheels       (18.0, -8.0) r 2.4    ground 102  prayer-wheel colonnade
+crowdStartE  (18.0, 19.5) r 3    ground 100  start crowd, east: monks and pilgrims at the gompa gate (stone platform)
+crowdStartW  (-20.0, 22.0) r 4    ground 100  start crowd, west: tea-house terrace (timber rail)
+village      (-62.0, 30.0) r 40    ground 101  tea-house village (stone lodges, painted window frames, tin roofs)
+kani         (-26.0, -40.0) r 5    ground 102  kani gate (chorten gateway over the old foot path, beside the road)
+stupa        (27.0, -96.0) r 9    ground 103  the White Chorten (stupa, gilt spire)
+mani         (19.5, -150.0) r 2    ground 102  mani wall (carved mantra stones)
+mani         (19.5, -175.0) r 2    ground 103  mani wall (carved mantra stones)
+mani         (19.5, -200.0) r 2    ground 103  mani wall (carved mantra stones)
+mani         (19.5, -225.0) r 2    ground 105  mani wall (carved mantra stones)
+mani         (19.5, -250.0) r 2    ground 104  mani wall (carved mantra stones)
+mani         (19.5, -275.0) r 2    ground 104  mani wall (carved mantra stones)
+mani         (19.5, -300.0) r 2    ground 105  mani wall (carved mantra stones)
+mani         (19.5, -325.0) r 2    ground 105  mani wall (carved mantra stones)
+mani         (19.5, -350.0) r 2    ground 106  mani wall (carved mantra stones)
+mani         (19.5, -375.0) r 2    ground 105  mani wall (carved mantra stones)
+mani         (19.5, -400.0) r 2    ground 106  mani wall (carved mantra stones)
+chortenT1    (32.5, -485.7) r 4.5    ground 107  Chorten Corner (chorten at the apex of T1)
+yaks         (150.0, -655.0) r 45    ground 112  yak pasture (herd of 24, stone corrals, a black yak-hair tent)
+corral       (250.0, -700.0) r 12    ground 115  stone corral
+basecamp     (270.0, -985.0) r 55    ground 125  base camp (80 expedition tents, mess dome, stone walls)
+puja         (232.0, -1075.0) r 4    ground 128  puja altar and prayer-flag mast
+helipad      (295.0, -1215.0) r 12    ground 134  helipad (stone pad, painted H, windsock)
+crowdBC      (218.0, -1120.0) r 6    ground 129  base-camp crowd (timber rails, 120 people)
+crowdLineE   (222.0, -958.0) r 6    ground 124  circuit start/finish crowd, east (on the base-camp wall)
+crowdLineW   (173.0, -962.0) r 6    ground 124  circuit start/finish crowd, west (timber stand)
+crowdBCw     (177.0, -1100.0) r 6    ground 129  base-camp crowd, west side
+kicker       (197.5, -1152.9) r 7  bearing 0  ground 131  the Moraine Kicker (ramp: timber deck on a dry-stone base, 14 x 10 m, lip 1.6 m at 12 deg)
+ringK        (197.5, -1194.9) r 4.5 y 138 bearing 0  ground 133  Kicker Ring (glowing ring, 9 m across)
+snout        (-55.0, -1410.0) r 60    ground 153  the glacier snout (ice cliff 22 m, meltwater portal)
+pinnacles    (85.0, -1580.0) r 55    ground 152  ice pinnacles and seracs (Pinnacle Slalom, 40 instanced, 6-15 m)
+serac        (171.3, -1372.9) r 7  bearing 338  ground 141  the Serac Kicker (ramp: packed snow and blue ice with a timber lip, 14 x 9 m, lip 1.4 m at 11 deg)
+crowdCG      (196.0, -1697.0) r 7    ground 161  Crevasse Gate crowd (timber platform on the moraine)
+ladders      (50.0, -1820.0) r 3    ground 98  aluminium ladder bridge across the crevasse (lashed ladders, ropes, prayer flags)
+icefall      (-40.0, -2230.0) r 160    ground 238  the icefall (seracs, ladders, fixed ropes; climbers' headlamps at night)
+chortenH1    (380.0, -2095.0) r 4    ground 188  chorten on the outside of hairpin 1
+chortenH3    (380.0, -2326.0) r 4    ground 235  chorten on the outside of hairpin 3
+portal       (219.9, -2484.3) r 12  bearing 0  ground 290  the portal (rock bore, timber frame, butter lamps)
+cathedral    (171.0, -2688.1) r 140  bearing 351  ground 402  the Blue Cathedral (ice cave: stalactites, stalagmites, frozen falls)
+mouth        (172.7, -2877.9) r 15  bearing 350  ground 336  the Sky Gate (cave mouth arch, 30 m wide, 23 m tall)
+crowdSG      (193.9, -2902.1) r 3    ground 328  Sky Gate crowd (rock balcony 6 m above the road, inside the first bend)
+riftFlags    (215.0, -2977.0) r 2    ground -220  prayer-flag lines across the Sky Rift (3 lines, near rim to far rim)
+chortenRift  (315.3, -2958.2) r 4    ground 314  chorten at the head of the rift
+finish       (127.6, -3282.4) r 0  bearing 354  ground 300  Roof Col finish gantry (timber, hung with prayer flags)
+crowdRCw     (100.0, -3290.0) r 9    ground 300  Roof Col crowd, west platform
+crowdRCe     (156.0, -3276.0) r 9    ground 299  Roof Col crowd, east platform
+darchor      (166.0, -3300.0) r 3    ground 294  darchor (prayer-flag mast) and radiating flag lines
+chortenSnout (147.5, -1374.0) r 4    ground 140  chorten on the outside of the Snout Hairpin
+maniSweep    (-81.3, -570.7) r 2    ground 108  mani wall round the Mani Sweep
+maniSweep    (-76.4, -543.0) r 2    ground 108  mani wall round the Mani Sweep
+maniSweep    (-62.3, -518.6) r 2    ground 107  mani wall round the Mani Sweep
+maniSweep    (-43.2, -502.0) r 2    ground 108  mani wall round the Mani Sweep
+crowdTG      (-40.0, -1045.0) r 5    ground 123  Tarn Gate crowd (timber stand on the moraine bank)
+tarn         (-200.0, -1000.0) r 0    ground 107  the turquoise tarn (half frozen; water at 112 m)
+cairns       (-205.0, -820.0) r 3    ground 109  prayer-flag cairns on the tarn shore
+summit       (-80.0, -6000.0) r 0    ground 1200  the summit pyramid (1200 m) and its plume streaming east
+wall         (1150.0, -5370.0) r 0    ground 906  the Wall (serrated ridge, 700-960 m)
+spire        (-1650.0, -4300.0) r 0    ground 880  the West Spire (880 m)
+lantern      (600.0, 3500.0) r 0    ground 780  the Lantern (fluted spire, 780 m)
+  clearance gompa        sprint    20.5  circuit   507.0 
+  clearance wheels       sprint    14.9  circuit   575.5 
+  clearance wheels       sprint     8.1  circuit   564.5 
+  clearance wheels       sprint     6.0  circuit   553.5 
+  clearance wheels       sprint     6.0  circuit   542.5 
+  clearance wheels       sprint     6.0  circuit   531.5 
+  clearance wheels       sprint     6.0  circuit   498.5 
+  clearance wheels       sprint     6.0  circuit   487.5 
+  clearance crowdStartE  sprint     5.4  circuit   514.4 
+  clearance crowdStartW  sprint     6.4  circuit   516.0 
+  clearance kani         sprint    11.4  circuit   453.3 
+  clearance stupa        sprint     8.4  circuit   393.4 
+  clearance mani         sprint     7.9  circuit   346.1 
+  clearance mani         sprint     7.9  circuit   321.1 
+  clearance mani         sprint     7.9  circuit   296.2 
+  clearance mani         sprint     7.9  circuit   271.2 
+  clearance mani         sprint     7.9  circuit   246.3 
+  clearance mani         sprint     7.9  circuit   221.3 
+  clearance mani         sprint     7.9  circuit   196.4 
+  clearance mani         sprint     7.9  circuit   171.4 
+  clearance mani         sprint     7.9  circuit   146.5 
+  clearance mani         sprint     7.9  circuit   121.6 
+  clearance mani         sprint     7.9  circuit    96.8 
+  clearance chortenT1    sprint     9.0  circuit    15.9 
+  clearance corral       sprint    48.7  circuit    49.1 
+  clearance puja         sprint    20.9  circuit    20.9 
+  clearance helipad      sprint    72.0  circuit    72.4 
+  clearance crowdBC      sprint     4.9  circuit     4.9 
+  clearance crowdLineE   sprint     8.9  circuit     8.9 
+  clearance crowdLineW   sprint     8.9  circuit     8.9 
+  clearance crowdBCw     sprint     4.9  circuit     4.9 
+  clearance snout        sprint   126.3  circuit   106.0 
+  clearance crowdCG      sprint    13.7  circuit   326.8 
+  clearance ladders      sprint   105.2  circuit   460.0 
+  clearance chortenH1    sprint     4.5  circuit   758.3 
+  clearance chortenH3    sprint     4.4  circuit   981.9 
+  clearance crowdSG      sprint     5.1  circuit  1533.6 
+  clearance riftFlags    sprint    32.4  circuit  1610.2 
+  clearance chortenRift  sprint     9.0  circuit  1596.6 
+  clearance crowdRCw     sprint     8.1  circuit  1915.4 
+  clearance crowdRCe     sprint     9.0  circuit  1900.9 
+  clearance darchor      sprint    23.5  circuit  1931.0 
+  clearance chortenSnout sprint     8.0  circuit     6.0 
+  clearance maniSweep    sprint   102.4  circuit     8.8 
+  clearance maniSweep    sprint    83.4  circuit     8.2 
+  clearance maniSweep    sprint    59.9  circuit     8.3 
+  clearance maniSweep    sprint    36.0  circuit     8.3 
+  clearance crowdTG      sprint   219.0  circuit     5.8 
+  clearance cairns       sprint   315.3  circuit   128.6 
+0 items closer than 4 m
+windhorse gate: lip (160.2, 160.9, -1727.4) target (165.6, 161.5, -1915.7) bearing 178 apex 6.7; ring at the apex: (162.9, 167.9, -1821.6)
+windhorse gate: lip (168.2, 292.4, -2873.0) target (138.7, 289.4, -3069.5) bearing -171 apex 8.3; ring at the apex: (153.4, 299.2, -2971.2)
+basecamp gate: lip (-65.8, 122.7, -1031.8) target (-60.4, 115.2, -851.9) bearing 2 apex 7.1; ring at the apex: (-63.1, 126.0, -941.8)
