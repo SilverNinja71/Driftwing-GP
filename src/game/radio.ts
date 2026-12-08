@@ -9,13 +9,13 @@ const L = (id: string, who: string, text: string): RadioLine => ({ id, who, text
 
 export const RADIO: Record<string, RadioLine[]> = {
   start: [
-    L('tess_start_1', 'tess', 'Sun is dropping fast. Drift to charge the wing, then cut the coves.'),
+    L('tess_start_1', 'tess', 'Sun is dropping fast. Drift to fill your boost, then spend it on the straights.'),
     L('tess_start_2', 'tess', 'Clean start, no heroics in the first corner. The wing does the heavy lifting.'),
     L('tess_start_3', 'tess', 'Lights are out soon. Keep it tidy and chase that sun.'),
   ],
-  wingFull: [
-    L('tess_wing_1', 'tess', 'Wing is charged. Next gate, line it up and keep your foot in.'),
-    L('tess_wing_2', 'tess', 'Full wing. Follow the cyan markers to the ramp.'),
+  boostFull: [
+    L('tess_wing_1', 'tess', 'Boost is full. Spend it on a straight.'),
+    L('tess_wing_2', 'tess', 'Full boost. Save a little for the last straight.'),
   ],
   gateRefused: [
     L('tess_gate_slow', 'tess', 'Too slow for the gate. Carry more speed onto the ramp.'),
@@ -50,11 +50,29 @@ export const RADIO: Record<string, RadioLine[]> = {
     L('tess_win_2', 'tess', 'P1 at sunset. The whole coast saw that.'),
   ],
   podium: [
-    L('tess_podium_1', 'tess', 'Podium. Good points, and the wing work is getting sharper.'),
+    L('tess_podium_1', 'tess', 'Podium. Close, but only the win moves us on.'),
   ],
   finish: [
     L('tess_finish_1', 'tess', 'Over the line. We will find the time, run it again.'),
   ],
+  // flights: gates, ramps, landings and rings
+  gateAhead: [L('tess_gate_ahead_1', 'tess', "Wing gate ahead. Fast and straight, and it's yours.")],
+  rampAhead: [L('tess_ramp_1', 'tess', 'Ramp ahead. Stay flat, the wing opens itself.')],
+  launch: [L('tess_launch_1', 'tess', 'Wing out! Steer to lean, brake to dive.')],
+  landPerfect: [L('tess_land_perfect_1', 'tess', 'Perfect landing! Full burst, go!')],
+  ring: [L('tess_ring_1', 'tess', 'Through the ring!')],
+  // a rival flies close by
+  flight_mags: [L('mags_flight_1', 'mags', 'Wings are for show-offs. Watch this.')],
+  flight_nyx: [L('nyx_flight_1', 'nyx', 'See you on the other side.')],
+  flight_dario: [L('dario_flight_1', 'dario', 'Magnifico! Did you see that?')],
+  flight_celeste: [L('celeste_flight_1', 'celeste', 'Textbook flight. Your move.')],
+  // the career and time trials
+  careerWin: [L('tess_career_win_1', 'tess', "That's the win. The next race is open.")],
+  careerRetry: [L('tess_career_retry_1', 'tess', 'Only the win moves us on. Again, cleaner.')],
+  demoOffer: [L('tess_demo_1', 'tess', "This one's a puzzle. Want to watch a perfect run?")],
+  unlockCar: [L('tess_unlock_1', 'tess', 'New car in the garage. Different strengths, have a look.')],
+  ttStart: [L('tess_tt_start_1', 'tess', 'Just you, the starter car and the clock.')],
+  ttBest: [L('tess_tt_best_1', 'tess', 'New best. The ghost will remember that one.')],
   // rivals, keyed by id
   passed_mags: [L('mags_pass_1', 'mags', 'Stay in my mirrors, rookie.')],
   passed_nyx: [L('nyx_pass_1', 'nyx', 'Too slow. Sun is going down on you.')],
