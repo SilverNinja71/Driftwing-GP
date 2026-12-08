@@ -10,14 +10,17 @@ import { amazon } from './amazon';
 import { rome } from './rome';
 import { everest } from './everest';
 import { newyork } from './newyork';
+import { baycity } from './baycity';
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork];
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity];
+
+export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity];
 
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 
