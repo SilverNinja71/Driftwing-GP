@@ -27,32 +27,32 @@ export interface Secondary {
   flood?: FloodDef;
 }
 
-const WARM = '#ffd9a0';
-const fl = (h: number, strength = 0.8): FloodDef => ({ colour: WARM, strength, y0: 0, y1: h, falloff: 0.35 });
+// No flood rows here: only CITY.md §11.5's monuments are floodlit (landmarks, P3). A floodlit
+// secondary building read as daylit next to its moonlit neighbours (the Chiesa della Riva on the circuit).
 const on = (tag: string, y = QUAY_Y) => ({ x: LM[tag].x, z: LM[tag].z, y });
 
 export const SECONDARY: Secondary[] = [
   { tag: 'MW', boxes: ['MW', 'MW-arcade'], x: -206, z: 78, y: QUAY_Y, build: molo, shadow: 'lod2' },
   { tag: 'GR', boxes: ['GR'], ...on('GR'), build: giardini, shadow: 'lod2' },
-  { tag: 'RE', boxes: ['RE'], ...on('RE'), build: riva, shadow: 'lod2', flood: fl(22, 0.6) },
-  { tag: 'ZA', boxes: ['ZA'], ...on('ZA'), build: marinai, shadow: 'lod2', skyline: true, flood: fl(34) },
-  { tag: 'LT', boxes: ['LT'], ...on('LT'), build: pendente, shadow: 'lod2', skyline: true, flood: fl(42) },
-  { tag: 'AS', boxes: ['AS'], ...on('AS', WATER_Y), build: darsena, shadow: 'lod2', flood: fl(26, 0.6) },
+  { tag: 'RE', boxes: ['RE'], ...on('RE'), build: riva, shadow: 'lod2' },
+  { tag: 'ZA', boxes: ['ZA'], ...on('ZA'), build: marinai, shadow: 'lod2', skyline: true },
+  { tag: 'LT', boxes: ['LT'], ...on('LT'), build: pendente, shadow: 'lod2', skyline: true },
+  { tag: 'AS', boxes: ['AS'], ...on('AS', WATER_Y), build: darsena, shadow: 'lod2' },
   { tag: 'SL', boxes: ['SL'], ...on('SL'), build: lorenzo, shadow: 'lod2' },
   { tag: 'MK', boxes: ['MK'], ...on('MK'), build: pescheria, shadow: 'lod2' },
   { tag: 'GE', boxes: ['GE'], ...on('GE'), build: eastBank, shadow: 'lod2' },
   { tag: 'GW', boxes: ['GW'], ...on('GW'), build: westBank, shadow: 'lod2' },
-  { tag: 'ZT', boxes: ['ZT'], ...on('ZT'), build: zattere, shadow: 'lod2', flood: fl(30, 0.6) },
+  { tag: 'ZT', boxes: ['ZT'], ...on('ZT'), build: zattere, shadow: 'lod2' },
   { tag: 'CR', boxes: ['CR'], ...on('CR'), build: squero, shadow: 'lod2' },
-  { tag: 'FR', boxes: ['FR'], ...on('FR'), build: mattoni, shadow: 'lod2', skyline: true, flood: fl(70) },
-  { tag: 'CD', boxes: ['CD'], ...on('CD'), build: dorata, shadow: 'lod2', flood: fl(22, 0.7) },
+  { tag: 'FR', boxes: ['FR'], ...on('FR'), build: mattoni, shadow: 'lod2', skyline: true },
+  { tag: 'CD', boxes: ['CD'], ...on('CD'), build: dorata, shadow: 'lod2' },
   { tag: 'SP', boxes: ['SP'], ...on('SP'), build: sanPolo, shadow: 'lod2' },
-  { tag: 'VI', boxes: ['VI'], ...on('VI', MAINLAND_Y), build: villa, shadow: 'lod2', flood: fl(18, 0.5) },
+  { tag: 'VI', boxes: ['VI'], ...on('VI', MAINLAND_Y), build: villa, shadow: 'lod2' },
   { tag: 'GS', boxes: ['GS'], ...on('GS', MAINLAND_Y), build: grandstand, shadow: 'lod2' },
   { tag: 'RS', boxes: ['RS'], ...on('RS'), build: station, shadow: 'lod2' },
   { tag: 'IF', boxes: ['IF'], ...on('IF'), build: faro, shadow: 'lod2' },
-  { tag: 'PT1', boxes: ['PT1'], ...on('PT1'), build: portaTower, shadow: 'lod2', flood: fl(PT_H, 0.6) },
-  { tag: 'PT2', boxes: ['PT2'], ...on('PT2'), build: portaTower, shadow: 'lod2', flood: fl(PT_H, 0.6) },
+  { tag: 'PT1', boxes: ['PT1'], ...on('PT1'), build: portaTower, shadow: 'lod2' },
+  { tag: 'PT2', boxes: ['PT2'], ...on('PT2'), build: portaTower, shadow: 'lod2' },
 ];
 
 /** One secondary building as an ArchPiece. */
