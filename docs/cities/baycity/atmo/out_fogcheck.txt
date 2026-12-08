@@ -1,0 +1,8 @@
+fogline: points inside the full-cover mask 547; least height above the bank top (42 m) there 10.3 m at s 872; lowest road 5.0 m at s 3014
+lantern: points inside the full-cover mask 0; least height above the bank top (42 m) there 1000000000.0 m at s 0; lowest road 5.0 m at s 3021
+full-cover mask: 4986 samples, 1839 on land (37 %)
+squall 15.8: sun 39.2 deg at 224; rainbow top 2.8 deg up at 44
+squall 16: sun 37.3 deg at 227; rainbow top 4.7 deg up at 47
+squall 16.2: sun 35.3 deg at 230; rainbow top 6.7 deg up at 50
+squall 16.4: sun 33.3 deg at 232; rainbow top 8.7 deg up at 52
+squall 16.6: sun 31.1 deg at 235; rainbow top 10.9 deg up at 55

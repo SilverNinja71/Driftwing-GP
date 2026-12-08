@@ -1,0 +1,6 @@
+cypress    LOD0   192 tris  LOD1   64 tris  height 8.3 m  x -3.0..3.3 z -2.4..2.3  footprint radius 3.27 m
+eucalyptus LOD0   132 tris  LOD1   44 tris  height 27.6 m  x -2.7..2.4 z -2.3..2.2  footprint radius 2.66 m
+scrub      LOD0    80 tris  LOD1   40 tris  height 1.1 m  x -1.5..1.4 z -1.4..1.2  footprint radius 1.48 m
+palm       LOD0   292 tris  LOD1   92 tris  height 10.9 m  x -3.0..3.4 z -3.2..3.2  footprint radius 3.44 m
+rowhouse   LOD0    60 tris  LOD1   15 tris  height 11.2 m  x -4.0..4.0 z -8.1..7.0  footprint radius 8.12 m
+block      LOD0    52 tris  LOD1   10 tris  height 14.8 m  x -6.2..6.2 z -6.2..6.2  footprint radius 6.20 m

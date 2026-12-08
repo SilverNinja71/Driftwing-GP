@@ -1,0 +1,5 @@
+Low: kept fogline 861 lantern 330; calls median 7 p95 14 max 16 (lantern s2329 {"cypress":7,"scrub":2,"fabric":7}); tris median 17.9k p95 43.0k max 50.8k (lantern s1801)
+Medium: kept fogline 1384 lantern 554; calls median 12 p95 22 max 25 (fogline s36 {"cypress":11,"scrub":14}); tris median 38.1k p95 63.7k max 71.1k (lantern s1801)
+High: kept fogline 1785 lantern 673; calls median 15 p95 28 max 30 (fogline s36 {"cypress":16,"scrub":14}); tris median 51.2k p95 81.0k max 93.2k (lantern s1344)
+Ultra: kept fogline 1785 lantern 673; calls median 19 p95 32 max 36 (lantern s1368 {"cypress":11,"scrub":4,"palm":2,"fabric":19}); tris median 60.4k p95 88.9k max 103.5k (lantern s1392)
+done

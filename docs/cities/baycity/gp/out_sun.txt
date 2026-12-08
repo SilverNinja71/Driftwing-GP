@@ -1,0 +1,105 @@
+south tower oculus centre (-1640, 145.6, -830); north (-1640, 145.6, -1530)
+  the line, driver eye (+1.2 m): eye (40.0, 6.2, -605.0); oculus 1695 m away at bearing -82.37 deg, 4.701 deg up; oculus subtends 0.291 deg
+    solve: hour 18.745, sunYaw 0.220 rad; check: sun 4.696 deg up at 277.63 deg
+    terrain under the ray: least clearance 1.6 m at 8 m from the eye (32, -606)
+    north tower oculus: bearing 298.8, 4.16 deg up (the south one is 277.6)
+  the line, chase camera (7 m back, +2.6 m): eye (47.0, 7.6, -605.0); oculus 1702 m away at bearing -82.40 deg, 4.635 deg up; oculus subtends 0.290 deg
+    solve: hour 18.750, sunYaw 0.218 rad; check: sun 4.630 deg up at 277.60 deg
+    terrain under the ray: least clearance 3.4 m at 9 m from the eye (39, -606)
+    north tower oculus: bearing 298.7, 4.10 deg up (the south one is 277.6)
+
+== E4 Through the Eye (sunset, 2 laps, time-based) 18.0 -> 18.750 yaw 0.218, bronze 216 s
+  L1 line           s    0 t   0 s h 18.00 road 270  sun  14.4 deg at 267 rel   -3  <- in the eyes
+  L1 Leap           s  340 t  11 s h 18.04 road 270  sun  13.9 deg at 268 rel   -2  <- in the eyes
+  L1 marina         s  640 t  16 s h 18.06 road 269  sun  13.7 deg at 268 rel   -1  <- in the eyes
+  L1 Lagoon Rise    s  850 t  23 s h 18.08 road 180  sun  13.4 deg at 268 rel   88
+  L1 Lagoon Sweep   s 1100 t  29 s h 18.10 road 149  sun  13.1 deg at 269 rel  120
+  L1 Ridge St       s 1400 t  35 s h 18.12 road  90  sun  12.9 deg at 269 rel  179
+  L1 reservoir lip  s 1484 t  37 s h 18.13 road  90  sun  12.8 deg at 269 rel  179
+  L1 Painted Row    s 1910 t  45 s h 18.16 road  90  sun  12.4 deg at 269 rel  179
+  L1 Bends top      s 2200 t  52 s h 18.18 road  90  sun  12.1 deg at 270 rel  180
+  L1 hairpin 1      s 2295 t  56 s h 18.19 road 270  sun  11.9 deg at 270 rel   -1  <- in the eyes
+  L1 leg 2          s 2360 t  59 s h 18.20 road 286  sun  11.8 deg at 270 rel  -16  <- in the eyes
+  L1 hairpin 2      s 2425 t  62 s h 18.21 road  90  sun  11.6 deg at 270 rel -180
+  L1 leg 3          s 2480 t  64 s h 18.22 road  87  sun  11.5 deg at 270 rel -177
+  L1 hairpin 3      s 2545 t  67 s h 18.23 road 279  sun  11.4 deg at 270 rel   -9  <- in the eyes
+  L1 Drop top       s 2600 t  70 s h 18.24 road   0  sun  11.3 deg at 271 rel  -89
+  L1 Drop mid       s 2750 t  75 s h 18.26 road   0  sun  11.1 deg at 271 rel  -89
+  L1 plaza          s 2950 t  80 s h 18.28 road 329  sun  10.8 deg at 271 rel  -58
+  L1 promenade      s 3120 t  85 s h 18.29 road 270  sun  10.6 deg at 271 rel    1  <- in the eyes
+  L2 line           s    0 t  85 s h 18.30 road 270  sun  10.6 deg at 271 rel    1  <- in the eyes
+  L2 Leap           s  340 t  96 s h 18.33 road 270  sun  10.1 deg at 272 rel    2  <- in the eyes
+  L2 marina         s  640 t 101 s h 18.35 road 269  sun   9.9 deg at 272 rel    3  <- in the eyes
+  L2 Lagoon Rise    s  850 t 108 s h 18.37 road 180  sun   9.6 deg at 272 rel   92
+  L2 Lagoon Sweep   s 1100 t 114 s h 18.39 road 149  sun   9.3 deg at 273 rel  124
+  L2 Ridge St       s 1400 t 120 s h 18.42 road  90  sun   9.0 deg at 273 rel -177
+  L2 reservoir lip  s 1484 t 122 s h 18.42 road  90  sun   8.9 deg at 273 rel -177
+  L2 Painted Row    s 1910 t 130 s h 18.45 road  90  sun   8.6 deg at 273 rel -177
+  L2 Bends top      s 2200 t 137 s h 18.47 road  90  sun   8.3 deg at 274 rel -176
+  L2 hairpin 1      s 2295 t 141 s h 18.49 road 270  sun   8.1 deg at 274 rel    3  <- in the eyes
+  L2 leg 2          s 2360 t 144 s h 18.50 road 286  sun   7.9 deg at 274 rel  -12  <- in the eyes
+  L2 hairpin 2      s 2425 t 147 s h 18.51 road  90  sun   7.8 deg at 274 rel -176
+  L2 leg 3          s 2480 t 149 s h 18.52 road  87  sun   7.7 deg at 274 rel -172
+  L2 hairpin 3      s 2545 t 152 s h 18.53 road 279  sun   7.5 deg at 275 rel   -4  <- in the eyes
+  L2 Drop top       s 2600 t 155 s h 18.54 road   0  sun   7.4 deg at 275 rel  -85
+  L2 Drop mid       s 2750 t 160 s h 18.56 road   0  sun   7.2 deg at 275 rel  -85
+  L2 plaza          s 2950 t 165 s h 18.57 road 329  sun   7.0 deg at 275 rel  -54
+  L2 promenade      s 3120 t 170 s h 18.59 road 270  sun   6.7 deg at 275 rel    5  <- in the eyes
+
+== E2 Marine Layer (drift, 2 laps) 6.0 -> 6.9 yaw -0.35
+  L1 line           s    0 h 6.00 road 270  sun  -2.7 deg at  67 rel  157
+  L1 Leap           s  340 h 6.05 road 270  sun  -2.0 deg at  68 rel  158
+  L1 marina         s  640 h 6.09 road 269  sun  -1.5 deg at  68 rel  159
+  L1 Lagoon Rise    s  850 h 6.12 road 180  sun  -1.1 deg at  69 rel -111
+  L1 Lagoon Sweep   s 1100 h 6.15 road 149  sun  -0.6 deg at  69 rel  -80
+  L1 Ridge St       s 1400 h 6.20 road  90  sun  -0.1 deg at  70 rel  -20  <- in the eyes
+  L1 reservoir lip  s 1484 h 6.21 road  90  sun   0.1 deg at  70 rel  -20  <- in the eyes
+  L1 Painted Row    s 1910 h 6.27 road  90  sun   0.9 deg at  71 rel  -19  <- in the eyes
+  L1 Bends top      s 2200 h 6.31 road  90  sun   1.4 deg at  71 rel  -19  <- in the eyes
+  L1 hairpin 1      s 2295 h 6.32 road 270  sun   1.6 deg at  72 rel  161
+  L1 leg 2          s 2360 h 6.33 road 286  sun   1.7 deg at  72 rel  146
+  L1 hairpin 2      s 2425 h 6.34 road  90  sun   1.9 deg at  72 rel  -18  <- in the eyes
+  L1 leg 3          s 2480 h 6.35 road  87  sun   2.0 deg at  72 rel  -15  <- in the eyes
+  L1 hairpin 3      s 2545 h 6.36 road 279  sun   2.1 deg at  72 rel  153
+  L1 Drop top       s 2600 h 6.36 road   0  sun   2.2 deg at  72 rel   72
+  L1 Drop mid       s 2750 h 6.39 road   0  sun   2.5 deg at  73 rel   73
+  L1 plaza          s 2950 h 6.41 road 329  sun   2.8 deg at  73 rel  104
+  L1 promenade      s 3120 h 6.44 road 270  sun   3.1 deg at  73 rel  163
+  L2 line           s    0 h 6.45 road 270  sun   3.3 deg at  73 rel  163
+  L2 Leap           s  340 h 6.50 road 270  sun   3.9 deg at  74 rel  164
+  L2 marina         s  640 h 6.54 road 269  sun   4.5 deg at  75 rel  165
+  L2 Lagoon Rise    s  850 h 6.57 road 180  sun   4.9 deg at  75 rel -105
+  L2 Lagoon Sweep   s 1100 h 6.60 road 149  sun   5.3 deg at  76 rel  -73
+  L2 Ridge St       s 1400 h 6.65 road  90  sun   5.9 deg at  76 rel  -14  <- in the eyes
+  L2 reservoir lip  s 1484 h 6.66 road  90  sun   6.1 deg at  76 rel  -14  <- in the eyes
+  L2 Painted Row    s 1910 h 6.72 road  90  sun   6.8 deg at  77 rel  -13  <- in the eyes
+  L2 Bends top      s 2200 h 6.76 road  90  sun   7.4 deg at  78 rel  -12  <- in the eyes
+  L2 hairpin 1      s 2295 h 6.77 road 270  sun   7.6 deg at  78 rel  167
+  L2 leg 2          s 2360 h 6.78 road 286  sun   7.7 deg at  78 rel  152
+  L2 hairpin 2      s 2425 h 6.79 road  90  sun   7.8 deg at  78 rel  -12  <- in the eyes
+  L2 leg 3          s 2480 h 6.80 road  87  sun   7.9 deg at  78 rel   -9  <- in the eyes
+  L2 hairpin 3      s 2545 h 6.81 road 279  sun   8.0 deg at  78 rel  159
+  L2 Drop top       s 2600 h 6.81 road   0  sun   8.1 deg at  79 rel   79
+  L2 Drop mid       s 2750 h 6.84 road   0  sun   8.4 deg at  79 rel   79
+  L2 plaza          s 2950 h 6.86 road 329  sun   8.8 deg at  79 rel  110
+  L2 promenade      s 3120 h 6.89 road 270  sun   9.1 deg at  80 rel  170
+
+== E5 Lamplighter (circuit, 3 laps) 19.1 -> 19.8 yaw 0
+  L1 line           s    0 h 19.10 road 270  sun  -0.0 deg at 270 rel    0  <- in the eyes
+  L1 Leap           s  340 h 19.12 road 270  sun  -0.3 deg at 270 rel    0  <- in the eyes
+  L1 marina         s  640 h 19.15 road 269  sun  -0.6 deg at 271 rel    1  <- in the eyes
+  L1 hairpin 1      s 2295 h 19.27 road 270  sun  -2.2 deg at 272 rel    2
+  L1 hairpin 2      s 2425 h 19.28 road  90  sun  -2.3 deg at 272 rel -177
+  L1 hairpin 3      s 2545 h 19.28 road 279  sun  -2.4 deg at 273 rel   -6
+  L1 plaza          s 2950 h 19.31 road 329  sun  -2.8 deg at 273 rel  -56
+  L1 promenade      s 3120 h 19.33 road 270  sun  -3.0 deg at 273 rel    3
+  L3 line           s    0 h 19.57 road 270  sun  -6.2 deg at 277 rel    7
+  L3 Leap           s  340 h 19.59 road 270  sun  -6.5 deg at 277 rel    7
+  L3 marina         s  640 h 19.61 road 269  sun  -6.8 deg at 277 rel    8
+  L3 hairpin 1      s 2295 h 19.73 road 270  sun  -8.4 deg at 279 rel    8
+  L3 hairpin 2      s 2425 h 19.74 road  90  sun  -8.5 deg at 279 rel -171
+  L3 hairpin 3      s 2545 h 19.75 road 279  sun  -8.6 deg at 279 rel    0
+  L3 plaza          s 2950 h 19.78 road 329  sun  -9.0 deg at 280 rel  -50
+  L3 promenade      s 3120 h 19.79 road 270  sun  -9.1 deg at 280 rel   10
+
+at the deadline: sun 4.63 deg up at 277.60; from the Leap's lip (s 340, -300, 6.7, -605) the oculus is at bearing 279.5, 5.84 deg up
