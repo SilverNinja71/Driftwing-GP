@@ -127,6 +127,8 @@ export class Vehicle {
   glideTime = 0;
   glideT = 0;
   wingDeploy = 0; // 0..1 visual
+  /** seconds since this car's last flight ended (landed or rescued); Infinity before the first */
+  sinceFlight = Infinity;
   /** the race's own flight lines (ramp flights): glideGateIndex FLIGHT_LINE + i is flights[i] */
   flights: WingGate[] = [];
   /** the route's rings, picked up in flight */
@@ -261,6 +263,7 @@ export class Vehicle {
   step(input: DriveInput) {
     const ev = this.events;
     if (this.frozen) return;
+    this.sinceFlight += DT;
     const p = this.def.physics;
     const t = this.track;
     const sinH = Math.sin(this.heading), cosH = Math.cos(this.heading);
@@ -825,6 +828,7 @@ export class Vehicle {
       this.glideGate = null;
       this.glideGateIndex = -1;
       this.dive = 0;
+      this.sinceFlight = 0;
       return groundLift;
     }
     return lift;
@@ -900,13 +904,13 @@ export class Vehicle {
   /** Compact snapshot for rewind. */
   snapshot(): number[] {
     return [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime,
-      this.boosting ? 1 : 0, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount];
+      this.boosting ? 1 : 0, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount, this.sinceFlight];
   }
 
   restore(s: number[]) {
     let boosting = 0;
     [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime,
-      boosting, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount] = s;
+      boosting, this.dive, this.diveCap, this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount, this.sinceFlight] = s;
     this.boosting = boosting > 0;
     // a ramp flight's line is the race's own (FLIGHT_LINE + its place in flights)
     const gi = this.glideGateIndex;

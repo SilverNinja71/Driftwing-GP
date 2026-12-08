@@ -14,9 +14,9 @@ import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
 import { ReplayTape } from './replay';
 import { tuneRival } from './rivalPace';
 import { DEFAULT_TUNE, HOLD_DECEL, HOLD_GAP, traitsFor, type RivalTune } from './gameplay';
-import { BOOST, roll } from './boost';
+import { BOOST, FLIGHT_LINE, roll } from './boost';
 import { onRamp, rampLine, rampWindows, ringsOf } from './flight';
-import { RAMP } from '../world/placements';
+import { FLY, RAMP } from '../world/placements';
 
 export type EventType = 'sprint' | 'circuit' | 'drift' | 'timeattack' | 'sunset';
 
@@ -116,6 +116,10 @@ interface Snapshot {
 
 const CHAIN_TIME = 3.2;
 
+/** Seconds after a flight ends in which a car still only nudges others sideways (cars land side
+ *  by side off the same ramp). */
+const SOFT_LANDING = 0.3;
+
 /** A held rival standing short of the line: the finish stop's resting brake, which pins a stopped
  *  car (a brake over 0.5 that slow selects reverse in physics.ts, and drove held rivals backwards). */
 const HOLD_INPUT: DriveInput = { throttle: 0, brake: STOP.hold, steer: 0, handbrake: false, wing: false, analogSteer: true };
@@ -133,6 +137,11 @@ const RIVAL_GATE_GAP = 8;
 /** Seconds from the green light in which the test pilot boosts with cars close in front (main.ts
  *  shows the first race's boost hint until about then). */
 const PILOT_PACK_BOOST = 10;
+
+/** A car in the air, or just landed: it only nudges other cars sideways (Race.nudgeApart). */
+function soft(car: Vehicle) {
+  return !!car.glideGate || car.sinceFlight < SOFT_LANDING;
+}
 
 /** What a step of drifting on the ground adds to a boost bar (the player's and the rivals' alike):
  *  BOOST.fill a second at a full slide and speed, × the car's boostFill. */
@@ -660,6 +669,7 @@ export class Race {
       const ca = A.car, cb = B.car;
       const dx0 = cb.x - ca.x, dz0 = cb.z - ca.z;
       if (dx0 * dx0 + dz0 * dz0 > 64 || Math.abs(ca.y - cb.y) > 2) continue;
+      if (soft(ca) || soft(cb)) { this.nudgeApart(A, B); continue; }
       // two circles per car
       for (const oa of [1, -1]) for (const ob of [1, -1]) {
         const la = ca.def.length * 0.26 * oa, lb = cb.def.length * 0.26 * ob;
@@ -700,6 +710,33 @@ export class Race {
         }
       }
     }
+  }
+
+  /** Two cars touching in the air (or just landed): no takedowns. They only slide apart
+   *  sideways, across the flying car's line (or the road), with no knock, spin, impact or lost
+   *  chain, and a wing that's out widens its car to the wing's tips. */
+  private nudgeApart(A: Racer, B: Racer) {
+    const ca = A.car, cb = B.car;
+    const ref = ca.glideGate ? ca : cb.glideGate ? cb : ca;
+    const g = ref.glideGate;
+    let sx: number, sz: number;
+    if (g && ref.glideGateIndex < FLIGHT_LINE) { sx = -(g.target[2] - g.start[2]) / g.span; sz = (g.target[0] - g.start[0]) / g.span; }
+    else { sx = this.track.rx[ref.index]; sz = this.track.rz[ref.index]; }
+    const dx = cb.x - ca.x, dz = cb.z - ca.z;
+    // forward along the same axis: (sz, -sx)
+    if (Math.abs(dx * sz - dz * sx) >= (ca.def.length + cb.def.length) * 0.5) return;
+    const side = dx * sx + dz * sz;
+    const half = (c: Vehicle) => lerp(c.def.width * 0.5, Math.max(c.def.width * 0.5, FLY.wingHalfSpan), c.wingDeploy);
+    const pen = half(ca) + half(cb) - Math.abs(side);
+    if (pen <= 0) return;
+    const sg = side < 0 ? -1 : 1;
+    // as on the ground, a rival playing fair gives way to the player
+    const fairA = A === this.player && B.tune.fair, fairB = B === this.player && A.tune.fair;
+    const ma = ca.mass * (fairA ? 3 : 1), mb = cb.mass * (fairB ? 3 : 1);
+    const wa = mb / (ma + mb), wb = ma / (ma + mb);
+    ca.x -= sx * sg * pen * wa; ca.z -= sz * sg * pen * wa;
+    cb.x += sx * sg * pen * wb; cb.z += sz * sg * pen * wb;
+    ca.movedBy(); cb.movedBy();
   }
 
   // ---------- skills, meter ----------

@@ -7,7 +7,9 @@ import { FLY, RAMP, type RampSite } from '../src/world/placements';
 import { STARTER_CAR } from '../src/game/gameplay';
 import { clamp, lerp, wrapAngle } from '../src/core/math';
 import { mulberry32 } from '../src/core/rng';
-import { FLAT_OUT, placeAt, roadS, soloRace, straightRoute } from './flightFixtures';
+import { CAR_BY_ID } from '../src/car/carDefs';
+import { defaultCarSetup } from '../src/core/save';
+import { FLAT_OUT, SPRINT, placeAt, roadS, soloRace, straightRoute } from './flightFixtures';
 
 // Ramp flights and wing gates (A3 to A5): launches, the flight line, steering and diving in the air,
 // the caps, landings and rings, and rewinds. On fixture roads, so the tests hold for every city.
@@ -336,6 +338,58 @@ describe('ramp flights', () => {
     expect(rest.land?.clean).toBe(true);
     const alone = fly(kickerRoad, { s: 0, v: 45, race: takeOff() });
     expect(rest.landS).toBeCloseTo(alone.landS, 6);
+  });
+});
+
+describe('cars in the air', () => {
+  it('two cars launching 2 m apart, angled 0.2 rad towards each other, both land clean with no speed lost', () => {
+    // two cars on the same controls, side by side, 2 m apart (centres) over the lip
+    const race = new Race(SPRINT, kickerRoad);
+    const left = race.addRacer('left', 'Left', CAR_BY_ID[STARTER_CAR], defaultCarSetup(), '#f00', null, 1);
+    const right = race.addRacer('player', 'You', CAR_BY_ID[STARTER_CAR], defaultCarSetup(), '#fff', null, 0);
+    race.state = 'racing';
+    race.countdown = 0;
+    placeAt(race, left, LIP - 60, 40, -1);
+    placeAt(race, right, LIP - 60, 40, 1);
+    const cars = [left.car, right.car];
+    const lift = [0, 0], low = [Infinity, Infinity], lands: Extract<RaceEvent, { type: 'land' }>[] = [];
+    let angled = false, impacts = 0, chainLost = 0, gap = Infinity;
+    for (let n = 0; n < 8 / DT && lands.length < 2; n++) {
+      race.step(FLAT_OUT);
+      for (const e of race.events) {
+        if (e.type === 'land') lands.push(e);
+        if (e.type === 'impact') impacts++;
+        if (e.type === 'chainLost') chainLost++;
+      }
+      // once both fly, each turns 0.2 rad towards the other (as a drift onto the kicker leaves it)
+      if (!angled && cars.every((c) => c.glideGate)) {
+        angled = true;
+        cars.forEach((c, k) => {
+          c.heading += k === 0 ? -0.2 : 0.2;
+          const v = Math.hypot(c.vx, c.vz);
+          c.vx = Math.sin(c.heading) * v;
+          c.vz = Math.cos(c.heading) * v;
+          lift[k] = v;
+        });
+        expect(Math.hypot(cars[0].x - cars[1].x, cars[0].z - cars[1].z)).toBeCloseTo(2, 0);
+      }
+      cars.forEach((c, k) => { if (angled && c.glideGate) low[k] = Math.min(low[k], Math.hypot(c.vx, c.vz)); });
+      // with both wings out, side by side, the wings' tips never pass into the other car
+      if (angled && cars.every((c) => c.glideGate && c.wingDeploy > 0.999) && Math.abs(cars[0].z - cars[1].z) < cars[0].def.length) {
+        gap = Math.min(gap, Math.abs(cars[0].x - cars[1].x));
+      }
+    }
+    expect(gap).toBeGreaterThan(2 * FLY.wingHalfSpan - 1e-6);
+    expect(gap, 'they flew side by side').toBeLessThan(2 * FLY.wingHalfSpan + 1);
+    expect(angled).toBe(true);
+    expect(lands.map((e) => e.racer).sort()).toEqual(['left', 'player']);
+    for (const e of lands) {
+      expect(e.rescued, e.racer).toBe(false);
+      expect(e.clean, e.racer).toBe(true);
+    }
+    cars.forEach((c, k) => expect(low[k], `car ${k}: lowest speed in the air`).toBeGreaterThan(lift[k] - 0.05));
+    expect(impacts).toBe(0);
+    expect(chainLost).toBe(0);
   });
 });
 
