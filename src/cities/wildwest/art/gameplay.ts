@@ -33,7 +33,7 @@ const COL = {
   slick: '#c98a5e', // the slickrock ledges: warm sandstone (was R11's cream, which read as concrete in the low sun's shade)
   slickPale: '#d9a878',
   talus: '#d4ad80',
-  stone: '#a7957c', // R16 dry stone
+  stone: '#a8735a', // the culvert's dry stone: the Bends walls' red sandstone (fix2; R16's grey-tan read as concrete)
   dark: '#2a221c',
   wash: '#d9c59b',
   fence: '#8c8170', // weathered grey board
