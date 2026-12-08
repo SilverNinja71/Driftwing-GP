@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { carEnvIntensity, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
+import { carEnvIntensity, injectFill, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
 
 // the cars' own strengths: paint, clear-coat glass, carbon, mirror glass, and the default 1
 const OWN = [PAINT_OWN, 1.8, 0.6, 1.2, 1];
@@ -126,11 +126,13 @@ describe('car reflections by time of day', () => {
     updateCarEnv(root, scene); // no reflections yet: the fill still joins before the first draw
     expect(paint.customProgramCacheKey()).toBe('paint-own|dw-fill');
     expect(trim.customProgramCacheKey()).not.toContain('dw-fill');
-    const shader = { uniforms: {} as Record<string, { value: number }>, fragmentShader: 'void main() {\n#include <lights_fragment_end>\n}', vertexShader: '' };
+    // three's own physical shader, as the car's paint, glass and carbon compile it
+    const shader = { uniforms: {} as Record<string, { value: number }>, fragmentShader: THREE.ShaderLib.physical.fragmentShader, vertexShader: '' };
     paint.onBeforeCompile(shader as never, null as never);
     expect(own).toBe(1);
     expect(shader.fragmentShader).toContain('uniform float dwFill;');
-    expect(shader.fragmentShader).toContain('dwFillNV');
+    expect(shader.fragmentShader).toContain('reflectedLight.indirectDiffuse += material.diffuseColor * dwFill');
+    expect(shader.fragmentShader.indexOf('dwFillNV')).toBeGreaterThan(shader.fragmentShader.indexOf('#include <lights_fragment_end>'));
     // the day sets the shared fill to exactly 0
     scene.environment = new THREE.Texture();
     scene.environmentIntensity = 0.9;
@@ -139,5 +141,11 @@ describe('car reflections by time of day', () => {
     scene.environmentIntensity = 0.35;
     updateCarEnv(root, scene);
     expect(shader.uniforms.dwFill.value).toBeCloseTo(FILL_MAX, 10);
+  });
+
+  it('fills three\'s standard shader too, and leaves a shader without the lights include as it is', () => {
+    expect(injectFill(THREE.ShaderLib.standard.fragmentShader)).toContain('dwFill * (');
+    const odd = 'void main() { gl_FragColor = vec4(1.0); }';
+    expect(injectFill(odd)).toBe(odd);
   });
 });

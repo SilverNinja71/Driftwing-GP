@@ -93,6 +93,22 @@ const FILL_GLSL = `
   float dwFillNV = saturate( dot( normal, geometryViewDir ) );
   reflectedLight.indirectDiffuse += material.diffuseColor * dwFill * ( 0.1 + 0.9 * dwFillNV * dwFillNV );`;
 
+const LIGHTS_END = '#include <lights_fragment_end>';
+let warned = false;
+
+/** The fill's lines, added to a standard or physical fragment shader after its lights. If a
+ *  three.js update renames the include, the shader is left as it is (in dev, with a warning). */
+export function injectFill(fragmentShader: string) {
+  if (!fragmentShader.includes(LIGHTS_END)) {
+    if (import.meta.env.DEV && !warned) {
+      warned = true;
+      console.warn('carEnv: no ' + LIGHTS_END + ' in a car shader, so the cars get no night fill');
+    }
+    return fragmentShader;
+  }
+  return 'uniform float dwFill;\n' + fragmentShader.replace(LIGHTS_END, LIGHTS_END + FILL_GLSL);
+}
+
 /** Add the night fill to a material's own shader (its key gains '|dw-fill'). Only the car's
  *  physical materials (its paint, glass and carbon: the body) take it. Their programs are the
  *  cars' own, so few new ones are made; the plain standard ones share theirs with the world. */
@@ -101,8 +117,7 @@ function addFill(m: THREE.MeshStandardMaterial) {
   m.onBeforeCompile = function (shader, renderer) {
     before.call(this, shader, renderer);
     shader.uniforms.dwFill = fill;
-    shader.fragmentShader = 'uniform float dwFill;\n' + shader.fragmentShader.replace(
-      '#include <lights_fragment_end>', '#include <lights_fragment_end>' + FILL_GLSL);
+    shader.fragmentShader = injectFill(shader.fragmentShader);
   };
   m.customProgramCacheKey = function () { return key.call(this) + '|dw-fill'; };
   m.needsUpdate = true;
