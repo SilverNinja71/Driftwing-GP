@@ -1569,7 +1569,8 @@ export class Mist {
     geo.computeBoundingSphere();
     this.tex = mistNoise();
     this.uniforms.uNoise.value = this.tex;
-    const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    // one pass for both faces: three.js would otherwise draw a transparent double-sided mesh twice
+    const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.uniforms);
       sh.vertexShader = sh.vertexShader
