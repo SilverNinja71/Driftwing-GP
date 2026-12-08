@@ -148,6 +148,15 @@ function timberBridge(P: Painter, track: Track, s: SpanDress) {
   }
 }
 
+/** uv in metres from the larger two of a triangle's extents (for geometry built without uv). */
+function fitBoxUv(g: THREE.BufferGeometry) {
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const uv: number[] = [];
+  for (let i = 0; i < p.count; i++) uv.push(p.getX(i) + p.getZ(i), p.getY(i));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return g;
+}
+
 /** A Ponte Grande shop bay (3.4 m, its arched front to the road, a little tiled gable) or the
  *  crest's 9 m portico. Local frame: x along the road, z to the road's right, y from the floor. */
 function shopKit(depth: number, portico: boolean, side: number): Kit {
@@ -158,11 +167,30 @@ function shopKit(depth: number, portico: boolean, side: number): Kit {
     k.add(gable(depth + 0.4, 1.6, PORTICO_LEN + 0.3, 0, PORTICO_H - 1.6, 0, Math.PI / 2), 'SW_ISTRIAN');
     return k;
   }
-  const front = side > 0 ? -depth / 2 : depth / 2;
-  k.add(walls(SHOP_BAY - 0.1, SHOP_H - 0.9, depth, 0, 0, 0), 'SW_ISTRIAN');
+  // the bay: an Istrian front with an arched opening to the floor, its reveal 0.8 m deep and dark,
+  // and the shop set back behind it (shutters half up, a warm lit room above them)
+  const f = side > 0 ? -1 : 1, front = (f * depth) / 2, hgt = SHOP_H - 0.9, w = (SHOP_BAY - 0.1) / 2;
+  const REC = 0.8, sp = 2.3, sy = 1.7;
+  const arch = archBay(2 * w, hgt, REC, 'round', sp, sy, sp / 2, 6);
+  const ap = arch.getAttribute('position') as THREE.BufferAttribute;
+  // the extrusion's inner (reveal) faces go dark; its front and back plates stay Istrian
+  const plate: number[] = [], reveal: number[] = [];
+  for (let t = 0; t < ap.count; t += 3) {
+    const flat = Math.abs(ap.getZ(t) - ap.getZ(t + 1)) < 1e-4 && Math.abs(ap.getZ(t + 1) - ap.getZ(t + 2)) < 1e-4;
+    const dst = flat ? plate : reveal;
+    for (let v = t; v < t + 3; v++) dst.push(ap.getX(v), ap.getY(v), ap.getZ(v) + front - (f * REC) / 2);
+  }
+  for (const [pos, cell] of [[plate, 'SW_ISTRIAN'], [reveal, 'SW_DARK']] as const) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    k.add(fitBoxUv(g), cell);
+  }
   const P = new Painter();
-  const w = (SHOP_BAY - 0.1) / 2, fz = front + (side > 0 ? -0.03 : 0.03);
-  P.face('T_SHOPARC', [-w, 0, fz], [w, 0, fz], [w, SHOP_H - 0.9, fz], [-w, SHOP_H - 0.9, fz], [0, 0, -side]);
+  const back = (-f * depth) / 2, shop = front - f * (REC + 0.05);
+  for (const x of [-w, w]) P.face('SW_ISTRIAN', [x, 0, back], [x, 0, front], [x, hgt, front], [x, hgt, back], [Math.sign(x), 0, 0]);
+  P.face('SW_ISTRIAN', [-w, 0, back], [w, 0, back], [w, hgt, back], [-w, hgt, back], [0, 0, -f]);
+  P.face('T_TIMBER', [-sp / 2, 0, shop], [sp / 2, 0, shop], [sp / 2, 1.3, shop], [-sp / 2, 1.3, shop], [0, 0, f]);
+  P.face('SW_WARM', [-sp / 2, 1.3, shop], [sp / 2, 1.3, shop], [sp / 2, sy + sp / 2, shop], [-sp / 2, sy + sp / 2, shop], [0, 0, f]);
   P.into(k);
   k.add(gable(depth + 0.3, 0.9, SHOP_BAY + 0.1, 0, SHOP_H - 0.9, 0, 0).rotateY(Math.PI / 2), 'T_ROOF');
   return k;
@@ -183,18 +211,44 @@ function arcadeUnit(half: number, spring: number, crown: number, deck: boolean, 
   }
   pts.push([sp / 2, spring], [sp / 2, -6.5], [L / 2, -6.5], [L / 2, -0.02], [-L / 2, -0.02]);
   const g = outline(pts, 2 * half);
-  // drop the top (under the road) and the bottom (under the bed)
+  // drop the top (under the road) and the bottom (under the bed); the faces stay brick, while the
+  // barrel vault and the piers' inner sides go dark, so the openings read as recesses over the water
+  // (lit brick there filled every opening with an orange half-disc seen from the road)
   const p = g.getAttribute('position') as THREE.BufferAttribute, uv = g.getAttribute('uv') as THREE.BufferAttribute;
-  const keepPos: number[] = [], keepUv: number[] = [];
+  const face: number[] = [], faceUv: number[] = [], inner: number[] = [], innerUv: number[] = [];
   for (let t = 0; t < p.count; t += 3) {
     const ys = [p.getY(t), p.getY(t + 1), p.getY(t + 2)];
     if (ys.every((y) => y > -0.05) || ys.every((y) => y < -6.4)) continue;
-    for (let v = t; v < t + 3; v++) { keepPos.push(p.getX(v), p.getY(v), p.getZ(v)); keepUv.push(uv.getX(v), uv.getY(v)); }
+    const zs = [p.getZ(t), p.getZ(t + 1), p.getZ(t + 2)];
+    const side = Math.abs(zs[0] - zs[1]) < 1e-3 && Math.abs(zs[1] - zs[2]) < 1e-3;
+    const xs = [p.getX(t), p.getX(t + 1), p.getX(t + 2)];
+    const outerEnd = xs.every((x) => Math.abs(Math.abs(x) - L / 2) < 1e-3);
+    const [P0, U0] = side || outerEnd ? [face, faceUv] : [inner, innerUv];
+    for (let v = t; v < t + 3; v++) { P0.push(p.getX(v), p.getY(v), p.getZ(v)); U0.push(uv.getX(v), uv.getY(v)); }
   }
-  const body = new THREE.BufferGeometry();
-  body.setAttribute('position', new THREE.Float32BufferAttribute(keepPos, 3));
-  body.setAttribute('uv', new THREE.Float32BufferAttribute(keepUv, 2));
-  k.add(body, 'T_BRICK');
+  for (const [pos, uvs, cell] of [[face, faceUv, 'T_BRICK'], [inner, innerUv, 'SW_DARK']] as const) {
+    if (!pos.length) continue;
+    const body = new THREE.BufferGeometry();
+    body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    body.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    k.add(body, cell);
+  }
+  // an Istrian ring round each opening, on both faces
+  const ring: [number, number][] = pts.slice(2, pts.length - 4).map(([x, y]) => [x, y]);
+  const R2 = new Painter();
+  for (const sd of [-1, 1]) {
+    const z = sd * (half + 0.04);
+    for (let j = 0; j + 1 < ring.length; j++) {
+      const [ax, ay] = ring[j], [bx, by] = ring[j + 1];
+      const o = (x: number, y: number): [number, number] => {
+        const cy = spring - (R - rise), d = Math.hypot(x, y - cy) || 1;
+        return y <= spring + 1e-3 ? [x + Math.sign(x) * 0.45, y] : [x + (x / d) * 0.45, y + ((y - cy) / d) * 0.45];
+      };
+      const [cx, cy2] = o(bx, by), [dx, dy] = o(ax, ay);
+      R2.quad('SW_ISTRIAN', [ax, ay, z], [bx, by, z], [cx, cy2, z], [dx, dy, z], [ax, ay], [bx, by], [cx, cy2], [dx, dy], [0, 0, sd]);
+    }
+  }
+  R2.into(k);
   // the Istrian string course and the piers' caps: flat bands a hand proud of each face
   const P = new Painter();
   for (const s of [-1, 1]) {
