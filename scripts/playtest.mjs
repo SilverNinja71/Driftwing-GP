@@ -10,7 +10,7 @@
 //     go makes, later bakes land on show too, and scene.environment stays the same texture (the
 //     spare cube trades WebGLRenderer's own fields with it, as three r187 keeps them: a three
 //     update must keep this passing);
-//   - one click on Drive reaches racing, and the car drives;
+//   - one click on Drive reaches racing within a budget (less the countdown), and the car drives;
 //   - R puts the car back on the road and Enter restarts, each in one frame and well under 0.5 s
 //     of work, and ten restarts don't grow GPU memory;
 //   - going to an event on another route and back never uploads a texture again once it was
@@ -210,13 +210,17 @@ try {
   check('the spread reflection bake puts on show what one bake in one go makes', !bake.timeout && bake.frames > 1 && bake.sameEnv
     && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
+  // the jam's 15 s from the title to racing, less the countdown: a slow first race frame fails it
+  const DRIVE_BUDGET_MS = 12000;
+  const countdownMs = await page.evaluate(() => window.__dw.race.countdown * 1000);
   const tClick = Date.now();
   await page.click('.btn-drive');
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   const toRacing = Date.now() - tClick;
   // the most smoke in the air at once from here on
   await page.evaluate(() => { window.__fxMax = 0; const tick = () => { window.__fxMax = Math.max(window.__fxMax, window.__dw.tyreFx.puffs); requestAnimationFrame(tick); }; tick(); });
-  check('one click on Drive reaches racing', true, { wallMs: toRacing, note: 'software rendering; includes the 3 s countdown' });
+  check('one click on Drive reaches racing, within the budget less the countdown', toRacing - countdownMs <= DRIVE_BUDGET_MS,
+    { wallMs: toRacing, countdownMs: Math.round(countdownMs), budgetMs: DRIVE_BUDGET_MS, note: 'software rendering' });
   const pt = await page.evaluate(() => window.__pt);
   check('audio starts only after the click', !pt.audioBeforeInput, pt);
 
