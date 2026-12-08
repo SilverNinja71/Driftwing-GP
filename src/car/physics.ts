@@ -414,8 +414,9 @@ export class Vehicle {
       drive = Math.min(drive, (this.power * 1.25) / Math.max(4, Math.abs(u)));
       if (reversing) drive = -Math.min(drive, 4500);
     }
-    // boost (the bar, or a landing's burst) pushes through gear changes too
-    if ((this.boosting || (this.boost > 0 && input.throttle > 0)) && contactFrac > 0 && !reversing) drive += (this.power * this.boostPower) / Math.max(10, Math.abs(u));
+    // boost (the bar, or a landing's burst on the throttle or the boost key) pushes through gear
+    // changes too
+    if ((this.boosting || (this.boost > 0 && (input.throttle > 0 || input.wing))) && contactFrac > 0 && !reversing) drive += (this.power * this.boostPower) / Math.max(10, Math.abs(u));
     // automatic gearbox
     if (!reversing && this.shiftTimer <= 0) {
       if (rpmFrac > 0.94 && this.gear < p.gears.length && !this.airborne) {

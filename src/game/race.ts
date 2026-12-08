@@ -66,6 +66,9 @@ export interface Racer {
    *  then: a crest's window can't launch the same car twice */
   rampSite: number;
   rampAt: number;
+  /** the boost key is held with a boost under way (Race.burn): it may be paused (in the air,
+   *  in reverse, during a landing's burst) and goes on afterwards while the bar lasts */
+  boostHeld: boolean;
 }
 
 export type RaceEvent =
@@ -283,7 +286,7 @@ export class Race {
   addRacer(id: string, name: string, def: CarDef, setup: CarSetup | undefined, colour: string, style: AIStyle | null, grid: number) {
     const car = new Vehicle(def, this.track, setup);
     const ai = style ? new AIDriver(car, this.track, style) : null;
-    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: 0, gate: -1, tune: { ...DEFAULT_TUNE }, rampSite: -1, rampAt: 0 };
+    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: 0, gate: -1, tune: { ...DEFAULT_TUNE }, rampSite: -1, rampAt: 0, boostHeld: false };
     // the car's boost and wing trade-offs; the race's flight lines and the route's rings
     const traits = traitsFor(def.id);
     car.boostPower = traits.boostThrust;
@@ -448,15 +451,16 @@ export class Race {
   }
 
   /** The boost key: held, it burns the bar (the player's Race.meter, a rival's wing) at
-   *  BOOST.burn a second. A boost starts on the ground with at least BOOST.minStart in the bar and
-   *  runs while the key is held, the bar lasts and the car isn't flying. */
+   *  BOOST.burn a second. A boost starts with at least BOOST.minStart in the bar and runs while
+   *  the key is held and the bar lasts, but the bar only burns while it pushes the car: on the
+   *  ground, going forwards, and not during a landing's burst (which pushes on its own). */
   private burn(r: Racer, held: boolean, dt: number) {
     const car = r.car;
     const was = car.boosting;
     const bar = r.ai ? r.wing : this.meter;
     // (rivals still racing after the player has finished boost on)
-    if (this.state === 'countdown' || car.glideGate) car.boosting = false;
-    else car.boosting = held && (was ? bar > 0 : bar >= BOOST.minStart && !car.airborne);
+    r.boostHeld = held && this.state !== 'countdown' && (r.boostHeld ? bar > 0 : bar >= BOOST.minStart);
+    car.boosting = r.boostHeld && !car.glideGate && !car.airborne && car.gear !== -1 && car.boost <= 0;
     if (car.boosting) {
       const left = Math.max(0, bar - BOOST.burn * dt);
       if (r.ai) r.wing = left; else this.meter = left;

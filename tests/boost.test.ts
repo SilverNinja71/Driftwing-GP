@@ -12,8 +12,9 @@ import type { DriveInput } from '../src/core/input';
 import { wrapAngle } from '../src/core/math';
 import { FLAT_OUT, IDLE, SPRINT, loopRoute, placeAt, soloRace, straightRoute } from './flightFixtures';
 
-// The boost bar (A1): only drifting fills it, the boost key burns it, and it adds about 13 % to the
-// starter's top speed. On fixture roads, so the tests hold for every city.
+// The boost bar (A1): only drifting fills it, the boost key burns it (only while it pushes the
+// car), and it adds about 13 % to the starter's top speed. On fixture roads, so the tests hold for
+// every city.
 
 const road = new Track(straightRoute({ length: 3000 }));
 // a round circuit 80 m across the bend, for real drifts
@@ -214,6 +215,61 @@ describe('burning the bar', () => {
     }
     expect(flew).toBeGreaterThan(60);
     expect(barAtLift).toBeGreaterThan(0.2);
+  });
+});
+
+describe('the bar burns only while it pushes', () => {
+  it('held through a landing\'s burst, the key leaves the bar alone, and the burst pushes as hard', () => {
+    const go = (input: DriveInput) => {
+      const { race, car } = onRoad(300, 35);
+      race.meter = 1;
+      car.boost = BOOST.landPerfect; // a perfect landing's burst
+      let burned = false;
+      run(race, input, BOOST.landPerfect - 0.05, () => { burned ||= car.boosting; });
+      return { race, car, burned };
+    };
+    const held = go(BOOSTING), plain = go(FLAT_OUT);
+    expect(held.burned).toBe(false);
+    expect(held.race.meter).toBe(1);
+    expect(held.car.speed).toBeCloseTo(plain.car.speed, 6);
+    // the boost key alone (no throttle) still gets the burst's push
+    const key = go({ ...IDLE, wing: true }), none = go(IDLE);
+    expect(key.car.speed).toBeGreaterThan(none.car.speed + 1);
+    expect(key.race.meter).toBe(1);
+    // the burst over, the key still held burns the bar
+    run(held.race, BOOSTING, 0.3);
+    expect(held.car.boost).toBeLessThanOrEqual(0);
+    expect(held.car.boosting).toBe(true);
+    expect(held.race.meter).toBeLessThan(1);
+  });
+
+  it('in reverse the key burns nothing', () => {
+    const { race, car } = onRoad(300, 0);
+    race.meter = 1;
+    run(race, { ...IDLE, brake: 1 }, 0.5);
+    expect(car.gear).toBe(-1);
+    run(race, { ...IDLE, brake: 1, wing: true }, 2, () => expect(car.boosting).toBe(false));
+    expect(car.forwardSpeed).toBeLessThan(-2);
+    expect(race.meter).toBe(1);
+  });
+
+  it('a boost under way pauses over a hop: the bar keeps what it had, and the boost goes on after', () => {
+    const hump = new Track(straightRoute({ hump: { s: 600, rise: 3.5, half: 35 } }));
+    const { race, car } = onRoad(520, 40, hump);
+    race.meter = 1;
+    let air = 0, barInAir = -1, after = false;
+    for (let n = 0; n < 6 / DT && !after; n++) {
+      race.step(BOOSTING);
+      if (car.airborne && car.airTime > 2 * DT) {
+        air++;
+        if (barInAir < 0) barInAir = race.meter;
+        expect(car.boosting).toBe(false);
+        expect(race.meter).toBe(barInAir);
+      } else if (air > 30 && car.boosting) after = true;
+    }
+    expect(air).toBeGreaterThan(30);
+    expect(barInAir).toBeGreaterThan(0.2);
+    expect(after).toBe(true);
   });
 });
 
