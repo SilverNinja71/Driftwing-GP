@@ -36,3 +36,15 @@ M1 runs: Rainlight Run reached racing in 9.5 s, autopilot finished in 110.4 s; L
 | arch sunset | 168 | 515 k | 26 | 139 k |
 | title Medium / Low / High | 196 / 176 / 304 | 425 / 382 / 796 k | 25 / 19 / 37 | 87 / 78 / 162 k |
 New York's own share stays inside CITY.md's 85 draws / 290 k everywhere. Totals are at or under Japan's for the same views (grid with the pack 372 / 1.01 M).
+
+## Targets (M3; `scripts/time-events.ts`, albatross pilot on Normal)
+| Event | Pilot, no glides | Pilot, GATES=1 PILOT_DRIFT=0.6 | Targets set |
+|---|---|---|---|
+| Rainlight Run | 120.7 s | 110.2 s (1 glide) | Zenith 108.0 s |
+| Steam at Sunrise | 189.2 s | 170.3 s | Zenith 167.0 s |
+| Arch Sunset | 116.5 s | 108.2 s (1 glide) | 114 / 106.5 / 101 / 97 s |
+| Iron & Steam | 3,250 (no drift) | 18,258 | 8,000 / 12,000 / 16,000 / 20,000 |
+| Lumen Nights | 296.1 s | 272.8 s | Zenith 267.5 s |
+- Arch Sunset, set by hand (CITY.md 11.1): the sun wins at the Bronze time, so Bronze (114 s) sits between a one-gate run (108 s) and a gateless run (116.5 s): no gates loses to the sun, one gate earns Bronze, Silver and up need both gates (about 7 s more from the Leap).
+- Iron & Steam: the drifting pilot earns Gold; Zenith asks for more than the pilot.
+- Time-trial timings for the lead: sprint pilot 110.2 s gliding / 120.7 s not; circuit lap about 85 s gliding (170.3 / 2).
