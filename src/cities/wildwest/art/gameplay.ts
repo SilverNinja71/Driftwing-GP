@@ -30,7 +30,8 @@ const COL = {
   tie: '#5a4433',
   tieFresh: '#6b5039',
   plank: '#9a7650',
-  slick: '#e9c89a', // R11, the cream stratum
+  slick: '#c98a5e', // the slickrock ledges: warm sandstone (was R11's cream, which read as concrete in the low sun's shade)
+  slickPale: '#d9a878',
   talus: '#d4ad80',
   stone: '#a7957c', // R16 dry stone
   dark: '#2a221c',
@@ -187,15 +188,36 @@ function dressPiece(p: Parts, track: Track, d: Dress, k: number) {
       break;
     }
     case 'slab': {
-      // M2: a slickrock slab, flat-topped, sunk into the sand
-      const base = pieceBase(track, d) - ground;
-      const g = rock(new THREE.BoxGeometry(2 * d.hx, d.h + 1.6, 2 * d.hz, 3, 1, 5), 0.12, k * 3.7);
-      p.add(g.translate(0, base + (d.h - 1.6) / 2, 0), COL.slick, m);
+      // M2: a slickrock ledge, its flat top (where the crowd stands) at pieceBase + h, its sides battered
+      // out and down past the lowest ground under it, so it sits in the slope instead of standing on it
+      // like a cast block (fix1)
+      const top = pieceBase(track, d) - ground + d.h;
+      let low = Infinity;
+      for (const a of [-1.3, 0, 1.3]) for (const b of [-1.2, 0, 1.2]) {
+        const lx = a * d.hx, lz = b * d.hz; // local, then into the world through the piece's yaw
+        const wx = d.x + lx * Math.cos(d.yaw) + lz * Math.sin(d.yaw), wz = d.z - lx * Math.sin(d.yaw) + lz * Math.cos(d.yaw);
+        low = Math.min(low, track.terrainHeight(wx, wz) - ground);
+      }
+      const foot = low - 0.8, H = top - foot;
+      // an elliptical ledge with a ragged outline: 14 sides, battered from 1.15x at the foot to 0.85x at
+      // the flat top where the crowd stands
+      const g = new THREE.CylinderGeometry(1, 1, 1, 14, 3, false).translate(0, 0.5, 0);
+      const pos = g.getAttribute('position');
+      for (let q = 0; q < pos.count; q++) {
+        const x = pos.getX(q), y = pos.getY(q), z = pos.getZ(q);
+        const a = Math.atan2(z, x);
+        const rag = 1 + 0.16 * fbm3(Math.cos(a) * 1.7 + k * 3.7, Math.sin(a) * 1.7, y * 1.3);
+        const spread = (1.15 - 0.3 * y) * rag;
+        const yy = foot + y * H + (y > 0 && y < 0.99 ? 0.3 * fbm3(Math.cos(a) * 2, y * 4 + Math.sin(a) * 2, k) : 0);
+        pos.setXYZ(q, x * spread * d.hx, yy, z * spread * d.hz);
+      }
+      g.computeVertexNormals();
+      p.add(g, COL.slick, m);
       break;
     }
     case 'talus': {
       const g = rock(new THREE.IcosahedronGeometry(d.hx, 0).scale(1, 0.75, 1.15), 0.3, k * 5.1);
-      p.add(g.translate(0, pieceBase(track, d) - ground + d.h * 0.4, 0), k % 2 ? COL.talus : COL.slick, m);
+      p.add(g.translate(0, pieceBase(track, d) - ground + d.h * 0.4, 0), k % 2 ? COL.talus : COL.slickPale, m);
       break;
     }
     case 'headwall': {
