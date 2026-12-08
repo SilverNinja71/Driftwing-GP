@@ -12,6 +12,7 @@ import {
 } from '../../../src/cities/baycity/art/fog';
 import { bandGeometry, crest, bandInView } from '../../../src/cities/baycity/art/horizon';
 import { RAIN_COUNTS, rainShown } from '../../../src/cities/baycity/art/rain';
+import { birdCount, SEA_LIONS, pelicansOut } from '../../../src/cities/baycity/art/life';
 import { atmosphereExtras } from '../../../src/cities/baycity/art/atmosphere';
 
 const city = CITY_BY_ID.baycity;
@@ -128,19 +129,23 @@ describe('P6a the marine layer, horizon and rain', () => {
     expect(sheetsShown('ultra', 1)).toBe(32);
     expect(rainShown('medium', 0.6)).toBe(720);
     expect(rainShown('high', 0)).toBe(0);
+    expect(['low', 'medium', 'high', 'ultra'].map(birdCount)).toEqual([16, 40, 64, 80]);
+    expect(SEA_LIONS).toEqual({ low: 0, medium: 10, high: 14, ultra: 14 });
+    expect(pelicansOut(18.2)).toBe(true);
+    expect(pelicansOut(12)).toBe(false);
     for (const p of ['medium', 'high', 'ultra']) {
       const l = sheetLayout(p);
       expect(l.filter((s) => s.kind === 1).length).toBe(Math.floor(l.length / 3));
     }
   });
 
-  it('builds at most four draws, updates without throwing and disposes', () => {
+  it('builds at most four draws (six with small life), updates without throwing and disposes', () => {
     const f = build('baycity-fogline');
     for (const preset of Object.values(PRESETS)) {
       const ex = atmosphereExtras(f, { shadows: false, preset, renderer: null });
       let meshes = 0;
       for (const e of ex) e.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-      expect(meshes).toBeLessThanOrEqual(preset.name === 'low' ? 3 : 4);
+      expect(meshes).toBeLessThanOrEqual(preset.name === 'low' ? 4 : 6);
       const cam = new THREE.PerspectiveCamera(60, 16 / 9, 1, preset.far);
       cam.position.set(-1640, 60, -1200); cam.lookAt(-1000, 50, -1200); cam.updateMatrixWorld();
       for (let t = 0; t < 1; t += 0.1) for (const e of ex) e.update?.(t, fakeAtm(18.2, t > 0.5 ? 0.6 : 0, 0.3), cam);

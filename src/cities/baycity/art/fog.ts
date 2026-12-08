@@ -119,6 +119,16 @@ float fgMask(vec2 xz, float edge) {
        * smoothstep(${(BAND.z0 - BAND.soft).toFixed(1)}, ${BAND.z0.toFixed(1)}, xz.y)
        * (1.0 - smoothstep(${(BAND.z1 - BAND.soft).toFixed(1)}, ${BAND.z1.toFixed(1)}, xz.y));
 }
+// the outline as the eye sees it: the same mask with its sides eaten into by drifting noise
+// (inward only, so it never reaches past the spec's outline), so no straight edge shows
+float fgMaskN(vec2 xz, float edge, vec2 drift) {
+  vec2 q = xz - drift * 0.5;
+  float e = fgNoise(q * 0.0042 + vec2(3.1, 7.7)), e2 = fgNoise(q * 0.012 + 11.0);
+  float m = (1.0 - smoothstep(edge - ${FOG.edgeSoft.toFixed(1)}, edge + ${FOG.edgeSoft.toFixed(1)}, xz.x + 200.0 * e + 70.0 * e2));
+  float z0 = ${BAND.z0.toFixed(1)} + 60.0 * e2, z1 = ${BAND.z1.toFixed(1)} - 25.0 - 110.0 * e - 40.0 * e2;
+  return m * smoothstep(z0 - ${BAND.soft.toFixed(1)}, z0, xz.y) * (1.0 - smoothstep(z1 - 90.0, z1, xz.y))
+       * fgMask(xz, edge);
+}
 // the bank's top ripple, 0..1 (ATMOSPHERE 5.3's two octaves)
 float fgRipple(vec2 xz, vec2 drift) {
   return fgNoise(xz * 0.0045 - drift * 0.0045) * 0.65 + fgNoise(xz * 0.013 - drift * 0.006) * 0.35;
@@ -152,7 +162,7 @@ const DECK_VERT = /* glsl */ `
   vec2 xz = transformed.xz;
   float layerY = uFgBank.y + (aLayer - 2.0) * 4.0 + (fgRipple(xz, uFgDrift) - 0.5) * ${(2 * FOG.ripple).toFixed(1)};
   // where the outline ends the layers sink to the sea: a soft wall, not a lid
-  float sink = smoothstep(0.0, 0.6, fgMask(xz, uFgBank.x));
+  float sink = smoothstep(0.0, 0.6, fgMaskN(xz, uFgBank.x, uFgDrift));
   transformed.y = mix(-6.0, layerY, sink);
   vFgWp = transformed;
   vFgLayer = aLayer;
@@ -170,27 +180,33 @@ const DECK_FRAG = /* glsl */ `
 {
   vec2 xz = vFgWp.xz;
   float y = vFgWp.y;
-  float bm = fgMask(xz, uFgBank.x);
+  float bm = fgMaskN(xz, uFgBank.x, uFgDrift);
   float n = fgRipple(xz + vFgLayer * 211.0, uFgDrift);
   float d = distance(vFgWp, cameraPosition);
   // the ground under it: the finer of the vertex's and the height map's
   float g = max(vFgGround, fgGround(xz));
   float layerA = vFgLayer < 0.5 ? ${DECK.alpha[0].toFixed(2)} : (vFgLayer < 1.5 ? ${DECK.alpha[1].toFixed(2)} : ${DECK.alpha[2].toFixed(2)});
-  // the upper layers break up more, so the deck reads as layers of billows with depth between
-  float breakup = mix(1.0, smoothstep(0.18, 0.62, n + 0.18 * fgNoise(xz * 0.05 - uFgDrift * 0.03 + vFgLayer * 7.0)), vFgLayer * 0.35);
-  float a = smoothstep(0.0, 0.25, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (0.55 + 0.45 * n) * breakup
+  // the billows: a relief field drifting with the wind, the same one that shades them
+  vec2 q = xz - uFgDrift * 0.8 + vFgLayer * 97.0;
+  float r0 = fgRelief(q), rx = fgRelief(q + vec2(4.0, 0.0)), rz = fgRelief(q + vec2(0.0, 4.0));
+  // the upper layers break into heaped billows with the layer below showing between them
+  float heap = smoothstep(0.22 + 0.1 * vFgLayer, 0.5 + 0.08 * vFgLayer, r0 * 0.75 + n * 0.4);
+  float breakup = mix(1.0, heap, 0.45 * vFgLayer);
+  // on the wall where the bank sinks to the sea, wisps torn along it, thinning toward its foot
+  float wall = 1.0 - smoothstep(0.0, 0.6, bm);
+  float wisp = fgNoise(vec2(xz.x + xz.y, y * 2.5) * 0.035 - uFgDrift.x * 0.03) * 0.6 + fgNoise(vec2(xz.x - xz.y, y) * 0.011 + 5.0) * 0.4;
+  breakup *= mix(1.0, smoothstep(0.2, 0.75, wisp) * (0.45 + 0.55 * smoothstep(-4.0, 20.0, y)), wall);
+  float a = smoothstep(0.0, 0.4, bm) * smoothstep(0.0, 0.2, uFgBank.z) * (0.55 + 0.45 * n) * breakup
           * (1.0 - smoothstep(y - 12.0, y - 2.0, g))
           * smoothstep(${NEAR_FADE[0].toFixed(1)}, ${NEAR_FADE[1].toFixed(1)}, d) * layerA;
   if (a < 0.004) discard;
-  // shading: the billows' slope against the low sun, tops lit and depths in shade
-  vec2 q = xz - uFgDrift * 0.8 + vFgLayer * 97.0;
-  float r0 = fgRelief(q), rx = fgRelief(q + vec2(5.0, 0.0)), rz = fgRelief(q + vec2(0.0, 5.0));
-  vec3 nrm = normalize(vec3(-(rx - r0) * 3.2, 1.0, -(rz - r0) * 3.2));
+  // shading: the billows' slopes against the low sun, crowns lit and hollows in shade
+  vec3 nrm = normalize(vec3(-(rx - r0) * 9.0, 1.0, -(rz - r0) * 9.0));
   vec3 sun = normalize(uFgSun);
   float sunUp = smoothstep(-0.04, 0.12, sun.y);
-  float slope = clamp(0.5 + 2.4 * (dot(nrm, sun) - sun.y * nrm.y), 0.0, 1.0);
+  float slope = clamp(0.5 + 3.0 * (dot(nrm, sun) - sun.y * nrm.y), 0.0, 1.0);
   float hi = smoothstep(uFgBank.y - 14.0, uFgBank.y, y);
-  float lt = hi * mix(0.62, 0.35 + 0.75 * slope, sunUp) + 0.25 * (r0 - 0.5) + 0.12 * vFgLayer;
+  float lt = hi * (mix(0.6, 0.25 + 0.85 * slope, sunUp) + 0.7 * (r0 - 0.45)) + 0.1 * vFgLayer;
   if (!gl_FrontFacing) lt = 0.18 + 0.12 * hi;   // seen from below
   vec3 col = mix(uFgShade, uFgLit, clamp(lt, 0.0, 1.0));
   // looking toward a low sun the fog glows with its light
