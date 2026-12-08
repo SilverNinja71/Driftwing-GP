@@ -39,8 +39,9 @@ function sunAt(h: number) {
 }
 
 /** The postcard of an event: its sky at `hour`, its weather, and the land a city draws for the
- *  route (`drawLand`, from its art module; hills when it has none). */
-export function drawPostcard(canvas: HTMLCanvasElement, drawLand: ((s: PostcardScene) => void) | null, hour: number, weather: string) {
+ *  route (`drawLand`, from its art module; hills when it has none). `sun` puts the sun at a spot on
+ *  the card (fractions of its width and height) instead of across the sky by the hour. */
+export function drawPostcard(canvas: HTMLCanvasElement, drawLand: ((s: PostcardScene) => void) | null, hour: number, weather: string, sun?: { x: number; y: number }) {
   const W = canvas.width, H = canvas.height;
   const g = canvas.getContext('2d')!;
   const [zen, hor] = skyColours(hour);
@@ -81,8 +82,8 @@ export function drawPostcard(canvas: HTMLCanvasElement, drawLand: ((s: PostcardS
     g.fill('evenodd');
     g.restore();
   } else {
-    const sx = W * (0.12 + 0.76 * Math.min(1, Math.max(0, across)));
-    const sy = horizon - Math.max(-0.05, elev) * horizon * 0.9;
+    const sx = sun ? W * sun.x : W * (0.12 + 0.76 * Math.min(1, Math.max(0, across)));
+    const sy = sun ? H * sun.y : horizon - Math.max(-0.05, elev) * horizon * 0.9;
     const low = 1 - Math.min(1, Math.max(0, elev * 2.2));
     const glow = g.createRadialGradient(sx, sy, 0, sx, sy, H * (0.5 + low * 0.5));
     glow.addColorStop(0, `rgba(255,${Math.round(236 - 70 * low)},${Math.round(190 - 110 * low)},${0.85 * Math.max(0.1, 1 - grey * 1.9)})`);
@@ -105,7 +106,7 @@ export function drawPostcard(canvas: HTMLCanvasElement, drawLand: ((s: PostcardS
   g.fillStyle = sea;
   g.fillRect(0, horizon, W, H - horizon);
   // glitter under the sun or moon
-  const gx = night ? W * 0.74 : W * (0.12 + 0.76 * Math.min(1, Math.max(0, across)));
+  const gx = night ? W * 0.74 : sun ? W * sun.x : W * (0.12 + 0.76 * Math.min(1, Math.max(0, across)));
   g.fillStyle = night ? 'rgba(220,228,255,0.35)' : 'rgba(255,226,170,0.55)';
   for (let i = 0; i < 14; i++) {
     const y = horizon + 3 + i * (H - horizon) / 14;

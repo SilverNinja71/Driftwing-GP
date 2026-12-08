@@ -72,6 +72,9 @@ export const EVENTS: EventDef[] = [
     classes: ALL, rivals: [],
     targets: [187500, 169000, 156000, 145500], reward: 6000,
     deadline: DIAMOND.hour,
+    // the card shows the sun coming down onto the crater (the lake card's volcano summit is at
+    // 0.62 of the width and 0.2 of the height)
+    cardSun: { x: 0.62, y: 0.15 },
     blurb: 'Tonight the sun sets straight into Takane\'s crater. Finish two laps before it touches the summit.',
   },
   {
