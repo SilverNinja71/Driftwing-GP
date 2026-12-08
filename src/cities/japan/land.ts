@@ -39,7 +39,8 @@ export const POND = {
 };
 export const VILLAGE = { x: -530, z: -140, rx: 150, rz: 240, y0: 4, y1: 16 };
 export const CAUSEWAY = { x: -40, z0: -150, z1: -905, half: 15, y: 1.6 };
-/** The boat channel through the causeway, under the hump bridge. */
+/** The boat channel through the causeway, under the hump bridge: at least `floor` deep, and as deep
+ *  as the lake bed round it. */
 export const CHANNEL = { z0: -600, z1: -560, floor: -6 };
 export const INLET = { x: -545, z: -625, rx: 58, rz: 66 };
 export const SUMMIT = { x: -40, y: 2200, z: -12800 };
@@ -75,8 +76,9 @@ export function pondD(x: number, z: number) {
 const HILL_FOOT = Math.max(HILL.n.F, HILL.e.F, HILL.s.F, HILL.w.F);
 
 /** The ground's height. Each part is skipped where it adds nothing (the far ridges' noise between
- *  them, the shore's noise under the lake, the shrine hill beyond its foot): the same heights,
- *  about twice as fast, which matters as the terrain is built before the title shows. */
+ *  them, the shore's noise under the lake, the shrine hill beyond its foot): the same heights
+ *  (tests/cities/japanGround.test.ts), about three times as fast, which matters as the terrain is
+ *  built before the title shows. */
 export function naturalHeight(x: number, z: number): number {
   const d = lakeD(x, z);
   // land around the lake: low shore flats rising gently, small undulations
@@ -125,11 +127,11 @@ export function naturalHeight(x: number, z: number): number {
   const id = Math.hypot((x - INLET.x) / INLET.rx, (z - INLET.z) / INLET.rz);
   if (id < 1.3) h = lerp(h, -3, 1 - smoothstep(0.8, 1.2, id));
   // the Mirror Causeway: a stone-faced embankment straight across the lake, cut by the boat
-  // channel under the hump bridge
+  // channel under the hump bridge down to the lake bed (no shelf left to show through the water)
   if (z < CAUSEWAY.z0 && z > CAUSEWAY.z1) {
     const ck = 1 - smoothstep(CAUSEWAY.half, CAUSEWAY.half + 6, Math.abs(x - CAUSEWAY.x));
     const cut = smoothstep(CHANNEL.z0 - 4, CHANNEL.z0 + 6, z) * (1 - smoothstep(CHANNEL.z1 - 6, CHANNEL.z1 + 4, z));
-    h = Math.max(h, lerp(h, lerp(CAUSEWAY.y, CHANNEL.floor, cut), ck));
+    h = Math.max(h, lerp(h, lerp(CAUSEWAY.y, Math.min(CHANNEL.floor, h), cut), ck));
   }
   return clamp(h, -14, 400);
 }
