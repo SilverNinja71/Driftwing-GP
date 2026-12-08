@@ -522,9 +522,19 @@ function buildInstanced(kind: InstancedKind, def: InstancedDef, all: InstanceIte
   const near = make(g0, `everest-${kind}`);
   const far = g1 ? make(g1, `everest-${kind}-lod1`) : null;
   // put item i into slot k of a mesh
+  // instance colours worked out once, so moving items between meshes allocates nothing
+  const rgb = new Float32Array(tints ? n * 3 : 0);
+  if (tints) for (let i = 0; i < n; i++) {
+    tmpCol.set(items[i].colour ?? '#ffffff');
+    rgb[i * 3] = tmpCol.r; rgb[i * 3 + 1] = tmpCol.g; rgb[i * 3 + 2] = tmpCol.b;
+  }
   const put = (mesh: THREE.InstancedMesh, k: number, i: number) => {
-    mesh.instanceMatrix.array.set(mats.subarray(i * 16, i * 16 + 16), k * 16);
-    if (tints && mesh.instanceColor) mesh.setColorAt(k, tmpCol.set(items[i].colour ?? '#ffffff'));
+    const dst = mesh.instanceMatrix.array as Float32Array;
+    for (let j = 0; j < 16; j++) dst[k * 16 + j] = mats[i * 16 + j];
+    if (tints && mesh.instanceColor) {
+      const c = mesh.instanceColor.array as Float32Array;
+      c[k * 3] = rgb[i * 3]; c[k * 3 + 1] = rgb[i * 3 + 1]; c[k * 3 + 2] = rgb[i * 3 + 2];
+    }
   };
   const finish = (mesh: THREE.InstancedMesh, count: number) => {
     mesh.count = count;

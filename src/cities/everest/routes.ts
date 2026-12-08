@@ -74,7 +74,7 @@ const basecamp = (): RouteDef => ({
   ],
   driftZones: [
     { from: 342, to: 520, name: 'The Snout Hairpin' },
-    { from: 1457, to: 1931, name: 'Mani Sweep and the Yak Bends' },
+    { from: 1457, to: 1931, name: 'Tarn Sweep and the Yak Bends' },
   ],
   ramps: [{ s: 596, kind: 'kicker', style: 'earth' }],    // the Snout Kicker
   rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.5 }],      // Snout, Tarn
@@ -101,6 +101,9 @@ export function inTunnelFootprint(x: number, z: number): boolean {
   const b = CAVE_BOX;
   if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) return false;
   const r2 = TUNNEL.footprint.reach ** 2;
-  for (const [px, pz] of CAVE_LINE) if ((x - px) ** 2 + (z - pz) ** 2 <= r2) return true;
+  for (let i = 0; i < CAVE_LINE.length; i++) {
+    const p = CAVE_LINE[i];
+    if ((x - p[0]) ** 2 + (z - p[1]) ** 2 <= r2) return true;
+  }
   return false;
 }

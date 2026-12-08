@@ -47,7 +47,7 @@ export const EVENTS: EventDef[] = [
     sweep: { from: 14.8, to: 15.6, weather: YAK_SNOW, sunYaw: 0, baseCloud: 0.6 },
     classes: ALL, rivals: [],
     targets: [8000, 13500, 19000, 25500], reward: 3500,
-    blurb: 'Snow on the Yak Bends. Two laps for points: drift the hairpin and the Mani Sweep, and decide whether the tarn is worth flying.',
+    blurb: 'Snow on the Yak Bends. Two laps for points: drift the hairpin and the Tarn Sweep, and decide whether the tarn is worth flying.',
   },
   {
     id: 'everest-ascent', name: 'Windhorse Ascent', type: 'sprint', route: 'everest-windhorse', laps: 1,

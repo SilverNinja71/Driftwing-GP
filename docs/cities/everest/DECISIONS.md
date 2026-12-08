@@ -449,3 +449,10 @@ P5a (camp: `kits/camp.ts`, `art/camp.ts`).
   a near-black shape on the Stairs after the lead's night-car fix (Everest's night lighting left as it is, as asked).
 
 
+
+## Integrator (M3 review)
+
+- **"Mani Sweep" renamed "Tarn Sweep" where players see it** (the drift zone's name and Yak Bends Drift's blurb). CITY.md §13 keeps religion out of blurbs and never makes a sacred site a thing to drift; the mani walls still stand beside the bend, and the internal plan marks and test labels keep the old name.
+- **No per-frame allocations in instanced LOD swaps** (`art/core.ts`): instance colours are worked out once, and matrices are copied by hand instead of through `subarray`. `inTunnelFootprint` loops by index (no iterator objects).
+- **Kept as CITY.md §13 allows:** the helipad's generic H (Tier 2, not built) and the chortens' stylised painted eyes (no nose numeral, no third eye). Flagged to the lead for a ruling.
+- **`art/flags.ts` repeats the gantry's `BEAM_H` and reach** because `src/world/gantry.ts` doesn't export them; exporting them would be an engine change for a 2-number gain.
