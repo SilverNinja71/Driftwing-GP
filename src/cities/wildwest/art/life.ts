@@ -98,8 +98,9 @@ function softTexture(lumpy: boolean) {
     const r = Math.hypot(u, v);
     let a: number;
     if (lumpy) {
+      // a dense middle with billowy edges, so a few overlapping puffs read as a plume
       const n = 0.5 + 0.5 * vnoise(u * 3.1 + 7, v * 3.1 + 3, 1.7);
-      a = Math.max(0, 1 - r * (1.05 + 0.35 * (1 - n))) ** 1.6 * (0.7 + 0.3 * n);
+      a = smooth(1, 0.3, r * (0.88 + 0.3 * (1 - n))) * (0.75 + 0.25 * n);
     } else {
       // a hot core and a long soft skirt
       a = Math.max(0, 1 - r) ** 2 * 0.75 + Math.max(0, 1 - r * 3.2) ** 2 * 0.25;
@@ -700,6 +701,7 @@ export class Puffs {
     mat.customProgramCacheKey = () => 'wildwest-puffs';
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'wildwest-puffs';
+    this.mesh.userData.uniforms = this.uniforms; // for inspection in the browser
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 3;
     this.mesh.visible = rows.length > 0;
