@@ -25,10 +25,11 @@ const HILL = {
 };
 export const AXIS_X = -40;
 export const BOWL = { x: -40, z: 72, rx: 82, rz: 64, floor: 8.8 };
-/** The koi pond: two lobes joined by a narrow waist (the red bridge crosses it, under the glide),
- *  its water and its floor. */
+/** The koi pond: two lobes along the shrine's axis joined by a narrow waist, its water and its
+ *  floor. The red bridge spans the waist across the axis, so from the terrace and the glide above
+ *  it the arch stands side-on against the water, with the mountain beyond. */
 export const POND = {
-  lobes: [{ x: -68, z: 80, rx: 22, rz: 18 }, { x: -14, z: 64, rx: 20, rz: 16 }, { x: -41, z: 72, rx: 13, rz: 5.5 }],
+  lobes: [{ x: -46, z: 98, rx: 19, rz: 17 }, { x: -34, z: 46, rx: 21, rz: 16 }, { x: -40, z: 72, rx: 5.5, rz: 12 }],
   water: 8.2, floor: 6.8,
   /** the water reaches the banks: pondD below this (the cut eases out by 1.2) */
   edge: 1.15,

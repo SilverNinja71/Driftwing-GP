@@ -98,7 +98,7 @@ export const PROP_SIZE: Record<string, { radius: number; height: number }> = {
   torii: { radius: 13, height: 15.6 },
   pagoda: { radius: 8.5, height: 32 },
   hall: { radius: 16.5, height: 14 },
-  red_bridge: { radius: 10.5, height: 3.9 },
+  red_bridge: { radius: 10.5, height: 4.5 },
   stone_lantern: { radius: 0.62, height: 2.7 },
   lantern_string: { radius: 11, height: 8.6 },
   townhouse: { radius: 6.6, height: 8.6 },
@@ -223,7 +223,7 @@ function shrine(out: FixedProp[]) {
   out.push({ kind: 'pagoda', x: -80, z: 255, y: PRECINCT.y - 0.3, rot: Math.PI / 2 });
   out.push({ kind: 'hall', x: 12, z: 248, y: PRECINCT.y - 0.3, rot: -Math.PI / 2 });
   const waist = POND.lobes[2];
-  out.push({ kind: 'red_bridge', x: waist.x, z: waist.z, y: POND.water - 0.2, rot: 0, underGlide: true, water: true });
+  out.push({ kind: 'red_bridge', x: waist.x, z: waist.z, y: POND.water - 0.2, rot: Math.PI / 2, underGlide: true, water: true });
   out.push({
     kind: 'torii', x: 5, z: -800, y: 0, rot: 0, scale: 1.3, water: true, radius: (10.5 + TORII.behind) * 1.3, height: TORII.top * 1.3,
     arch: { half: 10.5 * 1.3, clear: TORII.nuki * 1.3, post: (TORII.post / 2) * 1.3 },
@@ -236,7 +236,7 @@ function shrine(out: FixedProp[]) {
     for (const side of [-1, 1]) out.push({ kind: 'banner', x: AXIS_X + side * 16.4, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
   }
   // round the pond, clear of the flight lane
-  for (const [x, z] of [[-96, 66], [-82, 104], [16, 50], [8, 88], [-62, 48]] as [number, number][]) {
+  for (const [x, z] of [[-74, 60], [-71, 106], [-6, 86], [-5, 42], [-58, 118]] as [number, number][]) {
     out.push({ kind: 'stone_lantern', x, z, rot: Math.atan2(-40 - x, 72 - z) });
   }
   // the causeway's parapets, outside the barrier (none on the hump bridge)

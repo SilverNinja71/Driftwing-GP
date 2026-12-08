@@ -283,11 +283,12 @@ function hall(): Part[] {
   return parts;
 }
 
-/** The red arched bridge over the koi pond's waist, its span along z. */
+/** The red arched bridge over the koi pond's waist, its span along z: a steep drum-bridge arch so
+ *  it reads from a distance. */
 function redBridge(): Part[] {
   const parts: Part[] = [];
   const L = 10, segs = 10;
-  const deck = (z: number) => 0.8 + 2.0 * (1 - (z / L) ** 2);
+  const deck = (z: number) => 0.8 + 2.6 * (1 - (z / L) ** 2);
   for (let k = 0; k < segs; k++) {
     const z0 = -L + (2 * L * k) / segs, z1 = -L + (2 * L * (k + 1)) / segs;
     parts.push({ geo: beam(new THREE.Vector3(0, deck(z0) - 0.2, z0), new THREE.Vector3(0, deck(z1) - 0.2, z1), 3.2, 0.4), colour: VERMILION });
