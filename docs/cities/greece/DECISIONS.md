@@ -59,3 +59,9 @@ Greece's own share = `scenery` + `props` + every `greece-*` extra, with their sh
 - **Three more radio lines:** the circuit's drift zone, and wins for Skala at Dawn and Helios Run. The two `gateAhead` lines stay in `PENDING_RADIO`, because the base's plain radio keys still have no `gateAhead` (`tests/radio.test.ts`).
 - **P8 specs** check the medal targets' order, the assembled cup, the radio lines, and the committed shots (at most 8 JPEGs, each at most 300 kB).
 - **Every event on autopilot in the browser** (`tools/m1.mjs`, Medium, 8 December): Skala at Dawn 89.1 s (P1), Akropolis Ring 118.1 s (P1), White Noon Drift finished, Parthenon Sunset 117.7 s (inside the sunset), Helios Run 89.3 s (P3). Drive → racing in 9.6–10.3 s every time, with no page errors.
+- **Lead's M2 notes.**
+  - The grid at dawn: the stoa is pale marble with a grey tile roof; the houses by the Theatre Straight are whitewashed (no neoclassical fronts within 90 m); a blue-domed chapel stands ahead under the gantry at (−266, 260), with its own mask.
+  - The kamara: plaster bands, a rubble plinth, worn patches, a voussoir ring with keystones and a cornice (534 → 1,294 triangles).
+  - Birds: about 2.5× bigger and dark, with gulls low over the quay and swifts round the Rock.
+  - The caldera wall is painted in level strata with a ragged dark rim, and the wall under Asprochori is now fine terrain (about 10k more triangles). Load cost stays at 1.12× Japan on both routes.
+  - The headland still looks fairly flat from the quay, because the terrain shader keeps only 45 % of a city's rock paint. Real contrast needs R8 (`Land.rockPaint`, Tier 2).
