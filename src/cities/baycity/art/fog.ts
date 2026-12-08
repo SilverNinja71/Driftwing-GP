@@ -1,6 +1,9 @@
 // The bay city's marine layer (CITY.md 10.3, ATMOSPHERE 5.3): the fog deck, a white sea of fog in
-// the strait under the bridge, on every preset; and the sheets on Medium and up, soft instanced
-// banks of fog lying on the deck and billows standing up along its east edge, rolling east.
+// the strait under the bridge, on every preset; and the sheets on Medium and up, soft banks of fog
+// lying on the deck and billows standing up along its east edge, rolling east. The deck, the sheets
+// and the four wisps in the hollows (wisps.ts) are one mesh and one draw: the deck's layers, then
+// the sheets (a sheet past the cover's count collapses), then the wisps (left out of the draw range
+// while the camera is far from them); the shader picks each part's path by its `aLayer`.
 //
 // The deck is three stacked layers of one 48 x 20 grid over the strait (5.8 k triangles, 1 call).
 // Its outline (the strait band and the east edge), its top and its cover come from sky.ts's FOG
@@ -18,6 +21,7 @@ import type { Atmosphere } from '../../../render/tod';
 import { FOG } from '../sky';
 import { bayHeight } from '../region';
 import { smoothstep } from '../../../core/math';
+import { WISP_FRAG, WISP_FRAG_PARS, WISP_VERT, WISP_VERT_PARS, wispCount, wispGeometry, wispTexture, wispUniforms, wispUpdate } from './wisps';
 
 /** The deck's grid: three layers at top - 8, top - 4 and top, alpha 0.5 / 0.7 / 0.9 (the bottom
  *  layer rises to 1 in the bank's core, so the sea's glints never show through). */
@@ -150,15 +154,6 @@ uniform vec4 uFgBank;   // x: edge, y: top, z: cover, w: night
 uniform vec2 uFgDrift;  // metres drifted (x, z)
 uniform vec3 uFgLit, uFgShade, uFgGlow, uFgHaze, uFgSun;`;
 
-const DECK_VERT_PARS = /* glsl */ `
-${UNIFORMS}
-${NOISE}
-attribute float aLayer;
-attribute float aGround;
-varying vec3 vFgWp;
-varying float vFgLayer;
-varying float vFgGround;`;
-
 const DECK_VERT = /* glsl */ `
 {
   vec2 xz = transformed.xz;
@@ -170,13 +165,6 @@ const DECK_VERT = /* glsl */ `
   vFgLayer = aLayer;
   vFgGround = aGround;
 }`;
-
-const DECK_FRAG_PARS = /* glsl */ `
-${UNIFORMS}
-${NOISE}
-varying vec3 vFgWp;
-varying float vFgLayer;
-varying float vFgGround;`;
 
 const DECK_FRAG = /* glsl */ `
 {
@@ -223,16 +211,6 @@ const DECK_FRAG = /* glsl */ `
   diffuseColor = vec4(col, a);
 }`;
 
-const SHEET_VERT_PARS = /* glsl */ `
-${UNIFORMS}
-${NOISE}
-attribute vec4 aSheet;  // phase, z, yo, yaw
-attribute vec4 aSheet2; // kind, sx, sy, seed
-uniform float uFgEdge;
-varying vec3 vFgWp;
-varying float vFgKind;
-varying float vFgFade;`;
-
 // mirrors sheetPlace()
 const SHEET_VERT = /* glsl */ `
 {
@@ -264,19 +242,12 @@ const SHEET_VERT = /* glsl */ `
   vFgFade = smoothstep(0.0, 0.12, f) * (1.0 - smoothstep(0.82, 1.0, f));
 }`;
 
-const SHEET_FRAG_PARS = /* glsl */ `
-${UNIFORMS}
-${NOISE}
-varying vec3 vFgWp;
-varying float vFgKind;
-varying float vFgFade;`;
-
 const SHEET_FRAG = /* glsl */ `
 {
   vec2 xz = vFgWp.xz;
   float y = vFgWp.y;
   float d = distance(vFgWp, cameraPosition);
-  float tex = diffuseColor.a;
+  float tex = texture2D(uFgSheetTex, vFgUv).a;
   float zmask = smoothstep(${(BAND.z0 - BAND.soft).toFixed(1)}, ${BAND.z0.toFixed(1)}, xz.y) * (1.0 - smoothstep(${(BAND.z1 - BAND.soft).toFixed(1)}, ${BAND.z1.toFixed(1)}, xz.y));
   float g = fgGround(xz);
   // the drifting texture inside the sheet: it churns as it rolls
@@ -300,6 +271,58 @@ const SHEET_FRAG = /* glsl */ `
   col += uFgGlow * exp(-abs(xz.x - (${DECK_GLOW.x.toFixed(1)})) / ${DECK_GLOW.fall.toFixed(1)}) * smoothstep(uFgBank.y - 8.0, uFgBank.y, y);
   diffuseColor = vec4(col, a);
 }`;
+
+
+/** The merged mesh's attributes and varyings: `aLayer` 0-2 the deck's layers, 3 a sheet, 4 a wisp;
+ *  `aGround` the ground under a deck or wisp vertex, a sheet's index; `aSheet`/`aSheet2` a sheet's
+ *  placement, `aSheet` a wisp's (centre x, z, layer, seed). */
+const VERT_PARS = /* glsl */ `
+${UNIFORMS}
+${NOISE}
+${WISP_VERT_PARS}
+attribute float aLayer;
+attribute float aGround;
+attribute vec4 aSheet;  // phase, z, yo, yaw
+attribute vec4 aSheet2; // kind, sx, sy, seed
+attribute vec2 aFgUv;
+#define aWisp aSheet
+uniform float uFgShown;
+varying vec3 vFgWp;
+varying float vFgLayer;
+varying float vFgGround;
+varying float vFgKind;
+varying float vFgFade;
+varying vec2 vFgUv;`;
+
+const VERT = /* glsl */ `
+float fgDrop = 0.0;
+vFgLayer = aLayer; vFgGround = 0.0; vFgKind = 0.0; vFgFade = 1.0; vFgUv = aFgUv;
+if (aLayer < 2.5) ${DECK_VERT}
+else if (aLayer < 3.5) {
+  fgDrop = step(uFgShown, aGround);
+  ${SHEET_VERT}
+}
+else ${WISP_VERT}`;
+
+const VERT_DROP = /* glsl */ `
+if (fgDrop > 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);`;
+
+const FRAG_PARS = /* glsl */ `
+${UNIFORMS}
+${NOISE}
+${WISP_FRAG_PARS}
+uniform sampler2D uFgSheetTex;
+varying vec3 vFgWp;
+varying float vFgLayer;
+varying float vFgGround;
+varying float vFgKind;
+varying float vFgFade;
+varying vec2 vFgUv;`;
+
+const FRAG = /* glsl */ `
+if (vFgLayer < 2.5) ${DECK_FRAG}
+else if (vFgLayer < 3.5) ${SHEET_FRAG}
+else ${WISP_FRAG}`;
 
 // ---------------------------------------------------------------- textures
 
@@ -393,67 +416,103 @@ function fogUniforms(ground: THREE.Texture) {
 }
 type FogUniforms = ReturnType<typeof fogUniforms>;
 
-function patch(mat: THREE.MeshBasicMaterial, u: FogUniforms, vp: string, v: string, fp: string, f: string, key: string) {
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\n${vp}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${v}`);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${fp}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${f}`);
-  };
-  mat.customProgramCacheKey = () => key;
+/** The merged geometry: the deck's three layers, then one quad per sheet, then the wisps; how
+ *  many indices each part has. */
+export function fogGeometry(preset: string): { geo: THREE.BufferGeometry; deck: number; sheets: number; wisps: number } {
+  const deck = deckGeometry();
+  const sheets = sheetLayout(preset);
+  const wisp = wispCount(preset) ? wispGeometry() : null;
+  const quad = new THREE.PlaneGeometry(1, 1);
+  const qp = quad.getAttribute('position'), qu = quad.getAttribute('uv'), qi = quad.index!;
+  const nD = deck.getAttribute('position').count, nS = sheets.length * 4, nW = wisp ? wisp.getAttribute('position').count : 0;
+  const n = nD + nS + nW;
+  const pos = new Float32Array(n * 3), layer = new Float32Array(n), ground = new Float32Array(n);
+  const a1 = new Float32Array(n * 4), a2 = new Float32Array(n * 4), uv = new Float32Array(n * 2);
+  const idx: number[] = [];
+  // the deck
+  pos.set(deck.getAttribute('position').array as Float32Array, 0);
+  layer.set(deck.getAttribute('aLayer').array as Float32Array, 0);
+  ground.set(deck.getAttribute('aGround').array as Float32Array, 0);
+  for (const i of deck.index!.array) idx.push(i);
+  const nDeckIdx = idx.length;
+  // the sheets: a quad each, the sheet's index in aGround
+  sheets.forEach((s, k) => {
+    const b = nD + k * 4;
+    for (let j = 0; j < 4; j++) {
+      pos.set([qp.getX(j), qp.getY(j), qp.getZ(j)], (b + j) * 3);
+      uv.set([qu.getX(j), qu.getY(j)], (b + j) * 2);
+      layer[b + j] = 3;
+      ground[b + j] = k;
+      a1.set([s.phase, s.z, s.yo, s.yaw], (b + j) * 4);
+      a2.set([s.kind, s.sx, s.sy, s.seed], (b + j) * 4);
+    }
+    for (const i of qi.array) idx.push(b + i);
+  });
+  const nSheetIdx = idx.length - nDeckIdx;
+  // the wisps
+  if (wisp) {
+    const b = nD + nS;
+    pos.set(wisp.getAttribute('position').array as Float32Array, b * 3);
+    uv.set(wisp.getAttribute('uv').array as Float32Array, b * 2);
+    ground.set(wisp.getAttribute('aGround').array as Float32Array, b);
+    a1.set(wisp.getAttribute('aWisp').array as Float32Array, b * 4);
+    layer.fill(4, b, b + nW);
+    for (const i of wisp.index!.array) idx.push(b + i);
+  }
+  const nWispIdx = idx.length - nDeckIdx - nSheetIdx;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aLayer', new THREE.BufferAttribute(layer, 1));
+  g.setAttribute('aGround', new THREE.BufferAttribute(ground, 1));
+  g.setAttribute('aSheet', new THREE.BufferAttribute(a1, 4));
+  g.setAttribute('aSheet2', new THREE.BufferAttribute(a2, 4));
+  g.setAttribute('aFgUv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  // the sheets' reach (they ride the whole strait) holds the deck and the wisps too; Low (the deck
+  // alone) keeps the deck's own bounds
+  g.boundingSphere = sheets.length ? new THREE.Sphere(new THREE.Vector3(-1850, 0, -1310), 1500) : deck.boundingSphere!.clone();
+  g.boundingBox = deck.boundingBox!.clone();
+  if (sheets.length) g.boundingSphere.getBoundingBox(g.boundingBox);
+  deck.dispose(); quad.dispose(); wisp?.dispose();
+  return { geo: g, deck: nDeckIdx, sheets: nSheetIdx, wisps: nWispIdx };
 }
 
 const GLOW = new THREE.Color(DECK_GLOW.colour);
 
-/** The fog deck (every preset) and the sheets (Medium and up), with one update for both. */
+/** The fog deck (every preset), the sheets and the wisps (Medium and up): one mesh, one update. */
 export function fogExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
   const ground = groundTexture();
+  const sheetTex = sheetTexture();
+  const wispTex = wispTexture();
   const u = fogUniforms(ground);
-  const group = new THREE.Group();
-  group.name = 'bay-fog';
-
-  const deckGeo = deckGeometry();
-  const deckMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true });
-  patch(deckMat, u, DECK_VERT_PARS, DECK_VERT, DECK_FRAG_PARS, DECK_FRAG, 'bay-fog-deck-1');
-  const deck = new THREE.Mesh(deckGeo, deckMat);
-  deck.name = 'bay-fog-deck';
-  deck.renderOrder = 2;
-  deck.matrixAutoUpdate = false;
-  group.add(deck);
-
-  const sheets = sheetLayout(ctx.preset.name);
-  let sheetMesh: THREE.Mesh | null = null, sheetGeo: THREE.InstancedBufferGeometry | null = null;
-  let sheetMat: THREE.MeshBasicMaterial | null = null, sheetTex: THREE.DataTexture | null = null;
-  if (sheets.length) {
-    const quad = new THREE.PlaneGeometry(1, 1);
-    sheetGeo = new THREE.InstancedBufferGeometry();
-    sheetGeo.index = quad.index;
-    sheetGeo.setAttribute('position', quad.getAttribute('position'));
-    sheetGeo.setAttribute('uv', quad.getAttribute('uv'));
-    const a1 = new Float32Array(sheets.length * 4), a2 = new Float32Array(sheets.length * 4);
-    sheets.forEach((s, i) => { a1.set([s.phase, s.z, s.yo, s.yaw], i * 4); a2.set([s.kind, s.sx, s.sy, s.seed], i * 4); });
-    sheetGeo.setAttribute('aSheet', new THREE.InstancedBufferAttribute(a1, 4));
-    sheetGeo.setAttribute('aSheet2', new THREE.InstancedBufferAttribute(a2, 4));
-    sheetGeo.instanceCount = 0;
-    sheetGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(-1850, 0, -1310), 1500);
-    quad.dispose();
-    sheetTex = sheetTexture();
-    sheetMat = new THREE.MeshBasicMaterial({ map: sheetTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true });
-    patch(sheetMat, u, SHEET_VERT_PARS, SHEET_VERT, SHEET_FRAG_PARS, SHEET_FRAG, 'bay-fog-sheets-1');
-    sheetMesh = new THREE.Mesh(sheetGeo, sheetMat);
-    sheetMesh.name = 'bay-fog-sheets';
-    sheetMesh.renderOrder = 3;
-    sheetMesh.matrixAutoUpdate = false;
-    group.add(sheetMesh);
-  }
+  const wu = wispUniforms();
+  wu.uWsTex.value = wispTex;
+  const extra = { uFgSheetTex: { value: sheetTex }, uFgShown: { value: 0 } };
+  const { geo, deck: nDeck, sheets: nSheets, wisps: nWisps } = fogGeometry(ctx.preset.name);
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true });
+  // (kept two-sided in three's two passes, back faces then front: seen from under the bank the
+  // layers' order shows, and one pass in the index's order would change it)
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u, wu, extra);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_DROP}`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${FRAG}`);
+  };
+  mat.customProgramCacheKey = () => 'bay-fog-2';
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'bay-fog-deck';
+  mesh.renderOrder = 2;
+  mesh.matrixAutoUpdate = false;
+  geo.setDrawRange(0, nDeck + nSheets);
 
   let lastT = -1;
   return [{
-    object: group,
-    update(time: number, atm: Atmosphere) {
+    object: mesh,
+    update(time: number, atm: Atmosphere, camera: THREE.Camera) {
       const dt = lastT < 0 ? 0 : Math.max(0, Math.min(0.5, time - lastT));
       lastT = time;
       const cover = FOG.cover(atm.hour, atm.rain);
@@ -466,16 +525,13 @@ export function fogExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
       u.uFgHaze.value.copy(atm.fogSun).lerp(atm.cloudLit, 0.5);
       u.uFgGlow.value.copy(GLOW).multiplyScalar(DECK_GLOW.gain * night);
       u.uFgSun.value.copy(atm.sunDir);
-      deck.visible = cover > 0.002;
-      if (sheetMesh && sheetGeo) {
-        const n = sheetsShown(ctx.preset.name, cover);
-        sheetGeo.instanceCount = n;
-        sheetMesh.visible = n > 0;
-      }
+      mesh.visible = cover > 0.002;
+      extra.uFgShown.value = sheetsShown(ctx.preset.name, cover);
+      const wisps = nWisps > 0 && wispUpdate(wu, time, atm, camera);
+      geo.setDrawRange(0, nDeck + nSheets + (wisps ? nWisps : 0));
     },
     dispose() {
-      deckGeo.dispose(); deckMat.dispose(); ground.dispose();
-      sheetGeo?.dispose(); sheetMat?.dispose(); sheetTex?.dispose();
+      geo.dispose(); mat.dispose(); ground.dispose(); sheetTex.dispose(); wispTex.dispose();
     },
   }];
 }

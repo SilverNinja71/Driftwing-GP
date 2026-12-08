@@ -139,13 +139,13 @@ describe('P6a the marine layer, horizon and rain', () => {
     }
   });
 
-  it('builds at most four draws (six with small life), updates without throwing and disposes', () => {
+  it('builds at most three draws (four with the sea lions), updates without throwing and disposes', () => {
     const f = build('baycity-fogline');
     for (const preset of Object.values(PRESETS)) {
       const ex = atmosphereExtras(f, { shadows: false, preset, renderer: null });
       let meshes = 0;
       for (const e of ex) e.object.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
-      expect(meshes).toBeLessThanOrEqual(preset.name === 'low' ? 4 : 6);
+      expect(meshes).toBeLessThanOrEqual(preset.name === 'low' ? 3 : 4);
       const cam = new THREE.PerspectiveCamera(60, 16 / 9, 1, preset.far);
       cam.position.set(-1640, 60, -1200); cam.lookAt(-1000, 50, -1200); cam.updateMatrixWorld();
       for (let t = 0; t < 1; t += 0.1) for (const e of ex) e.update?.(t, fakeAtm(18.2, t > 0.5 ? 0.6 : 0, 0.3), cam);

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Track } from '../../../src/world/track';
 import { CITY_BY_ID } from '../../../src/cities';
 import { WISPS, WISP_SIZE, wispExtras, wispNearFade, wispCover, wispGeometry } from '../../../src/cities/baycity/art/wisps';
+import { fogExtras, fogGeometry } from '../../../src/cities/baycity/art/fog';
 import { LEAF_COUNTS, leafExtras, bluffPath, onBluff, leafAttributes, LEAF_KINDS } from '../../../src/cities/baycity/art/leaves';
 import { SPRAY_COUNTS, sprayAttributes, sprayExtras, burstPeriod, STEAM_GRATES, SPRAY_SPOTS } from '../../../src/cities/baycity/art/spray';
 import { BLADE, BLADE_COLOURS, BLADE_PICTURES, bladeSigns, bladeQuads, bladeExtras, bladeClear } from '../../../src/cities/baycity/art/blades';
@@ -48,27 +49,35 @@ describe('P6 Tier 1b: the wisps', () => {
     }
   });
 
-  it('fades within 80 m of the camera, scales with the cover, none on Low, one draw', () => {
+  it('fades within 80 m of the camera, scales with the cover, none on Low, drawn in the fog deck\'s draw', () => {
     expect(wispNearFade(20)).toBe(0);
     expect(wispNearFade(80)).toBe(1);
     expect(wispCover(0).alpha).toBe(0);
     expect(wispCover(1)).toEqual({ alpha: 1, size: 1 });
-    expect(wispExtras(build('baycity-fogline'), ctxOf('low'))).toEqual([]);
     const g = wispGeometry();
     expect(g.index!.count / 3).toBe(512);
     g.dispose();
+    // no draw of their own: the fog deck's mesh carries them (none on Low)
+    for (const p of ['low', 'medium'] as const) expect(wispExtras(build('baycity-fogline'), ctxOf(p))).toEqual([]);
+    expect(fogGeometry('low').wisps).toBe(0);
+    const parts = fogGeometry('medium');
+    expect(parts.wisps).toBe(512 * 3);
+    parts.geo.dispose();
+    const a = (o: Partial<Record<string, unknown>>) => atm({ fogSun: new THREE.Color(1, 0.9, 0.8), sunDir: new THREE.Vector3(0, 1, 0), ...o });
     for (const id of ['baycity-fogline', 'baycity-lantern']) {
-      const ex = wispExtras(build(id), ctxOf('medium'));
+      const ex = fogExtras(build(id), ctxOf('medium'));
       expect(ex.length).toBe(1);
       const mesh = ex[0].object as THREE.Mesh;
       expect(mesh.isMesh && !Array.isArray(mesh.material)).toBe(true);
-      // the gully at dusk (cover 1): shown; at noon (cover 0.15) fainter; far away hidden
-      ex[0].update!(10, atm({ hour: 20 }), cam(-1276, 112, -1938));
+      const all = mesh.geometry.index!.count;
+      // the gully at dusk (cover 1): in the draw; at noon (cover 0.15) fainter; far away left out
+      ex[0].update!(10, a({ hour: 20 }), cam(-1276, 112, -1938));
       expect(mesh.visible).toBe(true);
-      ex[0].update!(10, atm({ hour: 13 }), cam(-1276, 112, -1938));
-      expect(mesh.visible).toBe(FOG.cover(13) > 0.01);
-      ex[0].update!(10, atm({ hour: 20 }), cam(600, 50, 400));
-      expect(mesh.visible).toBe(false);
+      expect(mesh.geometry.drawRange.count).toBe(all);
+      ex[0].update!(10, a({ hour: 13 }), cam(-1276, 112, -1938));
+      expect(mesh.geometry.drawRange.count === all).toBe(FOG.cover(13) > 0.01);
+      ex[0].update!(10, a({ hour: 20 }), cam(600, 50, 400));
+      expect(mesh.geometry.drawRange.count).toBe(all - parts.wisps);
       ex[0].dispose();
     }
   });
@@ -220,7 +229,7 @@ describe('P6 Tier 1b: budget', () => {
       const low = [...wispExtras(t, ctxOf('low')), ...leafExtras(t, ctxOf('low')), ...sprayExtras(t, ctxOf('low'))];
       expect(low.length).toBe(0);
       const med = [...wispExtras(t, ctxOf('medium')), ...leafExtras(t, ctxOf('medium')), ...sprayExtras(t, ctxOf('medium')), ...bladeExtras(t, ctxOf('medium'))];
-      expect(med.length).toBe(id === 'baycity-fogline' ? 4 : 3);
+      expect(med.length).toBe(id === 'baycity-fogline' ? 3 : 2);
       for (const e of med) { expect(e.object.children.length).toBe(0); e.dispose(); }
     }
   });

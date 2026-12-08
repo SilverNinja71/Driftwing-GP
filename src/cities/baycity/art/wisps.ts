@@ -3,7 +3,8 @@
 // glides. Each is two drifting layers of a small grid; their tops lit and their undersides in shade
 // as the deck's are (`mix(fogColor, cloudLit, 0.6)` / `mix(fogColor, cloudShade, 0.55)`), fading
 // where the ground rises into them, within 80 m of the camera, and with the bank's cover (sky.ts
-// FOG.cover). Medium and up, built for both routes; 1 draw, hidden while the camera is far away.
+// FOG.cover). Medium and up, built for both routes; drawn in the fog deck's draw (fog.ts merges
+// them in, after the deck and the sheets) and dropped from it while the camera is far away.
 
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
@@ -97,16 +98,23 @@ export function wispTexture(): THREE.DataTexture {
   return t;
 }
 
-const VERT_PARS = /* glsl */ `
-attribute float aGround;
-attribute vec4 aWisp; // centre x, z, layer, seed
-uniform vec4 uWsState; // time, size scale, alpha scale, unused
-varying vec3 vWsWp;
-varying float vWsGround;
-varying vec2 vWsUv;
-varying float vWsLayer;`;
+/** The wisps' uniforms (fog.ts adds them to the deck's material). */
+export function wispUniforms() {
+  return {
+    uWsTex: { value: null as THREE.Texture | null },
+    uWsState: { value: new THREE.Vector4(0, 1, 1, 0) }, // time, size scale, alpha scale, unused
+    uWsLit: { value: new THREE.Color(0xffffff) },
+    uWsShade: { value: new THREE.Color(0xaab4c0) },
+  };
+}
+export type WispUniforms = ReturnType<typeof wispUniforms>;
 
-const VERT = /* glsl */ `
+/** The wisps' vertex uniforms (the deck's shader declares the attributes and varyings). */
+export const WISP_VERT_PARS = /* glsl */ `
+uniform vec4 uWsState;`;
+
+/** A wisp vertex: `aWisp` is (centre x, z, layer, seed); writes vFgWp, vFgGround, vFgUv, vFgKind. */
+export const WISP_VERT = /* glsl */ `
 {
   vec2 c = aWisp.xy;
   float t = uWsState.x;
@@ -114,82 +122,55 @@ const VERT = /* glsl */ `
   vec2 xz = c + (transformed.xz - c) * uWsState.y;
   xz += vec2(4.0 * sin(0.045 * t + aWisp.w * 7.0), 6.0 * sin(0.03 * t + aWisp.w * 3.0));
   transformed = vec3(xz.x, transformed.y + 1.5 * sin(0.08 * t + aWisp.w * 5.0), xz.y);
-  vWsWp = transformed;
-  vWsGround = aGround;
-  vWsUv = uv;
-  vWsLayer = aWisp.z;
+  vFgWp = transformed;
+  vFgGround = aGround;
+  vFgUv = aFgUv;
+  vFgKind = aWisp.z;
 }`;
 
-const FRAG_PARS = /* glsl */ `
+export const WISP_FRAG_PARS = /* glsl */ `
 uniform sampler2D uWsTex;
 uniform vec4 uWsState;
-uniform vec3 uWsLit, uWsShade;
-varying vec3 vWsWp;
-varying float vWsGround;
-varying vec2 vWsUv;
-varying float vWsLayer;`;
+uniform vec3 uWsLit, uWsShade;`;
 
-const FRAG = /* glsl */ `
+/** A wisp fragment (vFgKind is its layer). */
+export const WISP_FRAG = /* glsl */ `
 {
   float t = uWsState.x;
-  float tex = texture2D(uWsTex, vWsUv).a;
+  float tex = texture2D(uWsTex, vFgUv).a;
   // churn: the same blob seen through a slowly scrolling second sample
-  float churn = 0.55 + 0.6 * texture2D(uWsTex, fract(vWsUv * 1.7 + vec2(0.011 * t, 0.007 * t) + vWsLayer * 0.31)).a;
-  float y = vWsWp.y;
-  float d = distance(vWsWp, cameraPosition);
+  float churn = 0.55 + 0.6 * texture2D(uWsTex, fract(vFgUv * 1.7 + vec2(0.011 * t, 0.007 * t) + vFgKind * 0.31)).a;
+  float y = vFgWp.y;
+  float d = distance(vFgWp, cameraPosition);
   float a = tex * churn * uWsState.z
-          * (1.0 - smoothstep(y - 8.0, y - 0.5, vWsGround))
-          * smoothstep(${WISP_FADE[0].toFixed(1)}, ${WISP_FADE[1].toFixed(1)}, d) * (vWsLayer < 0.5 ? 0.8 : 0.6);
+          * (1.0 - smoothstep(y - 8.0, y - 0.5, vFgGround))
+          * smoothstep(${WISP_FADE[0].toFixed(1)}, ${WISP_FADE[1].toFixed(1)}, d) * (vFgKind < 0.5 ? 0.8 : 0.6);
   if (a < 0.02) discard;
   // tops lit, undersides in shade, as the deck's are
   float lt = cameraPosition.y > y ? 0.7 + 0.3 * tex : 0.2;
   diffuseColor = vec4(mix(uWsShade, uWsLit, lt), a);
 }`;
 
-/** The four wisps (Medium and up), one draw for all of them. */
-export function wispExtras(_track: Track, ctx: ExtrasContext): CityExtra[] {
-  if (!wispCount(ctx.preset.name)) return [];
-  const geo = wispGeometry();
-  const tex = wispTexture();
-  const u = {
-    uWsTex: { value: tex as THREE.Texture },
-    uWsState: { value: new THREE.Vector4(0, 1, 1, 0) },
-    uWsLit: { value: new THREE.Color(0xffffff) },
-    uWsShade: { value: new THREE.Color(0xaab4c0) },
-  };
-  const mat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true });
-  mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, u);
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', `#include <common>\n${VERT_PARS}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT}`);
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRAG_PARS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${FRAG}`);
-  };
-  mat.customProgramCacheKey = () => 'bay-fog-wisps-1';
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'bay-fog-wisps';
-  mesh.renderOrder = 3;
-  mesh.matrixAutoUpdate = false;
-  const st = u.uWsState.value;
-  return [{
-    object: mesh,
-    update(time: number, atm: Atmosphere, camera: THREE.Camera) {
-      const cover = FOG.cover(atm.hour, atm.rain);
-      const k = wispCover(cover);
-      const p = camera.position;
-      let near = false;
-      for (let i = 0; i < WISPS.length; i += 2) {
-        const w = WISPS[i];
-        const dx = p.x - w.x, dz = p.z - (w.z + WISPS[i + 1].z) / 2;
-        if (dx * dx + dz * dz < WISP_RANGE * WISP_RANGE) near = true;
-      }
-      mesh.visible = near && k.alpha > 0.01;
-      st.set(time, k.size, k.alpha, 0);
-      u.uWsLit.value.copy(atm.fogColor).lerp(atm.cloudLit, 0.6);
-      u.uWsShade.value.copy(atm.fogColor).lerp(atm.cloudShade, 0.55);
-    },
-    dispose() { geo.dispose(); mat.dispose(); tex.dispose(); },
-  }];
+/** Whether the camera is near enough a pair of wisps to draw them. */
+export function wispsNear(p: THREE.Vector3): boolean {
+  for (let i = 0; i < WISPS.length; i += 2) {
+    const w = WISPS[i];
+    const dx = p.x - w.x, dz = p.z - (w.z + WISPS[i + 1].z) / 2;
+    if (dx * dx + dz * dz < WISP_RANGE * WISP_RANGE) return true;
+  }
+  return false;
+}
+
+/** Set the wisps' uniforms for the frame; true when they are drawn. */
+export function wispUpdate(u: WispUniforms, time: number, atm: Atmosphere, camera: THREE.Camera): boolean {
+  const k = wispCover(FOG.cover(atm.hour, atm.rain));
+  u.uWsState.value.set(time, k.size, k.alpha, 0);
+  u.uWsLit.value.copy(atm.fogColor).lerp(atm.cloudLit, 0.6);
+  u.uWsShade.value.copy(atm.fogColor).lerp(atm.cloudShade, 0.55);
+  return wispsNear(camera.position) && k.alpha > 0.01;
+}
+
+/** The wisps are drawn by the fog deck's mesh (fog.ts): no draw of their own. */
+export function wispExtras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
+  return [];
 }
