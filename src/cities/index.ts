@@ -18,22 +18,6 @@ import { venice } from './venice';
 
 export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
-
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 
 export const ROUTES: Record<string, () => RouteDef> = Object.assign({}, ...CITIES.map((c) => c.routes));
