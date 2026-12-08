@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { ROUTES } from '../src/world/routes';
-import { Track } from '../src/world/track';
-import { buildTerrain } from '../src/world/terrainMesh';
-import { PRESET_ORDER, PRESETS } from '../src/render/quality';
+import { ROUTES } from '../../src/world/routes';
+import { Track } from '../../src/world/track';
+import { buildTerrain } from '../../src/world/terrainMesh';
+import { PRESET_ORDER, PRESETS } from '../../src/render/quality';
+import { snake, noteEmpty } from './shards';
 
 /**
  * Chunks share a side without a skirt only where they meet vertex for vertex. Check it on the
@@ -11,7 +12,13 @@ import { PRESET_ORDER, PRESETS } from '../src/render/quality';
  * under it or is used by two ground triangles whose copies of its ends agree in every attribute.
  * Every preset's terrain detail, since it sets the grids and so which sides are twins.
  */
-const cases = Object.keys(ROUTES).flatMap((id) => PRESET_ORDER.map((q) => [id, q] as const));
+/** File k of n checks one preset of every route, a different preset in each file, so every
+ *  file holds a share of the costly routes and of the costly presets. */
+export function terrainChecks(k: number, n: number) {
+const ids = Object.keys(ROUTES);
+const cases = ids.flatMap((id, r) => PRESET_ORDER.map((q, p) => [id, q, (snake(r, n) + p) % n] as const))
+  .filter((c) => c[2] === k).map(([id, q]) => [id, q] as const);
+noteEmpty(cases.length);
 describe.each(cases)('terrain of %s on %s', (id, quality) => {
   it('meets exactly wherever chunks share a side with no skirt', () => {
     const terrain = buildTerrain(new Track(ROUTES[id]()), new THREE.MeshStandardMaterial(), PRESETS[quality].terrainDetail);
@@ -63,3 +70,4 @@ describe.each(cases)('terrain of %s on %s', (id, quality) => {
     expect(mismatched).toBe(0);
   }, 60000);
 });
+}

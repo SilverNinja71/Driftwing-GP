@@ -1,11 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { ROUTES } from '../src/world/routes';
-import { Track } from '../src/world/track';
-import { placeScenery, checkClearance, corridorDistance, SCENERY_CLEARANCE } from '../src/world/sceneryLayout';
-import { cityOf } from '../src/cities';
-import { hash2 } from '../src/core/rng';
-
-const tracks = Object.fromEntries(Object.keys(ROUTES).map((id) => [id, new Track(ROUTES[id]())]));
+import { ROUTES } from '../../src/world/routes';
+import { Track } from '../../src/world/track';
+import { placeScenery, checkClearance, corridorDistance, SCENERY_CLEARANCE } from '../../src/world/sceneryLayout';
+import { cityOf } from '../../src/cities';
+import { hash2 } from '../../src/core/rng';
+import { routeShard, noteEmpty } from './shards';
 
 /** Reference: distance to the corridor edge by checking every road segment. */
 function bruteCorridor(t: Track, x: number, z: number) {
@@ -34,6 +33,10 @@ function pointsNear(t: Track, count: number) {
   return pts;
 }
 
+/** File k of n checks its share of the routes. */
+export function sceneryChecks(k: number, n: number) {
+const tracks = Object.fromEntries(routeShard(k, n).map((id) => [id, new Track(ROUTES[id]())]));
+noteEmpty(Object.keys(tracks).length);
 describe.each(Object.keys(tracks))('route %s', (id) => {
   const t = tracks[id];
 
@@ -84,3 +87,4 @@ describe.each(Object.keys(tracks))('route %s', (id) => {
     expect(r.worst).toBeLessThan(0);
   });
 });
+}

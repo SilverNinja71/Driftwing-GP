@@ -1,0 +1,4 @@
+railway over the road at line metre 705.5 (road s 870, 0.4 m off the centre line)
+the train (66 m from loco to caboose) covers the road at s 870 while the loco is at line metres 705.5..771.5
+tuned target at p 870: 745 -> loco 40 m past the road, so the road is under the coaches
+LAYOUT's target at p 870: 720 -> loco 15 m past the road

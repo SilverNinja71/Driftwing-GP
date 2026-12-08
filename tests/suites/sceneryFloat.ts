@@ -3,13 +3,14 @@
 // Medium's detail: on steep ground a base set at its centre's height hangs off the downhill side.
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
-import { ROUTES, ROUTE_ORDER } from '../src/world/routes';
-import { Track } from '../src/world/track';
-import { placeScenery, corridorDistance } from '../src/world/sceneryLayout';
-import { placeProps } from '../src/world/propsLayout';
-import { buildTerrain } from '../src/world/terrainMesh';
-import { kindGeometry } from '../src/world/scenery';
-import { cityOf } from '../src/cities';
+import { ROUTES, ROUTE_ORDER } from '../../src/world/routes';
+import { Track } from '../../src/world/track';
+import { placeScenery, corridorDistance } from '../../src/world/sceneryLayout';
+import { placeProps } from '../../src/world/propsLayout';
+import { buildTerrain } from '../../src/world/terrainMesh';
+import { kindGeometry } from '../../src/world/scenery';
+import { cityOf } from '../../src/cities';
+import { noteEmpty, routeShard } from './shards';
 
 type Flat = 'rock' | 'shrub';
 /** The flat-based kinds a route's city plants: a city of stone squares may have neither. */
@@ -80,8 +81,12 @@ function floating(route: string) {
   return { rock: share('rock'), shrub: share('shrub'), counts: count };
 }
 
+/** File k of n checks its share of the routes. */
+export function sceneryFloatChecks(k: number, n: number) {
+const routes = routeShard(k, n, ROUTE_ORDER);
 describe('rocks and shrubs sit on the drawn ground', () => {
-  for (const route of ROUTE_ORDER) {
+  noteEmpty(routes.length);
+  for (const route of routes) {
     if (!flatKinds(route).length) {
       it.skip(`on ${route}: its city plants no rocks or shrubs`, () => {});
       continue;
@@ -95,3 +100,4 @@ describe('rocks and shrubs sit on the drawn ground', () => {
     }, 60000);
   }
 });
+}
