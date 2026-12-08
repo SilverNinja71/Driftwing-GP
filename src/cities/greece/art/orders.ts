@@ -26,9 +26,10 @@ export function hash(x: number, y: number, z = 0): number {
 
 // ---------- the bake state: the current cell, uv scale and floodlight ----------
 
-/** The floodlight of one monument (world space): lights in a ring round (x, z), the foot at y0, the
- *  cornice at y1. Inside `inner` metres, faces turned inwards read as the cella (x 0.15). */
-export interface Flood { x: number; z: number; y0: number; y1: number; strength: number; inner?: number }
+/** The floodlight of one monument (world space): lights in a ring round (x, z) (round the segment
+ *  x - hx .. x + hx for a long building), the foot at y0, the cornice at y1. Within `inner` metres of
+ *  that centre, faces turned inwards read as the cella (x 0.15). */
+export interface Flood { x: number; z: number; y0: number; y1: number; strength: number; inner?: number; hx?: number }
 
 const S: { cell: Cell; uv: number; flood: Flood | null } = { cell: CELL.MARBLE, uv: 2, flood: null };
 
@@ -56,7 +57,7 @@ export function floodAt(cx: number, cy: number, cz: number, n: THREE.Vector3, f:
   if (n.y > 0.7) facing = 0.55;
   else if (n.y < -0.7) facing = 0.1;
   else {
-    const dx = cx - f.x, dz = cz - f.z, d = Math.hypot(dx, dz), h = Math.hypot(n.x, n.z);
+    const hx = f.hx ?? 0, dx = cx - Math.min(f.x + hx, Math.max(f.x - hx, cx)), dz = cz - f.z, d = Math.hypot(dx, dz), h = Math.hypot(n.x, n.z);
     const dot = d > 0.5 && h > 1e-4 ? (n.x * dx + n.z * dz) / (d * h) : 1;
     facing = dot < 0 ? 0 : 0.35 + 0.65 * dot;
     if (f.inner && d < f.inner && dot < 0.2) facing = 0.15;
@@ -500,9 +501,10 @@ export function propylaia(b: Baker, m: THREE.Matrix4, clear = 27, rise = 1.8, lo
   const c = marble(PAL.marble, 11, 1.1);
   const capW = topD * 1.38;
   // the great stair: five marble steps across the whole west front, cut where the road climbs through
+  // (its inner end 1.2 m inside the column faces, so it clears the curving corridor by 2.5 m)
   withCell(CELL.PAVING, () => {
     for (const side of [-1, 1]) for (let k = 0; k < 5; k++) {
-      const z0 = clear / 2 - 1.5, z1 = clear / 2 + 3 * ax + D + 6 - k * 0.6;
+      const z0 = clear / 2 - 1.2, z1 = clear / 2 + 3 * ax + D + 6 - k * 0.6;
       box(b, 2.0 + (4 - k) * 0.9, 0.2 * (k + 1) + 1.0, z1 - z0, mul(m.clone(), T(-1.5 - (4 - k) * 0.45 - 1.0, -1.0, side * (z0 + z1) / 2)), c);
     }
   }, 3);

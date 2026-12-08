@@ -12,7 +12,24 @@ import { SITES, type SiteId } from '../places';
 import { Baker } from './geo';
 import { greekMaterial, GR_U } from './material';
 
-export interface SiteDef { id: SiteId; build(lod: 0 | 1, b: Baker, track: Track, preset: QualityPreset): void }
+export interface SiteDef {
+  id: SiteId;
+  build(lod: 0 | 1, b: Baker, track: Track, preset: QualityPreset): void;
+  /** blockers for the TV cameras: one per tall building (CITY.md 3.3) */
+  bands?: BandLike[];
+}
+
+/** The LOD choice with 10 % hysteresis: near (LOD0) once within the reach, far again only past 1.1 x
+ *  the reach; never near on Low. `d` is the camera's distance to the site's circle. */
+export function lodNear(wasNear: boolean, d: number, reach: number, low: boolean): boolean {
+  return !low && (wasNear ? d < reach * 1.1 : d < reach);
+}
+
+/** LOD0's reach for a site on a preset (Low: 0, LOD1 everywhere). */
+export function lodReach(id: SiteId, preset: string): number {
+  const l = SITES[id].lod0;
+  return preset === 'ultra' ? l.ultra : preset === 'high' ? l.high : preset === 'low' ? 0 : l.medium;
+}
 
 /** The layer the sun's shadow camera also renders (world/scenery.ts SCENERY_SHADOW_LAYER). */
 const SHADOW_LAYER = 7;
@@ -24,10 +41,6 @@ export function siteExtra(sites: SiteDef[], track: Track, ctx: ExtrasContext): C
   group.name = 'greece-sites';
   const mat = greekMaterial();
   const low = ctx.preset.name === 'low';
-  const reach = (id: SiteId) => {
-    const l = SITES[id].lod0;
-    return ctx.preset.name === 'ultra' ? l.ultra : ctx.preset.name === 'high' ? l.high : l.medium;
-  };
   const built: Built[] = [];
   for (const s of sites) {
     const lod: (THREE.Mesh | null)[] = [];
@@ -54,7 +67,7 @@ export function siteExtra(sites: SiteDef[], track: Track, ctx: ExtrasContext): C
     if (lod[1]) lod[1].visible = true; else if (lod[0]) lod[0].visible = true;
     built.push({ id: s.id, lod, shadow, near: false });
   }
-  const bands: BandLike[] = [];
+  const bands: BandLike[] = sites.flatMap((s) => s.bands ?? []);
   return {
     object: group,
     bands,
@@ -65,8 +78,7 @@ export function siteExtra(sites: SiteDef[], track: Track, ctx: ExtrasContext): C
       for (const b of built) {
         const site = SITES[b.id];
         const d = Math.max(0, Math.hypot(cx - site.x, cz - site.z) - site.r);
-        const r = reach(b.id);
-        b.near = !low && (b.near ? d < r * 1.1 : d < r * 0.9);
+        b.near = lodNear(b.near, d, lodReach(b.id, ctx.preset.name), low);
         const [l0, l1] = b.lod;
         const showNear = b.near && l0 !== null;
         if (l0) l0.visible = showNear;
