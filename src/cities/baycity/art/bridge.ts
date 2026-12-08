@@ -177,7 +177,7 @@ function gate(k: BridgeKits, deck: Deck, end: 'n' | 's', lod: 0 | 1) {
     blockZ(mid, back, x0, x1, base, top); // the back block
     if (lod === 0) {
       s.paint(ATLAS_CELL.concrete, CONC_DK);
-      blockZ(front + dir * 0.4, back - dir * 0.4, x0 - 0.3 * sd, x1 + 0.3 * sd, yr + 3.6, yr + 4.2); // band course
+      blockZ(front + dir * 0.4, back - dir * 0.4, sd > 0 ? x0 : x0 - 0.3, sd > 0 ? x1 + 0.3 : x1, yr + 3.6, yr + 4.2); // band course (never into the opening)
       blockZ(front + dir * 0.3, mid, x0 - 0.2, x1 + 0.2, step - 0.6, step); // the step's cap line
     }
     // the cable's mouth: a dark arched recess in the front face over the opening's corner
