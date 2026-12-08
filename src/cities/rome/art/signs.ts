@@ -11,11 +11,13 @@ import type { CityExtra, ExtrasContext } from '../../artTypes';
 import type { Atmosphere } from '../../../render/tod';
 import { PICTOGRAMS, SIGN, signs, type SignSpot } from '../furniture';
 
-/** the strip: one 128 px cell per pictogram, then one cell of the panel's frame colour */
-export const STRIP = { cell: 128, cells: 8, frameCell: 7 };
+/** the strip: one 128 px cell per pictogram, a plain white cell (the furniture's own texels: the
+ *  signs ride in the furniture tiles' material) and one cell of the panel's frame colour */
+export const STRIP = { cell: 128, cells: 8, whiteCell: 6, frameCell: 7 };
 /** the panel's ground and its frame (dark, so only the pictogram reads at night) */
 export const PANEL = { ground: '#1d1a17', frame: '#3a332c', rim: '#5a5048' };
 /** emissive intensity by day and the extra at full lights */
+// (the furniture tiles use the same two numbers)
 export const SIGN_GLOW = { day: 0.35, night: 1.9 };
 
 type G = CanvasRenderingContext2D;
@@ -78,6 +80,8 @@ export function paintSigns(g: G) {
   const s = STRIP.cell;
   g.fillStyle = PANEL.frame;
   g.fillRect(0, 0, s * STRIP.cells, s);
+  g.fillStyle = '#ffffff';
+  g.fillRect(STRIP.whiteCell * s, 0, s, s);
   for (let i = 0; i < PICTOGRAMS.length; i++) {
     g.save();
     g.translate(i * s, 0);
@@ -94,7 +98,7 @@ export function paintSigns(g: G) {
 }
 
 let strip: THREE.CanvasTexture | null = null;
-function stripTexture(): THREE.CanvasTexture {
+export function stripTexture(): THREE.CanvasTexture {
   if (strip) return strip;
   const c = document.createElement('canvas');
   c.width = STRIP.cell * STRIP.cells;
@@ -152,8 +156,9 @@ export function signGeometry(spots: SignSpot[]): THREE.BufferGeometry {
 
 export interface SignsExtra extends CityExtra { mesh: THREE.Mesh; spots: SignSpot[] }
 
-/** The signs on Medium and up: one merged mesh (none on Low, or when no palazzo takes one). */
-export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
+/** The signs as their own mesh (kept for the checks and tools). In the game they ride in the
+ *  furniture tiles (art/props.ts), which saves their draw. */
+export function signsMesh(track: Track, ctx: ExtrasContext): CityExtra[] {
   if ((ctx.preset?.name ?? 'medium') === 'low') return [];
   const spots = signs(track);
   if (!spots.length) return [];
@@ -172,4 +177,9 @@ export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
     dispose() { mesh.geometry.dispose(); material.dispose(); },
   };
   return [out];
+}
+
+/** Rome's extras list keeps this name: no separate signs mesh any more (they are in the tiles). */
+export function extras(_track: Track, _ctx: ExtrasContext): CityExtra[] {
+  return [];
 }

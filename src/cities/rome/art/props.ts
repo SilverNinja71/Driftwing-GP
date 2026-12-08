@@ -7,6 +7,8 @@
 // the generic boxy step-through scooters (pastel, no make) share the tiles, and are left out on Low.
 
 import * as THREE from 'three';
+import { SIGN_GLOW, SIGN_TRIS, STRIP, signGeometry, stripTexture } from './signs';
+import type { SignSpot } from '../furniture';
 import type { PropItem } from '../../../world/propsLayout';
 import type { PropsBuild } from '../../../world/meshKit';
 import type { QualityPreset } from '../../../render/quality';
@@ -143,14 +145,15 @@ export interface RomePropsBuild extends PropsBuild {
   meshes: THREE.Mesh[];
 }
 
-export function buildRomeProps(items: PropItem[], shadows: boolean, preset: QualityPreset | null): RomePropsBuild {
+export function buildRomeProps(items: PropItem[], shadows: boolean, preset: QualityPreset | null, signSpots: SignSpot[] = []): RomePropsBuild {
   const group = new THREE.Group();
   group.name = 'rome-props';
   const name = preset?.name ?? 'medium';
   const castable = name === 'high' || name === 'ultra';
   const show = TILE_SHOW[name] ?? TILE_SHOW.medium;
   const lit = { value: 0 };
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 });
+  const signsOn = name !== 'low' && signSpots.length > 0;
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1, map: signsOn ? stripTexture() : null });
   material.name = 'romeProps';
   const lamp = new THREE.Color(ROME_LAMP);
   material.onBeforeCompile = (sh) => {
@@ -161,8 +164,10 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uLit;\nvarying float vGlow;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  // the lantern panes: a faint warmth by day, the lamp's light at night
-  totalEmissiveRadiance += vec3(${lamp.r.toFixed(4)}, ${lamp.g.toFixed(4)}, ${lamp.b.toFixed(4)}) * vGlow * (0.08 + 2.4 * uLit);`);
+  // the lantern panes: a faint warmth by day, the lamp's light at night; the shop signs (glow -1)
+  // light their pictograms
+  totalEmissiveRadiance += vec3(${lamp.r.toFixed(4)}, ${lamp.g.toFixed(4)}, ${lamp.b.toFixed(4)}) * max(vGlow, 0.0) * (0.08 + 2.4 * uLit);
+  if (vGlow < -0.5) totalEmissiveRadiance += diffuseColor.rgb * (${SIGN_GLOW.day.toFixed(3)} + ${SIGN_GLOW.night.toFixed(3)} * uLit);`);
   };
   material.customProgramCacheKey = () => 'romeProps';
 
@@ -195,6 +200,28 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
     }
     add(key, it);
   }
+  // the shop signs join the tile they stand in (or the nearest), as glow -1 vertices with uvs
+  const signGeo = signsOn ? signGeometry(signSpots) : null;
+  const signsOf = new Map<string, number[]>(); // tile -> first vertex of each sign
+  if (signGeo) {
+    const per = SIGN_TRIS * 3, sp = signGeo.getAttribute('position');
+    for (let k = 0; k < signSpots.length; k++) {
+      const it = { x: sp.getX(k * per), z: sp.getZ(k * per) };
+      let key = `${Math.floor((it.x - TILE_ORIGIN[0]) / TILE)},${Math.floor((it.z - TILE_ORIGIN[1]) / TILE)}`;
+      if (!tilesOf.has(key)) {
+        let best = Infinity;
+        for (const kk of tilesOf.keys()) {
+          const [tx, tz] = kk.split(',').map(Number);
+          const d = Math.hypot(TILE_ORIGIN[0] + (tx + 0.5) * TILE - it.x, TILE_ORIGIN[1] + (tz + 0.5) * TILE - it.z);
+          if (d < best) { best = d; key = kk; }
+        }
+      }
+      let l = signsOf.get(key);
+      if (!l) signsOf.set(key, (l = []));
+      l.push(k * per);
+    }
+  }
+  const WHITE_U = (STRIP.whiteCell + 0.5) / STRIP.cells;
   const tiles: THREE.LOD[] = [];
   const meshes: THREE.Mesh[] = [];
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
@@ -205,7 +232,11 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
     const cy = list.reduce((a, it) => a + it.y, 0) / list.length;
     let count = 0;
     for (const it of list) count += shapeOf(S, it).n;
+    const mySigns = signsOf.get(key) ?? [];
+    const signVerts = SIGN_TRIS * 3;
+    count += mySigns.length * signVerts;
     const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 3), glow = new Float32Array(count);
+    const uv = signsOn ? new Float32Array(count * 2) : null;
     let o = 0;
     for (const it of list) {
       const s = shapeOf(S, it);
@@ -217,13 +248,29 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
       }
       col.set(s.col, o * 3);
       glow.set(s.glow, o);
+      if (uv) for (let i = 0; i < s.n; i++) { uv[(o + i) * 2] = WHITE_U; uv[(o + i) * 2 + 1] = 0.5; }
       o += s.n;
+    }
+    if (signGeo && uv) {
+      const sp = signGeo.getAttribute('position'), sn = signGeo.getAttribute('normal'), su = signGeo.getAttribute('uv');
+      for (const first of mySigns) {
+        for (let i = 0; i < signVerts; i++) {
+          const j = first + i, d = o + i;
+          pos[d * 3] = sp.getX(j) - cx; pos[d * 3 + 1] = sp.getY(j) - cy; pos[d * 3 + 2] = sp.getZ(j) - cz;
+          nor[d * 3] = sn.getX(j); nor[d * 3 + 1] = sn.getY(j); nor[d * 3 + 2] = sn.getZ(j);
+          col[d * 3] = 1; col[d * 3 + 1] = 1; col[d * 3 + 2] = 1;
+          glow[d] = -1;
+          uv[d * 2] = su.getX(j); uv[d * 2 + 1] = su.getY(j);
+        }
+        o += signVerts;
+      }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aGlow', new THREE.BufferAttribute(glow, 1));
+    if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.computeBoundingSphere();
     const mesh = new THREE.Mesh(g, material);
     mesh.name = `rome-props-${key}`;
@@ -246,6 +293,7 @@ export function buildRomeProps(items: PropItem[], shadows: boolean, preset: Qual
     loadBaked: () => Promise.resolve(),
     dispose() {
       for (const mesh of meshes) mesh.geometry.dispose();
+      signGeo?.dispose();
       material.dispose();
       group.clear();
     },

@@ -25,7 +25,8 @@ import { extras as night } from './art/night';
 import { extras as life } from './art/life';
 import { extras as mist } from './art/mist';
 import { buildRomeProps } from './art/props';
-import { extras as signs } from './art/signs';
+import { signs as signSpots } from './furniture';
+import type { Track } from '../../world/track';
 import { extras as cats } from './art/cats';
 import { sceneryGeometry, sceneryColour } from './art/trees';
 import { postcard } from './postcard';
@@ -35,18 +36,22 @@ export function allParts(): GroupPart[] {
   return [g1, g2, g3, g4, g5, far, tunnel, dress, g3b, farb, aracoeli, g5b].flatMap((f) => f());
 }
 
-const EXTRAS = [fabric, crowds, vexilla, tiber, night, life, mist, tunnelExtras, signs, cats];
+const EXTRAS = [fabric, crowds, vexilla, tiber, night, life, mist, tunnelExtras, cats];
 
 /** the preset the last extras() call saw (world.ts builds extras before props) */
 let preset: QualityPreset = PRESETS.medium;
+/** the track the last extras() call saw */
+let lastTrack: Track | null = null;
 
 export const art: CityArt = {
   sceneryGeometry,
   sceneryColour,
   postcard,
-  buildProps: (items, shadows) => buildRomeProps(items, shadows, preset),
+  // the shop signs ride in the furniture tiles (one draw less): the track comes from extras()
+  buildProps: (items, shadows) => buildRomeProps(items, shadows, preset, lastTrack ? signSpots(lastTrack) : []),
   extras(track, ctx) {
     preset = ctx.preset ?? PRESETS.medium;
+    lastTrack = track;
     const out: CityExtra[] = buildGroups(allParts(), ctx, track);
     for (const f of EXTRAS) out.push(...f(track, ctx));
     return out;

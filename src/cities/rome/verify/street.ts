@@ -15,7 +15,7 @@ import {
   CAFE_PIAZZAS, CAT_SPOTS, PICTOGRAMS, SIGN, atChurchDoor, inCrowd, inGateGap, inStepsZone, inTunnelCut, signs,
 } from '../furniture';
 import { buildRomeProps, propTris, scooterKit, umbrellaKit, LOW_DROPS, SCOOTER_PAINT, UMBRELLA_CANVAS, TILE, TILE_ORIGIN } from '../art/props';
-import { extras as signExtras, paintSigns, PANEL, SIGN_TRIS, type SignsExtra } from '../art/signs';
+import { signsMesh as signExtras, paintSigns, PANEL, SIGN_TRIS, type SignsExtra } from '../art/signs';
 import { extras as catExtras, catGeometry, CAT_MAX, type CatsExtra } from '../art/cats';
 import { PALAZZO_DIMS } from '../art/fabric';
 
@@ -92,7 +92,7 @@ export const CHECKS: Record<string, () => string[]> = {
       buildRomeProps(props('rome-anello'), true, PRESETS.medium).dispose();
     });
     if (r.calls.length) out.push(`${r.calls.length} text calls`);
-    const allowed = new Set([...want, PANEL.ground, PANEL.frame, PANEL.rim].map((c) => c.toLowerCase()));
+    const allowed = new Set([...want, PANEL.ground, PANEL.frame, PANEL.rim, '#ffffff'].map((c) => c.toLowerCase()));
     for (const s of r.styles) if (!allowed.has(s)) out.push(`painted in ${s}`);
     for (const c of want) if (!r.styles.has(c)) out.push(`${c} never painted`);
     return out;
@@ -119,6 +119,13 @@ export const CHECKS: Record<string, () => string[]> = {
         if (inStepsZone(s.x, s.z) || atChurchDoor(s.x, s.z) || landmarkAt(s.x, s.z)) out.push(`${at}: on a monument, the steps or a church`);
         if (s.picture < 0 || s.picture >= PICTOGRAMS.length) out.push(`${at}: picture ${s.picture}`);
       }
+      // in the game the signs ride in the furniture tiles: every sign's triangles are there
+      const items = props(id);
+      const tileTris = (b: { meshes: THREE.Mesh[] }) => b.meshes.reduce((a, m) => a + m.geometry.getAttribute('position').count / 3, 0);
+      const plain = buildRomeProps(items, true, PRESETS.medium), withSigns = buildRomeProps(items, true, PRESETS.medium, spots);
+      if (tileTris(withSigns) - tileTris(plain) !== spots.length * SIGN_TRIS) out.push(`${id}: the tiles carry ${tileTris(withSigns) - tileTris(plain)} sign triangles`);
+      if (withSigns.meshes.length !== plain.meshes.length) out.push(`${id}: the signs added tiles`);
+      plain.dispose(); withSigns.dispose();
       const x = signExtras(t, ctxOf(PRESETS.medium)) as SignsExtra[];
       if (x.length !== 1 || !(x[0].object as THREE.Mesh).isMesh || x[0].object.children.length) out.push(`${id}: ${x.length} sign extras`);
       else {
