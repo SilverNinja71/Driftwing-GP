@@ -58,3 +58,4 @@ Greece's own share = `scenery` + `props` + every `greece-*` extra, with their sh
 - **Window glow raised** from 1.6 to 2.2 × `#ffc47a` (CITY.md 3.1): at 19.6 h the lit windows were too faint to read at a distance.
 - **Three more radio lines:** the circuit's drift zone, and wins for Skala at Dawn and Helios Run. The two `gateAhead` lines stay in `PENDING_RADIO`, because the base's plain radio keys still have no `gateAhead` (`tests/radio.test.ts`).
 - **P8 specs** check the medal targets' order, the assembled cup, the radio lines, and the committed shots (at most 8 JPEGs, each at most 300 kB).
+- **Every event on autopilot in the browser** (`tools/m1.mjs`, Medium, 8 December): Skala at Dawn 89.1 s (P1), Akropolis Ring 118.1 s (P1), White Noon Drift finished, Parthenon Sunset 117.7 s (inside the sunset), Helios Run 89.3 s (P3). Drive → racing in 9.6–10.3 s every time, with no page errors.
