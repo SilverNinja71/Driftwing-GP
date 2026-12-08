@@ -9,11 +9,18 @@ import { placeScenery, corridorDistance } from '../src/world/sceneryLayout';
 import { placeProps } from '../src/world/propsLayout';
 import { buildTerrain } from '../src/world/terrainMesh';
 import { kindGeometry } from '../src/world/scenery';
+import { cityOf } from '../src/cities';
+
+type Flat = 'rock' | 'shrub';
+/** The flat-based kinds a route's city plants: a city of stone squares may have neither. */
+const flatKinds = (route: string) =>
+  (['rock', 'shrub'] as Flat[]).filter((k) => cityOf(ROUTES[route]().city).kit.scenery.kinds.includes(k));
 
 /** Share of rocks and of shrubs within 40 m of the road whose base hangs more than 0.5 m in the air. */
 function floating(route: string) {
   const track = new Track(ROUTES[route]());
-  const items = placeScenery(track, 0.75, placeProps(track)).filter((it) => it.kind === 'rock' || it.kind === 'shrub');
+  const kinds = flatKinds(route);
+  const items = placeScenery(track, 0.75, placeProps(track)).filter((it) => (kinds as string[]).includes(it.kind));
   const terrain = buildTerrain(track, new THREE.MeshStandardMaterial(), 0.75);
   const CELL = 8, tris: number[] = [], grid = new Map<number, number[]>();
   const key = (ix: number, iz: number) => ix * 73856093 ^ iz * 19349663;
@@ -45,7 +52,7 @@ function floating(route: string) {
     return best;
   };
   // the points a shape stands on: a rock's flat bottom, a shrub's lowest sixth
-  const base = (kind: 'rock' | 'shrub') => {
+  const base = (kind: Flat) => {
     const p = kindGeometry(track.def.city, kind, 0).getAttribute('position').array as Float32Array;
     let lo = Infinity, hi = -Infinity;
     for (let i = 1; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); }
@@ -53,12 +60,12 @@ function floating(route: string) {
     for (let i = 0; i < p.length; i += 3) if (p[i + 1] <= lo + (kind === 'shrub' ? 0.15 * (hi - lo) : 0.02)) out.push(p[i], p[i + 1], p[i + 2]);
     return out;
   };
-  const bases = { rock: base('rock'), shrub: base('shrub') };
+  const bases = { rock: kinds.includes('rock') ? base('rock') : [], shrub: kinds.includes('shrub') ? base('shrub') : [] };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const count = { rock: [0, 0], shrub: [0, 0] };
   for (const it of items) {
     if (it.far || corridorDistance(track, it.x, it.z) >= 40) continue;
-    const kind = it.kind as 'rock' | 'shrub', b = bases[kind];
+    const kind = it.kind as Flat, b = bases[kind];
     m.compose(v.set(it.x, it.y, it.z), q.setFromAxisAngle(up, it.rot), s.set(it.scale, it.scale * it.stretch, it.scale));
     let lift = -Infinity;
     for (let i = 0; i < b.length; i += 3) {
@@ -69,11 +76,16 @@ function floating(route: string) {
     count[kind][0]++;
     if (lift > 0.5) count[kind][1]++;
   }
-  return { rock: count.rock[1] / count.rock[0], shrub: count.shrub[1] / count.shrub[0], counts: count };
+  const share = (k: Flat) => (count[k][0] ? count[k][1] / count[k][0] : 0);
+  return { rock: share('rock'), shrub: share('shrub'), counts: count };
 }
 
 describe('rocks and shrubs sit on the drawn ground', () => {
   for (const route of ROUTE_ORDER) {
+    if (!flatKinds(route).length) {
+      it.skip(`on ${route}: its city plants no rocks or shrubs`, () => {});
+      continue;
+    }
     it(`on ${route}, at most 5% of those near the road hang in the air`, () => {
       const f = floating(route);
       const pc = (v: number) => `${(100 * v).toFixed(1)}%`;

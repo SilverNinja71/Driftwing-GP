@@ -62,7 +62,7 @@ describe.each(Object.keys(tracks))('route %s', (id) => {
   it('keeps every tree, bush and rock 4 m clear, the same way every time', () => {
     const a = placeScenery(t, 1);
     const b = placeScenery(t, 1);
-    expect(a.length).toBeGreaterThan(1000);
+    expect(a.length).toBeGreaterThan(cityOf(t.def.city).kit.scenery.minItems ?? 1000);
     expect(b).toEqual(a);
     const r = checkClearance(t, a);
     expect(r.violations).toEqual([]);
@@ -71,9 +71,10 @@ describe.each(Object.keys(tracks))('route %s', (id) => {
 
   it('reports a tree planted beside the road', () => {
     const i = Math.floor(t.n / 2);
-    const lat = t.halfW[i] + t.shoulder + 2; // 2 m past the shoulder
     const kit = cityOf(t.def.city).kit.scenery;
     const kind = kit.kinds[0];
+    // past the shoulder by less than the item's own radius, so it reaches over the road whatever its size
+    const lat = t.halfW[i] + t.shoulder + Math.min(2, kit.radius[kind] / 2);
     const tree = {
       kind, x: t.x[i] + t.rx[i] * lat, y: t.y[i], z: t.z[i] + t.rz[i] * lat,
       rot: 0, scale: 1, stretch: 1, tint: 0, radius: kit.radius[kind], far: false,

@@ -103,6 +103,9 @@ export interface SceneryKit {
   scale(kind: string, v: number, far: boolean): number;
   /** how far the base sits below the ground (m) */
   drop(kind: string, scale: number, slope: number, biome: string): number;
+  /** the fewest items a route of this city places at full density (default 1000; a town of stone
+   *  squares and canals plants fewer); tests/scenery.test.ts holds every route to it */
+  minItems?: number;
 }
 
 export type PropGround = 'land' | 'water' | 'shore';
