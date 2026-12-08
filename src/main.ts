@@ -30,6 +30,7 @@ import { localBox, cropRect, photoPixelRatio, photoFileName, type CarBox } from 
 import { RIVAL_BY_ID, rivalCar, playerCar } from './game/roster';
 import { TitleScreen } from './ui/title';
 import { Hud } from './ui/hud';
+import { TipQueue } from './ui/tipQueue';
 import { ResultsScreen, PauseMenu, type ResultData, type ResultRow } from './ui/results';
 import { CareerPage } from './ui/career';
 import { GaragePage } from './ui/garage';
@@ -187,10 +188,8 @@ class Game {
   private autopilot = params.get('autopilot') === '1';
   private lastCount = 4;
   private halfTipShown = false;
-  /** Tips wait in a queue, one on screen at a time (A8). `first` tips (the ramp and the flight)
-   *  jump it; a queued tip whose moment has passed is dropped without being shown. */
-  private tipQueue: { key: string; html: string; seconds: number; first: boolean; expired: () => boolean }[] = [];
-  private tipNow: { key: string; html: string; seconds: number; first: boolean; expired: () => boolean } | null = null;
+  /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
+  private tips: TipQueue;
   /** this race's flight cues, once each: the first ramp, the first launch, the empty bar */
   private flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
   /** the route's kickers and rings (loadRoute) */
@@ -235,6 +234,10 @@ class Game {
     this.showFps();
     this.hud = new Hud(this.ui);
     this.hud.units = s.units;
+    this.tips = new TipQueue(this.hud, (k) => !!this.save.data.progress.tips[k], (k) => {
+      this.save.data.progress.tips[k] = true;
+      this.save.save();
+    });
     this.audio.setVolumes(s);
     this.radio = new Radio(
       (who, text, secs, speaker) => { if (this.save.data.settings.subtitles) this.hud.say(who, text, secs, assetUrl('art', `portrait_${speaker}`)); },
@@ -522,9 +525,7 @@ class Game {
     this.rig.snap(car, this.playerView.root);
     this.radio.say('start', this.clock, { force: true });
     // no tip carries over from the last race: the start's tips come from flightTips()
-    this.tipQueue.length = 0;
-    this.tipNow = null;
-    this.hud.hideTip();
+    this.tips.clear();
     this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1 };
     this.ringSeen.length = 0;
     const keys = this.save.data.settings.keys, pad = this.input.usingPad;
@@ -722,37 +723,22 @@ class Game {
     else if (this.mode === 'paused') this.resume();
   }
 
-  /** A tip, once per save. One shows at a time; the rest wait in a queue, shown only while
-   *  racing. A `first` tip (the ramp and the flight) replaces the one showing, which goes back to
-   *  the front of the queue. A queued tip is dropped once `expired` (its moment has passed; 20 s
-   *  by default), and is marked seen only when it shows. */
+  /** A tip, once per save, through the queue (src/ui/tipQueue.ts): shown only while racing, one
+   *  at a time. A `first` tip (the ramp, a wing gate, the flight) takes the screen. A tip whose
+   *  moment has passed (`expired`; by default 20 s after it was queued) is dropped, or taken off
+   *  the screen; it is marked seen when it shows. */
   private tip(key: string, html: string, seconds = 5, opts: { first?: boolean; expired?: () => boolean } = {}) {
-    if (this.save.data.progress.tips[key] || this.tipNow?.key === key || this.tipQueue.some((q) => q.key === key)) return;
     const queuedAt = this.clock;
-    const q = { key, html, seconds, first: !!opts.first, expired: opts.expired ?? (() => this.clock - queuedAt > 20) };
-    if (q.first) {
-      const now = this.tipNow;
-      if (now && this.hud.tipLeft > 0) {
-        if (!now.expired()) this.tipQueue.unshift(now);
-        this.hud.hideTip();
-      }
-      this.tipQueue.unshift(q);
-    } else this.tipQueue.push(q);
+    this.tips.add({ key, html, seconds, first: !!opts.first, expired: opts.expired ?? (() => this.clock - queuedAt > 20) }, this.clock);
     this.pumpTips();
   }
 
-  /** Show the next queued tip once none is on screen (every frame while racing). */
+  /** Every frame while racing: the queue's next tip once the line is free, and none of the long
+   *  ones just before a ramp or a wing gate (seconds of travel to the nearest lip). */
   private pumpTips() {
     if (this.mode !== 'race') return;
-    for (let k = this.tipQueue.length - 1; k >= 0; k--) if (this.tipQueue[k].expired()) this.tipQueue.splice(k, 1);
-    if (this.hud.tipLeft > 0) return;
-    this.tipNow = null;
-    const q = this.tipQueue.shift();
-    if (!q) return;
-    this.save.data.progress.tips[q.key] = true;
-    this.save.save();
-    this.tipNow = q;
-    this.hud.showTip(q.html, q.seconds);
+    const race = this.race, d = Math.min(race.rampAhead(), race.gateDistance());
+    this.tips.pump(this.clock, d / Math.max(10, race.player.car.speed));
   }
 
   /** The first race's hints and the radio's flight calls (A8): boost at the green, the first
@@ -779,7 +765,7 @@ class Game {
       if (Math.abs(lip - this.flightCue.gateAt) > 20) {
         this.flightCue.gateAt = lip;
         this.radio.say('gateAhead', now, { cooldown: 30 });
-        this.tip('gate2', 'Wing gate ahead: fast and straight to fly the shortcut', 3, { expired: () => this.race.player.progress >= lip });
+        this.tip('gate2', 'Wing gate ahead: fast and straight to fly the shortcut', 3, { first: true, expired: () => this.race.player.progress >= lip });
       }
     }
     if (this.flightCue.empty) {
