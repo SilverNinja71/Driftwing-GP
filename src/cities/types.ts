@@ -176,6 +176,9 @@ export interface CityKit {
   /** the road surface (sRGB hex): its base colour, edge and centre paint and corner kerbs (default
    *  on), and darker wheel ruts and a shoulder colour; absent, asphalt with lines and kerbs */
   road?: { colour: string; lines?: boolean; kerbs?: boolean; ruts?: string; verge?: string };
+  /** the wing gates' frame: the steel cantilever with its lettered sign (default), or none (the
+   *  city builds its own; the kicker and the holographic barrier stay) */
+  gateFrame?: 'cantilever' | 'none';
 }
 
 /** The race's ambience on a route. */

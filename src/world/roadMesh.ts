@@ -419,6 +419,8 @@ export function buildRoad(track: Track): RoadBuild {
   const signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 1.2, roughness: 0.5 });
   const pylonMat = new THREE.MeshStandardMaterial({ color: 0x1b2028, roughness: 0.4, metalness: 0.6 });
   materials.push(signMat, pylonMat);
+  // a city can leave out the steel cantilever and its lettered sign (the kicker and barrier stay)
+  const cantilever = cityOf(track.def.city).kit.gateFrame !== 'none';
   track.gates.forEach((gate) => {
     const u = { uOpen: { value: 0 }, uRaise: { value: 0 }, uTime: worldUniforms.uTime };
     // kicker plate: built fully raised; the shader lowers it by (1 - uRaise)
@@ -520,7 +522,7 @@ export function buildRoad(track: Track): RoadBuild {
     ], pylonMat, 'gate-steel');
     steel.position.set(outer.x, mid, outer.z);
     steel.castShadow = true;
-    group.add(steel);
+    if (cantilever) group.add(steel);
     // the sign: its four edges are steel and its front and back carry the lettering, one draw for each
     const signGeo = new THREE.BoxGeometry(Math.min(reach - 0.6, 9), 1.15, 0.3);
     signGeo.clearGroups();
@@ -530,7 +532,7 @@ export function buildRoad(track: Track): RoadBuild {
     sign.name = 'gate-sign';
     sign.position.set(inner.x, top - 0.85, inner.z);
     sign.rotation.y = heading;
-    group.add(sign);
+    if (cantilever) group.add(sign);
 
     // holographic barrier along the wall gap
     const bmat = new THREE.ShaderMaterial({

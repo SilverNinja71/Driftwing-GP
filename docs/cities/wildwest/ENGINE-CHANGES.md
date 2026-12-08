@@ -37,3 +37,18 @@ and `tests/cities/wildwest-engine.test.ts` check the defaults and the plumbing.
 - **Here:** `{ colour: '#a8835a', lines: false, kerbs: false, ruts: '#8a6a46', verge: '#b89668' }`.
 - **Fallback if removed:** none needed: delete the city's `kit.road`, and the road stays asphalt
   with white lines and kerbs (CITY.md §18, open risk 2).
+
+## E3: the gate frame
+
+- **Files:** `src/cities/types.ts` (`CityKit.gateFrame?: 'cantilever' | 'none'`),
+  `src/world/roadMesh.ts` (one flag; the gate's `gate-steel` and `gate-sign` meshes are added to
+  the road only when it is not `'none'`).
+- **What:** `'none'` leaves out the steel pylon, its arm and the sign lettered DRIFTWING GATE over
+  each wing gate's kicker lane. The kicker plate and the holographic barrier along the wall gap
+  are built as before.
+- **Why:** the city's ranch gate stands over the kicker in their place (LANDMARKS 12, CITY.md
+  D18, §12.2); the steel and the lettering don't belong in 1880s Arizona (BUILD-BRIEF §4, D35).
+- **Default:** `'cantilever'`: the frame and sign are built exactly as before.
+- **Here:** `'none'`.
+- **Fallback if removed:** delete `gateFrame`; the ranch gate then stands 20 m before the kicker's
+  start (`track.gates[i].kickFrom`), clear of the cantilever (§12.2, §11.14).
