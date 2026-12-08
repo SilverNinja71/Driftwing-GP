@@ -975,10 +975,12 @@ export class Race {
       const ri = this.racers.indexOf(r);
       for (let gi = 0; gi < t.gates.length; gi++) {
         const ahead = t.forward(c.index, t.gates[gi].launch) * t.ds;
-        if (ahead < 80 || ahead > 170 || this.time - this.rivalGateAt[gi] < RIVAL_GATE_GAP || this.playerBlocks(gi, RIVAL_CLEAR)) continue;
+        // (a flocking rival takes it with the rest: no gap after the last glide, and no queue)
+        const flock = r.tune.flock;
+        if (ahead < 80 || ahead > 170 || (!flock && this.time - this.rivalGateAt[gi] < RIVAL_GATE_GAP) || this.playerBlocks(gi, RIVAL_CLEAR)) continue;
         // airWill: below 1 it takes a repeatable share of the gates (per racer, gate and lap)
         if (r.tune.airWill < 1 && roll(ri, gi, Math.max(0, r.lap)) >= r.tune.airWill) continue;
-        if (this.racers.some((o) => o !== r && o.gate === gi && !o.car.glideGate)) continue; // one at a time
+        if (!flock && this.racers.some((o) => o !== r && o.gate === gi && !o.car.glideGate)) continue; // one at a time
         r.gate = gi;
         c.holoSolid = false; // its holographic barrier lets it through once the gate rises
         break;

@@ -73,9 +73,13 @@ export interface RivalTune {
   hold: boolean;
   /** a ceiling on its target speed (m/s) */
   speedCap: number;
+  /** takes a wing gate with the rivals round it: no waiting for the rival before it to glide (the
+   *  band gathers the field in front of a slow player, and one rival per gate let the player's
+   *  glide leave the podium race behind) */
+  flock: boolean;
 }
 
-export const DEFAULT_TUNE: RivalTune = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity };
+export const DEFAULT_TUNE: RivalTune = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity, flock: false };
 
 /** A held rival stands this far (m) before the line, braking at HOLD_DECEL (m/s²) to get there. */
 export const HOLD_GAP = 25;

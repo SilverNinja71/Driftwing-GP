@@ -209,6 +209,7 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
   tune.fair = true;
   tune.hold = false;
   tune.speedCap = Infinity;
+  tune.flock = false;
   const k = race.careerIndex;
   const diff = DIFFICULTY[race.difficulty] ?? 1;
   const band = k >= 0 && k < BAND_BASE.length;
@@ -219,6 +220,7 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
     ai.pace = BAND_BASE[k] * diff;
   } else if (band) {
     bandAndGuard(race, r, k, diff);
+    tune.flock = true;
   } else {
     steady(ai);
     const eff = tierPace(k >= 0 ? k + 1 : 4) * diff * (k < 0 ? race.def.pace ?? 1 : RACE_PACE[race.def.id] ?? 1);
@@ -315,6 +317,7 @@ function outsideCareer(race: Race, r: Racer) {
   tune.hold = false;
   tune.speedCap = Infinity;
   tune.fair = false;
+  tune.flock = false;
   tune.boostWill = 1;
   if (r.finished) {
     ai.pace = COOL_PACE;

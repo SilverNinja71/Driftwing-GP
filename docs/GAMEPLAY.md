@@ -237,8 +237,8 @@ STARTER_CAR = 'albatross'
 NEUTRAL_TRAITS = { boostFill: 1, boostThrust: 0.45, wingLift: 1, wingSteer: 1, pros: ['Balanced: no weak spot'], cons: [] }
 CAR_TRAITS: Record<string, CarTraits> = {}                  // B fills it
 traitsFor(carId)                                             // a missing car is neutral
-interface RivalTune { boostWill; airWill; fair: boolean; hold: boolean; speedCap }
-DEFAULT_TUNE = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity }
+interface RivalTune { boostWill; airWill; fair: boolean; hold: boolean; speedCap; flock: boolean }
+DEFAULT_TUNE = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity, flock: false }
 HOLD_GAP = 25   // m short of the line
 HOLD_DECEL = 4  // m/s²
 ```
@@ -482,7 +482,7 @@ meter += BOOST.fill · dt · smoothstep(0.15, 0.40, driftAngle) · smoothstep(12
 - **The test pilot:** in `step()`, set `this.autopilot.wingReady = true`.
 - **Rivals** (`assignRivalGates`): replace `if (r.wing < 1 …) continue` with the `airWill` rule.
   - A rival may glide when `airWill ≥ 1`, or when a deterministic roll `hash(racer index, gate index, lap) < airWill`. Don't use `Math.random`.
-  - Keep `RIVAL_CLEAR`, `RIVAL_YIELD`, `RIVAL_GATE_GAP` and "one at a time".
+  - Keep `RIVAL_CLEAR`, `RIVAL_YIELD`, `RIVAL_GATE_GAP` and "one at a time", except for a rival whose tune says `flock` (B sets it in career races 1–3): it skips `RIVAL_GATE_GAP` and the queue, so the bunch the band gathers glides together (added at integration, B2).
 - **Gate ahead.** 250 m before each wing gate the player can still take:
   - call `radio.say('gateAhead', now, { cooldown: 30 })`. `say()` returns false while B's lines don't exist, which is fine;
   - show the `gate2` tip (A8) once per save.
@@ -844,6 +844,8 @@ tune.boostWill = 1; tune.airWill = 1; tune.fair = true
 **The result:** 90 of 90 calibration runs ended on the podium. The pilot won every time, and an average driver won 13 of 15. Visible holds were rare, except for very slow drivers.
 
 **A weak player gets a podium but doesn't advance:** only P1 opens the next race. After 3 losses, the perfect run is offered (B5).
+
+**Flocking at the gates (added at integration, 8 December).** The band gathers the whole field just in front of a slow player. With one rival per gate and 8 s between rival glides, only one of that bunch glided Golden Gates' Koi Garden, and the player's own glide passed the other four: a pilot at 72 % finished P2 with the field 8–10 s behind, not P3 with three rivals 1.5, 3 and 4.5 s behind. So in races 1–3 (not the demo) `tuneRival` sets `tune.flock`, and a flocking rival lines up for a gate without waiting for the rival before it. With it the same race ends P3, +1.46, +2.96 and +4.46 s, and every rival glides the garden. From race 4 the gates are unchanged (the race-4 fit depends on them).
 
 ### B3. Career race 4 on: much harder, no band, fair
 
