@@ -52,3 +52,19 @@ and `tests/cities/wildwest-engine.test.ts` check the defaults and the plumbing.
 - **Here:** `'none'`.
 - **Fallback if removed:** delete `gateFrame`; the ranch gate then stands 20 m before the kicker's
   start (`track.gates[i].kickFrom`), clear of the cantilever (§12.2, §11.14).
+
+## E6′: the focus car for extras
+
+- **Files:** `src/cities/artTypes.ts` (`CityExtra.update`'s optional 4th argument
+  `focus?: THREE.Vector3`), `src/game/world.ts` (`World.update` passes the `focus` it already
+  receives).
+- **What:** a city's extra pieces learn where the focus car is each frame. It is the same vector
+  `World.update` hands the sky; extras read it and must not change it.
+- **Why:** the Sundown Mail is driven from the focus car's progress (CITY.md D17, §9.6) and the
+  tumbleweeds react to its hits (§11.8). The camera's position misleads both under TV and replay
+  cameras. The full race context LAYOUT 6.7 asked for (E6) is cut down to this position.
+- **Default:** existing extras declare three parameters and ignore the fourth: nothing changes
+  for Japan.
+- **Here:** read by the train's driver (`art/rail.ts`) and the tumbleweeds (`art/life.ts`).
+- **Fallback if removed:** those extras use the camera's position (the train projects it onto the
+  road; the tumbleweeds take the camera's projected point, ±2 m).

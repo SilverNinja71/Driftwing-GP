@@ -13,8 +13,8 @@ import type { BandLike } from '../game/tvCams';
 /** One extra piece of a city's world for a route. */
 export interface CityExtra {
   object: THREE.Object3D;
-  /** per frame, after the atmosphere is set */
-  update?(time: number, atm: Atmosphere, camera: THREE.Camera): void;
+  /** per frame, after the atmosphere is set; `focus` is the focus car's position */
+  update?(time: number, atm: Atmosphere, camera: THREE.Camera, focus?: THREE.Vector3): void;
   setShadows?(on: boolean): void;
   dispose(): void;
   /** shapes replay cameras can't see through */
