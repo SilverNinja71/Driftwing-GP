@@ -5,6 +5,7 @@
 
 import type { Track } from '../../world/track';
 import { PLACEMENTS } from './routes';
+import { LM } from './places';
 
 export interface CrowdCircle { x: number; z: number; r: number }
 export interface CrowdGroup { name: string; figures: number; circles: CrowdCircle[] }
@@ -37,7 +38,10 @@ function strip(t: Track, name: string, s0: number, s1: number, side: 1 | -1, lat
 export function crowdSpots(t: Track): CrowdGroup[] {
   const out: CrowdGroup[] = [];
   if (t.def.id === 'baycity-fogline') {
-    out.push(strip(t, 'viewpoint', 4, 56, 1, 1, 12, 70), strip(t, 'viewpoint bank', 4, 56, -1, 0, 5, 50));
+    // the viewpoint's 70 stand on its stone terrace (30 x 12 m): three overlapping circles along it
+    const vp = LM.viewpoint;
+    out.push({ name: 'viewpoint', figures: 70, circles: [-9, 0, 9].map((dx) => ({ x: vp.x + dx, z: vp.z, r: CROWD_CIRCLE.r })) });
+    out.push(strip(t, 'viewpoint bank', 4, 56, -1, 0, 5, 50));
     out.push(strip(t, 'finish promenade', 3640, 3790, 1, 0, 7, 100), strip(t, 'finish promenade south', 3640, 3790, -1, 0, 7, 100));
     out.push(strip(t, 'Headland Gully', 70, 100, -1, 8, 18, 60));
     out.push(strip(t, 'the Hollow', 2560, 2590, 1, 3, 13, 50));
