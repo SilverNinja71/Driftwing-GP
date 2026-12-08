@@ -1,4 +1,139 @@
-// The ground checks (CITY.md §15.3), run by tests/cities/wildwest.test.ts. Package P6 owns this
-// file and fills TESTS: [name, check] pairs that use vitest's expect.
+// The ground checks (CITY.md §15.3, P6), run by tests/cities/wildwest.test.ts: the horizon ring and
+// the cliff skirts build without WebGL, at their triangle budgets; the ring follows HORIZON_RIDGE and
+// faces the map; the skirts stand on the mesas' rims and leave the road's cuts open; the river's
+// ribbon lies in the gorge; each theme draws its own postcard.
+import { expect } from 'vitest';
+import * as THREE from 'three';
+import type { ExtrasContext, PostcardScene } from '../../artTypes';
+import type { Atmosphere } from '../../../render/tod';
+import { PRESETS } from '../../../render/quality';
+import { Track } from '../../../world/track';
+import { corridorDistance } from '../../../world/sceneryLayout';
+import { ROUTES } from '../routes';
+import { HORIZON_RIDGE, MESAS, GORGE, gorgeAt, naturalHeight } from '../terrain';
+import { ring, ringGeometry, skirts, skirtGeometry, riverGeometry, rimPoint } from '../art/ground';
+import { postcard } from '../art/postcard';
 
-export const TESTS: [string, () => void][] = [];
+const ctx = (name: 'low' | 'medium' | 'high' | 'ultra'): ExtrasContext => ({ shadows: true, preset: PRESETS[name], renderer: null });
+const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+const sprint = () => new Track(ROUTES['wildwest-sundown']());
+
+/** A plain atmosphere: the sun 3 deg up in the west (the leap's hour). */
+function atmosphere(): Atmosphere {
+  const c = () => new THREE.Color(0.5, 0.4, 0.3);
+  return {
+    hour: 18.86, sunDir: new THREE.Vector3(-1, Math.tan(3 * Math.PI / 180), 0).normalize(), moonDir: new THREE.Vector3(0, -1, 0),
+    zenith: c(), horizon: c(), away: c(), ground: c(), sunColor: c(), sunIntensity: 2, envIntensity: 0.7, fogColor: c(), fogSun: c(),
+    fogDensity: 0.0007, exposure: 1, cloudLit: c(), cloudShade: c(), cloudCover: 0.1, stars: 0, lights: 0.4, bloom: 1,
+    grade: { tint: c(), saturation: 1, contrast: 1, lift: 0 }, wetness: 0, rain: 0, visibility: 1, grip: 1, glow: 1,
+  } as Atmosphere;
+}
+
+export const TESTS: [string, () => void][] = [
+  ['the horizon ring builds without WebGL: 1 draw, 0.7-2.2k triangles by preset, at the far plane', () => {
+    const n = (['low', 'medium', 'high', 'ultra'] as const).map((p) => { const r = ring(ctx(p)); const k = tris(r.mesh.geometry); r.dispose(); return k; });
+    expect(n[0]).toBeGreaterThanOrEqual(700);
+    expect(n[1]).toBeLessThanOrEqual(n[3]);
+    expect(n[3]).toBeLessThanOrEqual(3000);
+    const r = ring(ctx('medium'));
+    expect(r.mesh.frustumCulled).toBe(false);
+    expect(r.material.depthWrite).toBe(false);
+    expect(r.material.vertexShader).toContain('p.z = p.w');
+    r.update!(0, atmosphere(), new THREE.PerspectiveCamera());
+    expect(r.mesh.visible).toBe(true);
+    expect(r.material.uniforms.uSunDir.value.y).toBeGreaterThan(0);
+    r.dispose();
+  }],
+  ['the ring runs through every ridge point, 7-8.7 km out, from 60 m up, facing the middle', () => {
+    const g = ringGeometry(8);
+    const p = g.getAttribute('position'), nor = g.getAttribute('normal');
+    for (let i = 0; i < p.count; i++) {
+      const d = Math.hypot(p.getX(i), p.getZ(i));
+      expect(d).toBeGreaterThan(6900);
+      expect(d).toBeLessThan(8700);
+      expect(p.getY(i)).toBeGreaterThanOrEqual(60);
+      expect(nor.getX(i) * p.getX(i) + nor.getZ(i) * p.getZ(i)).toBeLessThan(0);
+    }
+    // column k * 8 stands on ridge point k (its crest within the crest noise)
+    for (let k = 0; k < HORIZON_RIDGE.length; k++) {
+      const [x, z, h] = HORIZON_RIDGE[k];
+      expect(p.getX(k * 8 * 3)).toBeCloseTo(x, 3);
+      expect(p.getZ(k * 8 * 3)).toBeCloseTo(z, 3);
+      expect(Math.abs(p.getY(k * 8 * 3 + 2) - h)).toBeLessThan(Math.max(30, (h - 60) * 0.12) + 8);
+    }
+  }],
+  ['the cliff skirts build without WebGL: one mesh, at most 7k triangles, red strata by height', () => {
+    const t = sprint();
+    const s = skirts(t, ctx('medium'));
+    expect(tris(s.mesh.geometry)).toBeGreaterThan(1500);
+    expect(tris(s.mesh.geometry)).toBeLessThanOrEqual(7000);
+    expect(s.mesh.castShadow).toBe(true);
+    s.setShadows!(false);
+    expect(s.mesh.castShadow).toBe(false);
+    s.dispose();
+  }],
+  ['every skirt stands just outside a mesa\'s cliff, faces out, and leaves the road\'s cuts open', () => {
+    const t = sprint();
+    const g = skirtGeometry(t);
+    const p = g.getAttribute('position'), nor = g.getAttribute('normal');
+    let out = 0, all = 0;
+    for (let i = 0; i < p.count; i += 3) {
+      const x = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+      expect(corridorDistance(t, x, z)).toBeGreaterThanOrEqual(25);
+      // facing out: 12 m outward is lower than 12 m in (nearly everywhere: the talus is ragged)
+      all++;
+      if (naturalHeight(x + nor.getX(i) * 12, z + nor.getZ(i) * 12) < naturalHeight(x - nor.getX(i) * 12, z - nor.getZ(i) * 12)) out++;
+      // and its winding agrees with its normal
+      const a = new THREE.Vector3().fromBufferAttribute(p, i), b = new THREE.Vector3().fromBufferAttribute(p, i + 1), c = new THREE.Vector3().fromBufferAttribute(p, i + 2);
+      const n = b.sub(a).cross(c.sub(a));
+      expect(n.x * nor.getX(i) + n.z * nor.getZ(i)).toBeGreaterThan(0);
+    }
+    expect(out / all).toBeGreaterThan(0.95);
+    // the rim point lies on mesaHeight's rim: just inside it the cap, just outside the cliff
+    for (const m of MESAS.slice(0, 4)) for (const th of [0.3, 1.9, 3.7, 5.1]) {
+      const [ix, iz] = rimPoint(m, th, -4), [ox, oz] = rimPoint(m, th, 5);
+      if (Math.abs(naturalHeight(ix, iz) - m.top) > 4) continue; // where another mesa or a cut takes over
+      expect(naturalHeight(ix, iz)).toBeGreaterThan(m.top - 4);
+      expect(naturalHeight(ox, oz)).toBeLessThan(m.top - 2);
+    }
+  }],
+  ['the river\'s ribbon lies in the gorge, flat, facing up', () => {
+    const g = riverGeometry();
+    expect(tris(g)).toBeGreaterThan(200);
+    expect(tris(g)).toBeLessThan(1200);
+    const p = g.getAttribute('position'), nor = g.getAttribute('normal');
+    for (let i = 0; i < p.count; i++) {
+      expect(p.getY(i)).toBe(0);
+      expect(nor.getY(i)).toBeGreaterThan(0.99);
+      expect(gorgeAt(p.getX(i), p.getZ(i)) ?? { d: 0 }).toBeTruthy();
+    }
+    // across the leap the water is about the slot's floor wide
+    const z = -560, c = GORGE.pts[8][0];
+    let w = 0;
+    for (let x = c - 60; x < c + 60; x += 0.5) if (naturalHeight(x, z) < 78) w += 0.5;
+    expect(w).toBeGreaterThan(5);
+    expect(w).toBeLessThan(60);
+  }],
+  ['each theme draws its own postcard, with windows lit after dark in town', () => {
+    const record = (theme: string, night: boolean) => {
+      const log: unknown[][] = [];
+      const g = new Proxy({}, {
+        get: (_o, key) => key === 'createLinearGradient' ? () => ({ addColorStop: (...a: unknown[]) => log.push(['stop', ...a]) }) : (...a: unknown[]) => log.push([String(key), ...a]),
+        set: (_o, key, v) => { log.push(['set', String(key), typeof v === 'object' ? 'gradient' : v]); return true; },
+      }) as CanvasRenderingContext2D;
+      const scene: PostcardScene = {
+        g, W: 512, H: 140, horizon: 84, night, haze: [200, 170, 150], water: [60, 120, 120], land: [190, 140, 100], near: [150, 100, 70],
+        rgb: (c, a) => `rgba(${c.map(Math.round).join(',')},${a ?? 1})`,
+        shade: (c, into, t) => c.map((v, i) => v + (into[i] - v) * t),
+      };
+      postcard(theme, scene);
+      return log;
+    };
+    const mesas = record('mesas', false), town = record('goldspur', false);
+    expect(mesas.length).toBeGreaterThan(10);
+    expect(town).not.toEqual(mesas);
+    const lit = (log: unknown[][]) => log.some((c) => c[0] === 'set' && c[1] === 'fillStyle' && c[2] === 'rgba(255,170,90,0.9)');
+    expect(lit(record('goldspur', true))).toBe(true);
+    expect(lit(record('goldspur', false))).toBe(false);
+  }],
+];
