@@ -26,7 +26,7 @@ import { GRID_HOLES } from '../region';
 import { RESERVOIR, glideLineDistance } from './heights';
 
 export const BENDS = { from: 2180, to: 2612, block: GRID_HOLES[0], stepX: [238.5, 361.5], stepW: 2.4 };
-export const HEDGE = { w: 0.9, h: 1.1, colour: '#4c6a3a' };
+export const HEDGE = { w: 0.9, h: 1.1, colour: '#7a9a58' };
 export const WALL = { min: 0.6, max: 1.4, t: 0.45, cap: 0.12, body: '#b3a58c', capColour: '#9a5040' };
 export const STEPS = { colour: '#a39d94', cheek: '#b8b0a2', seg: 3 };
 export const FENCE = { h: 1.2, colour: '#2f3438', seg: 3, gate: 3.2 };
