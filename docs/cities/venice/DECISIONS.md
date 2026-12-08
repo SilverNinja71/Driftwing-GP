@@ -151,3 +151,16 @@ Every place the build departs from `CITY.md`, and why. Newest last.
   charged and the gate stays shut (today's engine opens a gate only on a full meter). When the gameplay branch
   lets gates launch the wing for free, the sprint's pilot glides (racesim: 70.6 s) and Arrivo needs re-timing
   (about 69,000). `TIME_TRIALS` keep CITY.md's numbers as pilot data for the lead.
+
+## M3 review fixes
+- The Ponte Grande's shop bays open behind arched reveals 0.8 m deep (shutters and a warm room set back);
+  the viaduct's vaults and pier sides are dark with Istrian rings, so its openings read as recesses over the
+  water instead of orange half-discs.
+- Only CITY.md §11.5's monuments are floodlit: the secondary buildings' flood rows are removed (a floodlit
+  church on the Riva read as daylit at night).
+- The Porta di Terra's glows come from the drawn cable's own lanterns (`cableSpan`), not a second parabola.
+- The atlas textures are cached across builds, so `dispose()` keeps them.
+- **Crates and café sets stay on Low:** `buildProps` doesn't know the preset (the props are small and merged).
+- **The yellow boards on poles** at the Riva are the engine's checkpoint flags (`roadMesh.ts`), shared by every
+  city: left as they are.
+- **"Ten cities" radio line kept:** the lead's tour order ends with Venice.

@@ -2,6 +2,7 @@
 // gate pylons' lanterns and the Porta di Terra's five cable lanterns. One instanced draw, shown only
 // at dusk and at night (lights > 0.05), capped per preset (250, 120 on Low).
 
+import { cableSpan } from '../cityscape/cable';
 import * as THREE from 'three';
 import type { Track } from '../../../../world/track';
 import type { Atmosphere } from '../../../../render/tod';
@@ -19,8 +20,6 @@ export interface LampHead { x: number; y: number; z: number; size?: number; colo
 
 /** the globe's centre is 8.35 m up the pylon; its lantern hangs under it */
 const PYLON_LANTERN = 7.1;
-/** how far the cable's lanterns hang under the cable */
-const CABLE_DROP = 0.7;
 
 /** The ground (or water) a thing stands on. */
 function groundY(track: Track, x: number, z: number): number {
@@ -41,17 +40,8 @@ export function cableLanterns(track: Track): GlowSource[] {
   const mx = (ax + bx) / 2, mz = (az + bz) / 2;
   const i = track.nearestGlobal(mx, mz);
   if (Math.hypot(track.x[i] - mx, track.z[i] - mz) > 40) return [];
-  const yA = groundY(track, ax, az) + PT_CABLE.top, yB = groundY(track, bx, bz) + PT_CABLE.top;
-  const yLow = track.y[i] + PT_CABLE.low;
-  const out: GlowSource[] = [];
-  for (let k = 1; k <= PT_CABLE.lanterns; k++) {
-    const t = k / (PT_CABLE.lanterns + 1);
-    // a parabola through both ends that sags to yLow at the middle
-    const ends = yA + (yB - yA) * t;
-    const sag = (Math.min(yA, yB) - yLow) * 4 * t * (1 - t);
-    out.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t, y: ends - sag - CABLE_DROP, size: 1.0, colour: '#ffb060', strength: 2.4, what: 'cable' });
-  }
-  return out;
+  // the drawn cable's own lanterns (art/cityscape/cable.ts), so each glow sits on its lamp's glass
+  return cableSpan(track).lanterns.map(([x, y, z]) => ({ x, y, z, size: 1.0, colour: '#ffb060', strength: 2.4, what: 'cable' as const }));
 }
 
 /** Every glow on a route, the pylons and the cable first, then the lamps thinned evenly to the

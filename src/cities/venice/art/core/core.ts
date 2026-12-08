@@ -94,8 +94,8 @@ export function createCore(track: Track, x: ExtrasContext): Core {
           b.dispose();
           for (const m of [material, moverMaterial, skylineMaterial, proxyMaterial]) m.dispose();
           flood.dispose();
-          atlas.colour.dispose();
-          atlas.mask.dispose();
+          // the atlas textures are cached across builds (atlas.ts): kept, so the next route in the city
+          // doesn't upload the 2048² atlas and its mipmaps again
         },
       };
     },
