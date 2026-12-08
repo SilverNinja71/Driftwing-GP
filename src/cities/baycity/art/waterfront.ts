@@ -172,7 +172,11 @@ export function fingerPiers(k: Kit, lod: 0 | 1, glow: Glow | null) {
 export function yachtClub(k: Kit, lod: 0 | 1, glow: Glow | null) {
   const { x, y, z } = LM.yachtClub;
   k.paint(C.stone, WHITE); sb(k, x, y - 0.3, z, 6, 4.3, 18);
-  k.paint(C.plain, GLASS, [1, 0], 1); sb(k, x, y + 4, z, 6.1, 2.2, 18.1);
+  // the glazed band: dark glass with four lit panes a side (3.2 m, centred on the 4 m grid the
+  // lit-window test uses, so a pane is lit whole or not at all), not one glowing sheet
+  k.paint(C.plain, GLASS, [0, 0], 1); sb(k, x, y + 4, z, 6.1, 2.2, 18.1);
+  k.paint(C.plain, GLASS, [0.8, 0], 1);
+  for (let i = 0; i < 4; i++) sb(k, x, y + 4.2, Math.floor((z - 9) / 4) * 4 + 6 + 4 * i, 6.15, 1.8, 3.2);
   k.paint(C.stone, WHITE); sb(k, x, y + 6.2, z, 6.4, 0.8, 18.4);
   k.paint(C.slateRoof, '#3f5f7a'); hip(k, x, y + 7, z, 6.4, 18.4, 3.0, 8);
   if (lod === 0) { k.paint(C.deckPlanks, TIMBER); sb(k, x + 5, y - 0.4, z, 4, 0.4, 14, true); }
