@@ -19,7 +19,7 @@ const track = (id: string) => { let t = tracks.get(id); if (!t) { t = new Track(
 const ROUTES = ['baycity-fogline', 'baycity-lantern'];
 
 const DISTRICTS: [string, (l: 0 | 1) => Parts, number, number][] = [
-  ['west', westParts, 1334, 612],
+  ['west', westParts, 1564, 612], // CITY.md 1,334, plus the fort's 80 embrasures
   ['heights', heightsParts, 1058, 414],
   ['island', islandParts, 662, 318],
 ];

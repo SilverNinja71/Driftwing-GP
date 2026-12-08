@@ -127,6 +127,13 @@ export function brickFort(p: Parts, lod: 0 | 1): void {
       band(k, X - 19.5, Z - 40.05, X + 19.5, Z - 40.05, Y + h, 0.5, X, Z);
       band(k, X - 19.5, Z + 40.05, X + 19.5, Z + 40.05, Y + h, 0.5, X, Z);
     }
+    // the casemates' gun embrasures: two tiers of dark openings on every outer face (the walls
+    // read as a fort, not a box), between and above the tier lines
+    k.paint(ATLAS_CELL.plain, '#2b211d');
+    for (const h of [6.3, 10.9]) {
+      for (let dz = -30; dz <= 30; dz += 5) for (const sx of [-1, 1]) band(k, X + sx * 25.08, Z + dz - 0.6, X + sx * 25.08, Z + dz + 0.6, Y + h, 1.7, X, Z);
+      for (let dx = -15; dx <= 15; dx += 5) for (const sz of [-1, 1]) band(k, X + dx - 0.6, Z + sz * 40.08, X + dx + 0.6, Z + sz * 40.08, Y + h, 1.7, X, Z);
+    }
     k.paint(ATLAS_CELL.brick, PAL.brickDk);
     sbox(k, 1, 1.2, 69, X - 24.5, top, Z); sbox(k, 1, 1.2, 69, X + 24.5, top, Z);
     sbox(k, 39, 1.2, 1, X, top, Z - 39.5); sbox(k, 39, 1.2, 1, X, top, Z + 39.5);
