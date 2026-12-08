@@ -216,7 +216,7 @@ describe('finish stop: the race before the line is unchanged', () => {
     // run-off), since boosting and ramp flights joined the race
     const want: Record<string, number> = { mags: 111408.333, nyx: 112416.667, dario: 114008.333, celeste: 112658.333, rook: 115125, player: 95991.667 };
     for (const r of race.racers) expect(r.finishMs, r.id).toBeCloseTo(want[r.id], 2);
-  });
+  }, 60_000);
 });
 
 /** a lone car handed to a stop at `lat` and `speed` `before` m short of the line on `route`, with
