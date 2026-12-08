@@ -75,11 +75,11 @@ export function clockPier(k: Kit, lod: 0 | 1, glow: Glow | null) {
     for (let x = 54; x <= 206; x += 19) for (const z of [-647, -705, -763]) k.cylinder(x, Y - 16.8, z, 0.35, 0.35, 16, 5, true);
   }
   // the shed: x 60-200, z -665 to -700, 9 m with a shallow slate gable (lit arched windows)
-  k.paint(C.pierShed, STONE, [0.7, 0]);
+  k.paint(C.pierShed, STONE, [0.35, 0]);
   sb(k, 130, Y, -682.5, 140, 9, 35);
   k.paint(C.slateRoof, SLATE);
   k.transform(at(130, Y + 9, -682.5, Math.PI / 2)).plate([[-18.5, 0], [18.5, 0], [0, 3.6]], 141).transform(null);
-  k.paint(C.pierShed, STONE, [0.7, 0]); sb(k, 130, Y + 10.6, -682.5, 120, 2.4, 6);
+  k.paint(C.pierShed, STONE, [0.35, 0]); sb(k, 130, Y + 10.6, -682.5, 120, 2.4, 6);
   k.paint(C.slateRoof, SLATE);
   k.transform(at(130, Y + 13, -682.5, Math.PI / 2)).plate([[-3.4, 0], [3.4, 0], [0, 1.2]], 121).transform(null);
   // the bays' pilasters (every other one at L1) and the cornice
@@ -146,9 +146,9 @@ export function clockPier(k: Kit, lod: 0 | 1, glow: Glow | null) {
 export function fingerPiers(k: Kit, lod: 0 | 1, glow: Glow | null) {
   for (const x of WATERFRONT.fingerPiers) {
     k.paint(C.deckPlanks, TIMBER); sb(k, x, 2.4, -722, 30, 0.8, 150, true);
-    k.paint(C.pierShed, '#cfc6b4', [0.5, 0]); sb(k, x, 3.2, -725, 24, 9, 140);
+    k.paint(C.pierShed, '#cfc6b4', [0.3, 0]); sb(k, x, 3.2, -725, 24, 9, 140);
     k.paint(C.slateRoof, SLATE); k.transform(at(x, 12.2, -725)).plate([[-12.5, 0], [12.5, 0], [0, 3.2]], 141).transform(null);
-    k.paint(C.pierShed, '#d9d0be', [0.4, 0]);
+    k.paint(C.pierShed, '#d9d0be', [0.25, 0]);
     k.transform(at(x, 3.2, -654.4)).plate([[-13, 0], [13, 0], [13, 12], [7, 14.5], [-7, 14.5], [-13, 12]], 1.2).transform(null);
     // the great arch's dark doorway and the cornice line
     k.paint(C.plain, '#3a3532');
