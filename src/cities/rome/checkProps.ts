@@ -67,7 +67,15 @@ const wet = (t: Track, x: number, z: number) => {
  *  reaching `tol` past it), a grid of bigger circles that fit inside for the interior, then small
  *  circles for any point of a 1 m raster still uncovered. None reaches more than `tol` past the
  *  outline; none is over `maxR`. */
+const CIRCLES = new Map<string, [number, number, number][]>();
 export function footprintCircles(lm: Landmark, tol = 1.0, maxR = 12): [number, number, number][] {
+  // the same for every track: worked out once per landmark
+  const key = `${lm.kind}:${lm.x}:${lm.z}:${tol}:${maxR}`;
+  let c = CIRCLES.get(key);
+  if (!c) CIRCLES.set(key, (c = circlesOf(lm, tol, maxR)));
+  return c;
+}
+function circlesOf(lm: Landmark, tol: number, maxR: number): [number, number, number][] {
   const f = lm.footprint;
   if (f.shape === 'circ' && f.r <= maxR) return [[lm.x, lm.z, f.r]];
   const ext = f.shape === 'circ' ? f.r : f.shape === 'rect' ? Math.hypot(f.w, f.d) / 2 : Math.max(f.rx, f.rz);
@@ -121,7 +129,13 @@ export function footprintCircles(lm: Landmark, tol = 1.0, maxR = 12): [number, n
 export interface CheckBuild { props: FixedProp[]; dropped: { kind: string; x: number; z: number; why: string }[] }
 
 /** The landmarks' check circles for a track, legal ones only (the dropped ones are reported). */
+const BUILT = new WeakMap<Track, CheckBuild>();
 export function landmarkCircles(t: Track): CheckBuild {
+  let b = BUILT.get(t);
+  if (!b) BUILT.set(t, (b = buildCircles(t)));
+  return b;
+}
+function buildCircles(t: Track): CheckBuild {
   const props: FixedProp[] = [];
   const dropped: CheckBuild['dropped'] = [];
   for (const lm of LANDMARKS_AT) {

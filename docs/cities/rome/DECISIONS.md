@@ -115,3 +115,9 @@ sprint R2 135 / 573k; R0 205 / 646k. Low grid 273 / 487k. High grid 579 / 1.78M 
     shop signs, café umbrellas, generic boxy scooters and cats (High and up). The church's stair and
     the apron at its door have their own footprint, so no palazzo, tree or prop stands on them. Not
     built from ATMOSPHERE 8.1: leaves, spray, steam and moths (the 2-draw particle budget).
+17. **Tier 1b measurements** (Medium; calls / triangles): grid 318 / 716k, mid-race 189 / 703k,
+    circus 265 / 737k, quay 250 / 595k, church view 323 / 680k; High grid 587 / 1.89M (Japan 732 /
+    2.75M). Drive to racing on this (slower, restarted) host: rome-oro 14.8 s, rome-trionfo 12.9 s,
+    Japan's two first races 14.5 and 13.6 s on the same build. Speed-ups: the landmark check circles
+    are worked out once (placing props 529 -> 147 ms in Node), and the trees ask for the exact route
+    distance only near a route.

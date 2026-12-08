@@ -127,7 +127,9 @@ export const scenery: SceneryKit = {
     if (barren(x, z, h)) return null;
     const fd = flightDist(x, z);
     if (fd < FLIGHT_CLEAR) return null;
-    const rd = routeDist(x, z);
+    // the 16 m lattice first: only ground near a route needs the exact (costly) distance
+    const rough = roughRouteDist(x, z);
+    const rd = rough > 70 ? rough : routeDist(x, z);
     if (rd < ROUTE_CLEAR) return null;
     let kind: string | null = null;
     // E8's fallback: loose rows of planes along the quays' tops
@@ -141,7 +143,7 @@ export const scenery: SceneryKit = {
       if (!w) return null;
       if (slope > 0.6) { if (w.pine) w.pine *= 0.3; delete w.plane; delete w.oak; delete w.rock; }
       // the far band picks pine only, with an extra 0.5 chance of none (CITY.md 8, change 1)
-      if (roughRouteDist(x, z) >= FAR_FROM) { for (const k in w) if (k !== 'pine' && k !== 'none') delete w[k]; w.none += 0.5; }
+      if (rough >= FAR_FROM) { for (const k in w) if (k !== 'pine' && k !== 'none') delete w[k]; w.none += 0.5; }
       let total = 0;
       for (const k in w) total += w[k];
       let u = r * total;
