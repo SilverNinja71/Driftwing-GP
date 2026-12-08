@@ -1,14 +1,15 @@
-// Career: the four championships, their events and standings. Pick an event to see its
-// sky, weather, medal targets and your best, then start it.
+// Career: the championships, their events and standings. Pick an event to see its sky, weather,
+// medal targets and your best, then start it. One event opens at a time: win it to open the next.
 
 import { el, button, fmtTime, fmtPoints } from './dom';
-import { Page, tabs, money, type Tabs } from './menu';
+import { Page, tabs, type Tabs } from './menu';
 import { MEDAL_NAMES } from './results';
 import { CHAMPIONSHIPS, EVENT_BY_ID, TYPE_LABEL, isRace, type Championship } from '../game/events';
-import { RIVAL_BY_ID } from '../game/roster';
+import { RIVAL_BY_ID, rivalsFor } from '../game/roster';
 import {
-  championshipOpen, clockLabel, medalCount, raceEvents, standings, weatherLabel, championshipDecided, showsChampion, lockNote,
+  clockLabel, medalCount, raceEvents, standings, weatherLabel, championshipDecided, showsChampion,
 } from '../game/career';
+import { careerEvents, careerLockNote, careerOpen, careerWins, wonEvent } from '../game/careerRules';
 import type { EventDef } from '../game/race';
 import { drawPostcard } from './postcard';
 import type { Progress } from '../core/save';
@@ -121,6 +122,7 @@ export class CareerPage {
   private render() {
     const p = this.ctx.progress(), all = this.ctx.unlockAll();
     const medals = medalCount(p);
+    const isOpen = (id: string) => careerOpen(id, p, all);
     this.page.info.innerHTML = '';
     const info = (label: string, value: string) => {
       const s = el('span');
@@ -130,17 +132,19 @@ export class CareerPage {
       s.append(b);
       this.page.info.append(s);
     };
-    info('Credits', money(p.credits));
-    info('Medals', `${medals} / ${Object.keys(EVENT_BY_ID).length}`);
+    info('Wins', `${careerWins(p)} / ${careerEvents().length}`);
+    info('Medals', `${medals} / ${careerEvents().length}`);
     this.tabs.set(this.champ);
+    // a championship is open once one of its events is
     CHAMPIONSHIPS.forEach((c, i) => {
-      const open = championshipOpen(c, p, all);
+      const open = c.events.some(isOpen);
       this.tabs.buttons[i].classList.toggle('locked', !open);
-      this.tabs.buttons[i].title = open ? '' : `Earn ${lockNote(c, p)}`;
+      this.tabs.buttons[i].title = open ? '' : careerLockNote(c.events[0], p);
     });
     const c = CHAMPIONSHIPS[this.champ];
-    const open = championshipOpen(c, p, all);
-    if (!this.selected || !c.events.includes(this.selected)) this.selected = c.events.find((id) => (p.events[id]?.medal ?? 0) < 1) ?? c.events[0];
+    const open = c.events.some(isOpen);
+    // the event to show first: the one to win next, else the first
+    if (!this.selected || !c.events.includes(this.selected)) this.selected = c.events.find((id) => isOpen(id) && !wonEvent(id, p)) ?? c.events[0];
     // blurb
     this.blurb.innerHTML = '';
     const bl = el('p');
@@ -151,7 +155,7 @@ export class CareerPage {
     this.blurb.append(bl, rules);
     if (!open) {
       const lock = el('div', 'champ-lock');
-      lock.textContent = `Locked: earn ${lockNote(c, p)}, or switch on “Open all events” in Settings.`;
+      lock.textContent = `Locked: ${careerLockNote(c.events[0], p).replace(/^W/, 'w')}, or switch on “Open all events” in Settings.`;
       this.blurb.append(lock);
     }
     // events
@@ -159,7 +163,8 @@ export class CareerPage {
     for (const id of c.events) {
       const def = EVENT_BY_ID[id];
       const rec = p.events[id];
-      const row = el('button', `event-row${id === this.selected ? ' on' : ''}${open ? '' : ' locked'}`);
+      const here = isOpen(id);
+      const row = el('button', `event-row${id === this.selected ? ' on' : ''}${here ? '' : ' locked'}`);
       row.type = 'button';
       const sky = el('span', 'sky');
       sky.style.background = skyGradient(def, '180deg');
@@ -168,14 +173,16 @@ export class CareerPage {
       name.textContent = def.name;
       const meta = el('span', 'event-meta');
       const route = this.ctx.route(def.route).name;
-      meta.textContent = `${TYPE_LABEL[def.type]} · ${route}${def.laps > 1 ? ` · ${def.laps} laps` : ''} · ${clockLabel(def.sweep.from)}–${clockLabel(def.sweep.to)}`;
+      meta.textContent = here
+        ? `${wonEvent(id, p) ? 'Won · ' : ''}${TYPE_LABEL[def.type]} · ${route}${def.laps > 1 ? ` · ${def.laps} laps` : ''} · ${clockLabel(def.sweep.from)}–${clockLabel(def.sweep.to)}`
+        : careerLockNote(id, p);
       text.append(name, meta);
       row.append(sky, text, pips(rec?.medal ?? 0));
       row.addEventListener('click', () => { this.selected = id; this.render(); this.focusSelected(); });
-      row.addEventListener('dblclick', () => { if (open) this.ctx.start(id); });
+      row.addEventListener('dblclick', () => { if (here) this.ctx.start(id); });
       this.list.append(row);
     }
-    this.renderDetail(EVENT_BY_ID[this.selected], open, p);
+    this.renderDetail(EVENT_BY_ID[this.selected], isOpen(this.selected), p);
     this.renderStandings(c, p);
   }
 
@@ -228,9 +235,14 @@ export class CareerPage {
     };
     fact('Type', TYPE_LABEL[def.type]);
     fact('Laps', String(def.laps));
-    fact('Field', def.rivals.length ? `You + ${def.rivals.length} rivals` : 'Solo');
+    const field = rivalsFor(def).length;
+    fact('Field', field ? `You + ${field} rivals` : 'Solo');
     fact('Cars', classText(def.classes));
     const targets = el('div', 'targets');
+    // what moves the career on
+    const goal = el('div', 'event-goal');
+    goal.textContent = isRace(def.type) ? 'Win to open the next event.' : def.type === 'sunset' ? 'Beat the sun to open the next event.' : 'Gold opens the next event.';
+    targets.append(goal);
     targetLines(def).forEach((line, i) => {
       const r = el('div', 'target');
       const m = el('i', `medal-dot ${MEDAL_CLASS[i + 1]}`);
@@ -246,11 +258,17 @@ export class CareerPage {
     const car = this.ctx.carFor(def.id);
     const carLine = el('div', 'event-car');
     carLine.textContent = car.loan
-      ? `You'll drive a loaned ${car.name}. Buy a ${classList(def.classes, ' or ')} class car in the Garage to race your own.`
+      ? `You'll drive a loaned ${car.name}. ${classList(def.classes, ' and ')} class cars of your own unlock as you win.`
       : `You'll drive your ${car.name}.`;
-    const go = button(open ? 'Start event' : 'Locked', 'btn primary btn-start', () => { if (open) this.ctx.start(def.id); });
+    const go = button(open ? (wonEvent(def.id, p) ? 'Race again' : 'Start event') : 'Locked', 'btn primary btn-start', () => { if (open) this.ctx.start(def.id); });
     go.disabled = !open;
-    d.append(card, h, blurb, facts, targets, best, carLine, go);
+    d.append(card, h, blurb, facts, targets, best, carLine);
+    if (!open) {
+      const lock = el('div', 'garage-unlock');
+      lock.textContent = careerLockNote(def.id, p);
+      d.append(lock);
+    }
+    d.append(go);
   }
 
   private renderStandings(c: Championship, p: Progress) {

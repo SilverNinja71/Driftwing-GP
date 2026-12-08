@@ -1,0 +1,41 @@
+/* Career, cars and modes: the perfect run's offer and playback, the garage's traits and locks,
+   and the time trial page. (style.css stays as it is: these are the career package's own.) */
+
+/* results: the perfect run, offered after three losses */
+.demo-offer { display: flex; align-items: center; gap: calc(14 * var(--u)); margin: calc(-6 * var(--u)) 0 calc(16 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); border-left: 3px solid var(--cyan); background: rgba(51, 225, 255, .08); font-size: calc(16 * var(--u)); color: var(--paper); }
+.demo-offer span { flex: 1; }
+.btn-demo { border-color: rgba(51, 225, 255, .55); }
+.btn-demo:hover, .btn-demo:focus-visible { border-color: var(--cyan); background: rgba(51, 225, 255, .18); }
+
+/* the perfect run being worked out */
+.demo-prep { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: rgba(8, 10, 14, .5); animation: fadein .2s ease both; }
+.demo-prep-box { min-width: calc(380 * var(--u)); padding: calc(20 * var(--u)) calc(26 * var(--u)); background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 3px; backdrop-filter: blur(8px); }
+.demo-prep-title { font-family: var(--cond); font-weight: 800; font-style: italic; font-size: calc(26 * var(--u)); text-transform: uppercase; letter-spacing: 0.03em; }
+.demo-prep-bar { height: calc(6 * var(--u)); margin: calc(12 * var(--u)) 0 calc(10 * var(--u)); background: rgba(255, 255, 255, .1); border-radius: 2px; overflow: hidden; }
+.demo-prep-bar i { display: block; height: 100%; width: 0; background: var(--cyan); transition: width .15s linear; }
+.demo-prep-hint { font-size: calc(14 * var(--u)); color: var(--paper-dim); }
+.replay-live.perfect { background: var(--cyan); color: var(--ink); }
+
+/* garage: each car's strengths and weaknesses, and how to win the locked ones */
+.car-traits { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)) calc(14 * var(--u)); margin: calc(10 * var(--u)) 0 0; font-size: calc(15 * var(--u)); }
+.car-traits span::before { font-family: var(--cond); font-weight: 800; margin-right: 0.35em; }
+.car-traits .pro { color: var(--green); }
+.car-traits .pro::before { content: '+'; }
+.car-traits .con { color: var(--amber); }
+.car-traits .con::before { content: '−'; }
+.car-state.locked { color: var(--paper-dim); font-size: calc(14 * var(--u)); }
+.garage-unlock { font-size: calc(15 * var(--u)); color: var(--amber); }
+
+/* time trial: every route, the starter car and your best */
+.tt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(300 * var(--u)), 1fr)); gap: calc(12 * var(--u)); }
+.tt-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: calc(4 * var(--u)) calc(12 * var(--u)); text-align: left; padding: calc(12 * var(--u)) calc(14 * var(--u)); background: rgba(255, 255, 255, .04); border: 1px solid var(--glass-edge); border-radius: 3px; color: var(--paper); font: inherit; cursor: pointer; }
+.tt-card:hover, .tt-card:focus-visible { outline: none; border-color: var(--amber); background: rgba(255, 176, 32, .08); }
+.tt-name { font-family: var(--cond); font-weight: 800; font-style: italic; font-size: calc(22 * var(--u)); text-transform: uppercase; letter-spacing: 0.02em; }
+.tt-meta { grid-column: 1; font-size: calc(14 * var(--u)); color: var(--paper-dim); }
+.tt-best { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-family: var(--cond); font-weight: 700; font-size: calc(18 * var(--u)); font-variant-numeric: tabular-nums; }
+.tt-best small { display: block; font-size: 0.75em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper-dim); }
+.tt-note { margin: 0 0 calc(14 * var(--u)); font-size: calc(15 * var(--u)); color: var(--paper-dim); }
+
+/* career page: what moves the career on */
+.event-goal { margin-bottom: calc(6 * var(--u)); font-family: var(--cond); font-weight: 700; font-size: calc(16 * var(--u)); letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); }
+.tt-best small.b { color: #c8824a; } .tt-best small.s { color: #c9d1d9; } .tt-best small.g { color: #ffc531; } .tt-best small.z { color: var(--cyan); }

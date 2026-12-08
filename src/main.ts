@@ -37,6 +37,14 @@ import { SettingsPage, keyName } from './ui/settings';
 import { PhotoPanel, defaultPhotoSettings, composePhoto, canvasBlob, downloadBlob, type PhotoSettings } from './ui/photo';
 import { CreditsPage } from './ui/credits';
 import { playerAssists } from './core/input';
+import {
+  addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
+} from './game/careerRules';
+import { rivalsFor } from './game/roster';
+import { addGrid } from './game/demo';
+import { registerTimeTrials, isTimeTrial, timeTrials, ttSetup, ttTargets } from './game/timeTrial';
+import { STARTER_CAR } from './game/gameplay';
+import { TimeTrialPage } from './ui/timeTrial';
 import { ReplayBar, type ReplayInfo, type ReplayState } from './ui/replay';
 import { PadNav } from './ui/padnav';
 import { Director, REPLAY_CAMS, type Subject } from './game/director';
@@ -63,7 +71,7 @@ type Mode = 'title' | 'race' | 'paused' | 'results' | 'photo' | 'replay';
 const RESULTS_SHIFT = 0.24;
 const RESULTS_BESIDE = matchMedia('(min-aspect-ratio: 3/2)');
 const resultsBeside = () => RESULTS_BESIDE.matches;
-type PageName = 'career' | 'garage' | 'settings' | 'credits';
+type PageName = 'career' | 'timeTrial' | 'garage' | 'settings' | 'credits';
 
 /** Relative GPU cost of each preset against High, to read a benchmark taken at any preset. */
 const PRESET_COST: Record<QualityName, number> = { low: 0.42, medium: 0.7, high: 1, ultra: 1.6 };
@@ -192,9 +200,17 @@ class Game {
   /** Settings → Graphics → Show frame rate, or ?fps in the address */
   private fpsBox!: HTMLElement;
   frames = 0;
+  /** what the finish earned beyond the record (career and time trial), for the results */
+  private careerResult: { opened: boolean; cars: string[]; demo: boolean; radio: string } | null = null;
+  readonly timeTrialPage: TimeTrialPage;
+  /** a time trial's start lights, watched for the crew chief's line at the green */
+  private greenRaf = 0;
 
   constructor(private canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
+    registerTimeTrials();
     this.save.load();
+    // cars won before this version (or on another tab) are in the garage from the start
+    if (grantEarnedCars(this.save.data.progress).length) this.save.save();
     const s = this.save.data.settings;
     this.input.keys = structuredClone(s.keys);
     this.renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: false, powerPreference: 'high-performance' });
@@ -230,6 +246,7 @@ class Game {
     this.title = new TitleScreen(this.ui, {
       drive: () => this.drive(),
       career: () => this.openPage('career'),
+      timeTrial: () => this.openPage('timeTrial'),
       garage: () => this.openPage('garage'),
       settings: () => this.openPage('settings'),
       credits: () => this.openPage('credits'),
@@ -246,6 +263,14 @@ class Game {
       },
       route: (id) => this.routeInfo(id),
       postcard: (route) => assetUrl('art', `postcard_${route}`),
+    });
+    this.timeTrialPage = new TimeTrialPage(this.ui, {
+      trials: () => timeTrials(),
+      progress: () => this.save.data.progress,
+      route: (id) => this.routeInfo(id),
+      carName: CAR_BY_ID[STARTER_CAR].name,
+      start: (id) => this.startEvent(id),
+      back: () => this.closePage(),
     });
     this.garagePage = new GaragePage(this.ui, {
       progress: () => this.save.data.progress,
@@ -329,7 +354,7 @@ class Game {
   private pickDriveEvent() {
     const forced = TEST ? params.get('event') : null;
     if (forced && EVENT_BY_ID[forced]) return forced;
-    return driveEvent(this.save.data.progress, this.save.data.settings.unlockAll);
+    return careerDrive(this.save.data.progress, this.save.data.settings.unlockAll);
   }
 
   private routeInfo(id: string) {
@@ -362,9 +387,12 @@ class Game {
     this.forceBake = true;
   }
 
+  /** A car's saved setup (or its showroom default). Upgrades are gone from the game: a save's old
+   *  levels no longer count. */
   private carSetup(carId: string): CarSetup {
     const p = this.save.data.progress;
-    return p.cars[carId] ?? defaultCarSetup(CAR_BY_ID[carId].paint);
+    const setup = p.cars[carId] ?? defaultCarSetup(CAR_BY_ID[carId].paint);
+    return { ...setup, upgrades: { engine: 0, tyres: 0, suspension: 0, weight: 0 } };
   }
 
   /** A view for this car; reuses a pooled one with the same model and paint. */
@@ -397,18 +425,21 @@ class Game {
     const s = this.save.data.settings, p = this.save.data.progress;
     const race = new Race(def, this.track);
     race.difficulty = s.difficulty;
+    // which career race this is (the rivals' pace follows it), and the first one starts with boost
+    race.careerIndex = careerRaceIndex(eventId);
+    if (race.careerIndex === 0) race.meter = 0.6;
+    // a time trial: the starter car as it comes, whatever is owned or on show, and the medal
+    // targets ready (worked out from this track if the route has none yet)
+    race.timeTrial = isTimeTrial(eventId);
+    if (race.timeTrial) ttTargets(def.route, this.track);
     this.tyreFx.clear();
     // the current car if the event allows its class, else the best one that fits (in the
-    // garage, whichever car is on show); the rivals race in the same class
-    const carId = this.showroom && this.showroomCar && CAR_BY_ID[this.showroomCar]
+    // garage, whichever car is on show); five rivals race in the same class
+    const carId = race.timeTrial ? STARTER_CAR : this.showroom && this.showroomCar && CAR_BY_ID[this.showroomCar]
       ? this.showroomCar
       : playerCar(p.ownedCars, CAR_BY_ID[p.currentCar] ? p.currentCar : 'albatross', def.classes).id;
-    def.rivals.forEach((id, k) => {
-      const r = RIVAL_BY_ID[id];
-      race.addRacer(r.id, r.short, CAR_BY_ID[rivalCar(r, def.classes, CAR_BY_ID[carId].cls)], defaultCarSetup(r.colour), r.colour, r.style, k);
-    });
-    const setup = this.carSetup(carId);
-    const player = race.addRacer('player', p.playerName || 'You', CAR_BY_ID[carId], setup, setup.paint, null, def.rivals.length);
+    const setup = race.timeTrial ? ttSetup() : this.carSetup(carId);
+    const player = addGrid(race, rivalsFor(def), carId, setup, p.playerName || 'You');
     player.car.assists = playerAssists(s);
     this.input.padSensitivity = s.padSteerSensitivity;
     if (this.autopilot) {
@@ -418,8 +449,8 @@ class Game {
       race.autopilot.useGates = true;
       player.car.holoSolid = false;
     }
-    // ghost and splits of the best run
-    const ghost = unpackGhost(this.save.loadGhost(eventId));
+    // ghost and splits of the best run: time trials only
+    const ghost = race.timeTrial ? unpackGhost(this.save.loadGhost(eventId)) : null;
     race.bestSplits = ghost?.splits ?? null;
     this.race = race;
     this.others = race.racers.filter((r) => r !== player).map((r) => r.car);
@@ -443,12 +474,28 @@ class Game {
     this.lastCount = 4;
     this.resultsAt = Infinity;
     this.lastResult = null;
+    this.careerResult = null;
     this.halfTipShown = false;
     this.radio.reset();
     this.radio.scope = [eventId, def.route];
     this.hud.reset();
     this.world.setTime(this.hourOverride ?? race.hour, race.weather, def.sweep);
     if (this.showroom) for (const v of this.views) v.root.visible = v === this.playerView;
+    this.watchGreen();
+  }
+
+  /** A time trial: Tess's line when the lights go green (B's own frame callback; the race loop
+   *  is A's). */
+  private watchGreen() {
+    cancelAnimationFrame(this.greenRaf);
+    const race = this.race;
+    if (!race.timeTrial) return;
+    const tick = () => {
+      if (this.race !== race) return;
+      if (race.state === 'countdown' || this.mode !== 'race') { this.greenRaf = requestAnimationFrame(tick); return; }
+      if (race.state === 'racing' && race.time < 3) this.radio.say('ttStart', this.clock, { force: true });
+    };
+    this.greenRaf = requestAnimationFrame(tick);
   }
 
   private setGhost(data: GhostData | null) {
@@ -512,8 +559,19 @@ class Game {
   restart() {
     if (this.mode === 'title') return;
     this.startAudio();
+    this.countQuit();
     this.prepareRace(this.eventId);
     this.beginRace(false);
+  }
+
+  /** Leaving an unwon career event after QUIT_LOSS_S of racing (a restart or a quit) counts as a
+   *  loss: a player who restarts whenever they fall behind still reaches the perfect run. */
+  private countQuit() {
+    const race = this.race, p = this.save.data.progress;
+    if (!race || race.player.finished || race.state !== 'racing' || race.time < QUIT_LOSS_S) return;
+    if (!isCareerEvent(this.eventId) || wonEvent(this.eventId, p)) return;
+    addLoss(this.eventId, p);
+    this.save.save();
   }
 
   /** Audio may only start from a click or key press. */
@@ -523,22 +581,25 @@ class Game {
     if (first && this.audio.ctx) void this.audio.preloadVoice(Object.values(RADIO).flat().map((l) => l.id));
   }
 
+  /** Results → Next event after a win, else the same event again. */
   private nextEvent() {
-    const next = nextOpenEvent(this.eventId, this.save.data.progress, this.save.data.settings.unlockAll) ?? this.eventId;
+    const next = careerNext(this.eventId, this.save.data.progress, this.save.data.settings.unlockAll) ?? this.eventId;
     this.prepareRace(next);
     this.beginRace(false);
   }
 
-  /** Career: start the chosen event straight from the menu. */
+  /** Career or time trial: start the chosen event straight from the menu. */
   private startEvent(id: string) {
     if (this.mode !== 'title' || !EVENT_BY_ID[id]) return;
     this.page = null;
     this.careerPage.hide();
+    this.timeTrialPage.hide();
     this.prepareRace(id);
     this.drive();
   }
 
   private toTitle() {
+    this.countQuit();
     this.closePage();
     this.results.hide();
     this.pauseMenu.hide();
@@ -550,7 +611,7 @@ class Game {
 
   private showTitle() {
     const p = this.save.data.progress;
-    const stats: [string, string][] = p.firstRaceDone ? [['Credits', money(p.credits)], ['Medals', `${medalCount(p)} / ${EVENTS.length}`]] : [];
+    const stats: [string, string][] = p.firstRaceDone ? [['Wins', `${careerWins(p)} / ${careerEvents().length}`], ['Medals', `${medalCount(p)} / ${EVENTS.length}`]] : [];
     this.title.show(EVENT_BY_ID[this.eventId].name, stats);
   }
 
@@ -564,6 +625,7 @@ class Game {
     this.title.hide();
     this.pauseMenu.hide();
     if (name === 'career') this.careerPage.show(this.eventId);
+    else if (name === 'timeTrial') this.timeTrialPage.show();
     else if (name === 'garage') {
       this.showroom = true;
       this.rig.shift = 0.2;
@@ -577,6 +639,7 @@ class Game {
     if (!name) return;
     this.page = null;
     this.careerPage.hide();
+    this.timeTrialPage.hide();
     this.garagePage.hide();
     this.settingsPage.hide();
     this.creditsPage.hide();
@@ -682,6 +745,7 @@ class Game {
   private menuScope(): HTMLElement | null {
     switch (this.page) {
       case 'career': return this.careerPage.page.root;
+      case 'timeTrial': return this.timeTrialPage.page.root;
       case 'garage': return this.garagePage.page.root;
       case 'settings': return this.settingsPage.page.root;
       case 'credits': return this.creditsPage.page.root;
@@ -712,14 +776,16 @@ class Game {
   /** Store the result the moment the player finishes, so a reload can't lose it. */
   private recordResult() {
     const race = this.race, p = race.player;
-    const prog = this.save.data.progress;
+    const prog = this.save.data.progress, all = this.save.data.settings.unlockAll;
     const prev: EventRecord = prog.events[this.eventId] ?? { medal: 0, bestMs: Infinity, bestScore: 0, position: 0, plays: 0 };
     const medal = race.medal();
     const valid = !race.sunsetHit;
     const newRecord = valid && p.finishMs < prev.bestMs;
     const factor = [0.25, 0.5, 0.7, 1, 1.3][medal];
     const credits = Math.round(race.def.reward * factor + race.score * 0.05);
+    const nextBefore = careerNext(this.eventId, prog, all);
     prog.events[this.eventId] = {
+      ...prev,
       medal: Math.max(prev.medal, medal),
       bestMs: valid ? Math.min(prev.bestMs, p.finishMs) : prev.bestMs,
       bestScore: Math.max(prev.bestScore, race.score),
@@ -740,12 +806,32 @@ class Game {
       }
       prog.credits += bonus;
     }
-    if (newRecord && race.ghost.length > 10) {
+    // the career: only a win moves you on; anything else is a loss until it's won, and wins bring cars
+    const won = wonEvent(this.eventId, prog);
+    if (!won) addLoss(this.eventId, prog);
+    const cars = grantEarnedCars(prog);
+    const opened = !nextBefore && !!careerNext(this.eventId, prog, all);
+    const demo = demoOffered(this.eventId, prog);
+    // ghosts race only in time trials
+    if (race.timeTrial && newRecord && race.ghost.length > 10) {
       const carId = p.car.def.id;
-      this.save.saveGhost(this.eventId, packGhost(race.ghost, p.finishMs, carId, this.carSetup(carId).paint, race.splits));
+      this.save.saveGhost(this.eventId, packGhost(race.ghost, p.finishMs, carId, p.car.def.paint, race.splits));
     }
     this.save.save();
     this.lastResult = { medal, newRecord, bestMs: Math.min(prev.bestMs, valid ? p.finishMs : Infinity), credits, title, bonus };
+    // the radio's follow-up once the results are up: a new car, else the perfect run's offer
+    this.careerResult = { opened, cars, demo, radio: cars.length ? 'unlockCar' : demo ? 'demoOffer' : '' };
+  }
+
+  /** The crew chief's line at the finish: the career's own when it means something. */
+  private finishLine(position: number): string {
+    const race = this.race, r = this.careerResult, rec = this.lastResult;
+    if (race.timeTrial) return rec?.newRecord ? 'ttBest' : 'finish';
+    if (race.careerIndex >= 0 && r) {
+      if (position === 1) return r.opened ? 'careerWin' : 'win';
+      return position <= 3 ? 'podium' : 'careerRetry';
+    }
+    return position === 1 ? 'win' : position <= 3 ? 'podium' : 'finish';
   }
 
   private resultData(): ResultData {
@@ -758,19 +844,30 @@ class Game {
       gap: `${Math.max(0, Math.round(race.totalLength - x.progress))} m to go`,
       me: x === p,
     }));
-    const next = nextOpenEvent(this.eventId, this.save.data.progress, this.save.data.settings.unlockAll);
+    const next = careerNext(this.eventId, this.save.data.progress, this.save.data.settings.unlockAll);
+    const c = this.careerResult;
+    const notes: string[] = [];
+    if (r.title) notes.push(`${r.title} champion`);
+    if (c?.cars.length) notes.push(`New car: ${c.cars.map((id) => CAR_BY_ID[id]?.name ?? id).join(' and ')}`);
+    else if (c?.opened) notes.push(`${EVENT_BY_ID[next!]?.name ?? 'The next event'} is open`);
+    // the radio's follow-up, once, as the sheet comes up
+    if (c?.radio) {
+      this.radio.say(c.radio, this.clock, { force: true });
+      c.radio = '';
+    }
     return {
-      title: race.sunsetHit ? 'The sun has set' : p.position === 1 ? 'Victory' : `P${p.position}`,
+      title: race.sunsetHit ? 'The sun has set' : race.timeTrial ? (r.newRecord ? 'New best' : 'Time trial') : p.position === 1 ? 'Victory' : `P${p.position}`,
       event: `${race.def.name} · ${this.track.def.name}`,
-      note: r.title ? `${r.title} champion · ${money(r.bonus)} bonus` : undefined,
+      note: notes.join(' · ') || undefined,
       medal: r.medal,
       newRecord: r.newRecord,
       timeMs: p.finishMs,
       bestMs: r.bestMs,
       score: race.score,
-      credits: r.credits,
+      credits: 0,
       rows,
       nextLabel: next ? 'Next event' : 'Race again',
+      demo: !!c?.demo,
     };
   }
 
@@ -826,7 +923,7 @@ class Game {
         const scope = this.radio.scope;
         const hour = this.race.hour;
         if (hour > 17.5 && hour < 20.5) this.radio.scope = [...scope, 'sunset'];
-        this.radio.say(e.position === 1 ? 'win' : e.position <= 3 ? 'podium' : 'finish', now, { force: true });
+        this.radio.say(this.finishLine(e.position), now, { force: true });
         this.radio.scope = scope;
         this.resultsAt = this.clock + 2.8;
         break;

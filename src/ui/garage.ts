@@ -1,11 +1,15 @@
-// The garage: buy cars, upgrade and tune them, and paint them. The car itself turns on the
-// left of the screen, in the scene behind the panel, so every change shows at once.
+// The garage: the cars you've won, their strengths and weaknesses, tuning and paint. Cars unlock
+// by winning career events. The car itself turns on the left of the screen, in the scene behind
+// the panel, so every change shows at once. Paint and decals are for looks only.
 
 import { el, button } from './dom';
-import { Page, tabs, slider, segmented, statBar, money, type Tabs } from './menu';
+import { Page, tabs, slider, segmented, statBar, type Tabs } from './menu';
 import { CARS, CAR_BY_ID, CLASS_LABEL, PAINTS, type CarDef } from '../car/carDefs';
-import { UPGRADES, MAX_UPGRADE, upgradePrice, carStats } from '../game/career';
+import { carStats } from '../game/career';
+import { traitsFor } from '../game/gameplay';
+import { unlockEventFor } from '../game/careerRules';
 import { defaultCarSetup, type CarSetup, type Progress } from '../core/save';
+import './modes.css';
 
 export interface GarageContext {
   progress: () => Progress;
@@ -23,6 +27,23 @@ const FINISHES: [CarSetup['finish'], string][] = [['gloss', 'Gloss'], ['metallic
 const WHEELS: [number, string][] = [[0, 'Split five'], [1, 'Ten spoke'], [2, 'Turbine'], [3, 'Dish']];
 const DECALS: [number, string][] = [[0, 'Plain'], [1, 'Stripes'], [2, 'Swoosh'], [4, 'Number'], [3, 'Full race']];
 
+const unit = (v: number, lo: number, hi: number) => Math.min(1, Math.max(0.04, (v - lo) / (hi - lo)));
+
+/** The garage's Boost and Wing bars (0..1) from a car's traits. */
+export function traitBars(carId: string) {
+  const t = traitsFor(carId);
+  return {
+    boost: unit((t.boostFill * t.boostThrust) / 0.45, 0.6, 1.5),
+    wing: unit((t.wingLift + t.wingSteer) / 2, 0.75, 1.3),
+  };
+}
+
+/** How a locked car is won: "Win Golden Gates to unlock". */
+function unlockNote(carId: string) {
+  const ev = unlockEventFor(carId);
+  return ev ? `Win ${ev.name} to unlock` : 'Not in this season';
+}
+
 export class GaragePage {
   readonly page: Page;
   private tabs: Tabs;
@@ -35,7 +56,7 @@ export class GaragePage {
     this.page = new Page(parent, 'garage', 'Garage', ctx.back);
     this.plate = el('div', 'car-plate');
     const side = el('div', 'garage-side');
-    this.tabs = tabs(['Cars', 'Upgrades', 'Tuning', 'Livery'], (i) => { this.tab = i; this.render(); });
+    this.tabs = tabs(['Cars', 'Tuning', 'Livery'], (i) => { this.tab = i; this.render(); });
     this.panel = el('div', 'garage-panel');
     side.append(this.tabs.root, this.panel);
     this.page.body.append(this.plate, side);
@@ -78,20 +99,20 @@ export class GaragePage {
     const p = this.ctx.progress();
     this.page.info.innerHTML = '';
     const c = el('span');
-    c.append(document.createTextNode('Credits '));
+    c.append(document.createTextNode('Cars '));
     const b = el('b');
-    b.textContent = money(p.credits);
+    b.textContent = `${CARS.filter((d) => p.ownedCars.includes(d.id)).length} / ${CARS.length}`;
     c.append(b);
     this.page.info.append(c);
     this.tabs.set(this.tab);
     this.renderPlate();
     this.panel.innerHTML = '';
-    [this.carsTab, this.upgradesTab, this.tuningTab, this.liveryTab][this.tab].call(this);
+    [this.carsTab, this.tuningTab, this.liveryTab][this.tab].call(this);
   }
 
   private renderPlate() {
     const d = this.def, p = this.ctx.progress();
-    const st = carStats(d, this.owned ? this.setup() : undefined);
+    const st = carStats(d);
     this.plate.innerHTML = '';
     const cls = el('div', 'plate-class');
     cls.textContent = `${d.cls} · ${CLASS_LABEL[d.cls]}`;
@@ -102,7 +123,7 @@ export class GaragePage {
     const spec = el('div', 'plate-spec');
     spec.textContent = `${Math.round(st.powerKW)} kW${d.electric ? ' electric' : ''} · ${Math.round(st.massKg).toLocaleString('en-US')} kg · ${d.physics.drive} · ${Math.round(st.topKmh / 5) * 5} km/h top`;
     const tag = el('div', 'plate-tag');
-    tag.textContent = this.carId === p.currentCar && this.owned ? 'Your current car' : this.owned ? 'In your garage' : `For sale · ${money(d.price)}`;
+    tag.textContent = this.carId === p.currentCar && this.owned ? 'Your current car' : this.owned ? 'In your garage' : unlockNote(this.carId);
     this.plate.append(cls, name, blurb, spec, tag);
   }
 
@@ -114,20 +135,27 @@ export class GaragePage {
 
   private needOwned(what: string) {
     const m = el('p', 'garage-note');
-    m.textContent = `Buy the ${this.def.name} to ${what} it.`;
+    m.textContent = `${unlockNote(this.carId)} the ${this.def.name}, then ${what} it.`;
     const go = button('See it in Cars', 'btn', () => { this.tab = 0; this.render(); });
     this.panel.append(m, go);
   }
 
-  private stats(withGhost: boolean) {
+  /** The car's bars (handling, then boost and wing) and its strengths and weaknesses. */
+  private stats() {
     const d = this.def;
-    const now = carStats(d, this.owned ? this.setup() : undefined);
-    const base = carStats(d, withGhost ? defaultCarSetup() : undefined);
+    const st = carStats(d);
+    const bars = traitBars(d.id);
     const box = el('div', 'stats-box');
     box.append(
-      statBar('Speed', now.speed, base.speed), statBar('Grip', now.grip, base.grip),
-      statBar('Braking', now.braking, base.braking), statBar('Drift', now.drift, base.drift),
+      statBar('Speed', st.speed), statBar('Grip', st.grip),
+      statBar('Braking', st.braking), statBar('Drift', st.drift),
+      statBar('Boost', bars.boost), statBar('Wing', bars.wing),
     );
+    const t = traitsFor(d.id);
+    const traits = el('div', 'car-traits');
+    for (const line of t.pros) { const sp = el('span', 'pro'); sp.textContent = line; traits.append(sp); }
+    for (const line of t.cons) { const sp = el('span', 'con'); sp.textContent = line; traits.append(sp); }
+    box.append(traits);
     return box;
   }
 
@@ -142,33 +170,20 @@ export class GaragePage {
       badge.textContent = d.cls;
       const name = el('span', 'car-name');
       name.textContent = d.name;
-      const state = el('span', 'car-state');
-      state.textContent = d.id === p.currentCar && own ? 'Current' : own ? 'Owned' : money(d.price);
-      if (!own && d.price > p.credits) state.classList.add('dear');
+      const state = el('span', `car-state${own ? '' : ' locked'}`);
+      state.textContent = d.id === p.currentCar && own ? 'Current' : own ? 'Owned' : 'Locked';
       row.append(badge, name, state);
       row.addEventListener('click', () => this.pick(d.id));
       list.append(row);
     }
-    this.panel.append(list, this.stats(false));
+    const rivals = el('p', 'garage-note');
+    rivals.textContent = "Rivals race in your car's class. Time trials always use the Albatross, the most balanced car.";
+    this.panel.append(list, this.stats(), rivals);
     const d = this.def;
     if (!this.owned) {
-      const short = d.price - p.credits;
-      const buy = button(short > 0 ? `${money(short)} more needed` : `Buy for ${money(d.price)}`, 'btn primary', () => {
-        if (p.credits < d.price || this.owned) return;
-        p.credits -= d.price;
-        p.ownedCars.push(d.id);
-        p.currentCar = d.id;
-        p.cars[d.id] = this.ctx.setupFor(d.id);
-        this.ctx.save();
-        this.render();
-      });
-      buy.disabled = short > 0;
-      this.panel.append(buy);
-      if (short > 0) {
-        const hint = el('p', 'garage-note');
-        hint.textContent = 'Win credits in Career events: better medals pay more.';
-        this.panel.append(hint);
-      }
+      const lock = el('p', 'garage-unlock');
+      lock.textContent = unlockNote(d.id);
+      this.panel.append(lock);
     } else if (p.currentCar !== d.id) {
       this.panel.append(button('Drive this car', 'btn primary', () => {
         p.currentCar = d.id;
@@ -180,36 +195,6 @@ export class GaragePage {
       note.textContent = 'Your current car. Events that need another class lend you one.';
       this.panel.append(note);
     }
-  }
-
-  private upgradesTab() {
-    if (!this.owned) return this.needOwned('upgrade');
-    const p = this.ctx.progress(), s = this.setup(), d = this.def;
-    for (const u of UPGRADES) {
-      const lvl = s.upgrades[u.id];
-      const row = el('div', 'upgrade');
-      const text = el('div', 'upgrade-text');
-      const n = el('b');
-      n.textContent = u.name;
-      const e = el('span');
-      e.textContent = u.effect;
-      text.append(n, e);
-      const lv = el('span', 'levels');
-      for (let k = 1; k <= MAX_UPGRADE; k++) lv.append(el('i', k <= lvl ? 'on' : ''));
-      const price = upgradePrice(d.cls, lvl + 1);
-      const btn = button(lvl >= MAX_UPGRADE ? 'Maxed' : money(price), 'btn btn-small', () => {
-        if (s.upgrades[u.id] >= MAX_UPGRADE || p.credits < price) return;
-        p.credits -= price;
-        s.upgrades[u.id]++;
-        this.ctx.save();
-        this.render();
-      });
-      btn.disabled = lvl >= MAX_UPGRADE || p.credits < price;
-      btn.title = lvl >= MAX_UPGRADE ? '' : `Level ${lvl + 1}`;
-      row.append(text, lv, btn);
-      this.panel.append(row);
-    }
-    this.panel.append(this.stats(true));
   }
 
   private tuningTab() {

@@ -6,6 +6,7 @@ import { el, button, LOGO_SVG } from './dom';
 export interface TitleActions {
   drive: () => void;
   career?: () => void;
+  timeTrial?: () => void;
   garage?: () => void;
   settings?: () => void;
   credits?: () => void;
@@ -35,6 +36,7 @@ export class TitleScreen {
     this.menu = el('div', 'title-menu');
     const add = (label: string, fn?: () => void) => { if (fn) this.menu.append(button(label, 'btn', fn)); };
     add('Career', actions.career);
+    add('Time Trial', actions.timeTrial);
     add('Garage', actions.garage);
     add('Settings', actions.settings);
     add('Credits', actions.credits);

@@ -3,6 +3,7 @@
 
 import { el, button, fmtTime, fmtPoints } from './dom';
 import { trophyPicture } from './trophy';
+import './modes.css';
 
 export const MEDAL_NAMES = ['No medal', 'Bronze', 'Silver', 'Gold', 'Zenith'];
 const MEDAL_CLASS = ['', 'b', 's', 'g', 'z'];
@@ -29,6 +30,8 @@ export interface ResultData {
   credits: number;
   rows: ResultRow[];
   nextLabel: string;
+  /** three losses on this event: offer to show a perfect run of it */
+  demo?: boolean;
 }
 
 export interface ResultActions {
@@ -37,6 +40,8 @@ export interface ResultActions {
   menu: () => void;
   photo: () => void;
   replay: () => void;
+  /** watch a perfect run of this event */
+  demo?: () => void;
 }
 
 export class ResultsScreen {
@@ -89,7 +94,6 @@ export class ResultsScreen {
     stat(d.newRecord ? 'New record' : 'Best', fmtTime(Math.min(d.bestMs, d.timeMs)));
     stat('Skill', fmtPoints(d.score));
     stat('Medal', MEDAL_NAMES[d.medal]);
-    if (d.credits > 0) stat('Credits', `+${fmtPoints(d.credits)}`);
     const table = el('table', 'table');
     this.table = table;
     this.updateRows(d.rows);
@@ -103,7 +107,15 @@ export class ResultsScreen {
       button('Photo', 'btn', this.actions.photo),
       button('Title', 'btn', this.actions.menu),
     );
-    s.append(h1, h2, note, medals, stats, table, acts);
+    // stuck: a perfect run of this event to watch (skippable, and nothing is scored)
+    const offer = el('div', 'demo-offer hidden');
+    if (d.demo && this.actions.demo) {
+      const line = el('span');
+      line.textContent = 'Stuck? Watch a perfect run of this race.';
+      offer.append(line, button('Watch a perfect run', 'btn btn-small btn-demo', this.actions.demo));
+      offer.classList.remove('hidden');
+    }
+    s.append(h1, h2, note, medals, stats, table, offer, acts);
     this.root.classList.remove('hidden');
     next.focus({ preventScroll: true });
     // gold or better: the winner's trophy stands in the top corner of the sheet
