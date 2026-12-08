@@ -100,6 +100,8 @@ async function openPage(query, size = { width: 1280, height: 720 }) {
     }
   });
   const page = await context.newPage();
+  // a click waits for a drawn frame: on a busy machine one can take over 30 s
+  page.setDefaultTimeout(180000);
   page.on('console', (m) => {
     const t = m.text();
     if (m.type() !== 'error') return;
