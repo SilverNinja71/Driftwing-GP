@@ -9,8 +9,11 @@ import { buildProps } from './art/props';
 import { lookExtras } from './art/materials';
 import { bridgeExtras } from './art/bridge';
 import { landmarkExtras } from './art/landmarks';
+import { waterfrontExtras } from './art/waterfront';
 import { fabricExtras } from './art/fabric';
+import { streetExtras } from './art/streets';
 import { atmosphereExtras } from './art/atmosphere';
+import { nightExtras } from './art/night';
 import { crowdExtras } from './art/crowd';
 import { postcard } from './postcard';
 import { ART_OFF } from './trees';
@@ -26,8 +29,11 @@ export const art: CityArt = {
       ...lookExtras(track, ctx),
       ...bridgeExtras(track, ctx),
       ...landmarkExtras(track, ctx),
+      ...waterfrontExtras(track, ctx),
       ...fabricExtras(track, ctx),
+      ...streetExtras(track, ctx),
       ...atmosphereExtras(track, ctx),
+      ...nightExtras(track, ctx),
       ...crowdExtras(track, ctx),
     ];
   },
