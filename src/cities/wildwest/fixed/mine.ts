@@ -4,8 +4,9 @@
 // The gallery (D3, §9.5): the portals at s 1,758 and 1,966 and 52 timber sets every 4 m between them stand
 // at ±12.8 m and pass as arches (a `wood` barrier in front of every post, D4). The yard: headframe, hoist
 // house, adit and its ore rails, carts, the tailings chute, a timber stack, a water tank, a smith's
-// lean-to, the Cut's cribbing at both mouths and 5 lamps on the right. The stamp mill and the ore tramway
-// are Tier 1b and not built yet, so nothing of theirs is declared.
+// lean-to, the Cut's cribbing at both mouths and 5 lamps on the right. Tier 1b: the stamp mill south of
+// the road, and the ore tramway from a loading terminal by the headframe over the road (s 1,690) to the
+// mill's top step; its two towers' feet are declared as plain footprints and its span held by spanCheck().
 
 import type { Track } from '../../../world/track';
 import type { FixedProp } from '../../types';
@@ -90,6 +91,77 @@ export const CRIBS: { x: number; z: number; yaw: number }[] = (() => {
 export const YARD_LAMP_S = [1634, 1662, 1690, 1718, 1746];
 export const LAMP = { h: 4.2, glass: 3.9, gap: 5.2 };
 
+// ---------------------------------------------------------------- the stamp mill and the ore tramway (Tier 1b)
+
+/** The stamp mill (LANDMARKS 5.2): three steps falling south toward the railway, the 16 m step on the road
+ *  side. Its local +x (the low end) points south (+z): yaw -π/2. Local x -14..14, z -12..12. */
+export const MILL = { x: PLACE.mill.x, z: PLACE.mill.z, yaw: -Math.PI / 2, hx: 14, hz: 12, h: 19 };
+
+/** The mill's floor: the lowest ground under its middle and 12 m out each way, less 0.2 m. */
+export function millBase(track: Track): number {
+  let h = track.terrainHeight(MILL.x, MILL.z);
+  for (const [dx, dz] of [[12, 0], [-12, 0], [0, 12], [0, -12]]) h = Math.min(h, track.terrainHeight(MILL.x + dx, MILL.z + dz));
+  return h - 0.2;
+}
+
+/** The ore tramway (LANDMARKS 5.3), along x -1166 from the loading terminal by the headframe (north) to the
+ *  terminal on the mill's top step (south): two A-frame towers either side of the road, 18 m tall, legs
+ *  spread 5.2 m along the cable; the full cable on the west (x - 1.3), the return on the east. */
+export const TRAM = {
+  x: PLACE.tramway.x,
+  /** the towers' centres (z), north and south of the road */
+  towers: [-590, -554] as const,
+  /** the loading terminal's centre (z), between the headframe and the road */
+  north: -606,
+  /** where the cables reach the mill's terminal (z): the top step's north wall, plus the head's overhang */
+  south: -536.5,
+  /** the cables, either side of the line */
+  half: 1.3,
+  /** the cables' height over the ground at the towers' saddles, the loading terminal's wheel and the mill's */
+  towerTop: 18.5, northTop: 15.6,
+  /** the mill terminal's wheel over the mill's floor (its top step is 16 m) */
+  southTop: 18.6,
+  /** the cable sags span² / SAG metres between supports (3.24 m between the towers) */
+  SAG: 400,
+  /** from the cable down to a bucket's bottom (the hanger and the bucket) */
+  hang: 2.3,
+  /** buckets on the loop, and their speed (m/s) */
+  buckets: 12, speed: 1.6,
+  /** the towers' feet: half spread along the cable and across it */
+  foot: { along: 2.6, across: 2.2 },
+};
+
+/** The cable's supports from north to south: z and absolute height (the ground under each, plus its top). */
+export function tramSupports(track: Track): { z: number; y: number }[] {
+  const g = (z: number) => track.terrainHeight(TRAM.x, z);
+  const millGround = millBase(track);
+  return [
+    { z: TRAM.north, y: g(TRAM.north) + TRAM.northTop },
+    ...TRAM.towers.map((z) => ({ z, y: g(z) + TRAM.towerTop })),
+    { z: TRAM.south, y: millGround + TRAM.southTop },
+  ];
+}
+
+/** The cable's height at z: a parabola between each pair of supports, dipping span² / SAG at the middle. */
+export function cableY(sup: { z: number; y: number }[], z: number): number {
+  let k = 0;
+  while (k < sup.length - 2 && z > sup[k + 1].z) k++;
+  const a = sup[k], b = sup[k + 1];
+  const span = b.z - a.z, t = Math.max(0, Math.min(1, (z - a.z) / span));
+  return a.y + (b.y - a.y) * t - ((span * span) / TRAM.SAG) * 4 * t * (1 - t);
+}
+
+/** The lowest bucket bottom between the towers (absolute): what the road sees overhead. */
+export function tramUnder(track: Track): number {
+  const sup = tramSupports(track);
+  let low = Infinity;
+  for (let z = TRAM.towers[0]; z <= TRAM.towers[1]; z += 0.25) low = Math.min(low, cableY(sup, z) - TRAM.hang);
+  return low;
+}
+
+/** The tramway's span for spanCheck(): its centre, its turn (local +x along the cable, north), half length. */
+export const TRAM_SPAN = { x: TRAM.x, z: (TRAM.towers[0] + TRAM.towers[1]) / 2, rot: Math.PI / 2, half: (TRAM.towers[1] - TRAM.towers[0]) / 2 };
+
 // ---------------------------------------------------------------- the contract
 
 /** Where the area has lamps: the yard's posts (ground y), then the gallery's lanterns (glass y). */
@@ -151,5 +223,11 @@ export function fixed(track: Track): FixedProp[] {
   out.push(...footprintRect('ww-shed', LEANTO.x, LEANTO.z, LEANTO.hx, LEANTO.hz, LEANTO.yaw, 3.6));
   for (const c of CRIBS) out.push(...footprintRect('ww-cribbing', c.x, c.z, 4, 0.8, c.yaw, 3));
   for (const sp of lamps(track).slice(0, YARD_LAMP_S.length)) out.push(footprintCircle('ww-lamp', sp.x, sp.z, 0.2, LAMP.h));
+  // Tier 1b: the stamp mill, the tramway's towers (one circle round each tower's four feet: the span over the
+  // road is never declared, §8.4) and its loading terminal
+  out.push(...footprintRect('ww-mill', MILL.x, MILL.z, MILL.hx, MILL.hz, MILL.yaw, MILL.h));
+  const r = Math.hypot(TRAM.foot.along, TRAM.foot.across) + 0.3;
+  for (const z of TRAM.towers) out.push(footprintCircle('ww-tramway-tower', TRAM.x, z, r, TRAM.towerTop));
+  out.push(...footprintRect('ww-shed', TRAM.x, TRAM.north, 2.6, 3.4, 0, TRAM.northTop + 2));
   return out;
 }

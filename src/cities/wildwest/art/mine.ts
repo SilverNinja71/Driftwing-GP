@@ -6,21 +6,26 @@
 //           and both of Last Chance Tunnel's portals. ≤ 7.2k / 4k triangles.
 //   Tunnel  the gallery (D3): 52 timber sets every 4 m at ±12.8 m, the bore shell (lagging walls behind the
 //           posts and a three-facet ceiling just above the caps) and 18 lanterns. ≤ 3.9k, one level.
-// The stamp mill and the ore tramway with its buckets are Tier 1b (not built yet).
+// Tier 1b, in the Mine zone: the stamp mill (three steps falling south toward the railway) and the ore
+// tramway (a loading terminal by the headframe, two A-frame towers either side of the road, the full and
+// return cables over the road at s 1,690, and a terminal head on the mill's top step). The buckets ride the
+// cables as one InstancedMesh of 12 (1 draw, no shadow), moved each frame.
 //
-// API: extras(track, ctx); mineModel(track, lod), tunnelModel(track) and the pieces, for the selftest.
+// API: extras(track, ctx); mineModel(track, lod), tunnelModel(track) and the pieces, for the selftest;
+//      bucketAt(sup, u, out) places a bucket on the cable loop (u metres round it).
 import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { CityExtra, ExtrasContext } from '../../artTypes';
 import { Model, type PartOptions } from './model';
-import { box, beam, cyl, rod, lathe, roofSheets, wheel, discWheel, V, mat4 } from './geo';
-import { NEAR, type ZoneSpec } from './zone';
+import { box, beam, cyl, rod, lathe, extrude, roofSheets, wheel, discWheel, V, mat4 } from './geo';
+import { NEAR, presetIndex, type ZoneSpec } from './zone';
+import { wwMaterials } from './atlas';
 import { deferZones } from './defer';
 import { trestleBent } from './rail';
 import { isSprint } from '../fixed/rail';
 import {
   PORTAL, PORTAL_TOP, PORTAL_LANTERN, SET, SET_S, LANTERN_S, LANTERN_Y, HEADFRAME, HOIST, ADIT, ORE_RAILS, CHUTE, CARTS,
-  TIMBERS, TANK, LEANTO, CRIBS, YARD_LAMP_S, LAMP, frameAt, lamps,
+  TIMBERS, TANK, LEANTO, CRIBS, YARD_LAMP_S, LAMP, frameAt, lamps, MILL, TRAM, millBase, tramSupports, cableY,
 } from '../fixed/mine';
 import { TUNNEL } from '../routes';
 
@@ -77,6 +82,181 @@ export function oreCart() {
   m.add(lathe([[0.45, 0], [0.62, 0.75]], 4, Math.PI / 4).scale(1.3, 1, 0.9).translate(0, 0.45, 0), 'R8');
   for (const x of [-0.45, 0.45]) for (const z of [-0.33, 0.33]) m.add(discWheel(0.2, 0.08, 8).translate(x, 0.2, z), 'R5');
   return m;
+}
+
+/** The stamp mill (LANDMARKS 5.2), floor at y = 0: three steps along local x, 16 / 11.5 / 7.5 m at their
+ *  uphill (-x) walls' eaves and 2.2 m more at the ridge, each a grey board shed whose rust roof falls toward +x
+ *  (the railway). Clerestory bands on each step's downhill face, a sash band down both long sides, a monitor
+ *  on the top step, a boiler stack, a stone plinth under the lower steps, an ore chute out of the low end and
+ *  water pipes. Local x -14..14, z -12..12. */
+export function stampMill(lod = 0) {
+  const m = new Model('Stamp mill');
+  const steps: [x: number, l: number, h: number, w: number][] = [[-9, 10, 16, 24], [0.5, 9, 11.5, 24], [9.5, 9, 7.5, 22]];
+  const RISE = 2.2;
+  steps.forEach(([x, l, h, w], k) => {
+    const x0 = x - l / 2, x1 = x + l / 2;
+    // the shed: its side profile (the roof line falling toward +x) extruded across z
+    const shed = extrude([[x0, 0], [x1, 0], [x1, h], [x0, h + RISE]], w);
+    m.add(shed, 'F12', { tile: [3, 3] });
+    const pitch = Math.atan2(RISE, l);
+    const roof = new THREE.BoxGeometry(l / Math.cos(pitch) + 0.8, 0.14, w + 0.8);
+    roof.rotateZ(-pitch).translate(x, h + RISE / 2 + 0.1, 0);
+    m.add(roof, 'R8', { tile: [3, 3] });
+    // the clerestory on the downhill face, above the next step's roof; a sash band down both long sides
+    m.add(box(0.06, 1.1, w * 0.84, x1 + 0.03, h - (k < 2 ? 0.9 : 1.6), 0), 'F15', { tile: [1.4, 1.1], glow: '#ffb060' });
+    if (lod === 0) for (const sz of [-1, 1]) m.add(box(l * 0.8, 1.1, 0.06, x, h * 0.55, sz * (w / 2 + 0.03)), 'F15', { tile: [1.5, 1.1], glow: '#ffb060' });
+    // the lower steps stand on a stone plinth (the hill falls toward the railway)
+    if (k > 0) m.add(box(l + 0.4, 1.2, w + 0.4, x, 0.2, 0), 'R16', { tile: [2, 2] });
+  });
+  // the monitor (a raised ventilator) on the top step, its louvred sides dark
+  m.add(box(7, 1.4, 4, -9.5, 16 + RISE * 0.55 + 0.8, 0), 'R22', T);
+  m.add(box(7.6, 0.12, 5.0, -9.5, 16 + RISE * 0.55 + 1.6, 0), 'R8', { tile: [3, 3] });
+  // the boiler stack through the middle step's roof, and its guy wires
+  const seg = lod === 0 ? 10 : 6;
+  m.add(cyl(0.5, 0.62, 21, seg, 2.5, 10.5, 8.5, true), 'R5');
+  if (lod === 0) for (const [dx, dz] of [[4, 3], [-4, 3], [0, -5]]) m.add(rod(V(2.5, 18, 8.5), V(2.5 + dx, 13.6, 8.5 + dz), 0.02, 3), 'R5');
+  // the ore chute out of the low end, on two legs, and the water pipe up the uphill wall
+  m.add(beam(V(14, 5.5, 4), V(19, 2.8, 4), 1.1, 1.0), 'R3', T);
+  m.add(beam(V(18, 0, 3.5), V(18, 3.1, 3.5), 0.25), 'R1', T);
+  m.add(beam(V(18, 0, 4.5), V(18, 3.1, 4.5), 0.25), 'R1', T);
+  if (lod === 0) {
+    m.add(rod(V(-14.3, 0, 8), V(-14.3, 16.5, 8), 0.12, 6), 'R5');
+    m.add(rod(V(-14.3, 16.5, 8), V(-9.5, 17.6, 8), 0.12, 6), 'R5');
+  }
+  return m;
+}
+
+/** The mill's terminal head (local to the mill, floor y = 0): a timber box on the top step's uphill end,
+ *  overhanging the wall where the cables come in at TRAM.southTop, on four posts down to the roof. */
+function millHead(m: Model, lod: number) {
+  const x = -13.0, z = -6, y = TRAM.southTop;
+  m.add(box(3.6, 2.9, 4.4, x, y + 0.6, z), 'R1', T);
+  m.add(box(4.2, 0.14, 5.0, x, y + 2.15, z), 'R8', { tile: [3, 3] });
+  if (lod === 0) for (const [dx, dz] of [[-1.5, -1.9], [1.5, -1.9], [-1.5, 1.9], [1.5, 1.9]]) m.add(box(0.25, 1.4, 0.25, x + dx, y - 1.4, z + dz), 'R1', T);
+}
+
+/** A tramway tower (LANDMARKS 5.3), ground at y = 0: an 18 m A-frame whose legs spread along local x (the
+ *  cable), 5.2 m at the foot; a crossarm across it carrying both cables' saddles 1.3 m either side. */
+export function tramTower(lod = 0) {
+  const m = new Model('Tram tower');
+  const H = 18, A = TRAM.foot.along, C = TRAM.foot.across;
+  for (const sz of [-1, 1]) {
+    m.add(beam(V(-A, -0.4, sz * C), V(0, H, sz * 1.2), 0.35), 'R2', T);
+    m.add(beam(V(A, -0.4, sz * C), V(0, H, sz * 1.2), 0.35), 'R2', T);
+  }
+  m.add(beam(V(0, H, -C), V(0, H, C), 0.4), 'R2', T);
+  if (lod === 0) for (const y of [5, 11]) {
+    const s = A * (1 - y / H);
+    m.add(beam(V(-s, y, -C + y / 18), V(s, y, -C + y / 18), 0.22), 'R2', T);
+    m.add(beam(V(-s, y, C - y / 18), V(s, y, C - y / 18), 0.22), 'R2', T);
+  }
+  for (const sz of [-TRAM.half, TRAM.half]) m.add(box(0.5, 0.35, 0.5, 0, H + 0.35, sz), 'R5');
+  return m;
+}
+
+/** The loading terminal by the headframe, ground at y = 0, cable along local z: four posts to a timber shed
+ *  holding the bull wheel at TRAM.northTop, braced, with a ladder. */
+function tramTerminal(lod = 0) {
+  const m = new Model('Tram terminal');
+  const top = TRAM.northTop - 1.3;
+  for (const [x, z] of [[-1.6, -2.6], [1.6, -2.6], [-1.6, 2.6], [1.6, 2.6]]) m.add(box(0.35, top, 0.35, x, top / 2 - 0.3, z), 'R2', T);
+  m.add(box(3.8, 2.8, 6.4, 0, top + 1.4, 0), 'R1', T);
+  const roof = new THREE.BoxGeometry(4.6, 0.12, 7.0);
+  roof.rotateX(0.12).translate(0, top + 3.0, 0);
+  m.add(roof, 'R8', { tile: [3, 3] });
+  if (lod === 0) {
+    for (const sx of [-1.6, 1.6]) {
+      m.add(beam(V(sx, 0.5, -2.6), V(sx, top - 0.5, 2.6), 0.2), 'R2', T);
+      m.add(beam(V(sx, 0.5, 2.6), V(sx, top - 0.5, -2.6), 0.2), 'R2', T);
+    }
+    m.add(beam(V(1.9, 0, 0), V(1.9, top, 0), 0.5, 0.1), 'R3', T); // the ladder
+  }
+  return m;
+}
+
+/** The two cables, full (west) and return (east), as thin rods along the parabolas between the supports. */
+function cables(m: Model, sup: { z: number; y: number }[], lod: number) {
+  for (const side of [-1, 1]) {
+    const x = TRAM.x + side * TRAM.half;
+    for (let k = 0; k + 1 < sup.length; k++) {
+      const a = sup[k], b = sup[k + 1];
+      const n = lod === 0 ? Math.max(2, Math.round((b.z - a.z) / 5)) : Math.max(1, Math.round((b.z - a.z) / 12));
+      for (let j = 0; j < n; j++) {
+        const z0 = a.z + ((b.z - a.z) * j) / n, z1 = a.z + ((b.z - a.z) * (j + 1)) / n;
+        m.add(rod(V(x, cableY(sup, z0), z0), V(x, cableY(sup, z1), z1), 0.045, 3), 'R5');
+      }
+    }
+  }
+}
+
+/** A bucket's place on the cable loop, u metres round it from the loading terminal: down the full (west)
+ *  cable to the mill, round the mill's wheel, back up the return cable and round the loading wheel. The
+ *  point is the bucket's bottom (TRAM.hang under the cable). */
+export function bucketAt(sup: { z: number; y: number }[], u: number, out: { x: number; y: number; z: number }) {
+  const zN = sup[0].z, zS = sup[sup.length - 1].z, run = zS - zN, turn = Math.PI * TRAM.half;
+  const loop = 2 * (run + turn);
+  u = ((u % loop) + loop) % loop;
+  if (u < run) { out.x = TRAM.x - TRAM.half; out.z = zN + u; out.y = cableY(sup, out.z); }
+  else if (u < run + turn) {
+    const a = (u - run) / TRAM.half; // 0..π, west to east round the mill's wheel
+    out.x = TRAM.x - TRAM.half * Math.cos(a); out.z = zS + TRAM.half * Math.sin(a) * 0.3; out.y = sup[sup.length - 1].y;
+  } else if (u < 2 * run + turn) { out.x = TRAM.x + TRAM.half; out.z = zS - (u - run - turn); out.y = cableY(sup, out.z); }
+  else {
+    const a = (u - 2 * run - turn) / TRAM.half; // east to west round the loading wheel
+    out.x = TRAM.x + TRAM.half * Math.cos(a); out.z = zN - TRAM.half * Math.sin(a) * 0.3; out.y = sup[0].y;
+  }
+  out.y -= TRAM.hang;
+  return out;
+}
+
+/** An ore bucket (LANDMARKS 5.3): a rust lathe on a hanger, its bottom at y = 0, the hanger's bar at 2.25. */
+export function bucket() {
+  const m = new Model('Ore bucket');
+  m.add(lathe([[0.35, 0], [0.55, 0.85], [0.58, 0.9]], 8), 'R8');
+  m.add(rod(V(0, 0.9, 0), V(0, 2.2, 0), 0.04, 4), 'R5');
+  m.add(box(0.5, 0.12, 0.12, 0, 2.25, 0), 'R5');
+  return m;
+}
+
+/** The buckets: one InstancedMesh riding the loop at TRAM.speed (1 draw, no shadow), hidden far away. */
+function buckets(track: Track, ctx: ExtrasContext): CityExtra {
+  const mats = wwMaterials(ctx.preset);
+  const geo = bucket().bake().opaque;
+  const N = TRAM.buckets;
+  const mesh = new THREE.InstancedMesh(geo, mats.arch, N);
+  mesh.name = 'wildwest-tram-buckets';
+  mesh.frustumCulled = false; // the matrices move each frame
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  const sup = tramSupports(track);
+  const zN = sup[0].z, zS = sup[sup.length - 1].z;
+  const loop = 2 * (zS - zN + Math.PI * TRAM.half);
+  const far = NEAR.works[Math.max(0, presetIndex(ctx.preset))] * 3;
+  const mid = new THREE.Vector3(TRAM.x, sup[1].y, (zN + zS) / 2);
+  const p = { x: 0, y: 0, z: 0 }, eye = new THREE.Vector3(), mat = new THREE.Matrix4();
+  const place = (time: number) => {
+    for (let k = 0; k < N; k++) {
+      bucketAt(sup, time * TRAM.speed + (k * loop) / N, p);
+      mat.makeRotationY(Math.PI / 2).setPosition(p.x, p.y, p.z); // the hanger's bar along the cable
+      mesh.setMatrixAt(k, mat);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  place(0);
+  return {
+    object: mesh,
+    update(time, atm, camera) {
+      mats.uLights.value = atm.lights;
+      eye.setFromMatrixPosition(camera.matrixWorld);
+      mesh.visible = eye.distanceTo(mid) < far;
+      if (mesh.visible) place(time);
+    },
+    dispose() {
+      geo.dispose();
+      mesh.dispose();
+      mats.release();
+    },
+  };
 }
 
 /** A tunnel portal (LANDMARKS 5.5) across local x, facing -z (the side the road comes from or goes to), road at
@@ -256,6 +436,14 @@ export function mineModel(track: Track, lod: number) {
   yardDress(m, track, lod);
   cribbing(m, track, lod);
   for (const sp of lamps(track).slice(0, YARD_LAMP_S.length)) lampPost(m, sp.x, sp.y!, sp.z);
+  // Tier 1b: the stamp mill with its terminal head, the tramway's towers, the loading terminal and the cables
+  const mill = stampMill(lod);
+  millHead(mill, lod);
+  m.addModel(mill, mat4(MILL.x, millBase(track), MILL.z, MILL.yaw));
+  const sup = tramSupports(track);
+  for (const z of TRAM.towers) m.addModel(tramTower(lod), mat4(TRAM.x, track.terrainHeight(TRAM.x, z), z, Math.PI / 2));
+  m.addModel(tramTerminal(lod), mat4(TRAM.x, ground(track, TRAM.x, TRAM.north, 2.6), TRAM.north));
+  cables(m, sup, lod);
   return m;
 }
 
@@ -304,7 +492,7 @@ export function tunnelModel(track: Track) {
 
 export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
   if (!isSprint(track)) return [];
-  return [deferZones('wildwest-mine-zones', ctx, [
+  return [buckets(track, ctx), deferZones('wildwest-mine-zones', ctx, [
     (): ZoneSpec => ({ id: 'wildwest-zone-mine', lods: [mineModel(track, 0), mineModel(track, 1)], near: NEAR.works, shadows: 'lod0' }),
     (): ZoneSpec => ({ id: 'wildwest-zone-tunnel', lods: [tunnelModel(track)], near: NEAR.always, shadows: 'lod0' }),
   ])];
