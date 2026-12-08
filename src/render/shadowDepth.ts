@@ -10,8 +10,9 @@ const plain = new WeakSet<THREE.Material>();
  * nothing ever frees. So the shared material's maps are pinned to null the first time it draws a
  * car's shadow (a car is in every frame's shadows), and its program is rebuilt without them.
  */
-export function plainShadowDepth(depth: THREE.Material) {
-  if (plain.has(depth) || depth.alphaTest > 0) return;
+export function plainShadowDepth(depth: THREE.Material | null | undefined) {
+  // (a draw count outside a real shadow pass calls the hook with no material)
+  if (!depth || plain.has(depth) || depth.alphaTest > 0) return;
   plain.add(depth);
   for (const key of ['map', 'alphaMap', 'displacementMap']) {
     Object.defineProperty(depth, key, { get: () => null, set: () => undefined, configurable: true });
