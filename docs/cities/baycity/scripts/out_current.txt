@@ -1,0 +1,14 @@
+corniche     sprint  race  3480 m | min radius  13.5 m (at 2096 m), line   6.7 m | max grade 13.0 % (at 2402 m) | y 35..81, up 35 down 66 | width 13.5..19.5 m | crossings 0 | AI-profile time 105.0 s, avg 119 km/h | corners <30 m: 6
+    crests: 858m R344 take-off 209 km/h (AI 77); 1210m R329 take-off 205 km/h (AI 89); 2340m R132 take-off 129 km/h (AI 108)
+    width param 13.5 barrier guardrail gates span 194 m, apex 7.7, dy 2.0; span 188 m, apex 7.7, dy -4.8
+gull         circuit race  2244 m | min radius  15.8 m (at 334 m), line  10.3 m | max grade 13.0 % (at 1993 m) | y 16..41, up 48 down 48 | width 14.0..19.9 m | crossings 0 | AI-profile time 63.7 s, avg 127 km/h | corners <30 m: 3
+    width param 14 barrier stone gates span 198 m, apex 6.8, dy -2.6
+porto        circuit race  1168 m | min radius  12.3 m (at 792 m), line  10.7 m | max grade  5.1 % (at 958 m) | y 3..7, up 5 down 5 | width 13.2..18.7 m | crossings 0 | AI-profile time 37.7 s, avg 112 km/h | corners <30 m: 4
+    width param 13 barrier stone gates span 167 m, apex 5.4, dy -0.3
+greywater    sprint  race  3624 m | min radius  18.8 m (at 2624 m), line  15.9 m | max grade 12.2 % (at 748 m) | y 90..173, up 123 down 137 | width 12.5..18.4 m | crossings 0 | AI-profile time 93.5 s, avg 140 km/h | corners <30 m: 10
+    crests: 672m R265 take-off 183 km/h (AI 201); 1514m R329 take-off 205 km/h (AI 102); 1720m R238 take-off 174 km/h (AI 87); 2432m R285 take-off 190 km/h (AI 222)
+    width param 12.5 barrier wood gates span 224 m, apex 5.0, dy 2.3
+halvard      sprint  race  2538 m | min radius  22.5 m (at 2342 m), line  15.9 m | max grade 12.6 % (at 512 m) | y 242..417, up 199 down 32 | width 13.0..18.9 m | crossings 0 | AI-profile time 93.5 s, avg 98 km/h | corners <30 m: 20
+    crests: 484m R135 take-off 131 km/h (AI 115); 692m R138 take-off 132 km/h (AI 102); 904m R195 take-off 157 km/h (AI 115); 1796m R244 take-off 176 km/h (AI 88); 2094m R253 take-off 179 km/h (AI 56); 2444m R194 take-off 157 km/h (AI 56)
+    width param 13 barrier wood gates span 149 m, apex 9.0, dy 21.5
+done

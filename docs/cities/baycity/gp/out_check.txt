@@ -1,0 +1,125 @@
+
+######## PROPOSED pipeline (per-route heightWindow, maxGrade)
+
+=== Fogline Run: road 3756 m, race from s 36 to s 3726, gates [kickFrom 94, lip 112, land 444, span 227, apex 10.4] [kickFrom 2194, lip 2212, land 2544, span 227, apex 7.3]
+  drift zones: Fogline Bend 545-745; Anchorage Corner 1937-2137
+  crest s 2580: grade -0.9% -> -12.7%, kMax 0.0090 (R 111 m at s 2579), lift-off 33.0 m/s, v0 37.0 m/s, needs <= 29.0; y(-20) 46.9 y(0) 46.5 y(+20) 44.3
+  crest s 2740: grade -2.1% -> -13.0%, kMax 0.0057 (R 175 m at s 2739), lift-off 41.4 m/s, v0 55.0 m/s, needs <= 45.0; y(-20) 32.9 y(0) 32.1 y(+20) 29.7
+  crest s 2890: grade -0.1% -> -13.2%, kMax 0.0082 (R 121 m at s 2889), lift-off 34.5 m/s, v0 55.0 m/s, needs <= 45.0; y(-20) 19.0 y(0) 18.7 y(+20) 16.4
+  -- LAYOUT's four (3 Fort Hill crests + the Leap): ramps FAIL, rings ok
+       fogline: 4 ramps (at most 3)
+       fogline ramp 0 (s 2580): the road turns more than 0.25 rad under the flight
+       fogline ramp 0 (s 2580): a car arriving at 37 m/s would have to brake in the air
+       fogline ramp 0 (s 2580): within 60 m of a wing gate
+       fogline ramp 0 (s 2580): the crest throws cars only above 33 m/s (needs 29: a sharper top)
+       fogline ramp 0 (s 2580): not the top of a hump (0.3 m above the road 20 m either side)
+       fogline ramps 0 and 1 overlap
+       fogline ramp 1 (s 2740): not the top of a hump (0.3 m above the road 20 m either side)
+       fogline ramps 1 and 2 overlap
+       fogline ramp 2 (s 2890): not the top of a hump (0.3 m above the road 20 m either side)
+       ring 0 {"gate":0,"t":0.5}: (-1305.6, 108.6, -1937.7) yaw -91 deg, r 4.5
+       ring 1 {"gate":1,"t":0.5}: (-1324.7, 56.8, -502.3) yaw 89 deg, r 4.5
+       ring 2 {"ramp":3,"t":0.5}: (-264.6, 14.4, -605.0) yaw 90 deg, r 4.5
+       ramp 0 nominal flight: (-1175.2, 46.5, -500.7) -> (-1106.4, 38.2, -513.2), apex 8.4; zone {"from":2540,"to":2705,"top":12}
+       ramp 1 nominal flight: (-1019.2, 32.1, -535.5) -> (-951.4, 23.6, -553.0), apex 8.4; zone {"from":2700,"to":2865,"top":12}
+       ramp 2 nominal flight: (-873.9, 18.7, -572.9) -> (-806.1, 10.3, -590.3), apex 8.4; zone {"from":2850,"to":3015,"top":12}
+       ramp 3 nominal flight: (-299.6, 6.7, -605.0) -> (-229.6, 5.3, -605.0), apex 8.4; zone {"from":3453,"to":3573,"top":12}
+  -- the Leap alone: ramps ok, rings ok
+       ring 0 {"gate":0,"t":0.5}: (-1305.6, 108.6, -1937.7) yaw -91 deg, r 4.5
+       ring 1 {"gate":1,"t":0.5}: (-1324.7, 56.8, -502.3) yaw 89 deg, r 4.5
+       ring 2 {"ramp":0,"t":0.5}: (-264.6, 14.4, -605.0) yaw 90 deg, r 4.5
+       ramp 0 nominal flight: (-299.6, 6.7, -605.0) -> (-229.6, 5.3, -605.0), apex 8.4; zone {"from":3453,"to":3573,"top":12}
+  -- crest 2890 alone: ramps FAIL
+       fogline ramp 0 (s 2890): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2740 alone: ramps FAIL
+       fogline ramp 0 (s 2740): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2580 alone: ramps FAIL
+       fogline ramp 0 (s 2580): the road turns more than 0.25 rad under the flight
+       fogline ramp 0 (s 2580): a car arriving at 37 m/s would have to brake in the air
+       fogline ramp 0 (s 2580): within 60 m of a wing gate
+       fogline ramp 0 (s 2580): the crest throws cars only above 33 m/s (needs 29: a sharper top)
+       fogline ramp 0 (s 2580): not the top of a hump (0.3 m above the road 20 m either side)
+  valid default-kicker lip spots (rampSpots): 746-1770, 2620-2962, 2980-3476
+
+=== Lantern Hill Circuit: road 3213 m, race from s 0, gates [kickFrom 1466, lip 1484, land 1815, span 225, apex 6.1]
+  drift zones: Lagoon Sweep 971-1348; Hydrangea Bends 2192-2600
+  crest s 2681: grade -6.8% -> -20.0%, kMax 0.0152 (R 66 m at s 2680.0069932237784), lift-off 25.4 m/s, v0 37.1 m/s, needs <= 29.1; y(-20) 44.9 y(0) 43.7 y(+20) 40.2
+  crest s 2791: grade -7.9% -> -16.1%, kMax 0.0111 (R 90 m at s 2790.0069932237784), lift-off 29.8 m/s, v0 51.9 m/s, needs <= 43.9; y(-20) 26.2 y(0) 24.8 y(+20) 22.0
+  -- LAYOUT's three (the Leap + 2 Cable Drop crests): ramps FAIL, rings ok
+       lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air
+       lantern ramp 1 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)
+       lantern ramps 1 and 2 overlap
+       lantern ramp 2 (s 2791): a car arriving at 52 m/s would have to brake in the air
+       lantern ramp 2 (s 2791): not the top of a hump (0.3 m above the road 20 m either side)
+       ring 0 {"gate":0,"t":0.5}: (-190.6, 64.8, -77.7) yaw 91 deg, r 4.5
+       ring 1 {"ramp":0,"t":0.5}: (-335.1, 14.4, -605.0) yaw -90 deg, r 4.5
+       ramp 0 nominal flight: (-300.1, 6.7, -605.0) -> (-370.1, 5.3, -605.0), apex 8.4; zone {"from":325,"to":445,"top":12}
+       ramp 1 nominal flight: (300.0, 43.7, -307.1) -> (300.0, 30.5, -377.1), apex 8.4; zone {"from":2641,"to":2806,"top":12}
+       ramp 2 nominal flight: (300.0, 24.8, -417.1) -> (300.0, 14.3, -487.1), apex 8.4; zone {"from":2751,"to":2916,"top":12}
+  -- the Leap alone: ramps ok, rings ok
+       ring 0 {"gate":0,"t":0.5}: (-190.6, 64.8, -77.7) yaw 91 deg, r 4.5
+       ring 1 {"ramp":0,"t":0.5}: (-335.1, 14.4, -605.0) yaw -90 deg, r 4.5
+       ramp 0 nominal flight: (-300.1, 6.7, -605.0) -> (-370.1, 5.3, -605.0), apex 8.4; zone {"from":325,"to":445,"top":12}
+  -- crest 2681 alone: ramps FAIL
+       lantern ramp 0 (s 2681): a car arriving at 37 m/s would have to brake in the air
+       lantern ramp 0 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2791 alone: ramps FAIL
+       lantern ramp 0 (s 2791): a car arriving at 52 m/s would have to brake in the air
+       lantern ramp 0 (s 2791): not the top of a hump (0.3 m above the road 20 m either side)
+  valid default-kicker lip spots (rampSpots): 150-440, 746-880, 1891-1989, 2601-2751
+
+######## CURRENT pipeline (window 24 m, max grade 0.13)
+
+=== Fogline Run: road 3756 m, race from s 36 to s 3726, gates [kickFrom 94, lip 112, land 444, span 227, apex 10.1] [kickFrom 2194, lip 2212, land 2544, span 227, apex 7.3]
+  drift zones: Fogline Bend 545-745; Anchorage Corner 1937-2137
+  crest s 2580: grade -2.3% -> -11.6%, kMax 0.0040 (R 249 m at s 2579), lift-off 49.4 m/s, v0 37.0 m/s, needs <= 29.0; y(-20) 46.9 y(0) 46.2 y(+20) 44.3
+  crest s 2740: grade -3.0% -> -12.2%, kMax 0.0039 (R 258 m at s 2735), lift-off 50.3 m/s, v0 55.0 m/s, needs <= 45.0; y(-20) 32.8 y(0) 31.9 y(+20) 29.7
+  crest s 2890: grade -1.3% -> -12.0%, kMax 0.0044 (R 226 m at s 2889), lift-off 47.1 m/s, v0 55.0 m/s, needs <= 45.0; y(-20) 19.0 y(0) 18.4 y(+20) 16.4
+  -- LAYOUT's four (3 Fort Hill crests + the Leap): ramps FAIL, rings ok
+       fogline: 4 ramps (at most 3)
+       fogline ramp 0 (s 2580): the road turns more than 0.25 rad under the flight
+       fogline ramp 0 (s 2580): a car arriving at 37 m/s would have to brake in the air
+       fogline ramp 0 (s 2580): within 60 m of a wing gate
+       fogline ramp 0 (s 2580): the crest throws cars only above 49 m/s (needs 29: a sharper top)
+       fogline ramp 0 (s 2580): not the top of a hump (0.3 m above the road 20 m either side)
+       fogline ramps 0 and 1 overlap
+       fogline ramp 1 (s 2740): the crest throws cars only above 50 m/s (needs 45: a sharper top)
+       fogline ramp 1 (s 2740): not the top of a hump (0.3 m above the road 20 m either side)
+       fogline ramps 1 and 2 overlap
+       fogline ramp 2 (s 2890): the crest throws cars only above 47 m/s (needs 45: a sharper top)
+       fogline ramp 2 (s 2890): not the top of a hump (0.3 m above the road 20 m either side)
+  -- the Leap alone: ramps ok, rings ok
+  -- crest 2890 alone: ramps FAIL
+       fogline ramp 0 (s 2890): the crest throws cars only above 47 m/s (needs 45: a sharper top)
+       fogline ramp 0 (s 2890): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2740 alone: ramps FAIL
+       fogline ramp 0 (s 2740): the crest throws cars only above 50 m/s (needs 45: a sharper top)
+       fogline ramp 0 (s 2740): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2580 alone: ramps FAIL
+       fogline ramp 0 (s 2580): the road turns more than 0.25 rad under the flight
+       fogline ramp 0 (s 2580): a car arriving at 37 m/s would have to brake in the air
+       fogline ramp 0 (s 2580): within 60 m of a wing gate
+       fogline ramp 0 (s 2580): the crest throws cars only above 49 m/s (needs 29: a sharper top)
+       fogline ramp 0 (s 2580): not the top of a hump (0.3 m above the road 20 m either side)
+
+=== Lantern Hill Circuit: road 3213 m, race from s 0, gates [kickFrom 1466, lip 1484, land 1815, span 225, apex 6.1]
+  drift zones: Lagoon Sweep 971-1348; Hydrangea Bends 2192-2600
+  crest s 2681: grade -13.0% -> -13.0%, kMax 0.0000 (R 8012999 m at s 2656), lift-off 8866.1 m/s, v0 37.1 m/s, needs <= 29.1; y(-20) 47.1 y(0) 44.5 y(+20) 41.9
+  crest s 2791: grade -13.0% -> -13.0%, kMax 0.0000 (R 4098251 m at s 2778.003496611889), lift-off 6340.7 m/s, v0 51.9 m/s, needs <= 43.9; y(-20) 32.8 y(0) 30.2 y(+20) 27.6
+  -- LAYOUT's three (the Leap + 2 Cable Drop crests): ramps FAIL, rings ok
+       lantern ramp 1 (s 2681): a car arriving at 37 m/s would have to brake in the air
+       lantern ramp 1 (s 2681): the crest throws cars only above 8866 m/s (needs 29: a sharper top)
+       lantern ramp 1 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)
+       lantern ramps 1 and 2 overlap
+       lantern ramp 2 (s 2791): a car arriving at 52 m/s would have to brake in the air
+       lantern ramp 2 (s 2791): the crest throws cars only above 6341 m/s (needs 44: a sharper top)
+       lantern ramp 2 (s 2791): not the top of a hump (0.3 m above the road 20 m either side)
+  -- the Leap alone: ramps ok, rings ok
+  -- crest 2681 alone: ramps FAIL
+       lantern ramp 0 (s 2681): a car arriving at 37 m/s would have to brake in the air
+       lantern ramp 0 (s 2681): the crest throws cars only above 8866 m/s (needs 29: a sharper top)
+       lantern ramp 0 (s 2681): not the top of a hump (0.3 m above the road 20 m either side)
+  -- crest 2791 alone: ramps FAIL
+       lantern ramp 0 (s 2791): a car arriving at 52 m/s would have to brake in the air
+       lantern ramp 0 (s 2791): the crest throws cars only above 6341 m/s (needs 44: a sharper top)
+       lantern ramp 0 (s 2791): not the top of a hump (0.3 m above the road 20 m either side)

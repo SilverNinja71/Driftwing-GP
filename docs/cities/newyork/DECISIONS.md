@@ -49,3 +49,4 @@ New York's own share stays inside CITY.md's 85 draws / 290 k everywhere. Totals 
 - Iron & Steam: the drifting pilot earns Gold; Zenith asks for more than the pilot.
 - Time-trial timings for the lead: sprint pilot 110.2 s gliding / 120.7 s not; circuit lap about 85 s gliding (170.3 / 2).
 - Sun in the arch (P7 acceptance 3): rendered from the crown at hour 18.78 (Zenith pace) and 18.86 (Bronze pace): the sun sits inside the west tower's pointed arch both times (shots/arch-crown.jpg).
+- Stage 0 (8 Dec): gates' rivals { gap: 1, stream: true } on the Ferry Slip and both Lumen Leaps (C2); ttSweep Silver Noon (12.0-13.0 h, SILVER, baseCloud 0.45) on both routes (C6). Data only until Stage 1.

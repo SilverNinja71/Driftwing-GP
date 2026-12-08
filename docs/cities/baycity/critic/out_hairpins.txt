@@ -1,0 +1,31 @@
+
+== gradeBrake true: hairpin apexes s 2248.6550319605144 R 17.9 grade -8.6 %; s 2262.6591113410514 R 17.9 grade -8.9 %; s 2374.6917463853474 R 18.0 grade -8.6 %; s 2384.694660228588 R 17.9 grade -8.6 %; s 2392.6969913031808 R 17.9 grade -8.6 %; s 2506.730209116125 R 17.9 grade -8.6 %; s 2520.734288496662 R 17.9 grade -8.6 %; s 2576.75060601881 R 20.1 grade -8.5 %
+  planned speed (m/s) 80, 60, 40, 20 m before each apex and at it: 38.0/32.6/26.1/18.7/10.7  34.3/28.2/20.5/12.1/10.7  20.2/25.4/26.4/18.8/11.3  23.0/27.7/22.9/15.1/10.7  25.0/27.1/19.7/11.4/10.7  21.3/26.4/26.0/18.3/10.8  25.0/28.0/20.9/12.1/10.7  13.2/10.8/15.8/22.1/13.4
+  road grade 80..0 m before: 5.6/2.6/-0.5/-7.0/-8.6  3.7/-0.1/-4.8/-8.6/-8.9  -9.4/-8.4/-8.5/-7.8/-8.6  -9.0/-8.4/-9.9/-8.5/-8.6  -8.3/-8.4/-8.1/-8.6/-8.6  -9.9/-8.4/-9.0/-7.5/-8.6  -8.3/-8.4/-8.3/-8.8/-8.6  -9.0/-8.6/-8.8/-8.6/-8.5
+  hit 15.6 m/s at s 1518.4423214039416 (-730 m from the nearest apex), speed 24.5, lat 8.7 of half-width 7.3, lap 0
+  hit 12.0 m/s at s 2294.6684356394217 (+32 m from the nearest apex), speed 15.7, lat 8.1 of half-width 6.5, lap 0
+  hit 12.8 m/s at s 2422.705732832903 (+30 m from the nearest apex), speed 14.9, lat -8.3 of half-width 6.6, lap 0
+  hit 8.9 m/s at s 2606.759347548532 (+30 m from the nearest apex), speed 20.5, lat -7.6 of half-width 5.8, lap 0
+  hit 15.6 m/s at s 1516.4417386352934 (-732 m from the nearest apex), speed 24.5, lat 8.6 of half-width 7.3, lap 1
+  hit 12.2 m/s at s 2294.6684356394217 (+32 m from the nearest apex), speed 15.5, lat 8.2 of half-width 6.5, lap 1
+  hit 12.4 m/s at s 2424.706315601551 (+32 m from the nearest apex), speed 15.5, lat -8.2 of half-width 6.3, lap 1
+  hit 9.3 m/s at s 2550.743030026384 (-26 m from the nearest apex), speed 14.0, lat 8.1 of half-width 6.7, lap 1
+  hit 6.3 m/s at s 2612.7610958544765 (+36 m from the nearest apex), speed 23.4, lat -7.4 of half-width 5.8, lap 1
+  pilot speed 60/20/0 m before each apex (lap 1 | lap 2): 29.0/13.1/12.4 | 29.0/13.0/12.4   24.0/12.4/12.5 | 24.0/12.4/12.5   24.7/13.9/12.5 | 24.6/13.8/12.5   24.9/12.5/12.2 | 25.2/12.5/12.3   22.5/12.5/12.7 | 22.6/12.5/12.7   25.9/12.7/12.5 | 24.6/12.9/12.4   23.6/12.5/12.7 | 23.5/12.5/12.7   12.4/17.4/16.4 | 12.4/17.0/16.3
+  time 170.6 s
+
+== gradeBrake false: hairpin apexes s 2248.6550319605144 R 17.9 grade -8.6 %; s 2262.6591113410514 R 17.9 grade -8.9 %; s 2374.6917463853474 R 18.0 grade -8.6 %; s 2384.694660228588 R 17.9 grade -8.6 %; s 2392.6969913031808 R 17.9 grade -8.6 %; s 2506.730209116125 R 17.9 grade -8.6 %; s 2520.734288496662 R 17.9 grade -8.6 %; s 2576.75060601881 R 20.1 grade -8.5 %
+  planned speed (m/s) 80, 60, 40, 20 m before each apex and at it: 38.1/32.7/26.2/19.0/10.7  34.4/28.3/20.5/12.1/10.7  20.2/25.4/27.1/18.8/11.3  23.0/27.7/23.3/15.2/10.7  25.0/27.8/19.8/11.4/10.7  21.3/26.4/26.6/18.6/10.8  25.0/28.7/21.1/12.1/10.7  13.2/10.8/15.8/22.1/13.4
+  road grade 80..0 m before: 5.6/2.6/-0.5/-7.0/-8.6  3.7/-0.1/-4.8/-8.6/-8.9  -9.4/-8.4/-8.5/-7.8/-8.6  -9.0/-8.4/-9.9/-8.5/-8.6  -8.3/-8.4/-8.1/-8.6/-8.6  -9.9/-8.4/-9.0/-7.5/-8.6  -8.3/-8.4/-8.3/-8.8/-8.6  -9.0/-8.6/-8.8/-8.6/-8.5
+  hit 15.6 m/s at s 1518.4423214039416 (-730 m from the nearest apex), speed 24.5, lat 8.7 of half-width 7.3, lap 0
+  hit 12.1 m/s at s 2294.6684356394217 (+32 m from the nearest apex), speed 15.6, lat 8.2 of half-width 6.5, lap 0
+  hit 12.8 m/s at s 2422.705732832903 (+30 m from the nearest apex), speed 15.0, lat -8.3 of half-width 6.6, lap 0
+  hit 7.1 m/s at s 2610.7605130858283 (+34 m from the nearest apex), speed 22.7, lat -7.5 of half-width 5.8, lap 0
+  hit 5.7 m/s at s 3016.8788151214017 (+440 m from the nearest apex), speed 26.6, lat 8.0 of half-width 6.1, lap 0
+  hit 15.6 m/s at s 1518.4423214039416 (-730 m from the nearest apex), speed 24.5, lat 8.7 of half-width 7.3, lap 1
+  hit 12.2 m/s at s 2294.6684356394217 (+32 m from the nearest apex), speed 15.5, lat 8.2 of half-width 6.5, lap 1
+  hit 8.7 m/s at s 2426.7068983701993 (+34 m from the nearest apex), speed 19.7, lat -7.9 of half-width 6.1, lap 1
+  hit 11.2 m/s at s 2548.742447257736 (+28 m from the nearest apex), speed 12.7, lat 8.1 of half-width 6.9, lap 1
+  hit 7.7 m/s at s 3012.8776495841053 (+436 m from the nearest apex), speed 25.1, lat 8.0 of half-width 6.4, lap 1
+  pilot speed 60/20/0 m before each apex (lap 1 | lap 2): 29.1/13.1/12.4 | 29.1/13.1/12.4   24.1/12.4/12.5 | 24.1/12.4/12.5   24.7/13.9/12.5 | 24.6/16.6/13.3   25.3/12.5/12.3 | 25.5/16.0/11.5   22.7/12.5/12.7 | 22.9/13.3/11.7   25.8/12.7/12.5 | 25.7/13.1/12.4   23.9/12.5/12.8 | 24.1/12.5/12.7   12.5/17.6/16.4 | 12.3/16.0/16.4
+  time 171.0 s

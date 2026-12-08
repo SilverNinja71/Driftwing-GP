@@ -6,6 +6,7 @@
 // the Leap every lap. Built with the prototype's Path (docs/cities/newyork/scripts/nycRoutes.ts).
 
 import type { RouteDef, RoutePoint } from '../../world/track';
+import type { SkySweep } from '../../render/tod';
 import { lerp, smoothstep } from '../../core/math';
 import { land, nyNaturalHeight } from './land';
 import { GRANITE, graniteDeckY } from './places';
@@ -93,6 +94,10 @@ function lumenDetour(p: Path) {
   turn(p, h, Math.PI / 2, 22, 5.5);
 }
 
+/** Silver Noon (GAMEPLAY C6, ATMOSPHERE 6): the time trials' look on both routes: the city by day
+ *  under a silver overcast, damp streets, a high sun that puts a flying car's shadow on the deck. */
+const SILVER_NOON: SkySweep = { from: 12.0, to: 13.0, weather: [{ t: 0, wet: 0.35, rain: 0, cloud: 0.25, fog: 0.05 }], sunYaw: 0, baseCloud: 0.45 };
+
 /** Bridge stretches whose supports New York draws itself (E10). */
 export const DRESSED_SPANS: Record<'rainlight' | 'lumen', { from: number; to: number; dress: string }[]> = {
   rainlight: [
@@ -145,8 +150,8 @@ export function rainlightRun(): RouteDef {
     city: 'newyork', theme: 'wharf', closed: false, land,
     points: p.heights(), width: 13, shoulder: 2.0, barrier: 'concrete', minY: 0.5, bridgeAbove: 6, checkpointSpacing: 320,
     wingGates: [
-      { launch: [256, -326], land: [256, -100] }, // the Ferry Slip
-      { launch: [-520, 0], land: [-746, 0], minApex: 11.5 }, // the Lumen Leap, 10 m over the El
+      { launch: [256, -326], land: [256, -100], rivals: { gap: 1, stream: true } }, // the Ferry Slip
+      { launch: [-520, 0], land: [-746, 0], minApex: 11.5, rivals: { gap: 1, stream: true } }, // the Lumen Leap, 10 m over the El
     ],
     driftZones: [
       { from: 1276, to: 1604, name: 'Belgian Block Bends' },
@@ -174,6 +179,7 @@ export function rainlightRun(): RouteDef {
       { x: -760, z: 35, size: 1 }, // the Leap's landing crowd
     ],
     dressedSpans: DRESSED_SPANS.rainlight,
+    ttSweep: SILVER_NOON,
     runoff: {
       stopAt: 360, barrier: 'concrete', legs: [
         { len: 90, curv: 0, grade: 0 },
@@ -224,7 +230,7 @@ export function lumenLoop(): RouteDef {
     id: 'newyork-lumen', name: 'Lumen Loop', area: 'New York: Lumen Square and the river',
     city: 'newyork', theme: 'avenue', closed: true, land,
     points, width: 14, shoulder: 2.0, barrier: 'concrete', minY: 0.5, bridgeAbove: 6, checkpointSpacing: 330,
-    wingGates: [{ launch: [-520, 0], land: [-746, 0], minApex: 11.5 }], // the Lumen Leap
+    wingGates: [{ launch: [-520, 0], land: [-746, 0], minApex: 11.5, rivals: { gap: 1, stream: true } }], // the Lumen Leap
     driftZones: [
       { from: 350, to: 460, name: 'Clock Corner' },
       { from: 690, to: 802, name: 'Iron Corner' },
@@ -249,6 +255,7 @@ export function lumenLoop(): RouteDef {
       { x: -760, z: 35, size: 1 }, // the landing crowd
     ],
     dressedSpans: DRESSED_SPANS.lumen,
+    ttSweep: SILVER_NOON,
   };
 }
 
