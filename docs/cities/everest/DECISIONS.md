@@ -111,7 +111,14 @@ another package or the integrator.
   terrain mesh's own height for the preset's detail (worked out as `terrainMesh.ts` cuts its cells) and stood 1.2 m
   out toward the approach, so the terrain's vertically stretched texture never shows. It replaces the terrain-shaded
   portal face that was merged into the lid. 0 extra draws; about 3.3 k triangles, so the cave's pieces total about
-  24.9 k on Medium. The mouth's
+  24.9 k on Medium.
+- **The ledge and the rift in granite** (coordinator's polish, the glide chase): the same faceted skin over the sheer
+  ground the glide and the Sky Ledge look at, in the `north` zone (no extra draw). `ledgeRock`: for road rows every
+  5 m from s 3664 to 4120, a ladder of heights each side (falling to 240 m under the road, rising to 62 m over it,
+  the rift's side only the fill under the road), each point where the ground crosses that height, 1 m out in front
+  of the face and never nearer than 10.2 m to the centreline. `riftRock`: the same along rays down the Sky Rift's
+  left wall, round its head and back up its right, at heights from under the cloud deck to its rim. About 5.2 k
+  triangles on Medium (1.3 k at LOD1); the build takes about 0.4 s more (the terrain mesh's heights are cached). The mouth's
   ice cliff is in the cave zone (`M_ICE`), 1 m out of the mountain at s 3660.
 - **Column 3** stands 22.5 m left (not 22): the road there is 14.9 m wide, and 22 m put it 7.95 m from the corridor.
 - **Hiding the outside** follows 6.7 to the letter. The vault is so wide that a camera on the road always sees one
