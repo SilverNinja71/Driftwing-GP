@@ -5,10 +5,11 @@
 // the Riva del Vin, Campo San Polo and the Ponte delle Sfide, the Zattere and the Volo to the Molo.
 // Pure TS (no three.js).
 
-import type { RouteDef, RoutePoint, WingGateDef } from '../../world/track';
+import type { LampZone, RouteDef, RoutePoint, SetPiece, WingGateDef } from '../../world/track';
 import { land } from './land';
 import { BRIDGE_ABOVE, DETOUR, HUMPS, MOLO_Z, ROUTE_MIN_Y, ZATTERE_Z } from './places';
 import { quayEdges, type QuayEdge } from './region';
+import { D, F } from './sky';
 
 const P = (x: number, z: number, y?: number): RoutePoint => (y === undefined ? { x, z } : { x, z, y });
 /** points on an arc round (cx, cz), angles from +x towards +z (south) */
@@ -32,7 +33,12 @@ export function doganaDetour(): { pts: RoutePoint[]; gate: WingGateDef } {
     P(east, (MOLO_Z - r + zb + r) / 2),
     ...arc(east + r, MOLO_Z - r, r, PI, PI / 2, 4), // left: south -> east (onto the Molo)
   ];
-  return { pts, gate: { launch: [west - r - 10, ZATTERE_Z], land: [east + r + 24, MOLO_Z] } };
+  // C1 and C2 (read from the gameplay merge): the landing 3 m left of the Molo's centre line with a
+  // flare onto its heading, and rivals handed the gate from 40 m with no gap between them
+  return {
+    pts,
+    gate: { launch: [west - r - 10, ZATTERE_Z], land: [east + r + 24, MOLO_Z], landLat: -3, flare: 1, rivals: { nearest: 40, gap: 0 } },
+  };
 }
 
 export function laguna(): RouteDef {
@@ -58,6 +64,7 @@ export function laguna(): RouteDef {
   return {
     id: 'venice-laguna', city: 'venice', land, name: "Laguna d'Oro", area: 'Venice: San Marco and Dorsoduro', theme: 'canals', closed: true,
     points, width: 14, barrier: 'stone', minY: ROUTE_MIN_Y, bridgeAbove: BRIDGE_ABOVE, wingGates: [d.gate], checkpointSpacing: 300,
+    lampZones: LAMP_ZONES['venice-laguna'], setPieces: SET_PIECES['venice-laguna'], ttSweep: F, // the bora's noon (R11)
     humps: [HUMPS.fanali, HUMPS.grande, HUMPS.legno, HUMPS.trovaso],
     // one kind for both sides (the engine's rule); 'none' stretches are open to the water on one side
     barrierZones: [
@@ -103,6 +110,7 @@ export function ponteLungo(): RouteDef {
   return {
     id: 'venice-ponte', city: 'venice', land, name: 'Ponte Lungo', area: 'Venice: the causeway to San Marco', theme: 'causeway', closed: false,
     points, width: 14, barrier: 'stone', minY: ROUTE_MIN_Y, bridgeAbove: BRIDGE_ABOVE, wingGates: [d.gate], checkpointSpacing: 330,
+    lampZones: LAMP_ZONES['venice-ponte'], setPieces: SET_PIECES['venice-ponte'], ttSweep: D, // the dawn mist (R11)
     humps: [HUMPS.sfide, HUMPS.legno, HUMPS.trovaso],
     barrierZones: [
       { from: 0, to: 200, kind: 'concrete' }, { from: 200, to: 1300, kind: 'stone' }, { from: 1300, to: 1930, kind: 'none' },
@@ -135,10 +143,7 @@ export function ponteLungo(): RouteDef {
 export const ROUTES: Record<string, () => RouteDef> = { 'venice-laguna': laguna, 'venice-ponte': ponteLungo };
 export const ROUTE_ORDER = ['venice-laguna', 'venice-ponte'];
 
-/** A road lamp zone (data until the engine has RouteDef.lampZones, R2): lamps every `spacing` m
- *  from `from` to `to`, on the road's right (1), left (-1) or both sides (0). */
-export interface LampZone { from: number; to: number; spacing: number; side: 1 | -1 | 0 }
-
+/** The road lamps after dark (RouteDef.lampZones, R2; the colour is SKY.lamp). */
 export const LAMP_ZONES: Record<string, LampZone[]> = {
   'venice-laguna': [
     { from: 0, to: 320, spacing: 24, side: 1 }, { from: 998, to: 1240, spacing: 30, side: 0 },
@@ -147,6 +152,22 @@ export const LAMP_ZONES: Record<string, LampZone[]> = {
   'venice-ponte': [
     { from: 200, to: 1054, spacing: 30, side: 0 }, { from: 1300, to: 1930, spacing: 24, side: -1 },
     { from: 2778, to: 2938, spacing: 24, side: 1 }, { from: 3348, to: 3472, spacing: 24, side: 1 },
+  ],
+};
+
+/** The replay set pieces (RouteDef.setPieces, R1; CITY.md §13.3). */
+export const SET_PIECES: Record<string, SetPiece[]> = {
+  'venice-laguna': [
+    { s: 200, kind: 'low', at: [230, 2.6, 130] }, // the Riva, the pack off the Fanali hop
+    { s: 1135, kind: 'tunnel' }, // the Arco della Sera's west mouth, looking east
+    { s: 1261, kind: 'crane', at: [-333, 40, -120] }, // over the Grand Canal: R2's climb, Ring C
+    { s: 2025, kind: 'glide', at: [-412, 2.6, 178] }, // the Volo sequence, from the lip's camera
+  ],
+  'venice-ponte': [
+    { s: 500, kind: 'low', at: [-2006, 0.5, -720] }, // water level north of the causeway
+    { s: 1052, kind: 'tunnel', at: [-1500, 3, -742] }, // inside the Porta di Terra, looking west
+    { s: 2420, kind: 'crane', at: [-690, 30, -150] }, // over the Rio di San Polo: R3 through Ring D
+    { s: 2952, kind: 'glide', at: [-412, 2.6, 178] }, // the Volo sequence, the sprint's last 10 s
   ],
 };
 

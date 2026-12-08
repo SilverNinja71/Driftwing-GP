@@ -173,3 +173,10 @@ Every place the build departs from `CITY.md`, and why. Newest last.
 - Drive → racing on a busy machine: Arrivo 18.7 s, Notte 18.8 s, Japan's Golden Gates 17.8 s in the same run
   (earlier, quieter: 13.6 / 14.6 / 14.3 s).
 - Seen on screen: the fireworks, the flooded Piazza and Temporale's lap-3 rainbow over the Volo.
+
+## Stage 0 (the lead's contract fields, 8 December)
+- Both gates carry `landLat: -3, flare: 1, rivals: { nearest: 40, gap: 0 }` (C1, C2); both routes carry
+  `lampZones`, `setPieces` (with `at`) and `ttSweep` (F on the circuit, D on the sprint); `SKY.lamp` is
+  `#ffcf87`; the city's `title` is `{ route: 'venice-laguna', side: -1, lookUp: 2.3 }`; the cup's `unlock` is 0.
+- `TIME_TRIALS` became `TT_TARGETS` (route → targets) for the lead's `ttTargets`; the local `LampZone` and
+  `SetPiece` types are gone (the engine's are used), and `lampPosts` reads the route's own `lampZones`.

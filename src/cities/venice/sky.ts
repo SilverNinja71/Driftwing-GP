@@ -16,6 +16,7 @@ export const VENICE_STORM = {
 } as const;
 
 export const SKY: CitySky = {
+  lamp: '#ffcf87', // VENICE_LAMP: the road lamps' pools (W23)
   fogScale: 1,
   keys: [ // ATMOSPHERE 5.1; the full rows (every field) are VENICE_KEYS in atmo/tints.ts
     { h: 0, zenith: '#040817', horizon: '#2a2c55', away: '#161c3e', ground: '#0b0d18', sun: '#9fb2ff', sunI: 0.2, env: 0.4, fog: '#17193c', fogSun: '#262650', fogD: 0.00085, exp: 1.24, cloudLit: '#3a3d70', cloudShade: '#0c0e22', stars: 0.8, bloom: 1.14, tint: '#c8cdfa', lift: 0.012, glow: 0.22 },

@@ -7,8 +7,6 @@ import type { FixedProp } from '../types';
 import { clearItemOf, type ClearItem } from './checks';
 import { GATE_DRESS, QUAY_Y, type DressSpot } from './places';
 
-/** A replay set piece: road metre, kind and an optional camera spot (world). */
-export interface SetPiece { s: number; kind: 'low' | 'tunnel' | 'crane' | 'glide'; at?: [number, number, number] }
 
 /** A photo-mode spot (CITY.md §13.4). */
 export interface PhotoSpot {
@@ -23,28 +21,18 @@ export interface PhotoSpot {
   u?: number;
 }
 
-export interface VoloTuning { landLat: number; share: boolean; flare: number }
+import type { GateRivals, SetPiece } from '../../world/track';
+import type { TitleShot } from '../types';
+import { SET_PIECES as ROUTE_SET_PIECES } from './routes';
 
-export interface TitleShot { route: string; side: 1 | -1; lookUp: number; hour: number; sunYaw: number; baseCloud: number }
+export interface VoloTuning { landLat: number; rivals: GateRivals; flare: number }
+
 
 /** The Volo's lip, by route (road metres; the `glide` set piece and the Volo photo spots). */
 export const VOLO_LIP_S: Record<string, number> = { 'venice-laguna': 2025, 'venice-ponte': 2952 };
 
-/** The replay hints per route (GAMEPLAY §5.2; the director uses them once R1 lands). */
-export const SET_PIECES: Record<string, SetPiece[]> = {
-  'venice-laguna': [
-    { s: 200, kind: 'low', at: [230, 2.6, 130] }, // the Riva, the pack off the Fanali hop
-    { s: 1135, kind: 'tunnel' }, // the Arco della Sera's west mouth, looking east
-    { s: 1261, kind: 'crane', at: [-333, 40, -120] }, // over the Grand Canal: R2's climb, Ring C
-    { s: 2025, kind: 'glide', at: [-412, 2.6, 178] }, // the Volo sequence, from the lip's camera
-  ],
-  'venice-ponte': [
-    { s: 500, kind: 'low', at: [-2006, 0.5, -720] }, // water level north of the causeway
-    { s: 1052, kind: 'tunnel', at: [-1500, 3, -742] }, // inside the Porta di Terra, looking west
-    { s: 2420, kind: 'crane', at: [-690, 30, -150] }, // over the Rio di San Polo: R3 through Ring D
-    { s: 2952, kind: 'glide', at: [-412, 2.6, 178] }, // the Volo sequence, the sprint's last 10 s
-  ],
-};
+/** The replay hints per route (GAMEPLAY §5.2): the routes' own `setPieces` (routes.ts). */
+export const SET_PIECES: Record<string, SetPiece[]> = ROUTE_SET_PIECES;
 
 /** One step of the Volo sequence (the `glide` set piece, CITY.md §13.3). `from`/`to` are flight
  *  shares (u), or seconds from the lip (`lip`) or from touchdown (`land`). */
@@ -85,11 +73,11 @@ export const PHOTO_SPOTS: PhotoSpot[] = [
 
 /** The values Venice's Volo numbers were measured with (the contract's C1 and C2). Written into the
  *  gate defs only once the contract's WingGateDef has the fields. */
-export const VOLO_TUNING: VoloTuning = { landLat: -3, share: true, flare: 1 };
+export const VOLO_TUNING: VoloTuning = { landLat: -3, rivals: { nearest: 40, gap: 0 }, flare: 1 };
 
 /** The title shot (data until R1): west from the Molo at the columns, the Libreria, the globe and
  *  Bonaccia's dome against the sunset. */
-export const TITLE_SHOT: TitleShot = { route: 'venice-laguna', side: -1, lookUp: 0.2, hour: 18.6, sunYaw: 0.16, baseCloud: 0.22 };
+export const TITLE_SHOT: TitleShot = { route: 'venice-laguna', side: -1, lookUp: 2.3 }; // CityDef.title (W25)
 
 /** Nearest road sample to (x, z). */
 function nearest(track: Track, x: number, z: number): number {

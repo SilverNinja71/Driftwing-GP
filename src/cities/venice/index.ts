@@ -10,6 +10,7 @@ import { kit } from './kit';
 import { land } from './land';
 import { SKY } from './sky';
 import { AUDIO } from './audio';
+import { TITLE_SHOT } from './raceday';
 
 export const venice: CityDef = {
   id: 'venice',
@@ -24,6 +25,7 @@ export const venice: CityDef = {
   firstEvent: FIRST_EVENT,
   radio: RADIO,
   sky: SKY,
+  title: TITLE_SHOT,
   water: { colour: '#3f6f6a', wind: 0.42, calm: 0.1 },
   kit,
   audio: AUDIO,

@@ -1610,18 +1610,18 @@ describe('Venice P8: race day and the whole city', () => {
         expect(inBand(...p.at)?.name, `spot ${k + 1}`).toBeUndefined();
       }
     }
-    expect(raceday.VOLO_TUNING).toEqual({ landLat: -3, share: true, flare: 1 });
+    expect(raceday.VOLO_TUNING).toEqual({ landLat: -3, rivals: { nearest: 40, gap: 0 }, flare: 1 });
     expect(raceday.TITLE_SHOT.route).toBe('venice-laguna');
   });
 
-  it('the target ladders: races [0, 0, 0, z], the sunset event and TIME_TRIALS descending', () => {
+  it('the target ladders: races [0, 0, 0, z], the sunset event and TT_TARGETS descending', () => {
     const desc = (a: number[]) => a.every((v, i) => i === 0 || v < a[i - 1]);
     for (const e of ev.EVENTS) {
       const t = e.targets as number[];
       if (e.type === 'sunset') expect(desc(t), e.id).toBe(true);
       else if (e.type !== 'drift') { expect(t.slice(0, 3), e.id).toEqual([0, 0, 0]); expect(t[3], e.id).toBeGreaterThan(0); }
     }
-    for (const tt of ev.TIME_TRIALS) expect(desc(tt.targets), tt.route).toBe(true);
+    for (const [route, tt] of Object.entries(ev.TT_TARGETS)) expect(desc(tt), route).toBe(true);
   });
 
   it('the Fanali hop: over s 136 a car lands on the road inside the walls, and makes the Greci corner', async () => {

@@ -7,7 +7,7 @@
 
 import type { EventDef } from '../../game/race';
 import type { Championship } from '../types';
-import { A, B, D, E, F, H, N } from './sky';
+import { A, B, E, H, N } from './sky';
 
 const ALL = ['A', 'B', 'C', 'D'];
 
@@ -55,16 +55,16 @@ export const FIRST_EVENT = 'venice-arrivo';
 export const CHAMPIONSHIPS: Championship[] = [
   {
     id: 'venice-cup', name: 'Coppa della Laguna', classes: ALL,
-    unlock: 3, // a placeholder: the lead sets it with the career order
+    unlock: 0, // the lead's career rule (D17)
     events: EVENTS.map((e) => e.id),
     blurb: 'A day on the lagoon, from a golden arrival over the causeway to fireworks over the Bacino.',
     bonus: 15000,
   },
 ];
 
-/** The time trials' pilot data for the lead (the starter car, the albatross): their skies need R11;
- *  without it the contract's time trials take each route's first non-sunset sweep. */
-export const TIME_TRIALS: { route: string; laps: number; sweep: typeof F; targets: [number, number, number, number] }[] = [
-  { route: 'venice-laguna', laps: 2, sweep: F, targets: [159000, 143000, 132000, 123500] },
-  { route: 'venice-ponte', laps: 1, sweep: D, targets: [88000, 79000, 73000, 68000] }, // provisional
-];
+/** The time trials' medal targets per route, for the lead's `ttTargets` (R11; their skies are the
+ *  routes' `ttSweep`: F on the circuit, D on the sprint). The sprint's row is provisional. */
+export const TT_TARGETS: Record<string, [number, number, number, number]> = {
+  'venice-laguna': [159000, 143000, 132000, 123500],
+  'venice-ponte': [88000, 79000, 73000, 68000],
+};

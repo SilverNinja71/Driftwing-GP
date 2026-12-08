@@ -1,12 +1,11 @@
 // Venice's road lamps (CITY.md §10.5, §11.6): road dress, not props. Posts stand 0.6 m beyond the
-// wall line in each LAMP_ZONES stretch, skipping any slot within 12.6 m of a Volo line, under an
+// wall line in each route's lampZones stretch, skipping any slot within 12.6 m of a Volo line, under an
 // arch (the Arco della Sera, the Porta di Terra's cable) or on a bridge deck (bridges carry their
 // own lamps). P6 draws the posts; P7 lights the heads. Pure TS (no three.js).
 
 import type { Track } from '../../world/track';
 import type { ClearItem } from './checks';
 import { CLEAR, LM, OPEN_ZONES, PT_CABLE, VOLO_LINES, inLm, voloDist } from './places';
-import { LAMP_ZONES } from './routes';
 
 export type LampKind = 'fanale' | 'candelabro' | 'lampione';
 
@@ -39,7 +38,7 @@ function underArch(x: number, z: number) {
 export function lampPosts(track: Track): LampPost[] {
   const out: LampPost[] = [];
   const last = track.closed ? track.n - 1 : track.raceEnd;
-  for (const zone of LAMP_ZONES[track.def.id] ?? []) {
+  for (const zone of track.def.lampZones ?? []) {
     const sides: (1 | -1)[] = zone.side === 0 ? [1, -1] : [zone.side];
     for (let s = zone.from; s <= zone.to; s += zone.spacing) {
       const i = Math.round(s / track.ds);
