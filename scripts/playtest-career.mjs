@@ -5,15 +5,16 @@
 //
 // It serves dist/ from this machine and refuses every request to any other origin. It fails (exit
 // code 1) on a page error, a console error, a pop-up, a request to another origin, or a broken rule:
-//   - a fresh save: the Career page shows the first event open and the rest locked, and Drive
-//     starts career event 0;
+//   - a fresh save: the Career page shows the first event open and the rest locked (a later
+//     championship too, once the tour has one), and Drive starts career event 0;
 //   - the crowd's green-light cheer is built in the page, with Web Audio running;
 //   - race 1 lost (the autopilot held back, with two losses already on the record): a podium all
 //     the same, "Try again" in place of "Next event" (and no Restart), the perfect run offered, and
 //     where to ease the rivals off;
 //   - the perfect run: its overlay counts up, Escape cancels it back to the results, it plays as
 //     "Perfect run" and wins, Escape skips it, and after its end it returns by itself;
-//   - race 1 won: "Next event", a car won, and the next event open on the Career page;
+//   - race 1 won: "Next event", a car won, and the next event open on the Career page (in the same
+//     championship or the next one, as the career runs);
 //   - the Garage shows six bars on Cars, and paint and decals on Livery (a decal saves);
 //   - Settings → Driving: both steering sliders save and survive a reload;
 //   - career race 4, held back and at full pace: placings and finishing gaps against race 1's
@@ -52,6 +53,7 @@ Promise.all([import('./src/game/careerRules.ts'), import('./src/game/timeTrial.t
   t.registerTimeTrials();
   console.log(JSON.stringify({
     first: c.careerEvents()[0].id, races: c.careerRaces().map((e) => e.id), events: c.careerEvents().map((e) => e.id),
+    names: c.careerEvents().map((e) => e.name),
     cars: c.unlockPlan().map((u) => u.car), demoAfter: c.DEMO_AFTER, trial: t.timeTrials()[0].id, starter: g.STARTER_CAR,
   }));
 });`], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
@@ -99,9 +101,9 @@ async function openPage(query) {
     return route.abort();
   });
   const page = await context.newPage();
-  // a software renderer next to other browsers can take many seconds a frame, and a click waits
-  // for the page to take it
-  page.setDefaultTimeout(5 * 60 * 1000);
+  // a software renderer next to other browsers can take many seconds a frame (on a busy machine
+  // over 20 s), and a click waits for the page to take it
+  page.setDefaultTimeout(15 * 60 * 1000);
   page.on('console', (m) => {
     const t = m.text();
     if (m.type() !== 'error') return;
@@ -117,13 +119,13 @@ async function openPage(query) {
 }
 
 const ready = async (page) => {
-  await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
-  await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
+  await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 600000 });
+  await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 600000 });
 };
 const shot = (page, name) => page.screenshot({ path: path.join(out, name) });
 const waitFrames = async (page, n) => {
   const f0 = await page.evaluate(() => window.__dw.frames);
-  await page.waitForFunction((t) => window.__dw.frames >= t, f0 + n, { timeout: 120000, polling: 250 });
+  await page.waitForFunction((t) => window.__dw.frames >= t, f0 + n, { timeout: 600000, polling: 250 });
 };
 const button = (page, scope, name) => page.locator(`${scope} button`, { hasText: new RegExp(`^${name}$`) }).first();
 const menu = (page, name) => button(page, '.title-menu', name).click();
@@ -131,7 +133,7 @@ const back = (page) => page.locator('.page:not(.hidden) .btn-back').click();
 /** The Career page as shown: its championship tabs and the open one's events. */
 const careerPage = () => ({
   tabs: [...document.querySelectorAll('.page.career .tabs .tab')].map((t) => ({ locked: t.classList.contains('locked'), title: t.title })),
-  rows: [...document.querySelectorAll('.page.career .event-row')].map((r) => ({ locked: r.classList.contains('locked'), on: r.classList.contains('on'), meta: r.querySelector('.event-meta').textContent })),
+  rows: [...document.querySelectorAll('.page.career .event-row')].map((r) => ({ name: r.querySelector('.event-name').textContent, locked: r.classList.contains('locked'), on: r.classList.contains('on'), meta: r.querySelector('.event-meta').textContent })),
   lock: document.querySelector('.page.career .champ-lock')?.textContent ?? '',
 });
 const resultsUp = () => window.__dw.mode === 'results' && !document.querySelector('.overlay.results').classList.contains('hidden');
@@ -141,9 +143,10 @@ const holdBack = (page, pace) => page.evaluate((k) => { window.__dw.race.autopil
 /** Race to the results, wait for the field to finish, and record the finishing order. */
 async function raceToResults(page, label) {
   const t0 = Date.now();
-  await page.waitForFunction(resultsUp, null, { timeout: 15 * 60 * 1000, polling: 1000 });
+  // a race at real speed: on a busy machine a frame can take 15 s
+  await page.waitForFunction(resultsUp, null, { timeout: 45 * 60 * 1000, polling: 1000 });
   try {
-    await page.waitForFunction(() => window.__dw.race.racers.every((r) => r.finished), null, { timeout: 120000, polling: 1000 });
+    await page.waitForFunction(() => window.__dw.race.racers.every((r) => r.finished), null, { timeout: 600000, polling: 1000 });
   } catch { /* a rival still out: its gap stays unknown */ }
   await waitFrames(page, 2);
   const run = await page.evaluate(() => {
@@ -176,16 +179,21 @@ try {
   await page.waitForSelector('.page.career:not(.hidden)');
   await waitFrames(page, 1);
   const before = await page.evaluate(careerPage);
-  // the next championship: every event locked, each saying which win opens it
-  await page.locator('.page.career .tabs .tab').nth(1).click();
-  await waitFrames(page, 1);
-  const next = await page.evaluate(careerPage);
+  // the next championship, once the tour has more than one: every event locked, each saying which
+  // win opens it
+  let next = null;
+  if (before.tabs.length > 1) {
+    await page.locator('.page.career .tabs .tab').nth(1).click();
+    await waitFrames(page, 1);
+    next = await page.evaluate(careerPage);
+  }
   await shot(page, '01-career-locked.png');
-  check('fresh save: only the first career event is open; the next championship and its events are locked, saying which win opens them',
+  check('fresh save: only the first career event is open; every other event (and championship) is locked, saying which win opens it',
     before.rows.length === 1 + before.rows.filter((r) => r.locked).length && !before.rows[0].locked && before.rows[0].on
+    && before.rows.slice(1).every((r) => /^Win .+ to unlock$/.test(r.meta))
     && !before.tabs[0].locked && before.tabs.slice(1).every((t) => t.locked && /^Win .+ to unlock$/.test(t.title))
-    && next.rows.every((r) => r.locked) && /^Win .+ to unlock$/.test(next.rows[0].meta) && next.lock,
-    { first: before.rows[0], tabs: before.tabs.map((t) => t.locked), next: next.rows.slice(0, 2), lock: next.lock });
+    && (!next || (next.rows.every((r) => r.locked) && /^Win .+ to unlock$/.test(next.rows[0].meta) && !!next.lock)),
+    { first: before.rows[0], rest: before.rows.slice(1, 3), tabs: before.tabs.map((t) => t.locked), next: next ? next.rows.slice(0, 2) : 'one championship so far', lock: next?.lock });
   await back(page);
 
   // two losses on the record already: this race's loss is the third
@@ -208,7 +216,7 @@ try {
   await page.click('.btn-drive');
   const started = await page.evaluate(() => ({ eventId: window.__dw.eventId, careerIndex: window.__dw.race.careerIndex, mode: window.__dw.mode }));
   check('Drive starts career event 0', started.eventId === ids.first && started.careerIndex === 0 && started.mode === 'race', started);
-  await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 600000, polling: 250 });
   await page.waitForFunction(() => window.__cheers.length > 0, null, { timeout: 30000, polling: 250 }).catch(() => {});
   const cheers = await page.evaluate(() => window.__cheers);
   const start = cheers.find((c) => c.kind === 'start');
@@ -229,7 +237,7 @@ try {
   // ---------- 3. the perfect run ----------
   const demoBtn = page.locator('.overlay.results .btn-demo');
   await demoBtn.click();
-  await page.waitForSelector('.demo-prep', { timeout: 30000 });
+  await page.waitForSelector('.demo-prep', { timeout: 300000 });
   await waitFrames(page, 2);
   const prep = await page.evaluate(() => ({ text: document.querySelector('.demo-prep-title')?.textContent, results: !document.querySelector('.overlay.results').classList.contains('hidden'), mode: window.__dw.mode }));
   await shot(page, '03-perfect-run-preparing.png');
@@ -241,7 +249,7 @@ try {
 
   await demoBtn.click();
   const t0 = Date.now();
-  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 600000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 30 * 60 * 1000, polling: 250 });
   const prepS = (Date.now() - t0) / 1000;
   await waitFrames(page, 3);
   const playing = await page.evaluate(() => {
@@ -256,15 +264,15 @@ try {
   const skipped = await page.evaluate(() => ({ mode: window.__dw.mode, name: window.__dw.race.player.name, results: !document.querySelector('.overlay.results').classList.contains('hidden') }));
   check('Escape skips the perfect run back to your results', skipped.mode === 'results' && skipped.results && skipped.name !== 'Perfect run', skipped);
   await demoBtn.click();
-  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 600000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 30 * 60 * 1000, polling: 250 });
   await page.evaluate(() => { const g = window.__dw; g.replaySeek(g.race.tape.end - 0.5); });
-  await page.waitForFunction(resultsUp, null, { timeout: 60000, polling: 250 }).catch(() => {});
+  await page.waitForFunction(resultsUp, null, { timeout: 300000, polling: 250 }).catch(() => {});
   const ended = await page.evaluate(() => ({ mode: window.__dw.mode, name: window.__dw.race.player.name }));
   check('after its end the perfect run returns to the results by itself', ended.mode === 'results' && ended.name !== 'Perfect run', ended);
 
   // ---------- 4. race 1 won ----------
   await page.locator('.overlay.results .actions .btn.primary').click();
-  await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
+  await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 600000, polling: 250 });
   const won = await raceToResults(page, 'race 1, full pace');
   await shot(page, '05-race1-won.png');
   const owned = await page.evaluate(() => window.__dw.save.data.progress.ownedCars);
@@ -277,12 +285,19 @@ try {
   await waitFrames(page, 1);
   const after = await page.evaluate(careerPage);
   await shot(page, '06-career-unlocked.png');
-  await page.locator('.page.career .tabs .tab').nth(0).click();
-  await waitFrames(page, 1);
-  const firstAfter = await page.evaluate(careerPage);
+  // the next event: in race 1's championship or the next one, as the career runs
+  const at = after.rows.findIndex((r) => r.name === ids.names[1]);
+  const nextRow = after.rows[at], following = after.rows[at + 1];
+  // race 1: on this page, or on the first championship's
+  let firstRow = after.rows.find((r) => r.name === ids.names[0]);
+  if (!firstRow) {
+    await page.locator('.page.career .tabs .tab').nth(0).click();
+    await waitFrames(page, 1);
+    firstRow = (await page.evaluate(careerPage)).rows.find((r) => r.name === ids.names[0]);
+  }
   check('the Career page opens on the next event, now open; the one after it still locked; race 1 shows as won',
-    !after.tabs[1].locked && !after.rows[0].locked && after.rows[0].on && after.rows[1]?.locked && /^Won · /.test(firstAfter.rows[0].meta),
-    { next: after.rows.slice(0, 2), first: firstAfter.rows[0] });
+    !!nextRow && !nextRow.locked && nextRow.on && (!following || following.locked) && /^Won · /.test(firstRow?.meta ?? ''),
+    { next: nextRow ?? ids.names[1], after: following ?? null, first: firstRow ?? ids.names[0] });
   await back(page);
 
   // ---------- 5. the Garage ----------
@@ -358,7 +373,7 @@ try {
     const held = await raceToResults(p4, 'race 4, held back to 72 %');
     await shot(p4, '10-race4-held-back.png');
     await p4.locator('.overlay.results .actions .btn.primary').click();
-    await p4.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
+    await p4.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 600000, polling: 250 });
     const full = await raceToResults(p4, 'race 4, full pace');
     await shot(p4, '11-race4-full-pace.png');
     check('race 4 is career race 4 (careerIndex 3)', held.careerIndex === 3 && full.careerIndex === 3, [held.eventId, held.careerIndex]);
@@ -375,22 +390,22 @@ try {
   await waitFrames(tt, 1);
   await shot(tt, '12-time-trial-page.png');
   await tt.locator('.page.timetrial .tt-card').first().click();
-  await tt.waitForFunction(() => window.__dw.mode === 'race', null, { timeout: 120000, polling: 250 });
+  await tt.waitForFunction(() => window.__dw.mode === 'race', null, { timeout: 600000, polling: 250 });
   const run1 = await tt.evaluate(() => {
     const g = window.__dw, r = g.race;
     return { eventId: g.eventId, timeTrial: r.timeTrial, car: r.player.car.def.id, field: r.racers.length, ghost: !!g.ghost };
   });
   check('Time Trial: the first route\'s time trial, in the starter car, alone and with no ghost yet',
     run1.eventId === ids.trial && run1.timeTrial && run1.car === ids.starter && run1.field === 1 && !run1.ghost, run1);
-  await tt.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
+  await tt.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 600000, polling: 250 });
   const first = await raceToResults(tt, 'time trial, first run');
   const saved = await tt.evaluate((id) => !!window.__dw.save.loadGhost(id), ids.trial);
   check('the first run sets a best and keeps its ghost', first.title === 'New best' && saved, { title: first.title, saved });
   await tt.locator('.overlay.results .actions .btn.primary').click();
-  await tt.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000, polling: 250 });
+  await tt.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 600000, polling: 250 });
   // a touch slower than the ghost, so it pulls ahead into view
   await holdBack(tt, 0.95);
-  await tt.waitForFunction(() => window.__dw.race.time > 9, null, { timeout: 120000, polling: 250 });
+  await tt.waitForFunction(() => window.__dw.race.time > 9, null, { timeout: 600000, polling: 250 });
   const run2 = await tt.evaluate(() => {
     const g = window.__dw, gh = g.ghost, c = g.race.player.car;
     if (!gh) return { ghost: false };
