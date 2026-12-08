@@ -188,6 +188,12 @@ export interface CityKit {
   snowPoles?: string[];
   /** the start and finish gantries: `clear` is the beam's underside over the road (m, default 5.8) */
   gantry?: { clear?: number };
+  /** the road surface (sRGB hex): its base colour, edge and centre paint and corner kerbs (default
+   *  on), and darker wheel ruts and a shoulder colour; absent, asphalt with lines and kerbs */
+  road?: { colour: string; lines?: boolean; kerbs?: boolean; ruts?: string; verge?: string };
+  /** the wing gates' frame: the steel cantilever with its lettered sign (default), or none (the
+   *  city builds its own; the kicker and the holographic barrier stay) */
+  gateFrame?: 'cantilever' | 'none';
 }
 
 /** The race's ambience on a route. */
@@ -218,6 +224,9 @@ export interface CityDef {
   sky: CitySky;
   water: CityWater;
   backdrop?: BackdropDef;
+  /** the terrain shader's look: how much of its own colour steep rock keeps (default 0.45) and the
+   *  bare patches' colour (sRGB hex; default today's grey-brown) */
+  terrain?: { rockMix?: number; bare?: string };
   kit: CityKit;
   audio: CityAudio;
   /** the credits screen's line for this place */

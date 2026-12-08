@@ -1,0 +1,51 @@
+ok pilot skill 1: finish 90.4 s; coaches over the road at s 870: yes; loco 34-72 m ahead, in the 16:9 frame 6.7 s (4:3 6.3 s) of a 6.8 s glide; 33 m from its target at s 2,484
+  p 870 at 26.2 s: target 745, loco 743; the road (line metre 706) is 37 m behind the loco's front (the cars behind the tender: 15.7–57.7)
+  glide +0.0 s: p 2078, loco -56° (half fov 53° / 45°), 34 m ahead, 46.4 m/s
+  glide +0.5 s: p 2108, loco -46° (half fov 53° / 45°), 45 m ahead, 45.1 m/s
+  glide +1.0 s: p 2137, loco -41° (half fov 53° / 45°), 52 m ahead, 43.9 m/s
+  glide +1.5 s: p 2167, loco -39° (half fov 53° / 45°), 57 m ahead, 42.6 m/s
+  glide +2.0 s: p 2196, loco -38° (half fov 53° / 45°), 60 m ahead, 41.4 m/s
+  glide +2.5 s: p 2226, loco -37° (half fov 53° / 45°), 63 m ahead, 40.1 m/s
+  glide +3.0 s: p 2255, loco -37° (half fov 53° / 45°), 66 m ahead, 38.9 m/s
+  glide +3.5 s: p 2285, loco -36° (half fov 53° / 45°), 68 m ahead, 37.6 m/s
+  glide +4.0 s: p 2314, loco -35° (half fov 53° / 45°), 70 m ahead, 36.4 m/s
+  glide +4.5 s: p 2344, loco -35° (half fov 53° / 45°), 71 m ahead, 35.1 m/s
+  glide +5.0 s: p 2373, loco -35° (half fov 53° / 45°), 72 m ahead, 33.9 m/s
+  glide +5.5 s: p 2403, loco -36° (half fov 53° / 45°), 71 m ahead, 32.6 m/s
+  glide +6.0 s: p 2432, loco -37° (half fov 53° / 45°), 71 m ahead, 31.4 m/s
+  glide +6.5 s: p 2472, loco -37° (half fov 53° / 45°), 69 m ahead, 30.1 m/s
+  p 2484 at 62.9 s: target 1990, loco 2023 (33 m), 29.2 m/s
+ok pilot skill 0.7: finish 93.2 s; coaches over the road at s 870: yes; loco 44-71 m ahead, in the 16:9 frame 6.8 s (4:3 6.6 s) of a 6.8 s glide; 27 m from its target at s 2,484
+  p 870 at 27.0 s: target 745, loco 760; the road (line metre 706) is 54 m behind the loco's front (the cars behind the tender: 15.7–57.7)
+  glide +0.0 s: p 2080, loco -49° (half fov 53° / 45°), 44 m ahead, 44.1 m/s
+  glide +0.5 s: p 2108, loco -41° (half fov 53° / 45°), 54 m ahead, 42.9 m/s
+  glide +1.0 s: p 2138, loco -37° (half fov 53° / 45°), 60 m ahead, 41.6 m/s
+  glide +1.5 s: p 2167, loco -36° (half fov 53° / 45°), 63 m ahead, 40.4 m/s
+  glide +2.0 s: p 2197, loco -36° (half fov 53° / 45°), 65 m ahead, 39.1 m/s
+  glide +2.5 s: p 2226, loco -36° (half fov 53° / 45°), 67 m ahead, 37.9 m/s
+  glide +3.0 s: p 2256, loco -35° (half fov 53° / 45°), 69 m ahead, 36.6 m/s
+  glide +3.5 s: p 2286, loco -35° (half fov 53° / 45°), 70 m ahead, 35.4 m/s
+  glide +4.0 s: p 2315, loco -35° (half fov 53° / 45°), 71 m ahead, 34.1 m/s
+  glide +4.5 s: p 2345, loco -35° (half fov 53° / 45°), 71 m ahead, 32.9 m/s
+  glide +5.0 s: p 2374, loco -36° (half fov 53° / 45°), 70 m ahead, 31.6 m/s
+  glide +5.5 s: p 2404, loco -37° (half fov 53° / 45°), 69 m ahead, 30.4 m/s
+  glide +6.0 s: p 2433, loco -38° (half fov 53° / 45°), 67 m ahead, 29.1 m/s
+  glide +6.5 s: p 2472, loco -39° (half fov 53° / 45°), 64 m ahead, 27.9 m/s
+  p 2484 at 64.7 s: target 1990, loco 2017 (27 m), 27.0 m/s
+MISS (coaches over the road at s 870) pilot skill 0.5: finish 95.7 s; coaches over the road at s 870: no; loco 50-69 m ahead, in the 16:9 frame 6.8 s (4:3 6.8 s) of a 6.8 s glide; 18 m from its target at s 2,484
+  p 870 at 27.7 s: target 745, loco 770; the road (line metre 706) is 65 m behind the loco's front (the cars behind the tender: 15.7–57.7)
+  glide +0.0 s: p 2080, loco -46° (half fov 53° / 45°), 50 m ahead, 41.9 m/s
+  glide +0.5 s: p 2108, loco -39° (half fov 53° / 45°), 59 m ahead, 40.6 m/s
+  glide +1.0 s: p 2138, loco -35° (half fov 53° / 45°), 64 m ahead, 39.4 m/s
+  glide +1.5 s: p 2167, loco -35° (half fov 53° / 45°), 66 m ahead, 38.1 m/s
+  glide +2.0 s: p 2197, loco -35° (half fov 53° / 45°), 67 m ahead, 36.9 m/s
+  glide +2.5 s: p 2226, loco -36° (half fov 53° / 45°), 68 m ahead, 35.6 m/s
+  glide +3.0 s: p 2256, loco -36° (half fov 53° / 45°), 68 m ahead, 34.4 m/s
+  glide +3.5 s: p 2286, loco -36° (half fov 53° / 45°), 69 m ahead, 33.1 m/s
+  glide +4.0 s: p 2315, loco -36° (half fov 53° / 45°), 68 m ahead, 31.9 m/s
+  glide +4.5 s: p 2345, loco -37° (half fov 53° / 45°), 67 m ahead, 30.6 m/s
+  glide +5.0 s: p 2374, loco -38° (half fov 53° / 45°), 65 m ahead, 29.4 m/s
+  glide +5.5 s: p 2403, loco -39° (half fov 53° / 45°), 62 m ahead, 28.2 m/s
+  glide +6.0 s: p 2433, loco -41° (half fov 53° / 45°), 59 m ahead, 26.9 m/s
+  glide +6.5 s: p 2472, loco -43° (half fov 53° / 45°), 56 m ahead, 25.7 m/s
+  p 2484 at 66.4 s: target 1990, loco 2008 (18 m), 24.8 m/s

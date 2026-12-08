@@ -1,0 +1,541 @@
+// The ground's extra pieces (CITY.md §11.1-11.3): the Sundown River's ribbon in the gorge, the far
+// horizon ring with its alpenglow, and the cliff skirts that keep the mesas red.
+//
+// - River (`wildwest-river`, sprint only, built after the first frame): a ribbon along GORGE.pts at
+//   y 78, as wide as the water there plus 2 m under each bank, drawn by the engine's Water as Japan's
+//   pond is. 1 draw.
+// - Horizon ring (`wildwest-ring`): a strip through HORIZON_RIDGE's 45 points (7-8.5 km), from 60 m
+//   to each ridge point, drawn like render/backdrop.ts at the far plane after the sky, never in the
+//   env map. Rock #8a4a34 at the foot to #c86a44 at the crest, lit on the face the race sees, hazed
+//   0.85 at the foot and 0.6 at the crest, and blushing #ff7a4a on the sun's side when the sun is
+//   within a few degrees of the horizon. 1 draw.
+// - Cliff skirts (`wildwest-skirts`): each mesa's rim outline (mesaHeight's superellipse and noise),
+//   a wall just outside the cliff's foot from the cap down into the talus, painted with the strata by
+//   world height at full strength, so the mesas read red even without E1. Cut where the route's road
+//   or the railway runs through a mesa. 1 draw (+1 shadow).
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Track } from '../../../world/track';
+import type { CityExtra, ExtrasContext } from '../../artTypes';
+import type { Atmosphere } from '../../../render/tod';
+import { Water } from '../../../render/water';
+import { Simplex } from '../../../core/rng';
+import { sunSideGLSL } from '../../../render/shaderChunks';
+import { corridorDistance } from '../../../world/sceneryLayout';
+import { GORGE, MESAS, HORIZON_RIDGE, PLAYA, naturalHeight, railDist, type Mesa } from '../terrain';
+import { WATERS } from '../land';
+import { deferBuild } from './defer';
+import { presetIndex } from './zone';
+import { fbm3 } from './geo';
+import { isSprint } from '../fixed/rail';
+import { PORTAL, PORTAL_TOP, frameAt } from '../fixed/mine';
+
+// ---------------------------------------------------------------- the river (§11.1)
+
+const RIVER_LEVEL = 78;
+const RIVER_STEP = 10;
+
+/** The river's outline in the xz plane at y 0: a ribbon along the gorge's centre line, out to where
+ *  the land rises past the water on each side, plus 2 m under the banks. */
+export function riverGeometry(): THREE.BufferGeometry {
+  const P = GORGE.pts;
+  const pos: number[] = [], idx: number[] = [];
+  const edge = (x: number, z: number, nx: number, nz: number) => {
+    let d = 0;
+    while (d < 90 && naturalHeight(x + nx * d, z + nz * d) < RIVER_LEVEL) d += 0.5;
+    return d + 2;
+  };
+  let rows = 0;
+  for (let i = 1; i < P.length; i++) {
+    const [ax, az] = P[i - 1], [bx, bz] = P[i];
+    const len = Math.hypot(bx - ax, bz - az), steps = Math.max(1, Math.round(len / RIVER_STEP));
+    const tx = (bx - ax) / len, tz = (bz - az) / len, rx = -tz, rz = tx;
+    for (let k = i === 1 ? 0 : 1; k <= steps; k++) {
+      const x = ax + ((bx - ax) * k) / steps, z = az + ((bz - az) * k) / steps;
+      const l = edge(x, z, -rx, -rz), r = edge(x, z, rx, rz);
+      pos.push(x - rx * l, 0, z - rz * l, x + rx * r, 0, z + rz * r);
+      if (rows > 0) {
+        const a = (rows - 1) * 2, b = rows * 2;
+        idx.push(a, b, a + 1, a + 1, b, b + 1);
+      }
+      rows++;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  // every triangle faces up
+  const p = g.getAttribute('position'), I = g.index!;
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let k = 0; k < I.count; k += 3) {
+    a.fromBufferAttribute(p, I.getX(k)); b.fromBufferAttribute(p, I.getX(k + 1)); c.fromBufferAttribute(p, I.getX(k + 2));
+    if (b.sub(a).cross(c.sub(a)).y < 0) { const t = I.getX(k + 1); I.setX(k + 1, I.getX(k + 2)); I.setX(k + 2, t); }
+  }
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
+}
+
+function river(): CityExtra {
+  const group = new THREE.Group();
+  group.name = 'wildwest-river';
+  let water: Water | null = null;
+  const cancel = deferBuild(group, [() => {
+    const w = WATERS[0];
+    water = new Water({ colour: w.colour, ripple: w.calm }, riverGeometry());
+    water.mesh.position.y = RIVER_LEVEL;
+    water.mesh.name = 'wildwest-river-water';
+    group.add(water.mesh);
+  }]);
+  return { object: group, dispose: () => { cancel(); water?.dispose(); group.clear(); } };
+}
+
+// ---------------------------------------------------------------- the horizon ring (§11.2)
+
+const RING_BASE = 60;
+/** Subdivisions per span by preset (Low, Medium, High, Ultra). */
+const RING_SUBDIV = [4, 8, 8, 12];
+const crestNoise = new Simplex(7341);
+
+/** The ring's strip: three rows (foot, 55 % up, crest) per column, in world coordinates, with `aT`
+ *  (0 at the foot, 1 at the crest) and normals facing the middle of the map, tipped up a little. */
+export function ringGeometry(subdiv: number): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [], t: number[] = [], idx: number[] = [];
+  const R = HORIZON_RIDGE, n = R.length;
+  let along = 0, cols = 0;
+  for (let i = 0; i < n; i++) {
+    const [ax, az, ah] = R[i], [bx, bz, bh] = R[(i + 1) % n];
+    const len = Math.hypot(bx - ax, bz - az);
+    for (let k = 0; k < subdiv; k++) {
+      const u = k / subdiv, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+      const s = along + len * u;
+      const h0 = ah + (bh - ah) * u;
+      // crest noise: broad shoulders and small notches, never down to the foot
+      const crest = Math.max(RING_BASE + 20, h0 + (h0 - RING_BASE) * 0.1 * crestNoise.noise(s * 0.0011, 3.1) + 7 * crestNoise.noise(s * 0.006, 8.7));
+      const l = Math.hypot(x, z) || 1, nx = -x / l, nz = -z / l;
+      const nn = Math.hypot(nx, 0.35, nz);
+      for (const [y, tt] of [[RING_BASE, 0], [RING_BASE + (crest - RING_BASE) * 0.55, 0.55], [crest, 1]] as [number, number][]) {
+        pos.push(x, y, z);
+        nor.push(nx / nn, 0.35 / nn, nz / nn);
+        t.push(tt);
+      }
+      cols++;
+    }
+    along += len;
+  }
+  for (let c = 0; c < cols; c++) {
+    const a = c * 3, b = ((c + 1) % cols) * 3;
+    for (let r = 0; r < 2; r++) idx.push(a + r, b + r, a + r + 1, a + r + 1, b + r, b + r + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('aT', new THREE.Float32BufferAttribute(t, 1));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+const ringVert = /* glsl */ `
+attribute float aT;
+varying vec3 vN;
+varying vec3 vDir;
+varying float vT;
+void main() {
+  vT = aT;
+  vN = normalize(mat3(modelMatrix) * normal);
+  vec4 wp = modelMatrix * vec4(position, 1.0);
+  vDir = wp.xyz - cameraPosition;
+  vec4 p = projectionMatrix * viewMatrix * wp;
+  p.z = p.w; // at the far plane: never clipped, behind everything in front
+  gl_Position = p;
+}`;
+
+const ringFrag = /* glsl */ `
+uniform vec3 uSunDir, uSunColor, uZenith, uHorizon, uAway, uFog, uFogSun, uGlowColor, uBase, uCrest;
+uniform float uSunI, uEnv, uHaze, uVis, uMoon;
+varying vec3 vN;
+varying vec3 vDir;
+varying float vT;
+${sunSideGLSL}
+void main() {
+  vec3 L = normalize(uSunDir);
+  vec3 n = normalize(vN);
+  vec3 dir = normalize(vDir);
+  float day = smoothstep(-0.02, 0.06, L.y);
+  float ndl = max(dot(n, L), 0.0);
+  vec3 albedo = mix(uBase, uCrest, vT);
+  vec3 sky = mix(mix(uAway, uHorizon, 0.5), uZenith, 0.4) * uEnv;
+  vec3 col = albedo * (uSunColor * uSunI * ndl * day * 0.3183 + sky * 0.6);
+  col += albedo * vec3(0.55, 0.65, 1.0) * uMoon * 0.04;
+  // its own haze, thick at the foot: the fog's colour on its side of the sky
+  vec3 fogc = mix(uFog, uFogSun, dwSunSide(dir, L));
+  col = mix(col, fogc, clamp(mix(0.85, 0.6, vT) * uHaze, 0.0, 1.0));
+  // alpenglow on the faces toward a sun within a few degrees of the horizon
+  float elev = asin(clamp(L.y, -1.0, 1.0));
+  float k = (1.0 - smoothstep(radians(1.0), radians(6.0), elev)) * smoothstep(radians(-3.0), 0.0, elev);
+  float lam = max(dot(normalize(n.xz + vec2(1e-5, 0.0)), normalize(L.xz + vec2(1e-5, 0.0))), 0.0);
+  col = mix(col, uGlowColor * 1.4, 0.6 * k * lam);
+  gl_FragColor = vec4(col, uVis);
+}`;
+
+export interface RingExtra extends CityExtra { mesh: THREE.Mesh; material: THREE.ShaderMaterial }
+
+export function ring(ctx: ExtrasContext): RingExtra {
+  const geo = ringGeometry(RING_SUBDIV[Math.max(0, presetIndex(ctx.preset))]);
+  const material = new THREE.ShaderMaterial({
+    vertexShader: ringVert, fragmentShader: ringFrag, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+    uniforms: {
+      uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color() },
+      uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uAway: { value: new THREE.Color() },
+      uFog: { value: new THREE.Color() }, uFogSun: { value: new THREE.Color() },
+      uGlowColor: { value: new THREE.Color('#ff7a4a') }, uBase: { value: new THREE.Color('#8a4a34') }, uCrest: { value: new THREE.Color('#c86a44') },
+      uSunI: { value: 1 }, uEnv: { value: 1 }, uHaze: { value: 1 }, uVis: { value: 1 }, uMoon: { value: 0 },
+    },
+  });
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.name = 'wildwest-ring';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -9;
+  return {
+    object: mesh, mesh, material,
+    update(_time: number, a: Atmosphere) {
+      const u = material.uniforms;
+      u.uSunDir.value.copy(a.sunDir);
+      u.uSunColor.value.copy(a.sunColor);
+      u.uZenith.value.copy(a.zenith);
+      u.uHorizon.value.copy(a.horizon);
+      u.uAway.value.copy(a.away);
+      u.uFog.value.copy(a.fogColor);
+      u.uFogSun.value.copy(a.fogSun);
+      u.uSunI.value = a.sunIntensity;
+      u.uEnv.value = a.envIntensity;
+      u.uMoon.value = a.stars;
+      u.uHaze.value = THREE.MathUtils.clamp(Math.pow(Math.max(a.fogDensity, 1e-5) / 0.00045, 0.35), 0.8, 1.15);
+      const clouds = 1 - THREE.MathUtils.smoothstep(a.cloudCover, 0.5, 0.95);
+      u.uVis.value = clouds * THREE.MathUtils.smoothstep(a.visibility, 0.5, 0.82);
+      mesh.visible = u.uVis.value > 0.004;
+    },
+    dispose() { geo.dispose(); material.dispose(); },
+  };
+}
+
+// ---------------------------------------------------------------- the dry lake's low-sun glow (fix1)
+
+/** The playa's warm glow (`wildwest-playa-glow`, sprint only): with the sun on the horizon at the
+ *  Sundown Run's finish, the flat lake bed gets no sun at all (lambert ~0.01) and only the sky's
+ *  blue-violet irradiance, so its pale clay read as a slate-blue sea. A transparent, unlit sheet over
+ *  the playa (ATMOSPHERE 4.3's mirage mesh, on a 50 m grid, 10 m by the road, so it can fade out there) lays the
+ *  clay's colour in the low sun's light over it: a pale cream lake bed glowing warm. Its strength
+ *  follows the sun: full from sunI 2.9 down to 1.2, gone by noon light (3.8) and at night. 1 draw. */
+export const GLOW = { cell: 50, fine: 10, lift: 0.05, clay: '#ecd6b2', gain: 0.95, alpha: 0.62, roadIn: 5, roadOut: 14 };
+
+/** The glow sheet: a 50 m grid over PLAYA's ellipse (10 m within a cell of the road), its alpha fading at
+ *  the rim (ell 0.75-1) and toward the road (corridor distance 5-14 m), each vertex GLOW.lift over the carved ground (the road stands
+ *  0.25 m over the ground it carves, so the road hides the sheet). RGBA vertex colours: white, alpha. */
+export function playaGlowGeometry(track: Track): THREE.BufferGeometry {
+  const P = PLAYA, U = GLOW.fine, K = Math.round(GLOW.cell / U); // vertices on a U-metre lattice; K units a cell
+  const nx = Math.ceil((2 * P.rx) / GLOW.cell) * K, nz = Math.ceil((2 * P.rz) / GLOW.cell) * K;
+  const ell = (x: number, z: number) => ((x - P.x) / P.rx) ** 2 + ((z - P.z) / P.rz) ** 2;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const vid = new Map<number, number>();
+  const vert = (i: number, j: number) => {
+    const key = j * (nx + 1) + i, have = vid.get(key);
+    if (have !== undefined) return have;
+    const x = P.x - P.rx + i * U, z = P.z - P.rz + j * U;
+    const rim = 1 - THREE.MathUtils.smoothstep(ell(x, z), 0.75, 1);
+    const road = THREE.MathUtils.smoothstep(corridorDistance(track, x, z), GLOW.roadIn, GLOW.roadOut);
+    pos.push(x, track.terrainHeight(x, z) + GLOW.lift, z);
+    col.push(1, 1, 1, rim * road);
+    vid.set(key, pos.length / 3 - 1);
+    return pos.length / 3 - 1;
+  };
+  const quad = (i: number, j: number, n: number) => {
+    const a = vert(i, j), b = vert(i + n, j), c = vert(i + n, j + n), d = vert(i, j + n);
+    idx.push(a, d, b, b, d, c); // counter-clockwise from above
+  };
+  for (let j = 0; j < nz; j += K) for (let i = 0; i < nx; i += K) {
+    const x = P.x - P.rx + (i + K / 2) * U, z = P.z - P.rz + (j + K / 2) * U;
+    if (ell(x, z) > 1.08) continue;
+    // cells by the road are split into U-metre quads, so the fade to the road is short and no big
+    // triangle spans the road (its corners' heights would lift it over the road's surface)
+    if (corridorDistance(track, x, z) < GLOW.cell) for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) quad(i + a, j + b, 1);
+    else quad(i, j, K);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
+/** How strongly the glow shows for the sun's intensity (the shared keys' sunI). */
+export const glowStrength = (sunI: number) =>
+  (1 - THREE.MathUtils.smoothstep(sunI, 2.9, 3.8)) * THREE.MathUtils.smoothstep(sunI, 0.6, 1.2);
+
+function playaGlow(track: Track): CityExtra {
+  const geo = playaGlowGeometry(track);
+  const clay = new THREE.Color(GLOW.clay);
+  const material = new THREE.MeshBasicMaterial({
+    color: clay.clone(), vertexColors: true, transparent: true, depthWrite: false, fog: true,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+  });
+  material.name = 'ww.playa-glow';
+  const mesh = new THREE.Mesh(geo, material);
+  mesh.name = 'wildwest-playa-glow';
+  mesh.renderOrder = -1;
+  const sun = new THREE.Color(), white = new THREE.Color(1, 1, 1);
+  return {
+    object: mesh,
+    update(_time: number, a: Atmosphere) {
+      const k = glowStrength(a.sunIntensity);
+      mesh.visible = k > 0.004;
+      if (!mesh.visible) return;
+      // the clay in the low sun's light: its colour, normalised so the brightest channel is 1
+      sun.copy(a.sunColor);
+      const m = Math.max(sun.r, sun.g, sun.b, 1e-4);
+      sun.multiplyScalar(1 / m);
+      material.color.copy(clay).multiply(sun.lerp(white, 0.45)).multiplyScalar(GLOW.gain);
+      material.opacity = GLOW.alpha * k;
+    },
+    dispose() { geo.dispose(); material.dispose(); },
+  };
+}
+
+// ---------------------------------------------------------------- the cliff skirts (§11.3)
+
+const nB = new Simplex(1869); // terrain.ts's outline noise
+/** mesaHeight's ragged outline factor at a world point. */
+const rag = (m: Mesa, x: number, z: number) => 1 + 0.06 * nB.noise(x * 0.009 + m.x, z * 0.009) + 0.025 * nB.noise(x * 0.035, z * 0.035 + m.z);
+/** The skirt's target segment length (m). */
+const SKIRT_SEG = 16;
+/** Keep the skirt this far from the route's corridor (the carved cut) and from the railway (m). */
+const SKIRT_ROAD = 30, SKIRT_RAIL = 14;
+
+/** A point `outM` metres beyond the mesa's rim (mesaHeight's `out`) in the direction of local angle th:
+ *  marched out in 4 m steps from the nearest the noise allows to where r x rag passes the target, then bisected. */
+export function rimPoint(m: Mesa, th: number, outM: number): [number, number] {
+  const p = m.p ?? 3, c = Math.cos(m.rot), s = Math.sin(m.rot);
+  const ct = Math.cos(th), st = Math.sin(th);
+  const ux = m.rx * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / p), uz = m.rz * Math.sign(st) * Math.pow(Math.abs(st), 2 / p);
+  const target = 1 + outM / Math.min(m.rx, m.rz);
+  const at = (rho: number): [number, number] => [m.x + ux * rho * c + uz * rho * s, m.z - ux * rho * s + uz * rho * c];
+  const f = (rho: number) => { const [x, z] = at(rho); return rho * rag(m, x, z) - target; };
+  const step = 4 / Math.hypot(ux, uz);
+  let lo = target / 1.09, hi = lo; // rag stays within 1 +- 0.085
+  while (f(hi) < 0 && hi < target * 1.1) { lo = hi; hi += step; }
+  for (let k = 0; k < 10; k++) { const mid = (lo + hi) / 2; if (f(mid) < 0) lo = mid; else hi = mid; }
+  return at((lo + hi) / 2);
+}
+
+/** Every mesa's skirt, merged: a quad per segment, with outward normals. Segments where the route's
+ *  corridor, the railway or higher ground meets the wall are left out. */
+export function skirtGeometry(track: Track | null): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [];
+  // the route's box, padded: only segments inside it can be near the road
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  if (track) for (let i = 0; i < track.n; i++) {
+    x0 = Math.min(x0, track.x[i]); x1 = Math.max(x1, track.x[i]); z0 = Math.min(z0, track.z[i]); z1 = Math.max(z1, track.z[i]);
+  }
+  const nearRoad = (x: number, z: number) => !!track && x > x0 - 60 && x < x1 + 60 && z > z0 - 60 && z < z1 + 60 && corridorDistance(track, x, z) < SKIRT_ROAD;
+  for (const m of MESAS) {
+    const outW = 7 + m.cliff * 0.06 + 0.5; // just past the cliff's foot
+    let perim = 0, prev = rimPoint(m, 0, outW);
+    for (let k = 1; k <= 48; k++) { const q = rimPoint(m, (k / 48) * Math.PI * 2, outW); perim += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; }
+    const N = Math.max(48, Math.min(720, Math.ceil(perim / SKIRT_SEG)));
+    const rim: [number, number][] = [];
+    for (let k = 0; k < N; k++) rim.push(rimPoint(m, (k / N) * Math.PI * 2, outW));
+    const top = m.top + 0.3, foot = m.top - m.cliff - 10;
+    // each segment's outward normal; the vertices take the mean of the two segments they join (fix2:
+    // flat per-segment normals lit the wall as a row of planks, barcoded under a low sun or the moon)
+    const sn: [number, number][] = rim.map(([ax, az], k) => {
+      const [bx, bz] = rim[(k + 1) % N];
+      let nx = bz - az, nz = -(bx - ax);
+      const l = Math.hypot(nx, nz) || 1;
+      nx /= l; nz /= l;
+      if (nx * ((ax + bx) / 2 - m.x) + nz * ((az + bz) / 2 - m.z) < 0) { nx = -nx; nz = -nz; } // away from the mesa
+      return [nx, nz];
+    });
+    const vn = sn.map(([nx, nz], k) => {
+      const [px, pz] = sn[(k + N - 1) % N];
+      const l = Math.hypot(nx + px, nz + pz) || 1;
+      return [(nx + px) / l, (nz + pz) / l];
+    });
+    for (let k = 0; k < N; k++) {
+      const [ax, az] = rim[k], [bx, bz] = rim[(k + 1) % N];
+      const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      const ex = bx - ax, ez = bz - az;
+      const [nx, nz] = sn[k];
+      if (nearRoad(mx, mz)) continue;
+      if (railDist(mx, mz) < SKIRT_RAIL) continue;
+      if (naturalHeight(mx + nx * 3, mz + nz * 3) > m.top - 4) continue; // inside other high ground
+      const quad: [number, number, number][] = [[ax, foot, az], [bx, foot, bz], [bx, top, bz], [ax, top, az]];
+      // (b - a) x up = (-ez, 0, ex): counter-clockwise from outside when it points out
+      const tri = -ez * nx + ex * nz > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+      const qn = [vn[k], vn[(k + 1) % N], vn[(k + 1) % N], vn[k]];
+      for (const t of tri) { pos.push(...quad[t]); nor.push(qn[t][0], 0, qn[t][1]); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.computeBoundingSphere();
+  g.computeBoundingBox();
+  return g;
+}
+
+/** Last Chance Tunnel's rock headwalls (fix1): the engine carves the road through the Reef as an open
+ *  cut, so each portal stood free in it with sky over its lagging. A ragged rock face just behind the
+ *  portal's plane (across ±HW.half m) fills the cut from the lagging's top up to a brow or to the hill it
+ *  was carved from (at most HW.rise m over the lagging), down to the cut's walls at the sides, with a top
+ *  running HW.depth m back into the hill and a back face: the portal reads as set into a rock face.
+ *  Painted by the skirts' strata shader (no extra draw). */
+/** The face's rows: [height fraction from the foot to the crest, how far it bulges out (× the column's bulge)]. */
+const FACE_ROWS: [number, number][] = [[0, 0], [0.3, 1], [0.65, 0.75], [1, 0.4]];
+
+export const HW = { half: 34, col: 2, behind: 0.9, brow: 2.6, fall: 0.85, depth: 9, opening: 13.8, rise: 20 };
+
+export function portalHeadwalls(track: Track): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [];
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const tri = (p: THREE.Vector3, q: THREE.Vector3, r: THREE.Vector3) => {
+    a.subVectors(q, p); b.subVectors(r, p); c.crossVectors(a, b);
+    if (c.lengthSq() < 1e-8) return;
+    c.normalize();
+    pos.push(p.x, p.y, p.z, q.x, q.y, q.z, r.x, r.y, r.z);
+    for (let k = 0; k < 3; k++) nor.push(c.x, c.y, c.z);
+  };
+  // wind a quad so its normal faces `want` (out of the hill, up, or into it)
+  const quad = (p0: THREE.Vector3, p1: THREE.Vector3, q1: THREE.Vector3, q0: THREE.Vector3, want: THREE.Vector3) => {
+    a.subVectors(p1, p0); b.subVectors(q0, p0); c.crossVectors(a, b);
+    if (c.dot(want) >= 0) { tri(p0, p1, q1); tri(p0, q1, q0); } else { tri(p0, q1, p1); tri(p0, q0, q1); }
+  };
+  PORTAL.at.forEach((s, k) => {
+    const f = frameAt(track, s);
+    const into = k === 0 ? 1 : -1; // the east portal's gallery lies ahead (+t), the west one's behind
+    const ix = f.tx * into, iz = f.tz * into; // into the hill
+    const lx = iz, lz = -ix; // across, as the portal's local +x (Y x Z)
+    const top0 = f.y + PORTAL_TOP[k];
+    const cols = Math.round((2 * HW.half) / HW.col);
+    const P = (l: number, d: number, y: number) => new THREE.Vector3(f.x + lx * l + ix * d, y, f.z + lz * l + iz * d);
+    const rows: { buried: boolean; face: THREE.Vector3[]; back: THREE.Vector3; backFoot: THREE.Vector3 }[] = [];
+    for (let j = 0; j <= cols; j++) {
+      const l = -HW.half + j * HW.col, al = Math.abs(l);
+      const edge = j === 0 || j === cols;
+      const fx = f.x + lx * l + ix * HW.behind, fz = f.z + lz * l + iz * HW.behind;
+      const ground = track.terrainHeight(fx, fz);
+      const brow = top0 + HW.brow - Math.max(0, al - HW.opening) * HW.fall;
+      const n = fbm3(l * 0.21 + s, k * 7.1, 0.3);
+      // up to the hill the cut was carved from (capped), so the face closes the cut's notch like a real headwall
+      const hill = Math.min(naturalHeight(fx, fz) - 0.5, top0 + HW.rise);
+      let crest = Math.max(ground + 0.6, brow + n * 1.4, hill + n * 0.8);
+      // where it would stand less than 1.5 m proud of the cut's wall, bury the column: a low shelf of rock
+      // on the slope reads as a slab (and keeps off the railway's notch, and meets the walls at the ends)
+      const buried = edge || railDist(fx, fz) < 8 || (al >= HW.opening && crest < ground + 1.5);
+      if (buried) crest = ground - 0.5;
+      const foot = al < HW.opening ? top0 - 0.4 : ground - 2.5;
+      // the face bulges out of the hill a little: only a hand's breadth over the lagging and the opening
+      const bulge = al < HW.opening + 2.5 ? 0.25 : 0.4 + 0.9 * (0.5 + 0.5 * fbm3(l * 0.3, 2.1 + k, s * 0.01));
+      const bx = f.x + lx * l + ix * (HW.behind + HW.depth), bz = f.z + lz * l + iz * (HW.behind + HW.depth);
+      const backGround = track.terrainHeight(bx, bz);
+      const backTop = buried ? backGround - 0.5 : Math.max(crest + 0.8 + fbm3(l * 0.17, 5 + k, 1.7), backGround + 0.3);
+      const base = buried ? ground - 3 : foot;
+      // the face: foot, two ragged middle rows and the crest, bulging out and back as rock does
+      // (high up, clear of the lagging, it may bulge further)
+      const bulgeHi = 0.5 + 1.1 * (0.5 + 0.5 * fbm3(l * 0.23, 7.7 + k, 0.5));
+      const face = FACE_ROWS.map(([frac, out], r) => {
+        if (r === 0) return P(l, HW.behind, base);
+        const b = (r >= 2 ? Math.max(bulge, bulgeHi) : bulge) * out;
+        if (r === FACE_ROWS.length - 1) return P(l, HW.behind - b, crest);
+        const y = buried ? ground - 1 : Math.min(base + (crest - base) * frac + n * 0.8 * (r % 2 ? 1 : -1), crest - 0.2);
+        return P(l, HW.behind - b * (1 + 0.6 * fbm3(l * 0.5, r * 3.3, k)), y);
+      });
+      rows.push({
+        buried, face,
+        back: P(l, HW.behind + HW.depth, backTop),
+        backFoot: P(l, HW.behind + HW.depth, al < HW.opening ? top0 - 0.4 : backGround - 2.5),
+      });
+    }
+    const out = new THREE.Vector3(-ix, 0, -iz), up = new THREE.Vector3(0, 1, 0), inn = new THREE.Vector3(ix, 0, iz);
+    for (let j = 0; j < cols; j++) {
+      const A = rows[j], B = rows[j + 1];
+      if (A.buried && B.buried) continue;
+      for (let r = 0; r + 1 < A.face.length; r++) quad(A.face[r], B.face[r], B.face[r + 1], A.face[r + 1], out);
+      const ca = A.face[A.face.length - 1], cb = B.face[B.face.length - 1];
+      quad(ca, cb, B.back, A.back, up);
+      quad(A.back, B.back, B.backFoot, A.backFoot, inn);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  return g;
+}
+
+/** The strata by world height (§5.2): band tops and colours (sRGB). */
+const STRATA: [number, string][] = [[100, '#74412f'], [150, '#98553a'], [170, '#e9c89a'], [200, '#ad6440'], [215, '#cf9670'], [1e9, '#e8d7b2']];
+
+export function skirtMaterial(): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
+  const uniforms = {
+    uStrata: { value: STRATA.map(([, c]) => new THREE.Color(c)) },
+    uTops: { value: STRATA.slice(0, 5).map(([t]) => t) },
+    uVarnish: { value: new THREE.Color('#4a2e24') },
+  };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform vec3 uStrata[6]; uniform float uTops[5]; uniform vec3 uVarnish;
+varying vec3 vWPos;
+float wwHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float wwNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(wwHash(i), wwHash(i + vec2(1.0, 0.0)), f.x), mix(wwHash(i + vec2(0.0, 1.0)), wwHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+  float wwAlong = vWPos.x + vWPos.z;
+  // band edges wander +-1.5 m; the top 1.2 m of each band is 10 % darker
+  float wwY = vWPos.y + (wwNoise(vec2(wwAlong * 0.02, 0.5)) - 0.5) * 3.0;
+  vec3 wwC = uStrata[5]; float wwTop = 1e9;
+  for (int i = 4; i >= 0; i--) if (wwY < uTops[i]) { wwC = uStrata[i]; wwTop = uTops[i]; }
+  wwC *= 1.0 - 0.1 * step(wwTop - 1.2, wwY);
+  // desert varnish: dark vertical streaks at a third; a little mottle
+  wwC = mix(wwC, uVarnish, 0.33 * smoothstep(0.62, 0.9, wwNoise(vec2(wwAlong * 0.35, vWPos.y * 0.012))));
+  wwC *= 0.9 + 0.2 * wwNoise(vec2(wwAlong * 0.11, vWPos.y * 0.11));
+  diffuseColor.rgb = wwC;`);
+  };
+  return mat;
+}
+
+export function skirts(track: Track | null, ctx: ExtrasContext): CityExtra & { mesh: THREE.Mesh } {
+  let geo = skirtGeometry(track);
+  if (track && isSprint(track)) {
+    // the tunnel's headwalls share the skirts' strata (one draw)
+    const hw = portalHeadwalls(track), merged = mergeGeometries([geo, hw], false);
+    geo.dispose(); hw.dispose();
+    geo = merged;
+    geo.computeBoundingSphere();
+  }
+  const mat = skirtMaterial();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'wildwest-skirts';
+  mesh.castShadow = ctx.shadows;
+  mesh.receiveShadow = true;
+  return {
+    object: mesh, mesh,
+    setShadows(on: boolean) { mesh.castShadow = on; },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
+}
+
+export function extras(track: Track, ctx: ExtrasContext): CityExtra[] {
+  const out: CityExtra[] = [ring(ctx), skirts(track, ctx)];
+  if (track.def.id === 'wildwest-sundown') out.push(river(), playaGlow(track));
+  return out;
+}
