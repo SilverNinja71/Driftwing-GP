@@ -272,6 +272,7 @@ function harbour(k: Kit) {
   const red: PartOpts = { colour: '#a8322a', rough: 0.6, metal: 0.3 };
   const white: PartOpts = { colour: '#d8d6d0', rough: 0.6 };
   const jib: PartOpts = { colour: '#ff2a1a', lit: 2.2 };
+  const outline: PartOpts = { colour: '#b08458', glow: 1.0 };
   for (const cx of CRANE_X) {
     const cz = shoreZ(cx) - 26, y0 = 5;
     // local frame: +u towards the water (+z world), +v along the shore (+x)
@@ -284,6 +285,12 @@ function harbour(k: Kit) {
     }
     k.box(4, 3, 110, cx, y0 + 52, cz + 24, 0, red);
     k.box(6, 4, 8, cx, y0 + 47, cz, 0, white);
+    // a dim lit outline so the crane reads as a silhouette at night: the boom's top edges and
+    // the stays from the apex out along the jib
+    for (const sv of [-1, 1]) {
+      k.box(1.0, 1.0, 110, cx + sv * 2.2, y0 + 54.2, cz + 24, 0, outline);
+      k.beam(P(-7, 82, sv * 3), P(72, 55.5, sv * 1.6), 0.9, 0.9, outline);
+    }
     dot(k, cx, y0 + 56, cz + 79, 1.4, jib);
     dot(k, cx, y0 + 84, cz - 7, 1.4, jib);
   }

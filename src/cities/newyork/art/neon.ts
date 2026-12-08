@@ -194,7 +194,7 @@ interface TableSign { x: number; y: number; z: number; w: number; h: number; col
 
 export const NEON_TABLE: TableSign[] = [
   // the refinery's roof sign faces west over the river (the frame is the refinery's)
-  { x: 295.6, y: 40.8, z: -580, w: 10, h: 10, colour: '#ff3b30', picture: 'sugar-cube', yaw: -Math.PI / 2 },
+  { x: 295.6, y: 43.5, z: -580, w: 10, h: 10, colour: '#ff3b30', picture: 'sugar-cube', yaw: -Math.PI / 2 },
   { x: 360, y: 12, z: 166, w: 5, h: 5, colour: '#39f5e0', picture: 'bird-bowl' },
   { x: 340, y: 14, z: -215, w: 7, h: 7, colour: '#9fd4ff', picture: 'ferry', yaw: -Math.PI / 2 },
   { x: 285, y: 9, z: -395, w: 4, h: 4, colour: '#4aa8ff', picture: 'anchor' },

@@ -122,9 +122,9 @@ vNyW = (modelMatrix * vec4(transformed, 1.0)).xyz; vNyN = normalize(mat3(modelMa
 uniform float uNyWet; uniform float uNyLights; uniform float uNyRain; uniform float uNyTime;
 varying vec4 vSurf; varying vec2 vNyUv; varying vec3 vNyW; varying vec3 vNyN;
 ${HASH}
-float nyWin;`)
+float nyWin; vec3 nyWc;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-nyWin = 0.0;
+nyWin = 0.0; nyWc = vec3(0.0);
 float nyLit = 0.0;
 float wt = floor(vSurf.w + 0.5);
 ${lattice ? `
@@ -154,13 +154,28 @@ if (wt > 0.5 && abs(vNyN.y) < 0.5) {
   float h = nyHash(id + floor(vNyW.xz / 40.0) * 7.0);
   nyWin = win;
   nyLit = win * step(h, share * (0.35 + 0.65 * uNyLights)) * uNyLights;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.04, 0.05), win * 0.85);
+  // each lit window its own lamp: mostly amber to warm tungsten, cool white rare, brightness
+  // 0.35..1; a thin frame and a mullion (not on glass walls), and either a drawn blind (a dim
+  // band from the top) or a room-depth falloff toward the sides and sill
+  float h2 = nyHash(id * 1.73 + floor(vNyW.xz / 40.0) * 3.1 + 11.3);
+  float h3 = fract(h2 * 37.17), h4 = fract(h2 * 91.7);
+  vec2 lw = vec2((f.x - inset) / (1.0 - 2.0 * inset), (f.y - 0.32) / 0.5);
+  float fw = wt > 3.5 ? 0.03 : 0.06;
+  float pane = step(fw, lw.x) * step(lw.x, 1.0 - fw) * step(fw * 1.3, lw.y) * step(lw.y, 1.0 - fw * 1.3);
+  if (wt < 2.5) pane *= step(0.03, abs(lw.x - 0.5));
+  float depth = (1.0 - 0.45 * pow(abs(lw.x - 0.5) * 2.0, 2.0)) * (0.7 + 0.3 * lw.y);
+  float blind = step(h4, 0.3) * step(1.0 - (0.25 + 0.5 * h3), lw.y);
+  vec3 lamp = mix(vec3(1.0, 0.46, 0.17), vec3(1.0, 0.66, 0.36), h3);
+  lamp = mix(lamp, vec3(0.66, 0.74, 0.92), step(0.94, h2));
+  nyWc = lamp * (0.35 + 0.65 * h4 * h4 + 0.2 * h3) * mix(0.12, 1.0, pane) * depth * (1.0 - 0.6 * blind);
+  // unlit panes: dark blue-grey glass that reflects (more sky in the indirect specular below)
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.045, 0.06), win * 0.85);
 }`}
 // wet surfaces darken
 diffuseColor.rgb *= 1.0 - 0.25 * uNyWet * (1.0 - vSurf.y);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = clamp(vSurf.x * (1.0 - 0.45 * uNyWet * smoothstep(0.6, 0.95, vNyN.y)) , 0.04, 1.0);
-roughnessFactor = mix(roughnessFactor, 0.12, nyWin);`)
+roughnessFactor = mix(roughnessFactor, 0.08, nyWin);`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 metalnessFactor = vSurf.y;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -169,10 +184,11 @@ metalnessFactor = vSurf.y;`)
   float glow = gz >= 10.0 ? gz - 10.0 : gz * uNyLights;
   vec3 base = diffuseColor.rgb;
   totalEmissiveRadiance += base * glow * 2.0;
-${lattice ? '' : `  float tint = nyHash(floor(vNyUv / 3.0) + 3.1);
-  vec3 wc = mix(vec3(1.0, 0.62, 0.3), vec3(0.7, 0.78, 0.95), step(0.82, tint)) * (0.55 + 0.45 * fract(tint * 13.7));
-  totalEmissiveRadiance += wc * nyLit * 0.9;`}
-}`);
+${lattice ? '' : `  totalEmissiveRadiance += nyWc * nyLit * 1.1;`}
+}`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+${lattice ? '' : `// dark panes mirror the sky a little more than F0 alone gives (wet dusk reads in the glass)
+reflectedLight.indirectSpecular *= 1.0 + (2.0 + 2.0 * uNyWet) * nyWin * (1.0 - step(0.001, nyLit));`}`);
     // aviation blink: aHide is spare for it? no: blink rides on aSurf.z's fraction is not enough, so
     // blinking glows are drawn by the glow sprites (c.glows, `blink`); the mesh part stays steady.
   };

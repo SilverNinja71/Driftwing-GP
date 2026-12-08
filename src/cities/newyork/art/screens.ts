@@ -266,11 +266,23 @@ void main() {
   vec2 u = vLoc;
   vec3 col;
   if (mode < 0.5) {
-    // ads: a slot every 9 s (per-screen phase), crossfading over 0.6 s
-    float T = t + seed * 97.0;
+    // ads: tall or wide faces are tiled into panels near the slots' 4:3 so no ad is stretched
+    // (the gate's wrap is 3 ads stacked), each panel with its own slot and phase, split by a dark
+    // 0.5 m mullion; a slot every 9 s per panel, crossfading over 0.6 s
+    float rows = max(1.0, floor(vSize.y * 1.333 / max(vSize.x, 0.01) + 0.5));
+    float cols = max(1.0, floor(vSize.x / max(vSize.y / rows * 1.333, 0.01) + 0.5));
+    vec2 g = u * vec2(cols, rows);
+    vec2 pid = floor(min(g, vec2(cols, rows) - 0.001));
+    vec2 pu = g - pid;
+    vec2 pm = pu * vSize / vec2(cols, rows);
+    vec2 pw = vSize / vec2(cols, rows);
+    float gap = (rows > 1.0 || cols > 1.0) ? (1.0 - step(0.25, pm.x) * step(pm.x, pw.x - 0.25) * step(0.25, pm.y) * step(pm.y, pw.y - 0.25)) : 0.0;
+    float ps = fract(seed + pid.y * 0.377 + pid.x * 0.613);
+    float T = t + ps * 97.0;
     float e = floor(T / 9.0), f = fract(T / 9.0) * 9.0;
-    float a = floor(h1(e + seed * 13.0) * 8.0), b = floor(h1(e - 1.0 + seed * 13.0) * 8.0);
-    col = mix(ad(b, u, t), ad(a, u, t), smoothstep(0.0, 0.6, f));
+    float a = floor(h1(e + ps * 13.0) * 8.0), b = floor(h1(e - 1.0 + ps * 13.0) * 8.0);
+    col = mix(ad(b, pu, t), ad(a, pu, t), smoothstep(0.0, 0.6, f));
+    col = mix(col, vec3(0.015, 0.018, 0.025), gap);
   } else if (mode < 1.5) {
     // the leaderboard: a chequer header, then eight car-colour bars that shuffle every 3 s
     if (u.y > 0.88) {

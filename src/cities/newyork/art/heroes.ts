@@ -555,9 +555,17 @@ export function heroBands(): BandLike[] {
   return out;
 }
 
+/** The steam works' lamps (CITY.md 7.4): a flood at 6 m. */
+export const STEAM_WORKS = { x: -505, y: 6, z: 660, colour: '#ffb020' };
+
 export const heroes: ArtModule = (c) => {
   const out: HeroOut = { glows: c.glows, lights: c.lights };
   for (const h of HEROES) buildHero(h, c.heroes.near(), c.heroes.far(), c.lattice, out);
   c.bands.push(...heroBands());
+  // the steam works' amber lamps on Pier Street (CITY.md 7.4, ATMOSPHERE 9): a flood glow and its
+  // light (for rain colour and wet-road streaks); no body of its own
+  const SW = STEAM_WORKS;
+  c.glows.push({ ...SW, size: 8, intensity: 0.9, kind: 'flood' });
+  c.lights.push({ ...SW, radius: 40, gain: 1 });
   return [];
 };
