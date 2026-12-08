@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { check, near, within, all, type Spec } from './assert';
 import {
   townFixed, townHouses, landmarkProps, districtOf, corridorGap, alongGlide, baseY, rampGap, slopeAt, houseDims,
-  TOWN_SIZES, TOWN_RULES, HOUSE_KINDS, onQuayStrip, type HouseKind,
+  TOWN_SIZES, TOWN_RULES, HOUSE_KINDS, onQuayStrip, GRID_CHAPEL, nearStraight, type HouseKind,
 } from '../town';
 import { harbourFixed, HARBOUR_SIZES } from '../harbour';
 import { CHURCHES, CHAPELS, KAMARA, MILLS, SITE_MASKS } from '../places';
@@ -251,6 +251,25 @@ export const SPECS: Spec[] = [
       check(tris <= 45000, `town props ${tris} triangles`);
     },
     timeout: 60000,
+  },
+  {
+    name: 'the grid chapel clears both corridors by 5 m + r, the masks and the flights; no neo house by the Theatre Straight',
+    run: () => {
+      const p = landmarkProps().find((q) => q.kind === 'chapel' && q.x === GRID_CHAPEL.x && q.z === GRID_CHAPEL.z)!;
+      check(!!p, 'the grid chapel');
+      for (const t of tracks()) {
+        const g = corridorGap(t, p.x, p.z) - r(p);
+        check(g >= 5.0, `grid chapel ${f1(g)} m beyond ${t.def.id}'s corridor`);
+        for (const gt of t.gates) check(alongGlide(gt, p.x, p.z).off - r(p) >= 28.6, 'grid chapel by a glide line');
+      }
+      check(SITE_MASKS.every((m) => Math.hypot(m.x - p.x, m.z - p.z) >= m.r + r(p)), 'grid chapel in a site mask');
+      check(rampGap(p.x, p.z) - r(p) >= TOWN_RULES.rampNear, 'grid chapel by a ramp');
+      const neo = houses().filter((h) => h.kind === 'house_neo' && nearStraight(h.x, h.z));
+      check(neo.length === 0, `${neo.length} neoclassical houses by the Theatre Straight`);
+      const k = bake(landmarkProps().find((q) => q.kind === 'kamara')!).tris;
+      check(k <= 1500, `kamara ${k} triangles`);
+    },
+    timeout: 30000,
   },
   {
     name: 'the mill wheels are one InstancedMesh of 5, turning on Medium and still on Low',

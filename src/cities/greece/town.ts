@@ -79,6 +79,25 @@ export function onQuayStrip(x: number, z: number): boolean {
   return (x - t.x[k]) * t.rx[k] + (z - t.z[k]) * t.rz[k] < 0;
 }
 
+/** The Theatre Straight (the Helios Run's grid and first 330 m): Kato Poli's houses within `reach`
+ *  of it are never neoclassical, so the first frame reads whitewash (decisions/p4.md). */
+export const THEATRE_STRAIGHT = { from: 0, to: 330, reach: 90 };
+
+/** Within `reach` of the Theatre Straight's centre line. */
+export function nearStraight(x: number, z: number): boolean {
+  const t = roadTrack('greece-helios');
+  for (let i = Math.round(THEATRE_STRAIGHT.from / t.ds); i <= Math.round(THEATRE_STRAIGHT.to / t.ds); i++) {
+    if ((t.x[i] - x) ** 2 + (t.z[i] - z) ** 2 < THEATRE_STRAIGHT.reach ** 2) return true;
+  }
+  return false;
+}
+
+/** The grid chapel: a whitewashed, blue-domed chapel at scale 1.12 (9.7 m) on the outside of the
+ *  bend at the Theatre Straight's end, dead ahead from the Helios Run's grid, framed by the start
+ *  gantry (decisions/p4.md). Not in places.ts' SITE_MASKS: the houses keep
+ *  clear of it as of every landmark prop. */
+export const GRID_CHAPEL = { x: -266, z: 260, scale: 1.12 };
+
 /** Ramp flight zones, metres along each route (CITY.md 8.1). */
 export const RAMP_ZONES: Record<string, [number, number][]> = {
   'greece-helios': [[455, 575], [2395, 2515]],
@@ -132,7 +151,8 @@ export function houseDims(kind: HouseKind, variant: number, cap = Infinity): Hou
   const stair = kind === 'house_stack' && h1 > 0.6;
   const rim = kind === 'house_neo' ? 0.35 : 0.1;
   const rad = () => Math.hypot(w / 2 + (stair ? 0.9 : rim), d / 2 + rim);
-  if (rad() > TOWN_RULES.maxR) { const k = TOWN_RULES.maxR / rad(); w *= k; d *= k; }
+  // the rim does not scale with the walls: shrink until the whole footprint is inside maxR
+  for (let i = 0; i < 6 && rad() > TOWN_RULES.maxR; i++) { const k = TOWN_RULES.maxR / rad() - 1e-4; w *= k; d *= k; }
   const chimneyUp = 0.8 + 0.6 * h1; // above the wall top
   let roofUp: number;
   switch (kind) {
@@ -238,6 +258,7 @@ export function landmarkProps(): FixedProp[] {
   }
   // the cove chapel is 7 x 5 m, the Skala chapels 8 x 6
   for (const c of CHAPELS) out.push({ kind: 'chapel', x: c.x, z: c.z, y: c.y - 0.12, rot: faceRoad(c.x, c.z), variant: 0.5, ...(c.id === 'cove' ? { scale: 0.86 } : {}) });
+  out.push({ kind: 'chapel', x: GRID_CHAPEL.x, z: GRID_CHAPEL.z, y: GREECE_LAND.height(GRID_CHAPEL.x, GRID_CHAPEL.z) - 0.12, rot: faceRoad(GRID_CHAPEL.x, GRID_CHAPEL.z), variant: 0.5, scale: GRID_CHAPEL.scale });
   // sails face south (+z)
   MILLS.forEach((m, k) => out.push({ kind: 'mill_tower', x: m.x, z: m.z, rot: 0, variant: (k + 0.5) / MILLS.length }));
   out.push({ kind: 'kamara', x: KAMARA.x, z: KAMARA.z, y: KAMARA.y, rot: KAMARA.rot, variant: 0.5, arch: { ...KAMARA.arch } });
@@ -377,7 +398,7 @@ function generate(): FixedProp[] {
     let rest: Spot[];
     let mix: [HouseKind, number][];
     if (dist === 'kato') {
-      const low = mine.filter((m) => !m.under).sort((a, b) => a.ground - b.ground).slice(0, Math.round(mine.length * 0.15));
+      const low = mine.filter((m) => !m.under && !nearStraight(m.x, m.z)).sort((a, b) => a.ground - b.ground).slice(0, Math.round(mine.length * 0.15));
       for (const m of low) kinds.set(m, 'house_neo');
       // 15 % neoclassical (CITY.md said 25 %): fewer stucco-and-tile fronts, more whitewash (DECISIONS.md)
       mix = [['house_cube', 0.4 / 0.85], ['house_stack', 0.35 / 0.85], ['house_vault', 0.1 / 0.85]];

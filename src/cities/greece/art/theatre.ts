@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import type { Track } from '../../../world/track';
 import type { QualityPreset } from '../../../render/quality';
 import { THEATRE } from '../places';
-import { CELL, type Baker } from './geo';
+import { CELL, Baker } from './geo';
 import type { SiteDef } from './site';
 import { theatre, stoa, ionicColumn, put, hash, PAL, setFlood, withCell, box, marble, T, mul, type TheatreSpec } from './orders';
 import { gnd } from './east';
@@ -74,16 +74,50 @@ function build(lod: 0 | 1, b: Baker, _track: Track, preset: QualityPreset) {
   stage(b, m, THEATRE.y, lod);
   // the stoa: the builder's sections stand at local x -46.75, -0.25, 46.25 and take the level of the
   // paving's top - 0.2; each sits on a stepped podium reaching 1.5 m below its lowest ground
+  // baked apart and recoloured (stoaPale) so it reads as pale marble in the warm dawn light
+  const sb = new Baker();
   const floors = stoaFloors();
   const sm = new THREE.Matrix4().makeTranslation(STOA.x[1] + 0.25, 0, STOA.z);
-  stoa(b, sm, floors.map((f) => f - 0.2), lod, !low);
+  stoa(sb, sm, floors.map((f) => f - 0.2), lod, !low);
   const c = marble('#d9caae', 57, 0.6, 0);
   withCell(CELL.POROS, () => {
     floors.forEach((f, k) => {
       const { lo } = stoaGround(k);
-      box(b, STOA.len + 1.4, f - 0.25 - (lo - 1.5), STOA.depth + 1.4, mul(new THREE.Matrix4(), T(STOA.x[k], lo - 1.5, STOA.z)), c);
+      box(sb, STOA.len + 1.4, f - 0.25 - (lo - 1.5), STOA.depth + 1.4, mul(new THREE.Matrix4(), T(STOA.x[k], lo - 1.5, STOA.z)), c);
     });
   }, 2.4);
+  const g = sb.geometry();
+  stoaPale(g);
+  b.append(g);
+  g.dispose();
+}
+
+/** The stoa's roof tile, weathered pale grey (THREE.Color holds it linear). */
+const TILE_PALE = new THREE.Color('#b9afa6');
+
+/** The stoa's look on the Theatre Straight (decisions/p4.md): its warm poros turned to a pale, cool
+ *  marble (mostly greyed, lifted, ashlar joints dropped), its terracotta roof to a paler, greyer
+ *  tile. Dark insets keep. */
+export function stoaPale(g: THREE.BufferGeometry) {
+  const col = g.getAttribute('color') as THREE.BufferAttribute, cell = g.getAttribute('aCell') as THREE.BufferAttribute;
+  for (let i = 0; i < col.count; i++) {
+    const r = col.getX(i), gg = col.getY(i), bl = col.getZ(i);
+    const l = 0.2126 * r + 0.7152 * gg + 0.0722 * bl;
+    if (cell.getX(i) === CELL.TILES) {
+      // terracotta to a weathered pale grey tile: the lip of each course (l 0.17) to TILE_PALE,
+      // the shadowed rows darker in proportion
+      const f = Math.min(1.2, l / 0.17);
+      col.setXYZ(i, 0.1 * r + 0.9 * TILE_PALE.r * f, 0.1 * gg + 0.9 * TILE_PALE.g * f, 0.1 * bl + 0.9 * TILE_PALE.b * f);
+    } else if (l > 0.25) {
+      // stone: most of the way to a cool grey-white, a little lighter (linear colour)
+      const k = 0.92, lift = 1.16;
+      // its ashlar's dark joints read as brick under the dawn light: smooth marble instead
+      if (cell.getX(i) === CELL.ASHLAR) cell.setX(i, CELL.MARBLE);
+      col.setXYZ(i, Math.min(1, (r + (l - r) * k) * lift * 0.985), Math.min(1, (gg + (l - gg) * k) * lift), Math.min(1, (bl + (l - bl) * k) * lift * 1.03));
+    }
+  }
+  col.needsUpdate = true;
+  cell.needsUpdate = true;
 }
 
 export const THEATRE_SITE: SiteDef = { id: 'theatre', build };
