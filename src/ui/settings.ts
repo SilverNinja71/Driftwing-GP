@@ -6,6 +6,7 @@ import { Page, tabs, slider, toggle, segmented, type Tabs } from './menu';
 import { ACTION_LABELS, DEFAULT_KEYS, type Action, type Input } from '../core/input';
 import { CAMERA_NAMES } from '../game/camera';
 import type { Settings } from '../core/save';
+import { downloadBlob } from './photo';
 
 export interface SettingsContext {
   settings: () => Settings;
@@ -14,6 +15,8 @@ export interface SettingsContext {
   /** the preset Auto chose, for the label */
   autoName: () => string;
   input: Input;
+  exportSave: () => string;
+  importSave: (raw: string) => boolean;
   resetProgress: () => void;
   back: () => void;
 }
@@ -35,7 +38,7 @@ export function keyName(code: string) {
   return code.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
-const ORDER: Action[] = ['throttle', 'brake', 'left', 'right', 'handbrake', 'wing', 'rewind', 'respawn', 'restart', 'camera', 'pause', 'photo', 'hud'];
+const ORDER: Action[] = ['throttle', 'brake', 'left', 'right', 'handbrake', 'nitro', 'wing', 'rewind', 'respawn', 'restart', 'camera', 'pause', 'photo', 'hud'];
 
 export class SettingsPage {
   readonly page: Page;
@@ -139,7 +142,7 @@ export class SettingsPage {
       table.append(row);
     }
     const pad = el('div', 'pad-help');
-    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · B or RB: Driftwing · X (hold): rewind · Y: camera · D-pad up: respawn · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
+    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · LB: nitro boost · B or RB: Driftwing · X (hold): rewind · Y: camera · D-pad up: respawn · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
     const reset = button('Reset to defaults', 'btn btn-small', () => {
       s.keys = structuredClone(DEFAULT_KEYS);
       this.ctx.changed('keys');
@@ -183,7 +186,42 @@ export class SettingsPage {
 
   private data() {
     const note = el('p', 'field-hint');
-    note.textContent = 'Your progress, cars and settings are saved in this browser only. Nothing is sent anywhere.';
+    note.textContent = 'Your progress, cars and settings are saved in this browser only. Export a JSON backup anytime to move or protect your save.';
+    const status = el('p', 'field-hint');
+    status.setAttribute('role', 'status');
+    const row = el('div', 'row');
+    row.style.display = 'flex';
+    row.style.flexWrap = 'wrap';
+    row.style.gap = '10px';
+    row.style.marginBottom = '14px';
+
+    const exp = button('Export save', 'btn btn-small', () => {
+      const blob = new Blob([this.ctx.exportSave()], { type: 'application/json' });
+      downloadBlob(blob, 'driftwing-gp-save.json');
+      status.textContent = 'Save backup downloaded (driftwing-gp-save.json).';
+    });
+
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = '.json,application/json';
+    picker.style.display = 'none';
+    picker.addEventListener('change', () => {
+      const file = picker.files?.[0];
+      picker.value = '';
+      if (!file) return;
+      void file.text().then((txt) => {
+        if (this.ctx.importSave(txt)) {
+          this.render();
+          const st = this.panel.querySelector('[role="status"]');
+          if (st) st.textContent = 'Save imported — progress and settings restored.';
+        } else {
+          status.textContent = 'That file is not a valid Driftwing GP save backup.';
+        }
+      });
+    });
+    const imp = button('Import save', 'btn btn-small', () => picker.click());
+    row.append(exp, imp, picker);
+
     let armed = 0;
     const reset = button('Erase all progress', 'btn btn-danger', () => {
       if (Date.now() - armed > 4000) {
@@ -195,6 +233,6 @@ export class SettingsPage {
       this.ctx.resetProgress();
       this.render();
     });
-    this.panel.append(note, reset);
+    this.panel.append(note, row, status, reset);
   }
 }

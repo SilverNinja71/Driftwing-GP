@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import type { Vehicle } from '../car/physics';
 import type { CarVisual } from '../car/carModel';
+import { attachBlenderF1Shell, type BlenderShellHandle } from '../car/blenderShell';
+import type { CarSetup } from '../core/save';
 import { lerp, wrapAngle } from '../core/math';
 import { FLAG, type CarSample } from './replay';
 
@@ -15,11 +17,17 @@ export class CarView {
   beam: THREE.SpotLight | null = null;
   /** wheel angles while a replay drives the model */
   private spin = [0, 0, 0, 0];
+  private blenderShell: BlenderShellHandle | null = null;
 
-  constructor(public vis: CarVisual, public car: Vehicle) {
+  constructor(public vis: CarVisual, public car: Vehicle, setup?: CarSetup) {
     this.root = vis.root;
     this.root.rotation.order = 'YXZ';
+    if (setup) this.blenderShell = attachBlenderF1Shell(vis, setup);
     this.snap();
+  }
+
+  syncSetup(setup: CarSetup) {
+    this.blenderShell?.syncSetup(setup);
   }
 
   /** Call after every physics step. */
@@ -101,6 +109,9 @@ export class CarView {
   }
 
   dispose() {
+    // Detach shared Blender GLB shell BEFORE vis.dispose() traverses and disposes procedural geometries
+    this.blenderShell?.dispose();
+    this.blenderShell = null;
     this.vis.root.removeFromParent();
     this.vis.dispose();
     this.beam?.dispose();

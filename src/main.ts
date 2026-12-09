@@ -20,6 +20,7 @@ import { AudioEngine } from './audio/audio';
 import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
+import { loadBlenderTurntable } from './car/blenderShell';
 import { updateCarEnv } from './render/carEnv';
 import { CAR_BY_ID, type CarDef } from './car/carDefs';
 import { DT, type Vehicle } from './car/physics';
@@ -152,6 +153,7 @@ class Game {
   /** garage: only the player's car, framed left of the panel */
   private showroom = false;
   private showroomCar: string | null = null;
+  private turntable: THREE.Group | null = null;
   private routeNames = new Map<string, { name: string; area: string; theme: string }>();
   readonly radio: Radio;
   readonly audio = new AudioEngine();
@@ -262,6 +264,17 @@ class Game {
       changed: (k) => this.settingChanged(k),
       autoName: () => { const n = this.save.data.settings.autoPreset ?? this.gpuGuess; return n[0].toUpperCase() + n.slice(1); },
       input: this.input,
+      exportSave: () => this.save.exportJson(),
+      importSave: (raw) => {
+        const ok = this.save.importJson(raw);
+        if (ok) {
+          for (const k of ['quality', 'dynamicResolution', 'master', 'units', 'cameraShake', 'showFps', 'camera', 'tcs', 'keys'] as const) {
+            this.settingChanged(k);
+          }
+          if (this.pageFrom === 'title') this.prepareRace(this.pickDriveEvent());
+        }
+        return ok;
+      },
       resetProgress: () => this.resetProgress(),
       back: () => this.closePage(),
     });
@@ -380,7 +393,7 @@ class Game {
       view.root.visible = true;
     }
     else {
-      view = new CarView(buildCar(def, setup, number), car);
+      view = new CarView(buildCar(def, setup, number), car, setup);
       (view as CarView & { key?: string }).key = key;
     }
     this.world.scene.add(view.root);
@@ -570,6 +583,11 @@ class Game {
     else if (name === 'garage') {
       this.showroom = true;
       this.rig.shift = 0.2;
+      if (!this.turntable) {
+        void loadBlenderTurntable().then((t) => {
+          if (t) this.turntable = t;
+        });
+      }
       this.garagePage.show();
     } else if (name === 'settings') this.settingsPage.show();
     else this.creditsPage.show(assetUrl('art', 'boot'));
@@ -1514,6 +1532,14 @@ class Game {
       // the garage turntable
       this.playerView.root.rotation.y += this.clock * 0.32;
       this.playerView.root.updateMatrixWorld();
+      if (this.turntable) {
+        if (this.turntable.parent !== this.world.scene) this.world.scene.add(this.turntable);
+        this.turntable.visible = true;
+        this.turntable.position.copy(this.playerView.root.position);
+        this.turntable.rotation.set(0, this.playerView.root.rotation.y, 0);
+      }
+    } else if (this.turntable) {
+      this.turntable.visible = false;
     }
     this.ghost?.update(race.state === 'countdown' ? 0 : race.time + (race.rewinding ? 0 : alpha * DT));
     if (this.ghost && (this.showroom || this.mode === 'photo' || replay)) this.ghost.vis.root.visible = false;

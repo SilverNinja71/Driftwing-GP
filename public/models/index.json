@@ -1,1 +1,5 @@
-{}
+{
+  "f1_chassis": "models/f1_chassis.glb",
+  "trophy": "models/trophy.glb",
+  "turntable": "models/turntable.glb"
+}

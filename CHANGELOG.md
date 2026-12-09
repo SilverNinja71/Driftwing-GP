@@ -2,6 +2,23 @@
 
 What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
 
+## 8–9 December 2026
+
+### Blender 5.3.0 hero 3D models & showroom upgrade
+- **Headless Blender 5.3.0 GLB pipeline (`npm run gen:blender`, `scripts/blender/build_models.py`)** generates and optimizes three original PBR `.glb` models joined by material for minimal runtime draw calls (`680 KB` combined):
+  - **Sculpted Modern F1 Hero Chassis (`public/models/f1_chassis.glb`, 8 meshes, 267 KB):** Subdivision-smoothed needle nosecone, undercut downwash sidepods, Venturi floor, multi-element front wing, Titanium Halo, driver helmet with iridescent visor, airbox/T-cam/shark-fin engine cover, swan-neck DRS rear wing, multi-strake diffuser, and exposed double-wishbone suspension. Mounted asynchronously via `src/car/blenderShell.ts` with live Garage paint/accent/finish syncing while keeping spinning wheels, Driftwings, nitro flames, and procedural fallbacks intact.
+  - **Championship Trophy (`public/models/trophy.glb`, 4 meshes, 327 KB):** Stepped dark-emerald octagonal marble plinth, fluted hourglass chalice stem, and twin multi-feather aerodynamic Driftwing handles picked up automatically on the results sheet.
+  - **Garage Showroom Turntable (`public/models/turntable.glb`, 3 meshes, 86 KB):** Brushed-slate beveled circular plinth with steel trim ring and recessed glowing amber LED halo rotating beneath the car in the Garage.
+
+### F1 handling, drift-charged nitro & realistic wake/dust FX
+- **Higher F1 traction & aerodynamic downforce** across all 9 seabird F1 racers, plus deterministic drift-charged Nitro Boost (`N` / controller `LB`) with exhaust flames, scrape sparks, and afterburner audio.
+- **Realistic tyre dust & aerodynamic wake:** Dense billowing off-road gravel/dirt clouds, subtle dry rear-diffuser road wake, and tall wet-track roostertail spray behind every car.
+
+### Roadmap reliability & UX upgrades
+- **Bloom input guard hardened (`src/render/post.ts`):** Whitespace-resilient shader match with a runtime console warning if `guardBloomInput()` ever fails to attach.
+- **SaveStore reliability & JSON backups (`src/core/save.ts`, `src/ui/settings.ts`):** Fixed `SaveStore.resetAll()` to purge `driftwing-gp:ghost:*` keys through the injected `Storage` instance instead of bypassing to `globalThis.localStorage`; added **Export save** / **Import save** JSON backup buttons in Settings → Save and **Nitro** key rebinding in Settings → Controls.
+- **`9:16` vertical framing in Photo Mode (`src/game/photoCam.ts`):** Added a `9:16` portrait crop frame for clean vertical clips and screenshots.
+
 ## 7 December 2026
 
 ### Flying and boosting

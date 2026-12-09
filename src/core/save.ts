@@ -191,6 +191,8 @@ export interface Storage {
   getItem(k: string): string | null;
   setItem(k: string, v: string): void;
   removeItem(k: string): void;
+  readonly length?: number;
+  key?(index: number): string | null;
 }
 
 function storage(): Storage | null {
@@ -213,6 +215,7 @@ export class SaveStore {
   private loaded = false;
   private store: Storage | null;
   private pending = 0;
+  private ghostKeys = new Set<string>();
 
   constructor(store: Storage | null = storage()) {
     this.store = store;
@@ -273,15 +276,44 @@ export class SaveStore {
     try { return this.store?.getItem(`${GHOST_PREFIX}${eventId}@${LAYOUT}`) ?? null; } catch { return null; }
   }
   saveGhost(eventId: string, data: string) {
-    try { this.store?.setItem(`${GHOST_PREFIX}${eventId}@${LAYOUT}`, data); } catch { /* ignore */ }
+    const k = `${GHOST_PREFIX}${eventId}@${LAYOUT}`;
+    this.ghostKeys.add(k);
+    try { this.store?.setItem(k, data); } catch { /* ignore */ }
+  }
+  /** Serialize the current save as a formatted JSON backup string. */
+  exportJson(): string {
+    return JSON.stringify(this.data, replacer, 2);
+  }
+  /** Validate and merge an imported JSON backup into the save; returns false if invalid. */
+  importJson(raw: string): boolean {
+    try {
+      const parsed = normalize(JSON.parse(raw, reviver));
+      if (!parsed) return false;
+      this.loaded = true;
+      this.data = mergeSaves(this.data, parsed);
+      this.data.progress.rev++;
+      this.data.settings.updatedAt = Math.max(this.data.settings.updatedAt, Date.now());
+      this.saveNow();
+      return true;
+    } catch {
+      return false;
+    }
   }
   resetAll() {
     try {
-      this.store?.removeItem(KEY);
-      for (let i = 0; i < (globalThis.localStorage?.length ?? 0); i++) {
-        const k = globalThis.localStorage.key(i);
-        if (k?.startsWith(GHOST_PREFIX)) { globalThis.localStorage.removeItem(k); i--; }
+      const s = this.store;
+      if (s) {
+        s.removeItem(KEY);
+        // Clear ghost keys through the injected store (never bypassing to global localStorage)
+        const toRemove = new Set<string>(this.ghostKeys);
+        const len = typeof s.length === 'number' ? s.length : 0;
+        for (let i = 0; i < len; i++) {
+          const k = typeof s.key === 'function' ? s.key(i) : null;
+          if (k?.startsWith(GHOST_PREFIX)) toRemove.add(k);
+        }
+        for (const k of toRemove) s.removeItem(k);
       }
+      this.ghostKeys.clear();
     } catch { /* ignore */ }
     this.data = defaultSave();
   }

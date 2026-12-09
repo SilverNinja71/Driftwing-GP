@@ -17,6 +17,7 @@
     "gen:music": "tsx scripts/gen-music.ts",
     "gen:images": "tsx scripts/gen-images.ts",
     "gen:models": "tsx scripts/gen-models.ts",
+    "gen:blender": "/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/blender/build_models.py",
     "check:world": "tsx scripts/check-world.ts",
     "check:build": "node scripts/check-build.mjs"
   },

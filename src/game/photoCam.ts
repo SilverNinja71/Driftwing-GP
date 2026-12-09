@@ -173,6 +173,7 @@ export const FRAMES = [
   ['cinema', 'Cinema', 2.39],
   ['square', 'Square', 1],
   ['portrait', '4:5', 4 / 5],
+  ['vertical', '9:16', 9 / 16],
 ] as const;
 export type FrameId = (typeof FRAMES)[number][0];
 
