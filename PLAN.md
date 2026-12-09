@@ -110,7 +110,7 @@ Rivals bring a car from your class when theirs doesn't fit the event.
 | Crew chief and rival voice lines (≈200) | ElevenLabs text-to-speech, generated at build time (`npm run gen:voice`) | radio subtitles with a procedural radio crackle |
 | Ambient beds (one per place, plus night, rain, crowd and glide wind) | ElevenLabs sound generation (`npm run gen:sfx`) | procedural Web Audio noise beds |
 | Music that builds with intensity | ElevenLabs music, or the procedural synth score | procedural 4-layer synthwave score (original) |
-| The winner's trophy | Meshy (`npm run gen:models`) | a cup built in code (cars and every city's props are always built in code) |
+| Hero F1 chassis, winner's trophy & garage turntable | Blender 5.3.0 procedural Python script (`npm run gen:blender` → `public/models/*.glb`) or Meshy (`npm run gen:models`) | synchronous procedural car body & cup built in code |
 | Loading art, route postcards, portraits | fal.ai image models (`npm run gen:images`) | postcards and a live 3D title scene drawn in code |
 | Engine, tyre, wind, impact sound | procedural Web Audio (AudioWorklet engine synth) | (this is the shipping version) |
 | Sky and lighting | procedural sky shader, image-based lighting re-baked from it as the time of day changes | (this is the shipping version) |
@@ -126,10 +126,10 @@ No sponsor key is in this cloud environment, so every sponsor asset has a proced
 - **Guards from the last prototype:** a build-failing check that no scenery comes within 4 m of the drivable area or hangs over it; checkpoints count only when crossed inside the road width and below the gate top; Driftwing glide capped in time, height and distance, with landing prediction that retracts the wing early when a landing would be unsafe; generous trigger volumes; save data always loaded and merged before the first write; every timer cancelled on restart; driving input blocked while any menu is open.
 - **Lighting:** procedural sky dome (sun, moon, stars, clouds) driving a directional sun with a shadow map that follows the car, hemisphere fill and an environment map re-baked from the sky in tiers. Height fog. Night lights: emissive and bloom, plus streak reflections on wet roads.
 - **Materials:** MeshPhysicalMaterial car paint with clearcoat and flake normals, tinted fresnel glass, chrome, emissive light bars; road and terrain shaders injected into the standard material so they keep lighting, shadows and fog; wetness lowers roughness and adds puddles.
-- **Post:** AgX tone mapping, bloom, SMAA, per-time-of-day colour grade, radial speed blur, chromatic aberration, vignette, lens rain; depth of field in photo mode.
+- **Post:** ACES filmic tone mapping, bloom (with NaN/Infinity input guard), SMAA, per-time-of-day colour grade, radial speed blur, chromatic aberration, vignette, lens rain; depth of field and `9:16` vertical framing in photo mode.
 - **Performance:** Low/Medium/High/Ultra presets picked by a benchmark on the title screen (GPU timer queries when available, frame time otherwise), dynamic resolution to hold 60 fps, instancing, chunked culling, rendering paused in hidden tabs, everything disposed on route change.
 - **Audio:** Web Audio with buses (music, effects, voice) into a limiter. Started on the first click. Music ducks under the radio.
-- **Save:** localStorage in try/catch, versioned, merged on load (faster times and higher medals win, newer settings win).
+- **Save:** localStorage in try/catch, versioned, merged on load (faster times and higher medals win, newer settings win), with JSON backup export/import in Settings.
 
 ## Milestones
 

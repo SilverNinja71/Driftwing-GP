@@ -47,9 +47,10 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
  *  itself. Returns false if the shader didn't have the line it expects (a new postprocessing). */
 export function guardBloomInput(bloom: BloomEffect): boolean {
   const m = bloom.luminanceMaterial;
-  const read = 'vec4 texel=texture2D(inputBuffer,vUv);';
   if (m.fragmentShader.includes('dwBad')) return true;
-  if (!m.fragmentShader.includes(read)) return false;
+  const match = m.fragmentShader.match(/vec4\s+texel\s*=\s*texture2D\(\s*inputBuffer\s*,\s*vUv\s*\)\s*;/);
+  if (!match) return false;
+  const read = match[0];
   m.fragmentShader = m.fragmentShader.replace(read, `${read}
 bool dwBad=any(isnan(texel))||any(isinf(texel))||!(abs(texel.r)+abs(texel.g)+abs(texel.b)<65000.0);
 texel=dwBad?vec4(0.0):max(texel,vec4(0.0));`);
@@ -178,7 +179,9 @@ export class PostFX {
       mipmapBlur: true, luminanceThreshold: 0.82, luminanceSmoothing: 0.28, intensity: 0.7, radius: 0.72,
       levels: preset.name === 'low' ? 5 : 8,
     });
-    guardBloomInput(this.bloom);
+    if (!guardBloomInput(this.bloom)) {
+      console.warn('Driftwing GP: bloom NaN/Inf input guard did not match luminance shader.');
+    }
     if (preset.bloom) main.push(this.bloom);
     main.push(this.tone, this.grade, this.vignette);
     const mainPass = new EffectPass(this.camera, ...main);
