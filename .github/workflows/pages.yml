@@ -30,6 +30,8 @@ jobs:
       - run: npx vitest run
       # check-world, vite build, then the build checks (size budgets, no API-key-shaped strings)
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run playtest -- --quick
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
