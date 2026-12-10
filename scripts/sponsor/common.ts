@@ -6,10 +6,71 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const PUBLIC = path.join(ROOT, 'public');
 export const LOG_DIR = path.join(ROOT, 'sponsor-log');
+
+/** True when this module is the CLI entry point (so importing helpers in tests does not run main). */
+export function isMain(metaUrl: string): boolean {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(path.resolve(entry)) === fs.realpathSync(fileURLToPath(metaUrl));
+  } catch {
+    return path.resolve(entry) === fileURLToPath(metaUrl);
+  }
+}
+
+export const humanizeId = (id: string): string => id.replace(/[-_]+/g, ' ').trim();
+
+export function joinList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}
+
+const TRADEMARK_RULES: [RegExp, string][] = [
+  [/\b(?:Mount|Mt\.?)\s+Fuji(?:yama)?\b|\bfujiyama\b/gi, 'a snow-capped volcano'],
+  [/\bGolden\s+Gate(?:\s+Bridge)?\b/gi, 'an unnamed red steel suspension bridge'],
+  [/\bEmpire\s+State(?:\s+Building)?\b/gi, 'a stepped art-deco skyscraper'],
+  [/\bChrysler\s+Building\b/gi, 'a terraced metallic spire tower'],
+  [/\bOne\s+World\s+Trade(?:\s+Center)?\b/gi, 'a tall glass waterfront tower'],
+  [/\bBrooklyn\s+Bridge\b/gi, 'a stone-towered suspension bridge'],
+  [/\bManhattan\s+Bridge\b/gi, 'a steel suspension bridge'],
+  [/\bTimes\s+Square\b/gi, 'a bright metropolitan crossroads'],
+  [/\bStatue\s+of\s+Liberty\b/gi, 'a harbour monument'],
+  [/\bRialto\s+Bridge\b/gi, 'an arched stone canal bridge'],
+  [/\bTower\s+Bridge\b/gi, 'a twin-towered river bridge'],
+  [/\bEiffel\s+Tower\b/gi, 'an iron lattice tower'],
+  [/\bBurj\s+Khalifa\b/gi, 'a needle-spire skyscraper'],
+  [/\bSpace\s+Needle\b/gi, 'a coastal observation spire'],
+  [/\b(?:Santiago\s+)?Bernab[eé]u\b/gi, 'a grand terraced stadium'],
+  [/\bCamp\s+Nou\b/gi, 'a grand terraced stadium'],
+  [/\bReal\s+Madrid\b|\bFC\s+Barcelona\b/gi, 'the city club'],
+  [/\bFormula\s+1\b|\bF1\b/gi, 'grand prix'],
+  [/\b(?:Ferrari|Porsche|Lamborghini|McLaren|Mercedes|Bugatti|Aston\s+Martin|Red\s+Bull|Rolex|Pirelli|Michelin|Shell|Castrol|Tag\s+Heuer|Coca[- ]Cola|Pepsi|Nike|Adidas)\b/gi, 'original'],
+];
+
+export const TRADEMARK_CHECK_PATTERNS: RegExp[] = TRADEMARK_RULES.map(([re]) => new RegExp(re.source, 'i'));
+
+/** Replace any trademarked building, bridge, brand, or series name with generic original-IP wording. */
+export function sanitizeOriginalIp(text: string): string {
+  let out = text;
+  for (const [re, replacement] of TRADEMARK_RULES) out = out.replace(re, replacement);
+  return out.replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Return any trademarked building, bridge, or brand matches found in `text`. */
+export function findTrademarkedTerms(text: string): string[] {
+  const hits: string[] = [];
+  for (const [re] of TRADEMARK_RULES) {
+    const m = text.match(new RegExp(re.source, re.flags));
+    if (m) hits.push(...m);
+  }
+  return hits;
+}
 
 export interface Args { dryRun: boolean; force: boolean; only: Set<string> | null; flags: Set<string>; values: Map<string, string> }
 

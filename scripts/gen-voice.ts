@@ -15,10 +15,12 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { CITIES } from '../src/cities';
+import type { CityDef } from '../src/cities/types';
 import { RADIO, SPEAKERS, type RadioLine } from '../src/game/radio';
 import {
-  ApiError, ROOT, PUBLIC, existsPublic, kb, parseArgs, pool, readLog, report, request, requireKey,
-  sha1, writeLog, writePublic,
+  ApiError, ROOT, PUBLIC, existsPublic, isMain, kb, parseArgs, pool, readLog, report, request, requireKey,
+  sha1, writeLog, writePublic, type Args,
 } from './sponsor/common';
 
 const API = 'https://api.elevenlabs.io';
@@ -73,40 +75,105 @@ const BRIEFS: Record<string, Brief> = {
     describe: 'Dario Venn, a flamboyant racing showman in his early thirties from a Mediterranean harbour town, with an Italian accent. Charming, theatrical and quick to laugh.',
     sample: 'Ciao! Dario Venn, the pride of my harbour town. Why overtake when you can slide past with style? See you at the finish, my friend. Hey! Watch the bodywork, this paint is older than you!',
   },
+  rook: {
+    name: 'Hollis Rook', gender: 'male', age: ['middle', 'old'], accent: ['american'],
+    words: ['gruff', 'gravelly', 'blunt', 'rough', 'deep', 'seasoned'], speed: 0.98,
+    describe: 'Hollis Rook, a gruff veteran racing driver in his fifties. Low, gravelly, no-nonsense and blunt over team radio.',
+    sample: 'Hollis Rook. Keep your elbows out and stay off my bumper. I did not come all this way to look at your tail lights.',
+  },
+  pia: {
+    name: 'Pia Okafor', gender: 'female', age: ['young'], accent: ['british'],
+    words: ['bright', 'energetic', 'youthful', 'cheerful', 'quick', 'warm'], speed: 1.06,
+    describe: 'Pia Okafor, an upbeat nineteen-year-old British-Nigerian rally driver. Quick, bright and fearless, grinning as she slides through corners.',
+    sample: 'Pia Okafor, flat out and sideways! Love this mud, love this road. Catch me on the next jump if you can!',
+  },
 };
 
 // Delivery directions for models that read audio tags (Eleven v3 and v4). They never reach the
-// subtitles: the game shows the plain line.
-const TAG_MODELS = /^eleven_v(3|4)/;
-const DELIVERY: Record<string, string> = {
+// subtitles: the game shows the plain line. Scoped city/route/event groups inherit their base
+// group's tag dynamically from CITIES.
+export const TAG_MODELS = /^eleven_v(3|4)/;
+export const DELIVERY: Record<string, string> = {
   glideClean: 'excited', lead: 'excited', win: 'excited', win_sunset: 'excited', finalLap: 'excited',
   podium: 'happy', respawn: 'calm', lostLead: 'calm', finish: 'calm', gateRefused: 'sighs',
+  gateAhead: 'excited', rampAhead: 'calm',
   passed_mags: 'sarcastic', passed_nyx: 'mischievously', passed_dario: 'laughs', passed_celeste: 'calm',
+  passed_rook: 'annoyed', passed_pia: 'happy',
   bump_mags: 'annoyed', bump_nyx: 'mischievously', bump_dario: 'annoyed', bump_celeste: 'sighs',
+  bump_rook: 'annoyed', bump_pia: 'excited',
+  flight_mags: 'excited', flight_nyx: 'mischievously', flight_dario: 'laughs', flight_celeste: 'calm',
+  flight_rook: 'excited', flight_pia: 'happy',
 };
 
 interface Cast { voice_id: string; voice_name: string; how: 'chosen' | 'named' | 'designed' | 'matched' }
 interface Voice { voice_id: string; name?: string; category?: string; description?: string | null; labels?: Record<string, string> | null }
 
-const args = parseArgs();
-const lines: (RadioLine & { group: string })[] = Object.entries(RADIO).flatMap(([group, ls]) => ls.map((l) => ({ ...l, group })));
-const wanted = lines.filter((l) => !args.only || args.only.has(l.id) || args.only.has(l.who));
-const speakers = [...new Set(lines.map((l) => l.who))];
+export type ScopedRadioLine = RadioLine & { group: string; baseGroup: string; tag: string; sent: string };
 
-for (const who of speakers) if (!BRIEFS[who]) throw new Error(`No casting brief for speaker "${who}" in scripts/gen-voice.ts`);
+export function cityScopes(cities: CityDef[] = CITIES): string[] {
+  const scopes = new Set<string>(['sunset']);
+  for (const c of cities) {
+    scopes.add(c.id);
+    for (const r of Object.keys(c.routes)) scopes.add(r);
+    for (const e of c.events) scopes.add(e.id);
+  }
+  return [...scopes].sort((a, b) => b.length - a.length);
+}
+
+export function baseRadioGroup(group: string, cities: CityDef[] = CITIES): string {
+  if (DELIVERY[group]) return group;
+  for (const scope of cityScopes(cities)) {
+    const suffix = `_${scope}`;
+    if (group.endsWith(suffix)) return group.slice(0, -suffix.length);
+  }
+  return group;
+}
+
+export function deliveryTagFor(group: string, model = DEFAULT_MODEL, cities: CityDef[] = CITIES): string {
+  if (!TAG_MODELS.test(model)) return '';
+  const direct = DELIVERY[group];
+  if (direct) return `[${direct}] `;
+  const base = baseRadioGroup(group, cities);
+  return DELIVERY[base] ? `[${DELIVERY[base]}] ` : '';
+}
+
+export function planVoiceJobs(opts: {
+  cities?: CityDef[];
+  radio?: Record<string, RadioLine[]>;
+  only?: Set<string> | null;
+  model?: string;
+} = {}): { lines: ScopedRadioLine[]; wanted: ScopedRadioLine[]; speakers: string[]; model: string } {
+  const cities = opts.cities ?? CITIES;
+  const radio: Record<string, RadioLine[]> = opts.radio ?? (opts.cities
+    ? Object.assign({}, RADIO, ...cities.map((c) => c.radio)) as Record<string, RadioLine[]>
+    : RADIO);
+  const model = opts.model ?? DEFAULT_MODEL;
+  const lines: ScopedRadioLine[] = Object.entries(radio).flatMap(([group, ls]) =>
+    ls.map((l) => {
+      const baseGroup = baseRadioGroup(group, cities);
+      const tag = deliveryTagFor(group, model, cities);
+      return { ...l, group, baseGroup, tag, sent: `${tag}${l.text}` };
+    }),
+  );
+  const speakers = [...new Set(lines.map((l) => l.who))];
+  for (const who of speakers) if (!BRIEFS[who]) throw new Error(`No casting brief for speaker "${who}" in scripts/gen-voice.ts`);
+  const wanted = lines.filter((l) => !opts.only || opts.only.has(l.id) || opts.only.has(l.who));
+  return { lines, wanted, speakers, model };
+}
 
 const readCast = (): Record<string, Cast> => {
   try { return JSON.parse(fs.readFileSync(CAST_FILE, 'utf8')); } catch { return {}; }
 };
 const writeCast = (c: Record<string, Cast>) => fs.writeFileSync(CAST_FILE, JSON.stringify(c, null, 2) + '\n');
 
-const tagFor = (l: { group: string }, model: string) => (TAG_MODELS.test(model) && DELIVERY[l.group] ? `[${DELIVERY[l.group]}] ` : '');
+const tagFor = (l: { group: string }, model: string) => deliveryTagFor(l.group, model);
 const seedOf = (s: string) => parseInt(sha1(s).slice(0, 8), 16);
 const fileOf = (id: string) => `voice/${id}.mp3`;
 
-function dryRun() {
+function dryRun(args: Args) {
   const cast = readCast();
   const model = args.values.get('model') ?? DEFAULT_MODEL;
+  const { lines, wanted, speakers } = planVoiceJobs({ only: args.only, model });
   const log = readLog('voice', 'ElevenLabs');
   let chars = 0, todo = 0;
   console.log(`\nDriftwing GP team radio: ${lines.length} lines from ${speakers.length} speakers (model ${model}).\n`);
@@ -120,7 +187,7 @@ function dryRun() {
     for (const l of mine) {
       const fresh = args.force || !(existsPublic(fileOf(l.id)) && log.items[l.id]);
       if (fresh) { chars += l.text.length; todo++; }
-      console.log(`      ${fresh ? '+' : '='} ${l.id.padEnd(16)} ${tagFor(l, model)}${l.text}`);
+      console.log(`      ${fresh ? '+' : '='} ${l.id.padEnd(24)} ${l.sent}`);
     }
   }
   const design = args.flags.has('design') ? speakers.filter((w) => !cast[w]).length : 0;
@@ -194,7 +261,7 @@ async function design(key: string, who: string): Promise<Cast> {
   return { voice_id: v.voice_id, voice_name: voiceName, how: 'designed' };
 }
 
-async function castAll(key: string): Promise<Record<string, Cast>> {
+async function castAll(key: string, speakers: string[], wanted: ScopedRadioLine[], doDesign: boolean): Promise<Record<string, Cast>> {
   const cast = readCast();
   const need = speakers.filter((w) => !cast[w] && wanted.some((l) => l.who === w));
   if (!need.length) return cast;
@@ -203,7 +270,7 @@ async function castAll(key: string): Promise<Record<string, Cast>> {
   for (const who of need) {
     const mine = voices.find((v) => named(v, who) && !taken.has(v.voice_id));
     if (mine) cast[who] = { voice_id: mine.voice_id, voice_name: mine.name ?? mine.voice_id, how: 'named' };
-    else if (args.flags.has('design')) cast[who] = await design(key, who);
+    else if (doDesign) cast[who] = await design(key, who);
     else {
       const best = voices.filter((v) => !taken.has(v.voice_id)).map((v) => ({ v, s: score(v, BRIEFS[who]) })).filter((x) => x.s > -Infinity).sort((a, b) => b.s - a.s)[0];
       if (!best) throw new Error(`No unused ${BRIEFS[who].gender} voice in your ElevenLabs account for ${BRIEFS[who].name}. Run with --design, or add a voice id to scripts/sponsor/voices.json.`);
@@ -219,7 +286,8 @@ async function castAll(key: string): Promise<Record<string, Cast>> {
 const isMp3 = (b: Uint8Array) => (b[0] === 0x49 && b[1] === 0x44 && b[2] === 0x33) || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0);
 
 async function main() {
-  if (args.dryRun) return dryRun();
+  const args = parseArgs();
+  if (args.dryRun) return dryRun(args);
   const key = requireKey(['ELEVENLABS_API_KEY', 'ELEVEN_API_KEY'], 'ElevenLabs');
 
   if (args.flags.has('list-voices')) {
@@ -227,13 +295,15 @@ async function main() {
     return;
   }
 
-  console.log('Casting:');
-  const cast = await castAll(key);
   let model = args.values.get('model') ?? DEFAULT_MODEL;
+  const { lines, wanted, speakers } = planVoiceJobs({ only: args.only, model });
+
+  console.log('Casting:');
+  const cast = await castAll(key, speakers, wanted, args.flags.has('design'));
   const log = readLog('voice', 'ElevenLabs');
   let made = 0, kept = 0, bytes = 0;
 
-  const speak = async (l: (typeof lines)[number]) => {
+  const speak = async (l: ScopedRadioLine) => {
     const c = cast[l.who];
     for (;;) {
       const text = tagFor(l, model) + l.text;
@@ -282,8 +352,10 @@ async function main() {
   if (stale.length) console.log(`Not used by any line any more (delete them if you like): ${stale.join(', ')}`);
 }
 
-main().catch((e) => {
-  console.error('\nVoice generation stopped:');
-  report(e);
-  process.exit(1);
-});
+if (isMain(import.meta.url)) {
+  main().catch((e) => {
+    console.error('\nVoice generation stopped:');
+    report(e);
+    process.exit(1);
+  });
+}
