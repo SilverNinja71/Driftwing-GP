@@ -14,6 +14,12 @@ const G = 9.81;
 export const GROUND_VEL_MAX = 30;
 /** A bottom-out never gives the body more upward speed than this (m/s). */
 export const BOTTOM_OUT_VY_MAX = 12;
+/** Bank angle (rad) past which the Driftwing rolls over and automatically retracts (~60 deg). */
+export const OVERBANK_RAD = (60 * Math.PI) / 180;
+/** Maximum dive airspeed during glide (m/s, > 150 mph / 67.06 m/s). */
+const DIVE_MAX_SPEED = 78;
+/** Minimum stall airspeed floor during climb (m/s). */
+const STALL_MIN_SPEED = 16;
 
 export interface VehicleAssists {
   tcs: boolean; // traction control
@@ -115,6 +121,14 @@ export class Vehicle {
   glideTime = 0;
   glideT = 0;
   wingDeploy = 0; // 0..1 visual
+  /** Aerodynamic pitch during glide (rad, negative = nose down dive, positive = climb). */
+  flightPitch = 0;
+  /** Accumulated bank roll angle during glide (rad, negative = left / A, positive = right / D). */
+  flightRoll = 0;
+  private glideAltOffset = 0;
+  private glideSpeed = 0;
+  private overbanked = false;
+  private recoverTimer = 0;
   lastGroundSurface: GroundHit['surface'] = 'asphalt';
   canGlide: (gate: number) => boolean = () => false;
   holoSolid = false; // AI cars: holographic barriers are always solid
@@ -128,6 +142,7 @@ export class Vehicle {
   events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, splash: false, backfire: false, shift: 0 };
   assists: VehicleAssists = { tcs: true, stability: true, steerSensitivity: 1 };
   private hit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
+  private aheadHit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
   private lastHeave = 0;
   /** Something other than the car's own motion moved it since the last step (a car push, a respawn,
    *  a rewind), so lastHeave no longer describes the ground it was on: the next step reads no ground rate. */
@@ -210,6 +225,12 @@ export class Vehicle {
     this.glideGate = null;
     this.glideGateIndex = -1;
     this.wingDeploy = 0;
+    this.flightPitch = 0;
+    this.flightRoll = 0;
+    this.glideAltOffset = 0;
+    this.glideSpeed = 0;
+    this.overbanked = false;
+    this.recoverTimer = 0;
     this.boost = 0;
     this.nitroActive = false;
     this.driftMode = false;
@@ -325,6 +346,16 @@ export class Vehicle {
       const k = 26, c = 7.5;
       const force = G + k * (comp + 0.02) * 9.81 / 2.2 - c * (this.vy - groundVel);
       lift = Math.max(0, force);
+      if (this.overbanked) {
+        if (wasAir) {
+          this.vy = Math.max(this.vy, -3);
+          this.roll *= 0.25;
+          this.flightRoll = 0;
+          this.yawRate *= 0.3;
+          this.overbanked = false;
+        }
+        lift = Math.min(lift, G * 2.1);
+      }
       if (comp > 0.35) {
         // bottomed out: never sink through the ground
         this.y = heaveTarget - 0.35;
@@ -342,9 +373,10 @@ export class Vehicle {
       u = this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading);
       w = -this.vx * Math.cos(this.heading) + this.vz * Math.sin(this.heading);
     } else {
-      // back on the road the wings fold away (nothing else ever closes them)
-      this.wingDeploy = Math.max(0, this.wingDeploy - DT * 2);
+      // back on the road or after roll-over the wings fold away
+      this.wingDeploy = Math.max(0, this.wingDeploy - DT * (this.overbanked || this.recoverTimer > 0 ? 4 : 2));
     }
+    if (this.recoverTimer > 0) this.recoverTimer = Math.max(0, this.recoverTimer - DT);
     this.vy += (lift - G) * DT;
     if (this.airborne && !this.glideGate) {
       this.airTime += DT;
@@ -543,11 +575,28 @@ export class Vehicle {
       w = lerp(w, 0, kin * 0.5);
       if (brakeF > 0 && Math.abs(u) < 0.3 && !reversing && throttleF < 0.05) { u = 0; w *= 0.5; }
     } else if (!this.glideGate) {
-      // in the air: keep momentum, a little steering, slowly level the yaw
-      this.yawRate *= 1 - DT * 0.8;
-      this.yawRate += input.steer * DT * 0.6;
-      const dragA = (p.drag * speed * speed) / m;
-      u -= Math.sign(u) * dragA * DT;
+      if (this.overbanked) {
+        // post-roll-over recovery: level roll, damp yaw spin, and guide velocity along heading
+        this.yawRate *= Math.max(0, 1 - DT * 5);
+        this.flightRoll *= Math.max(0, 1 - DT * 3.8);
+        const hdg = Math.atan2(this.vx, this.vz);
+        const spA = Math.hypot(this.vx, this.vz);
+        if (spA > 1) {
+          const aligned = hdg + clamp(wrapAngle(this.heading - hdg), -1, 1) * Math.min(1, DT * 3);
+          this.vx = Math.sin(aligned) * spA;
+          this.vz = Math.cos(aligned) * spA;
+        }
+        u = this.vx * sinH + this.vz * cosH;
+        w = -this.vx * cosH + this.vz * sinH;
+        const dragA = (p.drag * speed * speed) / m;
+        u -= Math.sign(u) * dragA * DT;
+      } else {
+        // in the air: keep momentum, a little steering, slowly level the yaw
+        this.yawRate *= 1 - DT * 0.8;
+        this.yawRate += input.steer * DT * 0.6;
+        const dragA = (p.drag * speed * speed) / m;
+        u -= Math.sign(u) * dragA * DT;
+      }
     }
     this.heading -= this.yawRate * DT;
     this.heading = wrapAngle(this.heading);
@@ -566,10 +615,15 @@ export class Vehicle {
     this.collideWalls();
 
     // ---------- attitude (visual) ----------
-    const tgtPitch = this.airborne ? clamp(Math.atan2(this.vy, Math.max(8, speed)) * 0.6, -0.35, 0.35) : this.groundPitch + this.ax * 0.0045;
-    const tgtRoll = this.airborne ? 0 : this.groundRoll - this.ay * 0.0055;
-    this.pitch += (tgtPitch - this.pitch) * Math.min(1, DT * (this.airborne ? 2.5 : 9));
-    this.roll += (tgtRoll - this.roll) * Math.min(1, DT * (this.airborne ? 2 : 9));
+    const airPitch = clamp(Math.atan2(this.vy, Math.max(8, speed)) * 0.6, -0.35, 0.35);
+    const tgtPitch = this.glideGate
+      ? (Math.abs(this.flightPitch) > 1e-4 ? clamp(this.flightPitch + Math.atan2(this.vy, Math.max(8, speed)) * 0.3, -0.55, 0.55) : airPitch)
+      : this.airborne ? airPitch : this.groundPitch + this.ax * 0.0045;
+    const tgtRoll = this.glideGate || this.overbanked
+      ? this.flightRoll
+      : this.airborne ? 0 : this.groundRoll - this.ay * 0.0055;
+    this.pitch += (tgtPitch - this.pitch) * Math.min(1, DT * (this.glideGate ? 8 : this.airborne ? 2.5 : 9));
+    this.roll += (tgtRoll - this.roll) * Math.min(1, DT * (this.glideGate ? 18 : this.overbanked ? 8 : this.airborne ? 2 : 9));
 
     // ---------- wheels (visual spin, compression, skids) ----------
     const lockR = input.handbrake && !this.airborne;
@@ -590,7 +644,13 @@ export class Vehicle {
     }
 
     // ---------- water ----------
-    if (water >= 2 && this.y < 0.6) ev.splash = true;
+    if (water >= 2 && this.y < 0.6) {
+      if (this.overbanked || this.recoverTimer > 0) {
+        this.placeOnRoad(this.index, 0, Math.max(18, this.speed * 0.5));
+      } else {
+        ev.splash = true;
+      }
+    }
     if (this.boost > 0) this.boost -= DT;
     void throttleF;
   }
@@ -602,12 +662,18 @@ export class Vehicle {
     this.glideGateIndex = gateIndex;
     this.glideTime = 0;
     this.glideT = 0;
+    this.flightPitch = 0;
+    this.flightRoll = 0;
+    this.glideAltOffset = 0;
+    this.overbanked = false;
+    this.recoverTimer = 0;
     this.events.glideStart = gateIndex + 1;
     // keep the direction of travel (a drifting car keeps its slide into the air)
     const sp = Math.max(this.speed, GLIDE.minSpeed + 4);
     const travel = this.speed > 1 ? Math.atan2(this.vx, this.vz) : this.heading;
     this.vx = Math.sin(travel) * sp;
     this.vz = Math.cos(travel) * sp;
+    this.glideSpeed = Math.max(30, sp);
     this.vy = Math.max(this.vy, 3.5);
   }
 
@@ -622,28 +688,134 @@ export class Vehicle {
     const t = clamp((px * ux + pz * uz) / span, 0, 1.3);
     this.glideT = t;
     const lateral = -(px * uz - pz * ux); // positive = right of the line
-    const sp = Math.max(30, Math.hypot(this.vx, this.vz));
-    // horizontal: steer back towards the line, player can lean a little
-    const desired = g.bearing + clamp(lateral * 0.06, -0.35, 0.35) - input.steer * 0.12;
+
+    // Flight inputs: W (throttle) = pitch nose down dive, S (brake) = pitch up climb, A/D (steer) = bank/turn
+    const diveIn = clamp(input.throttle - input.brake, 0, 1);
+    const climbIn = clamp(input.brake - input.throttle, 0, 1);
+    const steerIn = clamp(input.steer, -1, 1);
+    const activeSteer = Math.abs(steerIn) > 0.05;
+
+    // Bank/roll accumulation; over-banking past ~60 deg triggers auto wing retract & clean recovery
+    if (activeSteer) {
+      this.flightRoll += (1.5 * steerIn - 0.55 * this.flightRoll) * DT;
+    } else {
+      this.flightRoll *= Math.max(0, 1 - 3.2 * DT);
+      if (Math.abs(this.flightRoll) < 1e-4) this.flightRoll = 0;
+    }
+    if (Math.abs(this.flightRoll) > OVERBANK_RAD) {
+      this.roll = this.flightRoll;
+      this.overbanked = true;
+      this.recoverTimer = 1.5;
+      this.glideGate = null;
+      this.glideGateIndex = -1;
+      this.glideTime = 0;
+      this.glideT = 0;
+      this.flightPitch = 0;
+      this.glideAltOffset = 0;
+      this.glideSpeed = 0;
+      ev.glideEnd = 2;
+      this.yawRate *= 0.35;
+      this.wingDeploy = Math.max(0, this.wingDeploy - DT * 4);
+      return groundLift;
+    }
+
+    // Airspeed & pitch: neutral preserves cruise; W dives for >=150 mph slingshot; S climbs with stall bleed
+    const spNow = Math.hypot(this.vx, this.vz);
+    if (this.glideSpeed <= 0) this.glideSpeed = Math.max(30, spNow);
+    let vh = this.glideSpeed;
+    const neutral = diveIn === 0 && climbIn === 0 && Math.abs(this.flightPitch) < 1e-4 && Math.abs(this.glideAltOffset) < 1e-4;
+    const climbAuth = smoothstep(20, 28, vh);
+    const stall = smoothstep(22, STALL_MIN_SPEED, vh);
+
+    let tgtPitch = 0;
+    if (diveIn > 0) tgtPitch = -0.42 * diveIn;
+    else if (climbIn > 0) tgtPitch = lerp(0.36 * climbIn * climbAuth, -0.2, stall);
+    this.flightPitch += clamp(tgtPitch - this.flightPitch, -2.4 * DT, 2.4 * DT);
+    if (diveIn === 0 && climbIn === 0 && Math.abs(this.flightPitch) < 1e-4) this.flightPitch = 0;
+
+    if (diveIn > 0) {
+      const diveFactor = clamp(-this.flightPitch / 0.42, 0, 1);
+      const diveBoost = 13.5 * diveFactor * diveIn + Math.max(0, -this.vy) * 0.45;
+      vh = Math.min(DIVE_MAX_SPEED, vh + diveBoost * DT);
+    } else if (climbIn > 0 || this.flightPitch > 0.02) {
+      const climbFrac = Math.max(climbIn, clamp(this.flightPitch / 0.36, 0, 1));
+      const bleed = 9.0 * climbFrac + Math.max(0, this.vy) * 0.35;
+      vh = Math.max(STALL_MIN_SPEED, vh - bleed * DT);
+    } else if (vh > 70) {
+      vh = Math.max(70, vh - 2.5 * DT);
+    } else {
+      vh = clamp(Math.max(30, spNow), 30, 70);
+    }
+    this.glideSpeed = vh;
+
+    // Horizontal: bank/turn when steering, otherwise track the glide line like the original glide
+    const launchRamp = smoothstep(0.08, 0.3, this.glideTime);
+    const steerBlend = smoothstep(0.04, 0.22, Math.max(Math.abs(steerIn), Math.abs(this.flightRoll))) * launchRamp;
+    const desired = g.bearing + clamp(lateral * 0.06, -0.35, 0.35) - steerIn * 0.12;
     const err = wrapAngle(desired - this.heading);
-    this.yawRate = clamp(-err * 2.2, -0.9, 0.9);
+    const guideYaw = clamp(-err * 2.2, -0.9, 0.9);
+    const bankYaw = clamp(Math.sin(this.flightRoll) * 1.1 + steerIn * 0.28, -1.2, 1.2);
+    this.yawRate = lerp(guideYaw, bankYaw, steerBlend);
     // velocity follows the heading (the wing carves the air)
-    const vh = Math.min(sp, 70);
     const cur = Math.atan2(this.vx, this.vz);
     const turned = cur + clamp(wrapAngle(this.heading - cur), -2 * DT, 2 * DT);
     this.vx = Math.sin(turned) * vh;
     this.vz = Math.cos(turned) * vh;
-    // vertical: track the glide profile
+
+    // Vertical: track the glide profile (modified by dive/climb offset + terrain safety & landing descent)
     const tc = Math.min(t, 1);
     const yLine = lerp(g.start[1], g.target[1], tc);
-    const yDes = yLine + g.apex * glideShape(tc);
+    const yNeutral = yLine + g.apex * glideShape(tc);
     const dt2 = 0.002;
-    const slope = ((lerp(g.start[1], g.target[1], Math.min(1, tc + dt2)) + g.apex * glideShape(tc + dt2)) - yDes) / (dt2 * span);
-    const vyDes = slope * vh;
+    const slope = ((lerp(g.start[1], g.target[1], Math.min(1, tc + dt2)) + g.apex * glideShape(tc + dt2)) - yNeutral) / (dt2 * span);
+
+    const diveReady = smoothstep(0.10, 0.25, t) * smoothstep(0.18, 0.45, this.glideTime);
+    if (diveIn > 0) {
+      this.glideAltOffset = Math.max(-22, this.glideAltOffset - 18 * diveIn * diveReady * DT);
+    } else if (climbIn > 0) {
+      if (climbAuth > 0.05) this.glideAltOffset = Math.min(16, this.glideAltOffset + 9.5 * climbIn * climbAuth * DT);
+      if (stall > 0) this.glideAltOffset = Math.max(0, this.glideAltOffset - 6.5 * stall * DT);
+    } else {
+      this.glideAltOffset *= Math.max(0, 1 - 2.5 * DT);
+      if (Math.abs(this.glideAltOffset) < 1e-4) this.glideAltOffset = 0;
+    }
+
+    let yTarget = yNeutral + this.glideAltOffset;
+    if (diveIn > 0) {
+      // Dive drops below the high arc while clearing terrain/water, then descends cleanly onto the asphalt landing zone
+      const ahead = this.track.ground(this.x + Math.sin(this.heading) * 20, this.z + Math.cos(this.heading) * 20, this.index, this.aheadHit);
+      const landSink = smoothstep(0.84, 0.94, t);
+      const groundTarget = this.hit.y - 0.25;
+      const safeFloor = Math.max(
+        Math.max(this.hit.y, ahead.y) + 2.85 * (1 - landSink) - 0.25 * landSink,
+        lerp(g.target[1] + 2.85, groundTarget, landSink),
+      );
+      const diveCap = lerp(yNeutral, groundTarget, landSink);
+      yTarget = clamp(yTarget, safeFloor, Math.max(safeFloor, diveCap));
+    } else if (climbIn > 0 && stall > 0.2 && t > 0.45) {
+      // Stalled climb descends smoothly toward the landing road rather than oscillating or hovering
+      const sinkT = smoothstep(0.45, 0.92, t);
+      yTarget = Math.min(yTarget, lerp(yNeutral, g.target[1] - 0.15, sinkT));
+    }
+
+    const headRoom = smoothstep(0, 3.0, this.y - yTarget);
+    const vyDiveBias = diveIn > 0 ? -5.5 * diveIn * diveReady * headRoom * (1 - smoothstep(0.76, 0.94, t)) : 0;
+    const vyClimbBias = climbIn > 0 ? climbIn * climbAuth * 6.5 - stall * 4.5 : 0;
+    const baseVy = diveIn > 0 && t > 0.86
+      ? lerp(slope * vh, this.track.grade[this.index] * vh - 2.5, smoothstep(0.86, 0.95, t))
+      : slope * vh;
+    const vyDes = clamp(baseVy + vyDiveBias + vyClimbBias, diveIn > 0 ? -7.0 : -12, 12);
+
     const ramp = smoothstep(0.1, 0.7, this.glideTime);
-    let lift = G + (14 * (yDes - this.y) + 5 * (vyDes - this.vy)) * ramp;
-    lift = clamp(lift, G * 0.25, G * 2.4);
-    if (this.glideTime < 0.6) lift = Math.max(lift, G * 0.7);
+    let lift = G + (14 * (yTarget - this.y) + 5 * (vyDes - this.vy)) * ramp;
+    const liftMin = diveIn > 0 && this.y > yTarget + 1.0 ? -G * 0.2 : neutral ? G * 0.25 : G * 0.15;
+    const liftMax = G * lerp(2.4, 0.65, stall);
+    lift = clamp(lift, liftMin, Math.max(liftMin, liftMax));
+    if (this.glideTime < 0.6 && stall < 0.2) lift = Math.max(lift, G * 0.7);
+    // Gentle landing flare near the landing strip so dive landings stay clean (vy > -9)
+    if (diveIn > 0 && this.vy < -6.2 && (t > 0.62 || this.y < yTarget + 2.0)) {
+      lift = Math.max(lift, G + 8 * (-5.5 - this.vy));
+    }
     // wing animation
     this.wingDeploy = Math.min(1, this.wingDeploy + DT * 4);
     // land when the wheels touch after the middle of the line
@@ -669,6 +841,10 @@ export class Vehicle {
       }
       this.glideGate = null;
       this.glideGateIndex = -1;
+      this.flightPitch = 0;
+      this.flightRoll = 0;
+      this.glideAltOffset = 0;
+      this.glideSpeed = 0;
       return groundLift;
     }
     return lift;
@@ -692,8 +868,8 @@ export class Vehicle {
       const cx = this.x + sinH * o, cz = this.z + cosH * o;
       for (const wi of near) {
         const wl = t.walls[wi];
-        if (wl.gate !== undefined && (t.kickRaise[wl.gate] > 0.5 && !this.holoSolid)) continue;
-        if (wl.land !== undefined && this.glideGate) continue;
+        if (wl.gate !== undefined && (wl.gate === this.glideGateIndex || this.overbanked || this.recoverTimer > 0 || (t.kickRaise[wl.gate] > 0.5 && !this.holoSolid))) continue;
+        if (wl.land !== undefined && (this.glideGate || this.overbanked || this.recoverTimer > 0)) continue;
         if (wl.gate === undefined && (bottom > wl.y + wl.top || top < wl.y - 0.5)) continue;
         const sx = wl.x2 - wl.x1, sz = wl.z2 - wl.z1;
         const len2 = sx * sx + sz * sz;
@@ -710,7 +886,7 @@ export class Vehicle {
         // velocity of the contact point
         const vn = this.vx * wl.nx + this.vz * wl.nz;
         if (vn < 0) {
-          const e = 0.08;
+          const e = this.recoverTimer > 0 ? 0 : 0.08;
           // inelastic: remove the normal part, scrape the tangent part
           this.vx -= wl.nx * vn * (1 + e);
           this.vz -= wl.nz * vn * (1 + e);
@@ -727,8 +903,8 @@ export class Vehicle {
           const wallHeading = Math.atan2(tx * Math.sign(vt || 1), tz * Math.sign(vt || 1));
           const diff = wrapAngle(wallHeading - this.heading);
           this.heading += clamp(diff, -1, 1) * Math.min(1, -vn * 0.04 + 0.02);
-          this.yawRate *= 0.6;
-          if (o !== 0) this.yawRate += Math.sign(o) * vn * 0.01;
+          this.yawRate *= this.recoverTimer > 0 ? 0.35 : 0.6;
+          if (o !== 0 && this.recoverTimer <= 0) this.yawRate += Math.sign(o) * vn * 0.01;
         } else {
           ev.scrape = Math.max(ev.scrape, Math.abs(this.vx * -wl.nz + this.vz * wl.nx) * 0.3);
         }
@@ -743,13 +919,25 @@ export class Vehicle {
 
   /** Compact snapshot for rewind. */
   snapshot(): number[] {
-    return [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime, this.nitro, this.driftBlend];
+    return [
+      this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate,
+      this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost,
+      this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime, this.nitro,
+      this.driftBlend, this.flightPitch, this.flightRoll, this.glideAltOffset,
+      this.glideSpeed, this.overbanked ? 1 : 0, this.recoverTimer,
+    ];
   }
 
   restore(s: number[]) {
     [this.x, this.y, this.z, this.heading, this.vx, this.vy, this.vz, this.yawRate, this.pitch, this.roll, this.steer, this.rpm, this.gear, this.index, this.boost, this.wingDeploy, this.glideGateIndex, this.glideTime, this.airTime] = s;
     this.nitro = s[19] ?? 0;
     this.driftBlend = s[20] ?? 0;
+    this.flightPitch = s[21] ?? 0;
+    this.flightRoll = s[22] ?? 0;
+    this.glideAltOffset = s[23] ?? 0;
+    this.glideSpeed = s[24] ?? 0;
+    this.overbanked = (s[25] ?? 0) > 0.5;
+    this.recoverTimer = s[26] ?? 0;
     this.nitroActive = false;
     this.glideGate = this.glideGateIndex >= 0 ? this.track.gates[this.glideGateIndex] : null;
     this.lastHeave = this.y;
