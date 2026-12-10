@@ -75,7 +75,11 @@ const check = (name, ok, detail) => {
 };
 
 const launchOpts = {
-  args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'],
+  args: [
+    '--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required',
+    '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+  ],
 };
 const channel = process.env.PLAYTEST_CHANNEL || (!fs.existsSync(chromium.executablePath()) ? 'chrome' : undefined);
 if (channel) launchOpts.channel = channel;
@@ -84,12 +88,6 @@ const browser = await chromium.launch(launchOpts);
 /** A fresh page with the network locked to this machine and audio watched. */
 async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1, acceptDownloads: true });
-  await context.route('**/*', (route) => {
-    const u = new URL(route.request().url());
-    if (u.origin === origin) return route.continue();
-    report.blocked.push(u.href);
-    return route.abort();
-  });
   // record whether audio starts before the player's first click or key press
   await context.addInitScript(({ seed, shotHooks }) => {
     const w = window;
@@ -113,7 +111,6 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
           g.clock = f.clock;
           g.worldClock = f.worldClock;
           g.hourOverride = f.hour;
-          if (f.carYaw !== undefined && g.playerView?.root) g.playerView.root.rotation.y = f.carYaw;
           return cb(f.now);
         }
         return cb(t);
@@ -130,6 +127,12 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
     }
   }, { seed: opts.seed, shotHooks: !!opts.shotHooks });
   const page = await context.newPage();
+  page.on('request', (req) => {
+    const u = new URL(req.url());
+    if (u.origin !== origin && u.protocol !== 'data:' && u.protocol !== 'blob:') {
+      report.blocked.push(u.href);
+    }
+  });
   page.on('console', (m) => {
     const t = m.text();
     if (m.type() !== 'error') return;
@@ -140,7 +143,7 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
   const t0 = Date.now();
-  await page.goto(`${origin}/?test&maxdt=1&${query}`);
+  await page.goto(`${origin}/?test&maxdt=1&${query}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
   await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
   return { page, context, bootMs: Date.now() - t0 };
@@ -250,8 +253,9 @@ try {
   const pt = await page.evaluate(() => window.__pt);
   check('audio starts only after the click', !pt.audioBeforeInput, pt);
 
+  const tDrive0 = await page.evaluate(() => window.__dw.race.time);
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(4000);
+  await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 60000 });
   let s = await state(page);
   await page.screenshot({ path: path.join(out, '2-driving.png') });
   check('the car drives', s.speed > 40, { kmh: Math.round(s.speed) });

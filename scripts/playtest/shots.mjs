@@ -5,10 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SHOT_SEED = 0x44574750; // 'DWGP'
-const GARAGE_YAW = 0.65;
 const VIEWPORTS = [
-  { tag: '16x9', width: 1920, height: 1080 },
-  { tag: '9x16', width: 1080, height: 1920 },
+  { tag: '16x9', width: 1920, height: 1080, hideUi: false, garageShift: 0.2 },
+  { tag: '9x16', width: 1080, height: 1920, hideUi: true, garageShift: 0 },
 ];
 
 /** Capture 16:9 and 9:16 PNGs for every city in src/cities plus the Garage Blender turntable. */
@@ -29,22 +28,30 @@ export async function runShots({ openPage, waitFrames, out, check }) {
     await page.evaluate((opts) => {
       for (const anim of document.getAnimations()) anim.finish();
       const g = window.__dw;
-      window.__shotFreeze = { clock: 0, worldClock: 0, hour: opts.hour, carYaw: opts.carYaw, now: 10000 };
+      const ui = document.getElementById('ui');
+      if (ui) ui.style.display = opts.hideUi ? 'none' : '';
+      if (opts.garageShift !== undefined && g.showroom) {
+        g.rig.shift = opts.garageShift;
+        g.rig.applyShift();
+      }
+      window.__shotFreeze = { clock: 0, worldClock: 0, hour: opts.hour, now: 10000 };
       g.clock = 0;
       g.worldClock = 0;
       g.hourOverride = opts.hour;
       g.last = 10000;
       g.forceBake = true;
     }, cfg);
-    const f0 = await page.evaluate(() => window.__dw.frames);
     await waitFrames(page, 3);
-    void f0;
   };
 
   const captureViewports = async (page, baseName, freezeCfg) => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await freezeShot(page, freezeCfg);
+      await freezeShot(page, {
+        ...freezeCfg,
+        hideUi: vp.hideUi,
+        garageShift: freezeCfg.isGarage ? vp.garageShift : undefined,
+      });
       const file = path.join(out, `${baseName}-${vp.tag}.png`);
       await page.screenshot({ path: file });
       const png = fs.readFileSync(file);
@@ -60,7 +67,7 @@ export async function runShots({ openPage, waitFrames, out, check }) {
     const event = city.events?.find((e) => e.id === eventId) ?? city.events?.[0];
     const fixedHour = event?.sweep?.from ?? 17.5;
     const { page } = await openPage(`quality=medium&event=${encodeURIComponent(eventId)}`, VIEWPORTS[0], { seed: SHOT_SEED, shotHooks: true });
-    await captureViewports(page, `city-${city.id}`, { hour: fixedHour });
+    await captureViewports(page, `city-${city.id}`, { hour: fixedHour, isGarage: false });
     await page.context().close();
   }
 
@@ -74,6 +81,9 @@ export async function runShots({ openPage, waitFrames, out, check }) {
     const g = window.__dw;
     return !!g && g.page === 'garage' && !!g.turntable && !!g.turntable.visible;
   }, null, { timeout: 120000 });
-  await captureViewports(garagePage, 'garage-turntable', { hour: garageHour, carYaw: GARAGE_YAW });
+  await captureViewports(garagePage, 'garage-turntable', {
+    hour: garageHour,
+    isGarage: true,
+  });
   await garagePage.context().close();
 }
