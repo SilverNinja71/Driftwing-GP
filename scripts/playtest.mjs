@@ -1,6 +1,6 @@
 // Offline playtest of the production build, in muted headless Chromium. Run `npm run build` first.
 //
-//   node scripts/playtest.mjs [--quick] [--out <dir>] [--dist <dir>]
+//   node scripts/playtest.mjs [--quick] [--shots] [--out <dir>] [--dist <dir>]
 //
 // It serves dist/ from this machine and refuses every request to any other origin, so the game
 // must start and race with no internet. It fails (exit code 1) on a page error, a console error,
@@ -36,8 +36,9 @@ const { chromium } = require('playwright');
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const quick = args.includes('--quick');
+const shots = args.includes('--shots');
 const dist = path.resolve(opt('--dist', 'dist'));
-const out = path.resolve(opt('--out', 'playtest-output'));
+const out = path.resolve(opt('--out', shots ? 'store' : 'playtest-output'));
 fs.mkdirSync(out, { recursive: true });
 if (!fs.existsSync(path.join(dist, 'index.html'))) {
   console.error(`No build in ${dist}: run npm run build first.`);
@@ -66,19 +67,22 @@ const origin = `http://127.0.0.1:${server.address().port}`;
 
 // ---------- results ----------
 const failures = [];
-const report = { origin, quick, checks: {}, fps: {}, blocked: [], errors: [] };
+const report = { origin, quick, shots, checks: {}, fps: {}, blocked: [], errors: [] };
 const check = (name, ok, detail) => {
   report.checks[name] = { ok, detail };
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail !== undefined ? `: ${typeof detail === 'string' ? detail : JSON.stringify(detail)}` : ''}`);
   if (!ok) failures.push(name);
 };
 
-const browser = await chromium.launch({
+const launchOpts = {
   args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=user-gesture-required'],
-});
+};
+const channel = process.env.PLAYTEST_CHANNEL || (!fs.existsSync(chromium.executablePath()) ? 'chrome' : undefined);
+if (channel) launchOpts.channel = channel;
+const browser = await chromium.launch(launchOpts);
 
 /** A fresh page with the network locked to this machine and audio watched. */
-async function openPage(query, size = { width: 1280, height: 720 }) {
+async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1, acceptDownloads: true });
   await context.route('**/*', (route) => {
     const u = new URL(route.request().url());
@@ -87,8 +91,34 @@ async function openPage(query, size = { width: 1280, height: 720 }) {
     return route.abort();
   });
   // record whether audio starts before the player's first click or key press
-  await context.addInitScript(() => {
+  await context.addInitScript(({ seed, shotHooks }) => {
     const w = window;
+    if (seed !== undefined) {
+      let s = seed >>> 0;
+      Math.random = () => {
+        s = (s + 0x6d2b79f5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    if (shotHooks) {
+      const origRAF = w.requestAnimationFrame.bind(w);
+      w.__shotFreeze = null;
+      w.requestAnimationFrame = (cb) => origRAF((t) => {
+        const f = w.__shotFreeze;
+        if (f && w.__dw) {
+          const g = w.__dw;
+          g.last = f.now;
+          g.clock = f.clock;
+          g.worldClock = f.worldClock;
+          g.hourOverride = f.hour;
+          if (f.carYaw !== undefined && g.playerView?.root) g.playerView.root.rotation.y = f.carYaw;
+          return cb(f.now);
+        }
+        return cb(t);
+      });
+    }
     w.__pt = { input: false, audioBeforeInput: false, audioContexts: 0 };
     for (const t of ['pointerdown', 'mousedown', 'keydown', 'touchstart']) addEventListener(t, () => { w.__pt.input = true; }, true);
     for (const name of ['AudioContext', 'webkitAudioContext']) {
@@ -98,7 +128,7 @@ async function openPage(query, size = { width: 1280, height: 720 }) {
         constructor(...a) { super(...a); w.__pt.audioContexts++; if (!w.__pt.input) w.__pt.audioBeforeInput = true; }
       };
     }
-  });
+  }, { seed: opts.seed, shotHooks: !!opts.shotHooks });
   const page = await context.newPage();
   page.on('console', (m) => {
     const t = m.text();
@@ -134,6 +164,10 @@ const replayState = (page) => page.evaluate(() => {
 });
 
 try {
+  if (shots) {
+    const { runShots } = await import('./playtest/shots.mjs');
+    await runShots({ openPage, waitFrames, out, check, report });
+  } else {
   // ---------- 1. boot, first frame, one click to racing ----------
   const { page, bootMs } = await openPage('quality=low');
   const first = await page.evaluate(() => ({ frames: window.__dw.frames, mode: window.__dw.mode, pt: window.__pt }));
@@ -425,12 +459,15 @@ try {
       await fp.context().close();
     }
   }
+  }
 } catch (e) {
   check('playtest ran to the end', false, String(e?.message ?? e).split('\n')[0]);
 } finally {
   check('no requests to other origins', report.blocked.length === 0, report.blocked.slice(0, 5));
   check('no page errors, console errors or pop-ups', report.errors.length === 0, report.errors.slice(0, 5));
-  fs.writeFileSync(path.join(out, 'playtest-report.json'), JSON.stringify(report, null, 2));
+  const reportDir = shots ? path.resolve('playtest-output') : out;
+  fs.mkdirSync(reportDir, { recursive: true });
+  fs.writeFileSync(path.join(reportDir, shots ? 'shots-report.json' : 'playtest-report.json'), JSON.stringify(report, null, 2));
   await browser.close();
   server.close();
   console.log(failures.length ? `\n${failures.length} check(s) failed: ${failures.join('; ')}` : '\nplaytest passed');
