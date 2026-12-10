@@ -4,6 +4,19 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 
 ## 8–9 December 2026
 
+### Rome joins the world tour
+
+- **Rome**, the Eternal City at golden hour: the Coppa del Travertino, five events on two routes.
+  - **Circuito dei Fori** (3.2 km circuit): the Fori avenue with a kicker straight away, the wing
+    gate under a festival arch and a glide along the great arena's wall, the Giro dell'Arena drift,
+    the aqueduct's arch at San Gregorio, the Circus as a chariot straight, a jump down to the Tiber's
+    quay, a tunnel under the Capitoline and the Piazza Venezia hairpin.
+  - **Corsa dei Trionfi** (3.0 km sprint) over the same road, from the Circus to San Gregorio: the
+    whole field flies the chariot straight in the first ten seconds.
+  - Events: Ponentino (golden hour), Sampietrini Bagnati (a wet dawn, time attack), Il Trionfo
+    (morning sprint), Giostra di Notte (night drift) and Tramonto sulla Cupola (beat the sun
+    before it sets behind the great dome).
+
 ### Blender 5.3.0 hero 3D models & showroom upgrade
 - **Headless Blender 5.3.0 GLB pipeline (`npm run gen:blender`, `scripts/blender/build_models.py`)** generates and optimizes three original PBR `.glb` models joined by material for minimal runtime draw calls (`680 KB` combined):
   - **Sculpted Modern F1 Hero Chassis (`public/models/f1_chassis.glb`, 8 meshes, 267 KB):** Subdivision-smoothed needle nosecone, undercut downwash sidepods, Venturi floor, multi-element front wing, Titanium Halo, driver helmet with iridescent visor, airbox/T-cam/shark-fin engine cover, swan-neck DRS rear wing, multi-strake diffuser, and exposed double-wishbone suspension. Mounted asynchronously via `src/car/blenderShell.ts` with live Garage paint/accent/finish syncing while keeping spinning wheels, Driftwings, nitro flames, and procedural fallbacks intact.
