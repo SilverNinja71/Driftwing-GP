@@ -1,0 +1,11 @@
+[
+  {"name": "p2-portal-approach", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3190, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [232.8, 249.2, -2409.9], "look": [219.9, 258.8, -2484.3], "fov": 60}},
+  {"name": "p2-cathedral-noon", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3470, "hour": 12.3, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [160, 276.1, -2700], "look": [168.7, 276.1, -2650.8], "fov": 60}},
+  {"name": "p2-cathedral-s-chase", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3480, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [170.4, 276.9, -2692.1], "look": [178.5, 284.4, -2759.2], "fov": 62}},
+  {"name": "p2-reveal-3560", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3560, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [180.9, 284.6, -2770.9], "look": [150.0, 293.6, -3000.0], "fov": 62}},
+  {"name": "p2-reveal-3630", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3630, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [179.3, 291.2, -2840.4], "look": [150.0, 300.2, -3000.0], "fov": 62}},
+  {"name": "p2-reveal-3656", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3656, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [176.9, 293.0, -2852.0], "look": [150.0, 302.7, -3000.0], "fov": 62}},
+  {"name": "p2-reveal-lastlight-3630", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3630, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [179.3, 291.2, -2840.4], "look": [150.0, 300.2, -3000.0], "fov": 62}},
+  {"name": "p2-mouth-outside", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 3800, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [160.5, 300, -2935], "look": [170.7, 303, -2877.6], "fov": 60}},
+  {"name": "p2-far-rim", "quality": "medium", "event": "everest-last-light", "at": "race", "s": 3800, "hour": 18.4, "autopilot": false, "speed": 0.5, "frames": 8, "cam": {"pos": [200, 296, -3013], "look": [190.5, 296, -2963.9], "fov": 60}}
+]

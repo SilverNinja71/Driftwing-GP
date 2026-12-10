@@ -225,7 +225,7 @@ export function placeScenery(track: Track, density = 1, props: PropItem[] = []):
       const e = 1.6;
       const slope = Math.hypot(groundAt(track, x + e, z, rd) - h, groundAt(track, x, z + e, rd) - h) / e; // rise over run
       const biome = land.biome(x, z);
-      const kind = kit.pick(biome, x, z, h, slope, hash2(gx * 31 + b, gz * 17 + seed));
+      const kind = kit.pick(biome, x, z, h, slope, hash2(gx * 31 + b, gz * 17 + seed), rd);
       if (!kind) continue;
       const v = hash2(gx * 101 - b, gz * 7 + 3);
       const scale = kit.scale(kind, v, band.far);
