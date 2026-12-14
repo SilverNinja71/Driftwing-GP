@@ -144,8 +144,8 @@ describe('P1 ground, routes and events', () => {
       expect(g.minSpeed).toBe(min);
     };
     expect(fog.gates.length).toBe(2);
-    gate(fog, fog.gates[0], 112, 444, 227.3, 9.7, 18); // the landing flattened for clean glides (14 Dec)
-    gate(fog, fog.gates[1], 2212, 2544, 227.3, 7.3, 24);
+    gate(fog, fog.gates[0], 112, 444, 227.3, 14, 18); // minApex 14: the glide clears the loop (14 Dec)
+    gate(fog, fog.gates[1], 2212, 2544, 227.3, 12, 24); // minApex 12
     expect(lan.gates.length).toBe(1);
     gate(lan, lan.gates[0], 1484.4, 1814.5, 225.4, 6.1, 24);
   });
@@ -160,7 +160,7 @@ describe('P1 ground, routes and events', () => {
     expect(FLIGHT_ZONES.fogline.map((z) => [z.from, z.to])).toEqual([[2875, 2995]]);
     expect(FLIGHT_ZONES.lantern.map((z) => [z.from, z.to])).toEqual([[185, 305], [2665, 2785]]);
     const rings: [Track, number[][]][] = [
-      [fog, [[-1305.6, 108.6, -1937.7, -1.591], [-1324.7, 56.8, -502.3, 1.55], [-840.0, 23.8, -581.6, 1.822]]],
+      [fog, [[-1305.6, 112.9, -1937.7, -1.591], [-1324.7, 61.5, -502.3, 1.55], [-840.0, 23.8, -581.6, 1.822]]],
       [lan, [[-190.6, 64.8, -77.7, 1.591], [-195.1, 14.4, -605.0, -1.571], [300.0, 46.4, -342.1, 3.142]]],
     ];
     for (const [t, want] of rings) {

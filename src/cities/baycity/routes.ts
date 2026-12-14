@@ -88,9 +88,12 @@ export const fogline = (): RouteDef => ({
     { from: 3305, to: 3321, dress: 'canal-bridge' },
     { from: 3457, to: 3479, dress: 'slip-bascule' },
   ],
+  // gate 1 is 76 race m after the line: today a gate needs a full wing, so the field starts with one
+  // (drop it when the gameplay merge launches gates for free)
+  startWing: 1,
   wingGates: [
-    { launch: [-1191.5, -1940], land: [-1418.4, -1940], minSpeed: 18, rivals: { gap: 3 } }, // Headland Gully (its look waits in GATE_LOOK: Amazon's test keeps WingGateDef.look for the Leap)
-    { launch: [-1438.5, -500], land: [-1211.6, -500] }, // the Hollow
+    { launch: [-1191.5, -1940], land: [-1418.4, -1940], minSpeed: 18, minApex: 14, rivals: { gap: 3 } }, // Headland Gully (its look waits in GATE_LOOK: Amazon's test keeps WingGateDef.look for the Leap)
+    { launch: [-1438.5, -500], land: [-1211.6, -500], minApex: 12 }, // the Hollow
   ],
   barrierZones: [
     { from: 0, to: 60, kind: 'none' }, // the viewpoint and the start crowd
