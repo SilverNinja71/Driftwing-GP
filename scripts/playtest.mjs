@@ -146,7 +146,7 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
   const t0 = Date.now();
-  await page.goto(`${origin}/?test&maxdt=1&${query}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${origin}/?test&maxdt=1&${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
   await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
   return { page, context, bootMs: Date.now() - t0 };
@@ -247,7 +247,8 @@ try {
     && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
   const tClick = Date.now();
-  await page.click('.btn-drive');
+  // a click waits for drawn frames: on a busy machine it can take over 30 s
+  await page.click('.btn-drive', { timeout: 180000 });
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   const toRacing = Date.now() - tClick;
   // the most smoke in the air at once from here on
@@ -258,10 +259,10 @@ try {
 
   const tDrive0 = await page.evaluate(() => window.__dw.race.time);
   await page.keyboard.down('KeyW');
-  await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 60000 });
+  await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 120000 });
   let s = await state(page);
   await page.screenshot({ path: path.join(out, '2-driving.png') });
-  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed) });
+  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed), raceS: +(s.time - t0).toFixed(1) });
   const fx = await page.evaluate(() => ({ markPieces: window.__dw.tyreFx.marks.mesh.geometry.drawRange.count / 6, mostPuffs: window.__fxMax }));
   check('the launch leaves skid marks and tyre smoke', fx.markPieces > 0 && fx.mostPuffs > 0, fx);
 
@@ -352,8 +353,9 @@ try {
   await page.screenshot({ path: path.join(out, '3b-photo.png') });
   check('F opens photo mode; the race stands still and the camera moves', ph0.mode === 'photo' && ph0.panel && ph1.time === ph0.time && ph1.yaw !== ph0.yaw && ph1.dist < ph0.dist,
     { mode: ph0.mode, panel: ph0.panel, time: [ph0.time, ph1.time], yaw: [ph0.yaw.toFixed(2), ph1.yaw.toFixed(2)], dist: [ph0.dist.toFixed(1), ph1.dist.toFixed(1)] });
-  const download = page.waitForEvent('download', { timeout: 120000 });
-  await page.click('.btn-save');
+  const download = page.waitForEvent('download', { timeout: 180000 });
+  // (a click waits for drawn frames, and photo mode draws heavy ones: on a busy machine over 30 s)
+  await page.click('.btn-save', { timeout: 180000 });
   const saved = await download;
   const photoFile = path.join(out, 'photo.png');
   await saved.saveAs(photoFile);
@@ -420,7 +422,7 @@ try {
   // ---------- 6. the autopilot finishes a race ----------
   if (!quick) {
     const { page: ap } = await openPage('quality=low&autopilot=1');
-    await ap.click('.btn-drive');
+    await ap.click('.btn-drive', { timeout: 180000 });
     const t0 = Date.now();
     let last = null;
     while (Date.now() - t0 < 12 * 60 * 1000) {

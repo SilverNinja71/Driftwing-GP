@@ -53,7 +53,7 @@ export class CarView {
   }
 
   /** alpha: fraction of the way from the previous physics step to the current one. */
-  sync(alpha: number, lights: number, time = 0) {
+  sync(alpha: number, lights: number) {
     const a = this.prev, b = this.cur, car = this.car;
     const r = this.root;
     r.position.set(lerp(a[0], b[0], alpha), lerp(a[1], b[1], alpha), lerp(a[2], b[2], alpha));
@@ -73,7 +73,6 @@ export class CarView {
     this.shadow(r.position.y - gy / car.wheels.length);
     const braking = car.brake > 0.1 || car.handbrake || car.lamp;
     v.setLights(lights, braking);
-    v.setBoost(car.nitroActive ? 1 : car.boost > 0 ? 0.65 : 0, time);
     if (this.beam) this.beam.intensity = lights * 60;
   }
 
@@ -94,7 +93,6 @@ export class CarView {
     v.setDeploy(s.wing);
     this.shadow(s.y - s.ground);
     v.setLights(lights, (s.flags & FLAG.BRAKE) !== 0);
-    v.setBoost(0, 0);
     if (this.beam) this.beam.intensity = lights * 60;
   }
 

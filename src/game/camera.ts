@@ -85,9 +85,11 @@ export class CameraRig {
     const cam = this.camera;
     const speed = car.speed;
     const gliding = !!car.glideGate;
-    const nitro = car.nitroActive;
+    // the nitro (the boost bar burning) widens the view by 10.5°, a landing burst by 6.5°, a glide
+    // by 9° and a dive by 4° more
+    const nitro = car.boosting;
     const boosting = nitro || car.boost > 0;
-    const targetKick = (nitro ? 10.5 : boosting ? 6.5 : 0) + (gliding ? 9 : 0);
+    const targetKick = (nitro ? 10.5 : boosting ? 6.5 : 0) + (gliding ? 9 : 0) + 4 * car.dive;
     this.fovKick = lerp(this.fovKick, targetKick, 1 - Math.exp(-dt * (nitro ? 5.5 : 2.8)));
     this.shakeT += dt;
     this.impact = Math.max(0, this.impact - dt * 2.2);

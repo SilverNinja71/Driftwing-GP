@@ -64,7 +64,8 @@ function applyFinish(mat: THREE.MeshPhysicalMaterial, setup: CarSetup) {
 /**
  * Asynchronously attaches the sculpted Blender F1 chassis GLB to a CarVisual, scaling it to the
  * car's exact wheelbase/width and binding its paint/accent/lights to the live car setup.
- * Keeps the procedural wheels, Driftwings, exhaust boost flame and contact shadow untouched.
+ * Keeps the procedural wheels, Driftwings and contact shadow untouched (the nitro flames are
+ * drawn for every car at once by BoostFx, at the car's exhausts).
  */
 export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): BlenderShellHandle {
   let disposed = false;
@@ -178,9 +179,9 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
       });
 
       // Hide the procedural static bodywork once the sculpted Blender shell is mounted,
-      // keeping the Driftwing pivots (wingL/wingR) and nitro exhaust flame (boost-flame) visible.
+      // keeping the Driftwing pivots (wingL/wingR) visible.
       for (const child of vis.body.children) {
-        if (child === vis.wingL || child === vis.wingR || child.name === 'boost-flame') continue;
+        if (child === vis.wingL || child === vis.wingR) continue;
         child.visible = false;
       }
 

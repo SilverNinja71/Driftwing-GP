@@ -11,8 +11,9 @@ import { CITIES } from '../src/cities';
 
 /** The groups main.ts fires (driftZone once the drift zone is built), rivals by id. */
 const PLAIN = [
-  'start', 'wingFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead',
+  'start', 'boostFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead',
   'finalLap', 'respawn', 'win', 'podium', 'finish',
+  'gateAhead', 'rampAhead', 'launch', 'landPerfect', 'ring', 'careerWin', 'careerRetry', 'demoOffer', 'unlockCar', 'ttStart', 'ttBest', ...RIVALS.filter((r) => r.voiced).map((r) => `flight_${r.id}`),
   ...RIVALS.filter((r) => r.voiced).flatMap((r) => [`passed_${r.id}`, `bump_${r.id}`]),
 ];
 const SCOPES = [...EVENTS.map((e) => e.id), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset'];
@@ -26,13 +27,17 @@ function radio(...scope: string[]) {
 }
 const group = (key: string) => RADIO[key].map((l) => l.id);
 
+/** Retired keys whose route- or city-scoped groups may remain until they're renamed or deleted
+ *  (none now: Japan's full-wing lines became its gate-ahead lines). */
+const LEGACY: string[] = [];
+
 describe('team radio', () => {
   it('tries the event\'s own lines, then the route\'s, then the city\'s, then the plain group', () => {
     const { r, ids } = radio('japan-diamond', 'japan-lake', 'japan');
     expect(r.say('start', 0, { force: true })).toBe(true);
     expect(group('start_japan-diamond')).toContain(ids[0]);
-    expect(r.say('wingFull', 20, { cooldown: 30 })).toBe(true);
-    expect(group('wingFull_japan-lake')).toContain(ids[1]);
+    expect(r.say('gateAhead', 20, { cooldown: 30 })).toBe(true);
+    expect(group('gateAhead_japan-lake')).toContain(ids[1]);
     expect(r.say('lead', 40, { force: true })).toBe(true);
     expect(group('lead_japan')).toContain(ids[2]);
     expect(r.say('finalLap', 60, { force: true })).toBe(true);
@@ -85,6 +90,14 @@ describe('team radio', () => {
     expect(group('win')).toContain(dawn.ids[0]);
   });
 
+  it('lands a ramp flight with the plain lines: Japan\'s landing line names its wing gate', () => {
+    const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
+    expect(r.say('glideClean', 0, { force: true })).toBe(true);
+    expect(ids[0]).toBe('tess_jp_glide_gates_1');
+    expect(r.say('glideClean', 20, { force: true, plain: true })).toBe(true);
+    expect(group('glideClean')).toContain(ids[1]);
+  });
+
   it('speaks the plain line where no scoped group exists', () => {
     const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
     expect(r.say('finalLap', 0, { force: true })).toBe(true);
@@ -111,7 +124,7 @@ describe('team radio', () => {
 
   it('names a real event or route in every scoped group, and voices every line', () => {
     for (const key of Object.keys(RADIO)) {
-      const known = PLAIN.includes(key) || PLAIN.some((p) => SCOPES.some((s) => key === `${p}_${s}`));
+      const known = PLAIN.includes(key) || [...PLAIN, ...LEGACY].some((p) => SCOPES.some((s) => key === `${p}_${s}`));
       expect(known, key).toBe(true);
     }
     const lines = Object.values(RADIO).flat();

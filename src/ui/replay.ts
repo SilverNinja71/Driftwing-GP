@@ -17,6 +17,8 @@ export interface ReplayActions {
 
 export interface ReplayInfo {
   event: string;
+  /** the tag's word instead of "Replay" (the perfect run's) */
+  label?: string;
   start: number;
   end: number;
   /** race seconds of the green light (time 0 on the clock) */
@@ -41,6 +43,7 @@ const IDLE_HIDE = 3;
 
 export class ReplayBar {
   readonly root: HTMLDivElement;
+  private liveEl: HTMLSpanElement;
   private shotEl: HTMLSpanElement;
   private eventEl: HTMLSpanElement;
   private third: HTMLDivElement;
@@ -67,7 +70,7 @@ export class ReplayBar {
     const root = (this.root = el('div', 'replay hidden'));
     // top left: the tag and the shot
     const tag = el('div', 'replay-tag');
-    const live = el('span', 'replay-live');
+    const live = (this.liveEl = el('span', 'replay-live'));
     live.textContent = 'Replay';
     this.shotEl = el('span', 'replay-shot');
     this.eventEl = el('span', 'replay-event');
@@ -159,6 +162,8 @@ export class ReplayBar {
 
   show(info: ReplayInfo) {
     this.info = info;
+    setText(this.liveEl, info.label ?? 'Replay');
+    this.liveEl.classList.toggle('perfect', !!info.label);
     setText(this.eventEl, info.event);
     this.setMarkers(info.markers);
     this.clean = false;

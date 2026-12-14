@@ -50,7 +50,7 @@ export const EVENTS: EventDef[] = [
     sweep: { from: 17.6, to: 19.5, weather: clear(0.25), sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
     targets: [0, 0, 0, 71000], reward: 3000,
-    blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses to charge your wing, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane.',
+    blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane as the sun goes down.',
   },
   {
     id: 'japan-mirror-dawn', name: 'Mirror at Dawn', type: 'circuit', route: 'japan-lake', laps: 2,

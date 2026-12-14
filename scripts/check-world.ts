@@ -8,8 +8,8 @@
 //
 // Props that span the road (a torii, a lantern string) are held to the arch rule instead: posts
 // behind the barrier, at least 2.5 m beyond the wall line and 8.6 m from any glide line, and the
-// lowest beam at least 6.5 m above the highest road under it (4 m above any flight under it). A
-// prop under a glide line (a garden bridge) may stand in the glide band only with its top 10 m
+// lowest beam at least 6.5 m above the highest road under it (4 m above any flight under it, and
+// 16 m above the road over a ramp's flight zone, GAMEPLAY.md 11.4). A prop under a glide line (a garden bridge) may stand in the glide band only with its top 10 m
 // below the line. Nothing stands where water covers the ground, except props made to stand in it,
 // and landmarks over 10 m keep 20 m from the glide lines.
 
@@ -18,6 +18,7 @@ import { Track, glideShape, type WingGate } from '../src/world/track';
 import { placeScenery, checkClearance, SCENERY_CLEARANCE, GLIDE_HALF_WIDTH, type SceneryItem } from '../src/world/sceneryLayout';
 import { PRESETS } from '../src/render/quality';
 import { placeProps, type PropItem } from '../src/world/propsLayout';
+import { rampFlightZones } from '../src/world/placements';
 
 /** Smallest gap (m) from the footprint to the corridor edge (or the wall line, with `wall`). */
 function roadGap(track: Track, it: { x: number; z: number; radius: number }, wall = 0): number {
@@ -125,6 +126,11 @@ function special(track: Track, p: PropItem): string[] {
       if (Math.abs(rx * ux + rz * uz) <= half && Math.abs(rx * -uz + rz * ux) <= 2) high = Math.max(high, track.y[i]);
     }
     if (high > -Infinity && under - high < 6.5) out.push(`beam ${(under - high).toFixed(2)} m above the road (needs 6.5 m)`);
+    // over a ramp's flight zone, where a car can be up to 12 m above the road (a circuit's zone may
+    // pass the lap)
+    const s = track.sAt(track.nearestGlobal(p.x, p.z));
+    const overFlight = rampFlightZones(track.def).some((z) => [s, s + track.length, s - track.length].some((v, n) => (n === 0 || track.closed) && v >= z.from && v <= z.to));
+    if (overFlight && high > -Infinity && under - high < 16) out.push(`beam ${(under - high).toFixed(2)} m above a ramp's flight zone (needs 16 m)`);
     for (const g of track.gates) {
       for (let k = -1; k <= 1; k += 0.25) {
         const a = alongGlide(g, p.x + ux * half * k, p.z + uz * half * k);

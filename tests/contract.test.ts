@@ -84,7 +84,10 @@ describe('the gameplay contract: placements', () => {
   });
 
   it('flight zones and rings follow their ramps', () => {
-    for (const id of Object.keys(DEV)) {
+    // every route that places any (career race 1 needs a kicker, GAMEPLAY.md 11.5, so some do)
+    const placed = ids.filter((k) => { const p = routePlacements(ROUTES[k]()); return p.ramps.length + p.rings.length > 0; });
+    expect(placed.length).toBeGreaterThan(0);
+    for (const id of placed) {
       const t = new Track(ROUTES[id]());
       const ramps = routePlacements(t.def).ramps;
       const zones = rampFlightZones(t.def);

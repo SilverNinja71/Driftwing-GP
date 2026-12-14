@@ -10,7 +10,11 @@ import type { Vehicle } from '../car/physics';
 /** What the sound needs from a car: a physics car, or a car in a replay. */
 export type AudibleCar = Pick<Vehicle, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 'speed' | 'rpm' | 'throttle' | 'frozen' | 'def' | 'wetness' | 'surface'> & {
   glideGate: unknown;
-  nitroActive?: boolean;
+  /** the nitro bar burning, and a landing's burst still running (s): the nitro's roar */
+  boosting?: boolean;
+  boost?: number;
+  /** 0..1, how steeply a flight dives (the dive's wind) */
+  dive?: number;
   events: Pick<Vehicle['events'], 'shift' | 'backfire' | 'scrape'>;
   wheels: Pick<Vehicle['wheels'][number], 'contact' | 'surface' | 'slip'>[];
 };
@@ -19,6 +23,7 @@ import type { RaceEvent } from '../game/race';
 import { clamp, smoothstep } from '../core/math';
 import { assetUrl, loadAssetIndexes } from '../core/assets';
 import { CITIES } from '../cities';
+import { FlightSound } from './flightSound';
 
 export interface Volumes { master: number; music: number; sfx: number; voice: number }
 
@@ -368,6 +373,7 @@ export class AudioEngine {
   private place = '';
   private suspended = false;
   private engineLevel = 0.5;
+  private flight = new FlightSound();
   private tmp = new THREE.Vector3();
   private right = new THREE.Vector3();
   muted = false;
@@ -496,9 +502,10 @@ export class AudioEngine {
     const speed = car.speed;
     const rpmFrac = car.rpm / car.def.physics.redline;
     // player engine
+    const fx = this.flight.update(ctx, this.sfxGain, car, dt, paused);
     if (this.player) {
       this.engineLevel = paused ? 0 : 0.42 * (opts.engine ?? 1);
-      const lifted = this.player.set(car.rpm, rpmFrac, car.frozen ? 0.15 : car.throttle, this.engineLevel, 1, dt);
+      const lifted = this.player.set(car.rpm * fx.enginePitch, rpmFrac, car.frozen ? 0.15 : car.throttle, this.engineLevel * fx.engineGain, 1, dt);
       if (lifted > 0.55 && this.player.turbo) this.blowOff(lifted);
       if (car.events.shift) this.player.shiftCut(this.engineLevel);
       if (car.events.backfire && !paused) this.backfire(0.5 + Math.random() * 0.4, 0);
@@ -512,8 +519,9 @@ export class AudioEngine {
     // wind and glide whoosh
     const w = paused ? 0 : Math.pow(clamp(speed / 75, 0, 1.3), 2);
     this.wind.set(w * 0.22, 380 + speed * 14);
-    this.glideWind.set(paused || !car.glideGate ? 0 : this.streams.has('amb_glide') ? 0.07 : 0.18, 700 + speed * 10);
-    this.nitroBed.set(paused || !car.nitroActive ? 0 : 0.26 * (opts.engine ?? 1), 650 + speed * 18, 0.04);
+    this.glideWind.set((paused || !car.glideGate ? 0 : this.streams.has('amb_glide') ? 0.07 : 0.18) * fx.windGain, (700 + speed * 10) * fx.windFreq);
+    // the nitro's roar: while the bar burns, and under a landing's burst
+    this.nitroBed.set(paused || !(car.boosting || (car.boost ?? 0) > 0) ? 0 : 0.26 * (opts.engine ?? 1), 650 + speed * 18, 0.04);
     // surfaces
     const off = car.surface === 'gravel' || car.surface === 'grass';
     this.gravel.set(paused ? 0 : (off ? 1 : 0) * smoothstep(2, 20, speed) * 0.2);
@@ -639,6 +647,7 @@ export class AudioEngine {
   /** Race events that make a sound. */
   onEvent(e: RaceEvent) {
     if (!this.ready) return;
+    this.flight.onEvent(e, 'player');
     switch (e.type) {
       case 'impact': {
         const s = clamp(e.speed / 16, 0.1, 1);
@@ -659,12 +668,6 @@ export class AudioEngine {
       case 'glideEnd':
         if (!this.playShot('sfx_glide_land', 0.75)) this.tone('sine', 50, 0.5, 0.002, 0.3);
         if (e.clean) { this.tone('sine', 880, 0.1, 0.01, 0.3, 0.05); this.tone('sine', 1320, 0.09, 0.01, 0.45, 0.13); }
-        break;
-      case 'wingFull':
-        this.tone('sine', 784, 0.09, 0.01, 0.3); this.tone('sine', 1175, 0.08, 0.01, 0.4, 0.08);
-        break;
-      case 'boost':
-        this.noiseShot('bandpass', 400, 1, 0.3, 0.05, 0.8, 0, 1800);
         break;
       case 'boostOn':
         this.noiseShot('bandpass', 360, 0.9, 0.36, 0.02, 0.45, 0, 2200);
