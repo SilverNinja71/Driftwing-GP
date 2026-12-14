@@ -144,7 +144,7 @@ describe('P1 ground, routes and events', () => {
       expect(g.minSpeed).toBe(min);
     };
     expect(fog.gates.length).toBe(2);
-    gate(fog, fog.gates[0], 112, 444, 227.3, 10.4, 18);
+    gate(fog, fog.gates[0], 112, 444, 227.3, 9.7, 18); // the landing flattened for clean glides (14 Dec)
     gate(fog, fog.gates[1], 2212, 2544, 227.3, 7.3, 24);
     expect(lan.gates.length).toBe(1);
     gate(lan, lan.gates[0], 1484.4, 1814.5, 225.4, 6.1, 24);

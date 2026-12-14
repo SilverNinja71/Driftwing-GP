@@ -100,7 +100,7 @@ export const fogline = (): RouteDef => ({
     { from: 544.7, to: 744.7, name: 'Fogline Bend' },
     { from: 1937.4, to: 2137.4, name: 'Anchorage Corner' },
   ],
-  runoff: { stopAt: 220, legs: [{ len: 300, curv: 0, grade: 0 }] },
+  runoff: { stopAt: 560, legs: [{ len: 640, curv: 0, grade: 0 }] }, // the Albatross field stops at +517 to +560
   closure: { style: 'trestle', extras: ['blocks'] },
   ...PLACEMENTS.fogline,
 });
