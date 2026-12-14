@@ -57,5 +57,5 @@ export const EVENTS: EventDef[] = CUP_ORDER.map((id) => DAY.find((e) => e.id ===
 
 export const CHAMPIONSHIPS: Championship[] = [{
   id: 'baycity-cup', name: 'Strait Cup', classes: ALL, unlock: 0, events: CUP_ORDER, bonus: 15000,
-  blurb: 'Five races round the bay: above the fog on the strait, down the steepest streets of the tour, and into the night under the lamps.',
+  blurb: 'Five races round the bay: a night under the lamps, the fog at dawn, a squall on the strait, a race with the sunset, and last of all the run above the fog.',
 }];

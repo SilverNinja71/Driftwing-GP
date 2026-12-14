@@ -5,9 +5,10 @@
 // promenade kicker, the drawbridges, Lagoon Sweep, the Old Reservoir gate, Painted Row, the crooked
 // Hydrangea Bends and the 20 % Cable Drop.
 
-import type { RouteDef } from '../../world/track';
+import type { LampZone, RouteDef, SetPiece } from '../../world/track';
 import type { Placements, RampSite } from '../../world/placements';
 import { land } from './land';
+import { clear } from './sky';
 import { FOGLINE_POINTS, LANTERN_POINTS } from './points';
 
 /** A plate kicker on a crossing's flat terrace (len 11, h 1.7). */
@@ -40,7 +41,7 @@ export const PLACEMENTS = {
 } satisfies Record<'fogline' | 'lantern', Placements>;
 
 /** Replay set pieces (for the lead's `setPieces`, L7): road s and the kind of shot. */
-export const SET_PIECES: Record<string, { s: number; kind: 'glide' | 'tunnel' | 'crane' | 'low'; side?: 1 | -1 }[]> = {
+export const SET_PIECES: Record<string, SetPiece[]> = {
   'baycity-fogline': [
     { s: 112, kind: 'glide', side: 1 }, { s: 1027, kind: 'tunnel' }, { s: 1377, kind: 'crane' },
     { s: 2212, kind: 'glide', side: 1 }, { s: 2890, kind: 'low' },
@@ -50,7 +51,7 @@ export const SET_PIECES: Record<string, { s: number; kind: 'glide' | 'tunnel' | 
   ],
 };
 /** Gate 1's replay look (L7). */
-export const GATE_LOOK = { 'baycity-fogline': [{ yaw: -0.26, from: 0.1, to: 0.6 }] };
+export const GATE_LOOK: Record<string, { yaw: number; from: number; to: number }[]> = { 'baycity-fogline': [{ yaw: -0.26, from: 0.1, to: 0.6 }] };
 
 export type LampPost = 'bridge' | 'hillcrest' | 'seawall' | 'globe';
 /** Street lamps along the routes (L6; P4 builds posts and pools from it), staggered by half a spacing. */
@@ -69,20 +70,26 @@ export const LAMP_ZONES: Record<string, { from: number; to: number; spacing: num
   ],
 };
 
+/** The road's lamp zones for the engine (both sides, the far side half a spacing along); the
+ *  posts themselves stay the city's own (lamps.ts). */
+const lampZones = (id: string): LampZone[] =>
+  LAMP_ZONES[id].map((z) => ({ from: z.from, to: z.to, spacing: z.spacing, side: 0, stagger: true, colour: z.colour }));
+
 export const fogline = (): RouteDef => ({
   id: 'baycity-fogline', name: 'Fogline Run', city: 'baycity', land,
   area: 'San Francisco: the headlands, the bridge, Fort Hill and the waterfront',
   theme: 'strait', closed: false, points: FOGLINE_POINTS,
   width: 12, shoulder: 2.6, barrier: 'concrete', checkpointSpacing: 330, minY: 4.5,
   maxGrade: 0.2, heightWindow: 9,
+  // the AI slows 2 m/s for every corner under R 70 (the gully loops: E3 with cutGrade)
+  downhillCut: 2, cutGrade: 1,
   dressedSpans: [
     { from: 857, to: 1897, dress: 'suspension-bridge' },
     { from: 3305, to: 3321, dress: 'canal-bascule' },
     { from: 3457, to: 3479, dress: 'slip-bascule' },
   ],
-  startWing: 1, // gate 1 is 76 race m after the line
   wingGates: [
-    { launch: [-1191.5, -1940], land: [-1418.4, -1940], minSpeed: 18 }, // Headland Gully
+    { launch: [-1191.5, -1940], land: [-1418.4, -1940], minSpeed: 18, rivals: { gap: 3 } }, // Headland Gully (its look waits in GATE_LOOK: Amazon's test keeps WingGateDef.look for the Leap)
     { launch: [-1438.5, -500], land: [-1211.6, -500] }, // the Hollow
   ],
   barrierZones: [
@@ -102,6 +109,8 @@ export const fogline = (): RouteDef => ({
   ],
   runoff: { stopAt: 560, legs: [{ len: 640, curv: 0, grade: 0 }] }, // the Albatross field stops at +517 to +560
   closure: { style: 'trestle', extras: ['blocks'] },
+  lampZones: lampZones('baycity-fogline'),
+  setPieces: SET_PIECES['baycity-fogline'],
   ...PLACEMENTS.fogline,
 });
 
@@ -132,6 +141,9 @@ export const lantern = (): RouteDef => ({
     { from: 970.6, to: 1347.6, name: 'Lagoon Sweep' },
     { from: 2192.3, to: 2600.4, name: 'Hydrangea Bends' },
   ],
+  lampZones: lampZones('baycity-lantern'),
+  setPieces: SET_PIECES['baycity-lantern'],
+  ttSweep: { from: 12.4, to: 12.9, weather: clear(0.15) }, // the trial at noon
   ...PLACEMENTS.lantern,
 });
 

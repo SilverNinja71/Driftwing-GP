@@ -235,11 +235,17 @@ describe('P1 ground, routes and events', () => {
     let plazaR = Infinity;
     for (let i = 0; i < lan.n; i++) if (lan.sAt(i) > 2880 && lan.sAt(i) < 3060) plazaR = Math.min(plazaR, 1 / Math.abs(lan.curv[i]));
     expect(plazaR, 'plaza corner radius').toBeGreaterThan(70);
-    // Fogline asks for no cut: its plan is the same with the field at 0
-    const f0 = new Track({ ...city.routes['baycity-fogline'](), downhillCut: 0 });
-    let dv = 0;
-    for (let i = 0; i < fog.n; i++) dv = Math.max(dv, Math.abs(f0.speed[i] - fog.speed[i]));
-    expect(dv).toBeLessThan(1e-6);
+    // Fogline cuts 2 m/s on every corner under R 70 whatever the grade (cutGrade 1: the gully loops), and nowhere else
+    const fdef = city.routes['baycity-fogline']();
+    expect([fdef.downhillCut, fdef.cutGrade]).toEqual([2, 1]);
+    const f0 = new Track({ ...fdef, downhillCut: 0 });
+    let fcut = 0;
+    for (let i = 0; i < fog.n; i++) {
+      if (Math.abs(f0.speed[i] - fog.speed[i]) < 1e-6) continue;
+      fcut++;
+      near(fog.speed[i], Math.max(6, f0.speed[i] - 2), 1e-4, `Fogline's planned speed at s ${fog.sAt(i).toFixed(0)}`);
+    }
+    expect(fcut).toBeGreaterThan(0);
   });
 
   it('check entries: the five arches pass the arch rule on both routes', () => {
