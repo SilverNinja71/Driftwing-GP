@@ -24,6 +24,8 @@ export const everest: CityDef = {
   championships: CHAMPIONSHIPS,
   firstEvent: FIRST_EVENT,
   radio: RADIO,
+  // the Drive title shot on the basecamp: the road's left, aimed high, so the Lantern stands behind the car (GAMEPLAY 8)
+  title: { route: 'everest-basecamp', side: -1, lookUp: 1.2 },
   sky: { keys: SKY_KEYS, fogScale: 1 },
   water: { colour: '#2fa3b0', wind: 0.25, calm: 0.05 },
   kit,
