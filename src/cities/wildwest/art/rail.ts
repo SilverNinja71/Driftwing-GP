@@ -593,10 +593,16 @@ export function idlerSteam(track: Track) {
 // ---------------------------------------------------------------- the driver (§9.6, D17, retuned by the critic)
 
 /** focus car's progress p (road s) -> where the locomotive should be (line metres from x +100) */
-export const MAIL_TABLE: [p: number, m: number][] = [[0, 0], [300, 230], [870, 745], [1966, 1700], [2080, 1815], [2484, 1990], [3976, 2800]];
+export const MAIL_TABLE: [p: number, m: number][] = [[0, 0], [300, 230], [870, 745], [1966, 1700], [2080, 1825], [2484, 1990], [3976, 2800]];
 export const MAIL_DRIVE = {
   /** top speed (m/s), acceleration and braking (m/s²) */
   cap: 48, acc: 3.5, brake: 2.5,
+  /** over the gorge (progress between the lip and the landing) it may run to `glideCap` m/s and accelerate
+   *  at `glideAcc`: with main's flight model the car dives across in ~4 s at 50-78 m/s, and the loco must hold
+   *  its place ahead of the car through the glide (§9.6) */
+  glideCap: 72, glideAcc: 9, glideFrom: 2060, glideTo: 2484,
+  /** over the gorge it also follows the target's own pace (feed-forward), smoothed over 1/`rateK` s */
+  rateK: 4,
   /** never below `creep` m/s while the target is more than `creepGap` m ahead */
   creep: 3, creepGap: 5,
   /** the speed it wants: gain × the gap to its target (m/s per m) */
@@ -619,7 +625,7 @@ export function mailTarget(p: number): number {
 }
 
 /** The focus car's progress: the road's s at its nearest sample, or, while it glides over the gorge (within
- *  12 m of the gate's line, between its ends, more than 3 m over the road beneath), s along the gate's line
+ *  12 m of the gate's line, between its ends, more than 10 m off the road), s along the gate's line
  *  from the lip (2,080) to the landing (2,484), so it never jumps to the road round the gorge. */
 export function focusProgress(track: Track, x: number, y: number, z: number): number {
   const i = track.nearestGlobal(x, z);
@@ -628,7 +634,9 @@ export function focusProgress(track: Track, x: number, y: number, z: number): nu
     const ax = g.start[0], az = g.start[2], dx = g.target[0] - ax, dz = g.target[2] - az, l2 = dx * dx + dz * dz;
     const t = ((x - ax) * dx + (z - az) * dz) / l2;
     const off = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    if (t > 0 && t < 1 && off < 12 && y > track.y[i] + 3) {
+    // over the gap: off the road's sample by more than its half width (the gliding car can be lower than the
+    // road round the gorge, so a height test misses it mid-glide)
+    if (t > 0 && t < 1 && off < 12 && Math.hypot(x - track.x[i], z - track.z[i]) > 10) {
       const s0 = track.sAt(g.launch), s1 = track.sAt(g.land);
       return s0 + t * (s1 - s0);
     }
@@ -652,6 +660,8 @@ export class MailDriver {
   private acc = 0;
   /** set by a snap: the next step starts the train at its target's pace instead of from a standstill */
   private fresh = false;
+  /** the target's pace (m/s), smoothed */
+  private rate = 0;
 
   /** Put the train on its target for p, standing (a restart; a car placed by a capture script). */
   snap(p: number) {
@@ -659,6 +669,7 @@ export class MailDriver {
     this.target = this.pos = mailTarget(p);
     this.v = 0;
     this.acc = 0;
+    this.rate = 0;
     this.fresh = true;
     this.snaps++;
   }
@@ -684,16 +695,18 @@ export class MailDriver {
     // (not at the platform: at a race's start it pulls away from a standstill)
     if (this.fresh && dt > 0) {
       this.fresh = false;
-      if (p > MAIL_TABLE[1][0]) this.v = Math.max(0, Math.min(D.cap, (this.target - prev) / dt));
-    }
+      if (p > MAIL_TABLE[1][0]) this.v = this.rate = Math.max(0, Math.min(D.cap, (this.target - prev) / dt));
+    } else if (dt > 0) this.rate += ((this.target - prev) / dt - this.rate) * Math.min(1, dt * D.rateK);
+    const glide = p >= D.glideFrom && p < D.glideTo;
+    const cap = glide ? D.glideCap : D.cap, acc = glide ? D.glideAcc : D.acc;
     let steps = 0;
     while (this.acc >= D.step && steps < 240) {
       this.acc -= D.step;
       steps++;
       const gap = this.target - this.pos;
-      let want = Math.max(-D.cap, Math.min(D.cap, gap * D.gain));
+      let want = Math.max(-cap, Math.min(cap, (glide ? Math.max(0, this.rate) : 0) + gap * D.gain));
       if (gap > D.creepGap) want = Math.max(want, D.creep);
-      this.v = want > this.v ? Math.min(want, this.v + D.acc * D.step) : Math.max(want, this.v - D.brake * D.step);
+      this.v = want > this.v ? Math.min(want, this.v + acc * D.step) : Math.max(want, this.v - D.brake * D.step);
       if (this.v < 0) this.v = 0;
       this.pos += this.v * D.step;
     }
