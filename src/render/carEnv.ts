@@ -151,6 +151,13 @@ function collect(root: THREE.Object3D): CarEnvState {
   return { materials, env: NaN, floor: NaN, lift: NaN, map: null };
 }
 
+/** A car whose parts change after its first update calls this, and the next update collects its
+ *  materials again. The Blender F1 shell mounts once its model has loaded, after the car's first
+ *  frame: without this its paint would never get the night floor or the fill. */
+export function refreshCarEnv(root: THREE.Object3D) {
+  states.delete(root);
+}
+
 /** Call each frame for each car in the race scene, after the sky has set the scene's
  *  reflections (and scene.userData.skyLight, see Sky.update). The garage (garage = true) gets
  *  the higher GARAGE_FLOOR at night. A night sky darker than Japan's lifts either floor.

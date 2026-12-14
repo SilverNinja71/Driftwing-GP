@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { carEnvIntensity, injectFill, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
+import { carEnvIntensity, injectFill, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, refreshCarEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
 
 // the cars' own strengths: paint, clear-coat glass, carbon, mirror glass, and the default 1
 const OWN = [PAINT_OWN, 1.8, 0.6, 1.2, 1];
@@ -55,6 +55,33 @@ describe('car reflections by time of day', () => {
     expect(paint.envMapIntensity).toBeCloseTo(0.9, 10);
     expect(carbon.envMapIntensity).toBeCloseTo(0.9, 10);
     expect(paint.userData.ownEnv).toBe(PAINT_OWN);
+  });
+
+  it('takes in parts mounted after the first update once the car asks (the F1 shell loads late)', () => {
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.Texture();
+    scene.environmentIntensity = 0.35;
+    const paint = new THREE.MeshPhysicalMaterial({ envMapIntensity: PAINT_OWN });
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BufferGeometry(), paint));
+    updateCarEnv(root, scene);
+    // the shell's own paint arrives a few frames later, inside the body
+    const shellPaint = new THREE.MeshPhysicalMaterial({ envMapIntensity: 1.45 });
+    const body = new THREE.Group();
+    body.add(new THREE.Mesh(new THREE.BufferGeometry(), shellPaint));
+    root.add(body);
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMap).toBeNull();
+    refreshCarEnv(root);
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMap).toBe(scene.environment);
+    expect(shellPaint.envMapIntensity).toBeCloseTo(NIGHT_FLOOR * 1.45 / PAINT_OWN, 10);
+    expect(shellPaint.customProgramCacheKey()).toContain('dw-fill');
+    // and the day shows the scene's strength, as three gave the shell before
+    scene.environmentIntensity = 0.9;
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMapIntensity).toBeCloseTo(0.9, 10);
+    expect(paint.envMapIntensity).toBeCloseTo(0.9, 10);
   });
 
   // sky colours as the game had them (luminance as grey), measured in the browser
