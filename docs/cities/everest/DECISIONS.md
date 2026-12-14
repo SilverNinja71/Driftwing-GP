@@ -663,3 +663,16 @@ Goal: Drive to racing within about 1 s of Japan, shader programs no more than Ja
   They are now `fbm(0.007, 2 octaves)` at the same amplitude: broader swells, which still read as
   moraine. Four chunks build coarser levels at f = 2 (none did). The ground mottle didn't need softening
   (colour deviation was 0.004 on those chunks).
+
+## Review fixes: look
+
+Every finding was reproduced in screenshots first (plan docs/cities/everest/plans/look.json, Medium).
+
+- **L1, the West Spire's cut edge.** Reproduced: at the Roof Col the spire's right ridge ended in a
+  vertical edge (its polar grid stopped at 1000 m, where the ridges still stand up to 520 m). The grid
+  now runs out to 2400 m (`ringsTo(2400, 16, 1.36, ...)`). The same test found the Wall's open east end
+  (crest 641 m at (2900, −4620)): its strip now runs 900 m on past the end along the last segment, and
+  every LOD gets a −1600 m column on the back side, whose −600..−700 m edge stood 220-440 m above the
+  deck where viewers can see it. The grids are exported (`massifGrids`, `keptTriangles`) so the test
+  checks every kept triangle's outer-ring, outer-column and end corners sit under CLOUD_Y − 8 (or under
+  another hero). Cost: +3.5-4.5 % massif triangles (still inside P3's 5 % band), same draw.

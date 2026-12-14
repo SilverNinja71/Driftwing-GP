@@ -1354,3 +1354,25 @@ describe('P7 assembly', () => {
     }
   });
 });
+
+// ---------- Review fixes: look ----------
+import { massifGrids, keptTriangles } from '../../src/cities/everest/art/massif';
+
+describe('Review fixes: look', () => {
+  it('sinks every massif grid under the deck at its outer ring, outer columns and ends wherever its triangles are kept', () => {
+    for (const lod of ['low', 'medium', 'high'] as MassifLod[]) {
+      for (const { name, grid } of massifGrids(lod)) {
+        const rows = grid.P.length, cn = grid.P[0].length;
+        const edge = (i: number, j: number) => i === rows - 1 || (!grid.closed && (i === 0 || j === 0 || j === cn - 1));
+        for (const t of keptTriangles(grid)) {
+          for (const [i, j] of t) {
+            if (!edge(i, j)) continue;
+            const [x, y, z, top] = grid.P[i][j];
+            // under the deck, or under another hero (whose surface hides the edge)
+            expect(y < CLOUD_Y - 8 || y < top - 0.5, `${lod} ${name} edge at (${x.toFixed(0)}, ${z.toFixed(0)}) ${y.toFixed(0)} m`).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});
