@@ -512,7 +512,15 @@ export function nightness(a: Atmosphere) {
 export function deckColour(a: Atmosphere, out: THREE.Color) {
   const lit = THREE.MathUtils.clamp(a.sunDir.y * 0.6 + 0.4, 0, 1);
   const vis = THREE.MathUtils.smoothstep(a.sunDir.y, -0.04, 0.06);
-  return out.copy(a.cloudShade).lerp(a.cloudLit, lit).multiplyScalar((0.55 + 0.45 * vis) * 0.85);
+  out.copy(a.cloudShade).lerp(a.cloudLit, lit).multiplyScalar((0.55 + 0.45 * vis) * 0.85);
+  // the starlit night term, with the relief's mean moonlight (flat tops), as the deck adds it
+  const night = nightness(a);
+  if (night > 0) {
+    const k = night * (0.5 + 0.5 * THREE.MathUtils.clamp(a.moonDir.y * 0.6 + 0.4, 0, 1));
+    out.r += (a.cloudLit.r * 0.9 + 0.05) * k; out.g += (a.cloudLit.g * 0.9 + 0.06) * k; out.b += (a.cloudLit.b * 0.9 + 0.09) * k;
+  }
+  // the gaps darken a little of every few hundred metres
+  return out.multiplyScalar(0.96);
 }
 
 // ---------------------------------------------------------------- M_MASSIF
@@ -600,7 +608,8 @@ void main() {
   float rim = pow(1.0 - abs(dot(n, -dir)), 4.0) * max(dot(normalize(dir.xz), lh), 0.0);
   col += uSunColor * rim * day * 0.12 * uGlow;
   // the mist skirt: below 140 m the foot fades into the cloud deck by y 60
-  col = mix(col, uDeck, 1.0 - smoothstep(60.0, 140.0, vWP.y));
+  // (with the deck's own broad brightening toward the sun, so the foot meets it in any light)
+  col = mix(col, uDeck + uFogSun * pow(max(dot(dir, L), 0.0), 2.0) * 0.1, 1.0 - smoothstep(60.0, 140.0, vWP.y));
   col = evHaze(col, vWP);
   gl_FragColor = vec4(col, uVis);
 }`;

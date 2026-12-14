@@ -676,3 +676,17 @@ Every finding was reproduced in screenshots first (plan docs/cities/everest/plan
   deck where viewers can see it. The grids are exported (`massifGrids`, `keptTriangles`) so the test
   checks every kept triangle's outer-ring, outer-column and end corners sit under CLOUD_Y − 8 (or under
   another hero). Cost: +3.5-4.5 % massif triangles (still inside P3's 5 % band), same draw.
+- **L2, the deck read as an ocean.** Reproduced: from the col the deck stopped at the far plane in
+  one ruler line across every peak's foot, and at last light it was a wavy sea with a sun-glitter path.
+  The deck is now one draw still (one program): a polar grid round (150, −1500) out to 16 km
+  (`DECK_RINGS` x 96 spokes, ~3.6 k triangles). Vertices nearer than 0.95 of the far plane keep real
+  depth (the deck still hides the land under 60 m); past it the vertex shader puts them on the far
+  plane (p.z = p.w) like the massif. The massif is transparent and so drawn after the opaque deck, so
+  it paints over that backdrop and keeps its feet; renderOrder needs no change. The far band's tops
+  rise unevenly toward the rim (`aLift`, up to 260 m; positions stay at y 60) and only its last 7 km
+  melt 80 % toward the sky, so the rim reads as a line of cumulus. Bigger noise cells (first octave
+  0.0004), half the normal strength, and the sun term is broad (exponent 2, x 0.1) at every hour.
+  `deckColour` (the massif's uDeck) now adds the deck's starlit night term and its gaps' mean shade,
+  and the massif's mist skirt adds the same broad sun term, so the foot meets the deck in any light.
+  `DECK_FADE` and `deckFade` keep their values: 0.95 of the far plane is now where the deck turns to
+  backdrop, no longer where it turns into the sky.
