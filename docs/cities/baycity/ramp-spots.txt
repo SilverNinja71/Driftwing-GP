@@ -1,0 +1,2 @@
+baycity-fogline: kicker lips at s 746-1770 (race m 710-1734), s 2620-2962 (race m 2584-2926), s 2980-3476 (race m 2944-3440)
+baycity-lantern: kicker lips at s 150-440 (race m 150-440), s 746-880 (race m 746-880), s 1891-1989 (race m 1891-1989), s 2601-2751 (race m 2601-2751)
