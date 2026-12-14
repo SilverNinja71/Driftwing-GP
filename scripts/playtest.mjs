@@ -127,6 +127,9 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
     }
   }, { seed: opts.seed, shotHooks: !!opts.shotHooks });
   const page = await context.newPage();
+  // A screenshot or a click waits for a drawn frame. On a busy machine (GitHub's runners draw with
+  // software rendering) one frame can take over 30 s, Playwright's default.
+  page.setDefaultTimeout(180000);
   page.on('request', (req) => {
     const u = new URL(req.url());
     if (u.origin !== origin && u.protocol !== 'data:' && u.protocol !== 'blob:') {
