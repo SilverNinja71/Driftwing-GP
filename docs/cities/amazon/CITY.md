@@ -522,6 +522,13 @@ keep the river grid (section 15, item 34).
 The built `RouteDef` has none of these yet (E6, E7, E8). `PLANNED` holds them, the city's art reads the spans, arches
 and lamps from it, and P8 moves each into the `RouteDef` if the field exists by M3.
 
+**Stage 0 (the base's fields landed):** `setPieces` and `lampZones` (colours from `AMZ_LAMPS`) are now in the
+`RouteDef`s (`routes.ts`), `title` is `CityDef.title = { side: 1, lookUp: 1.3 }` (the lead's numbers), and
+`dressedSpans` entries name their look `dress` (the base's field). Both routes have `fall: { depth: 3 }`; the Causeway
+Step's ramp has `crowd: false` (E11). The open-edge stretches build through `edgeZone()`: one zone per side with
+`open: true` only while `OPEN_EDGES` (and, for Brink Bridge, `BRINK_OPEN`) is true; both stay false, so the zones
+build as before. `PLANNED` keeps `dressedSpans` (the art's full span list), `arches` and `look`.
+
 | Field | Sprint | Circuit |
 |---|---|---|
 | `setPieces` | 692 tunnel; 801 low; 1,416 crane; 1,962 glide, `side: 1` (LAYOUT's second `low` at 3,830 is dropped: each kind fires once) | 600 tunnel; 1,110 low; 1,301 glide, `side: 1`; 1,590 crane (moved out of the lagoon shortcut) |
@@ -813,7 +820,7 @@ props).
 | Palafitas | 4–6 on the river banks by the finish and the creek mouth, over the water | **Tier 2** (16.9); 122 / 104; 8 windows glow at night |
 | Canoes | about 12: beached, tied at the platform, and 2 drifting | 60 each; `wants` with `ground: 'shore'` or `'water'` |
 | The lagoon platform | (−235, −0.7, 518), 18 × 8 m, `ground: 'water'` | its crowd of about 10 |
-| Beach torches, boardwalk lanterns, boat lanterns | `PLANNED.lampZones`; the closure; the jetty | in the district meshes, with halos in the glow draw |
+| Beach torches, boardwalk lanterns, boat lanterns | the routes' `lampZones`; the closure; the jetty | in the district meshes, with halos in the glow draw |
 | Driftwood, net racks, ruin blocks, stelae, surface roots | `wants` per LANDMARKS §19 | `RIVER_SIZES` |
 
 The optional riverside landing (LANDMARKS §22.1-7) is Tier 2.
@@ -1067,8 +1074,8 @@ groups exist.
 - **Live races:** no cuts. The Leap's chase-camera turn is E8's gate `look` (sections 2.3, 5.3), which P3 adds in
   Tier 1; without it, the default glide camera (distance × 1.75, +1.6 m, fov +9°) frames the falls on the left only
   for the glide's first 1.6 s (section 6.3), and the Sentinel carries the rest.
-- **Replays:** `PLANNED.setPieces` (section 5.3), once E6 lands; until then the director's default cameras.
-- **Title:** `PLANNED.title` once E8 lands.
+- **Replays:** the routes' `setPieces` (section 5.3).
+- **Title:** `CityDef.title` (`{ side: 1, lookUp: 1.3 }`).
 - **Photo-mode spots:** GAMEPLAY §6's ten, adopted. They are P8's shot list and the store material's, not code.
 - **Trailer:** GAMEPLAY §5.3's eight shots, adopted; shot 6 is "the Causeway Step".
 

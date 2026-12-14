@@ -2,6 +2,8 @@
 // Pure data (no three.js). x is east, z south (towards the main river), y up; the main river, the
 // creeks, the gorge pool and the lagoon lie at y 0. Frozen by P1's first commit: add, never move.
 
+import type { RouteDef, SetPiece } from '../../world/track';
+
 /** The terrain's parameters (terrain.ts; the prototype's numbers with CITY.md 4.1's changes). */
 export const AMZ = {
   /** the main river, the creeks, the gorge pool and the lagoon */
@@ -271,10 +273,13 @@ export const ROOT_FINS: RootFin[] = [
  *  mesh stands no pillars inside them; the lead's choice over E3b's pillar gaps). */
 export const ROUTE_EXTRAS = {
   canopy: {
-    dressedSpans: [{ from: 1385, to: 1450, dress: 'rope-span' }, { from: 2076, to: 2112, dress: 'brink' }] as { from: number; to: number; dress: string }[],
+    dressedSpans: [{ from: 1385, to: 1450, dress: 'rope-span' }, { from: 2076, to: 2112, dress: 'brink' }] as DressedSpan[],
   },
   varzea: {},
 };
+
+/** A dressed span as the base's `RouteDef.dressedSpans` holds it (`dress` names its look). */
+export type DressedSpan = NonNullable<RouteDef['dressedSpans']>[number];
 
 /** Open edges (E1 with the lead's E2): 'none' zones would build no wall. Off until both land. */
 export const OPEN_EDGES = false;
@@ -283,47 +288,32 @@ export const BRINK_OPEN = false;
 
 /** A dressed span's look (P4 builds it from these). */
 export type SpanKind = 'rope-plank' | 'trestle' | 'tree-platforms' | 'rope-span' | 'stone-viaduct' | 'stone-deck' | 'boardwalk';
-export type SetPieceKind = 'tunnel' | 'low' | 'crane' | 'glide';
+export type SetPieceKind = SetPiece['kind'];
 
-/** The planned framework fields (E6, E7, E8): the city's art reads them; P8 moves each into the
- *  RouteDefs if the field exists by M3 (CITY.md 5.3). */
+/** The planned framework fields the base doesn't have yet: the city's art reads them (CITY.md 5.3).
+ *  setPieces, lampZones and title have moved into the RouteDefs and the CityDef (Stage 0). */
 export const PLANNED = {
   'amazon-canopy': {
-    setPieces: [
-      { s: 692, kind: 'tunnel' }, { s: 801, kind: 'low' }, { s: 1416, kind: 'crane' }, { s: 1962, kind: 'glide', side: 1 },
-    ] as { s: number; kind: SetPieceKind; side?: 1 | -1 }[],
     dressedSpans: [
-      { from: 780, to: 822, kind: 'rope-plank' },
-      { from: 1178, to: 1290, kind: 'trestle' },
-      { from: 1290, to: 1385, kind: 'tree-platforms' },
-      { from: 1385, to: 1450, kind: 'rope-span' },
-      { from: 1450, to: 1560, kind: 'trestle' },
-      { from: 2076, to: 2112, kind: 'rope-plank' },
-      { from: 2732, to: 2944, kind: 'stone-viaduct' },
-      { from: 2600, to: 3058, kind: 'stone-deck' },
-    ] as { from: number; to: number; kind: SpanKind }[],
+      { from: 780, to: 822, dress: 'rope-plank' },
+      { from: 1178, to: 1290, dress: 'trestle' },
+      { from: 1290, to: 1385, dress: 'tree-platforms' },
+      { from: 1385, to: 1450, dress: 'rope-span' },
+      { from: 1450, to: 1560, dress: 'trestle' },
+      { from: 2076, to: 2112, dress: 'rope-plank' },
+      { from: 2732, to: 2944, dress: 'stone-viaduct' },
+      { from: 2600, to: 3058, dress: 'stone-deck' },
+    ] as { from: number; to: number; dress: SpanKind }[],
     arches: [
       { from: 674, to: 710, kind: 'hollow' },
       { from: 3120, to: 3440, kind: 'liana', spacing: 34 },
     ] as { from: number; to: number; kind: 'hollow' | 'liana'; spacing?: number }[],
-    lampZones: [
-      { from: 2600, to: 3058, spacing: 30, side: 0, colour: '#ff8a3a' }, // 32 fire bowls
-      { from: 3640, to: 3870, spacing: 25, side: -1, colour: '#ff9a48' }, // 10 beach torches
-    ] as { from: number; to: number; spacing: number; side: 1 | -1 | 0; colour: string }[],
     /** the Leap's gate camera hint (E8; P3 moves it into wingGates[0]): yaw + to the right */
     look: { yaw: -0.7, from: 0, to: 0.62 } as { yaw: number; from: number; to: number } | null,
-    title: { hour: 17.0, side: 1, lookUp: 0.08 } as { hour: number; side: 1 | -1; lookUp: number } | null,
   },
   'amazon-varzea': {
-    setPieces: [
-      { s: 600, kind: 'tunnel' }, { s: 1110, kind: 'low' }, { s: 1301, kind: 'glide', side: 1 }, { s: 1590, kind: 'crane' },
-    ] as { s: number; kind: SetPieceKind; side?: 1 | -1 }[],
-    dressedSpans: [{ from: 1207, to: 1579, kind: 'boardwalk' }] as { from: number; to: number; kind: SpanKind }[],
+    dressedSpans: [{ from: 1207, to: 1579, dress: 'boardwalk' }] as { from: number; to: number; dress: SpanKind }[],
     arches: [{ from: 584, to: 620, kind: 'hollow' }] as { from: number; to: number; kind: 'hollow' | 'liana'; spacing?: number }[],
-    lampZones: [
-      { from: 1195, to: 1592, spacing: 20, side: 0, colour: '#ffc070' }, // 40 boardwalk lanterns
-    ] as { from: number; to: number; spacing: number; side: 1 | -1 | 0; colour: string }[],
     look: null as { yaw: number; from: number; to: number } | null,
-    title: null as { hour: number; side: 1 | -1; lookUp: number } | null,
   },
 };

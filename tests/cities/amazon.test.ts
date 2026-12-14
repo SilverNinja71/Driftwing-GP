@@ -170,6 +170,32 @@ describe('P1 ground, routes and events', () => {
     expect(p1Places.BRINK_OPEN).toBe(false);
   });
 
+  it('builds no open or one-sided zone while OPEN_EDGES and BRINK_OPEN are false', ({ expect }) => {
+    for (const t of tracks) {
+      for (const z of t.def.barrierZones ?? []) {
+        expect(z.open, `${t.def.id} ${z.from}`).toBeUndefined();
+        expect(z.side, `${t.def.id} ${z.from}`).toBeUndefined();
+      }
+    }
+    // the zones as before Stage 0: kinds and stretches unchanged
+    expect(sprint.def.barrierZones!.map((z) => [z.from, z.to, z.kind])).toEqual([
+      [765, 840, 'none'], [1150, 1585, 'none'], [2064, 2124, 'wood'], [2236, 2612, 'stone'], [2612, 3058, 'none'],
+    ]);
+    expect(circuit.def.barrierZones!.map((z) => [z.from, z.to, z.kind])).toEqual([[1195, 1318, 'none'], [1543, 1592, 'none']]);
+    // with the flag set, a stretch becomes one open zone per side
+    expect(p1Routes.edgeZone(765, 840, 'none', true)).toEqual([
+      { from: 765, to: 840, kind: 'none', side: -1, open: true }, { from: 765, to: 840, kind: 'none', side: 1, open: true },
+    ]);
+    expect(p1Routes.edgeZone(765, 840, 'none', false)).toEqual([{ from: 765, to: 840, kind: 'none' }]);
+  });
+
+  it('falls 3 m below the road on both routes, and nobody cheers at the Causeway Step\'s open lip', ({ expect }) => {
+    for (const t of tracks) expect(t.def.fall).toEqual({ depth: 3 });
+    const step = sprint.def.ramps!.find((r) => r.s === 2680)!;
+    expect(step.crowd).toBe(false);
+    for (const r of [...sprint.def.ramps!, ...circuit.def.ramps!]) if (r !== step) expect(r.crowd).toBeUndefined();
+  });
+
   it('flies the two wing gates as pinned, and GATE_LINES match Track\'s glides (±0.05 m)', ({ expect }) => {
     const want = [
       { t: sprint, lip: 1962, land: 2234, span: 198, round: 272, apex: 7.8, lat: 4.9 },
@@ -1773,6 +1799,7 @@ import * as p8Routes from '../../src/cities/amazon/routes';
 import * as p8Events from '../../src/cities/amazon/events';
 import * as p8Radio from '../../src/cities/amazon/radio';
 import * as p8Checks from '../../src/cities/amazon/checks';
+import * as p8Sky from '../../src/cities/amazon/sky';
 import * as p8Props from '../../src/world/propsLayout';
 
 describe('P8 assembly', () => {
@@ -1843,14 +1870,38 @@ describe('P8 assembly', () => {
     expect(circuit.gates[0].minSpeed).toBe(p8Track.GLIDE.minSpeed);
   });
 
-  it('moves into the RouteDefs only the planned fields the base has (CITY.md 5.3)', ({ expect }) => {
-    // the base has dressedSpans (the free-hanging spans); setPieces, arches, lampZones and title wait in PLANNED
+  it('moves into the RouteDefs and the CityDef the planned fields the base has (CITY.md 5.3)', ({ expect }) => {
+    // dressedSpans: the free-hanging spans, named by `dress` as the base's type
     expect(sprint.def.dressedSpans).toEqual(p8Places.ROUTE_EXTRAS.canopy.dressedSpans);
+    expect(sprint.def.dressedSpans!.map((d) => d.dress)).toEqual(['rope-span', 'brink']);
     expect(circuit.def.dressedSpans).toBeUndefined();
+    for (const r of Object.values(p8Places.PLANNED)) for (const d of r.dressedSpans) expect(typeof d.dress).toBe('string');
+    // setPieces: each kind once per route
+    expect(sprint.def.setPieces).toEqual([
+      { s: 692, kind: 'tunnel' }, { s: 801, kind: 'low' }, { s: 1416, kind: 'crane' }, { s: 1962, kind: 'glide', side: 1 },
+    ]);
+    expect(circuit.def.setPieces).toEqual([
+      { s: 600, kind: 'tunnel' }, { s: 1110, kind: 'low' }, { s: 1301, kind: 'glide', side: 1 }, { s: 1590, kind: 'crane' },
+    ]);
+    // lampZones: fire bowls, beach torches, boardwalk lanterns in the sky's lamp colours
+    const L = p8Sky.AMZ_LAMPS;
+    expect(sprint.def.lampZones).toEqual([
+      { from: 2600, to: 3058, spacing: 30, side: 0, colour: L.fireBowl }, { from: 3640, to: 3870, spacing: 25, side: -1, colour: L.torch },
+    ]);
+    expect(circuit.def.lampZones).toEqual([{ from: 1195, to: 1592, spacing: 20, side: 0, colour: L.lantern }]);
     for (const t of [sprint, circuit]) {
+      expect(t.def.lampZones!.length).toBeLessThanOrEqual(4);
       const keys = Object.keys(t.def);
-      for (const k of ['setPieces', 'arches', 'lampZones', 'title', 'pillarGaps']) expect(keys, k).not.toContain(k);
+      for (const k of ['arches', 'pillarGaps']) expect(keys, k).not.toContain(k);
       expect(t.def.humps).toBeUndefined();
+    }
+    // the title shot (E8's title?)
+    expect(city.title).toEqual({ side: 1, lookUp: 1.3 });
+    // what moved left PLANNED; arches, the spans' looks and the Leap's look stay
+    for (const r of Object.values(p8Places.PLANNED)) {
+      const keys = Object.keys(r);
+      for (const k of ['setPieces', 'lampZones', 'title']) expect(keys, k).not.toContain(k);
+      for (const k of ['dressedSpans', 'arches', 'look']) expect(keys, k).toContain(k);
     }
     expect(p8Places.OPEN_EDGES).toBe(false);
     expect(p8Places.BRINK_OPEN).toBe(false);
