@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CarDef, Station } from './carDefs';
 import type { CarSetup } from '../core/save';
 import { canvasTexture, getTextures } from '../render/textures';
+import { plainShadowDepth } from '../render/shadowDepth';
 
 export interface WheelVisual {
   pivot: THREE.Group; // steers
@@ -621,6 +622,9 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   bodyMesh.name = 'body';
   bodyMesh.castShadow = true;
   bodyMesh.receiveShadow = true;
+  // keeps the livery out of the shared shadow depth material, which would upload it again after
+  // the car is disposed (shadowDepth.ts)
+  bodyMesh.onBeforeShadow = (_r, _o, _c, _s, _g, depth) => plainShadowDepth(depth);
   body.add(bodyMesh);
 
   const sampleAt = (u: number) => sampleStations(def.stations, u);

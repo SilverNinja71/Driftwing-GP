@@ -47,10 +47,11 @@ export const DIAMOND = { hour: 18.3644, yaw: 1.7881 };
 export const EVENTS: EventDef[] = [
   {
     id: 'japan-golden-gates', name: 'Golden Gates', type: 'sprint', route: 'japan-gates', laps: 1,
-    sweep: { from: 17.6, to: 19.5, weather: clear(0.25), sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
+    // the sun reaches the horizon as the leader crosses the line, so the finish is still lit
+    sweep: { from: 17.6, to: 19.1, weather: clear(0.25), sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
     targets: [0, 0, 0, 71000], reward: 3000,
-    blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses to charge your wing, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane.',
+    blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane as the sun goes down.',
   },
   {
     id: 'japan-mirror-dawn', name: 'Mirror at Dawn', type: 'circuit', route: 'japan-lake', laps: 2,
@@ -72,6 +73,9 @@ export const EVENTS: EventDef[] = [
     classes: ALL, rivals: [],
     targets: [187500, 169000, 156000, 145500], reward: 6000,
     deadline: DIAMOND.hour,
+    // the card shows the sun coming down onto the crater (the lake card's volcano summit is at
+    // 0.62 of the width and 0.2 of the height)
+    cardSun: { x: 0.62, y: 0.15 },
     blurb: 'Tonight the sun sets straight into Takane\'s crater. Finish two laps before it touches the summit.',
   },
   {

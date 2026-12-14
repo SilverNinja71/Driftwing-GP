@@ -186,9 +186,13 @@ export class CameraRig {
   /** The title shot: a slow sweep across the car's front quarter, starting 34° off the nose
    *  on its open side (side +1 or -1: away from the car beside it on the grid), easing to 20°
    *  past the nose and back each minute. It never goes behind the car, where the start
-   *  gantry would sit behind the logo, and stays inside the walls. */
-  hero(t: number, focus: THREE.Vector3, track: Track, index: number, side: number) {
-    const a = side * (0.125 + 0.475 * Math.cos(t * 0.105));
+   *  gantry would sit behind the logo, and stays inside the walls. A far landmark seen past
+   *  the car (a city's mountain) stays clear of the logo on the left: the sweep keeps to the
+   *  angles that show it between 0.6 and 0.9 of the frame's width. */
+  hero(t: number, focus: THREE.Vector3, track: Track, index: number, side: number, landmark?: { x: number; z: number } | null) {
+    let lo = -0.35, hi = 0.6;
+    if (landmark) [lo, hi] = this.heroRange(focus, track, index, side, landmark, lo, hi);
+    const a = side * (lo + (hi - lo) * (0.5 + 0.5 * Math.cos(t * 0.105)));
     aroundCar(track, index, focus, a, 7.8, this.pos);
     this.pos.y = Math.max(focus.y + 1.25 + Math.sin(t * 0.21) * 0.2, track.terrainHeight(this.pos.x, this.pos.z, index) + 0.7);
     const cam = this.camera;
@@ -197,6 +201,26 @@ export class CameraRig {
     this.fovNow = 42;
     if (cam.fov !== 42) { cam.fov = 42; cam.updateProjectionMatrix(); }
     this.applyShift();
+  }
+
+  /** The part of the title sweep (angles from the nose, before `side`) that shows the landmark
+   *  at 0.6-0.9 of the frame's width; the whole sweep when no part of it does. */
+  private heroRange(focus: THREE.Vector3, track: Track, index: number, side: number, mark: { x: number; z: number }, lo: number, hi: number): [number, number] {
+    const i = track.idx(index);
+    const lx = mark.x - focus.x, lz = mark.z - focus.z;
+    // half the frame's width as a tangent, at the title's 42° field of view
+    const half = this.camera.aspect * Math.tan(THREE.MathUtils.degToRad(42) / 2);
+    let a0 = Infinity, a1 = -Infinity;
+    for (let k = 0; k <= 40; k++) {
+      const u = lo + ((hi - lo) * k) / 40, a = side * u;
+      // looking back at the car from angle a: the view's direction and its right
+      const vx = -(track.tx[i] * Math.cos(a) + track.rx[i] * Math.sin(a)), vz = -(track.tz[i] * Math.cos(a) + track.rz[i] * Math.sin(a));
+      const ahead = lx * vx + lz * vz;
+      if (ahead <= 0) continue;
+      const f = 0.5 + (0.5 * ((lx * -vz + lz * vx) / ahead)) / half;
+      if (f >= 0.6 && f <= 0.9) { a0 = Math.min(a0, u); a1 = Math.max(a1, u); }
+    }
+    return a0 <= a1 ? [a0, a1] : [lo, hi];
   }
 }
 

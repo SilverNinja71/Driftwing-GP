@@ -31,6 +31,8 @@ export interface PropItem {
   arch?: FixedProp['arch'];
   /** stands under a glide line (FixedProp.underGlide) */
   underGlide?: boolean;
+  /** lines the road (FixedProp.lining) */
+  lining?: number;
 }
 
 /** Extra metres kept beyond SCENERY_CLEARANCE, as the trees do. */
@@ -134,7 +136,7 @@ function placeBillboards(track: Track, out: PropItem[]) {
           turn += Math.abs(track.curv[a]) * ds;
         }
         if (turn > 0.5) continue;
-        // left (-1) side first on open coast roads: inland, away from the cliff edge
+        // left (-1) side first on open roads: a road along a drop keeps it on its right
         for (const side of [-1, 1] as const) {
           for (const extra of [0.8, 3, 6]) {
             const off = track.halfW[i] + track.shoulder + SCENERY_CLEARANCE + size.radius + extra;
@@ -178,7 +180,7 @@ function fixedItem(track: Track, f: FixedProp): PropItem {
     kind: f.kind, x: f.x, z: f.z, rot: f.rot, radius, height: f.height ?? size.height * scale,
     y: f.y ?? footprint(track, f.x, f.z, Math.min(radius, 6)).min - 0.12,
     variant: f.variant ?? hash2(Math.round(f.x * 3), Math.round(f.z * 3)),
-    water: !!f.water, scale, arch: f.arch, underGlide: f.underGlide,
+    water: !!f.water, scale, arch: f.arch, underGlide: f.underGlide, lining: f.lining,
   };
 }
 
@@ -188,10 +190,10 @@ export function placeProps(track: Track): PropItem[] {
   const props = cityOf(track.def.city).kit.props;
   // the city's own spots first, so the searched-for props keep clear of them. A spot laid out
   // for one route may crowd another's road where it bends away: such a prop is left out there.
-  // Props that span the road or stand under a glide line keep their own rules (check-world).
+  // Props that span the road, line it or stand under a glide line keep their own rules (check-world).
   for (const f of props.fixed?.(track) ?? []) {
     const it = fixedItem(track, f);
-    if (!it.arch && !it.underGlide && !it.water && itemClearance(track, it) < SCENERY_CLEARANCE + MARGIN) continue;
+    if (!it.arch && !it.underGlide && !it.water && it.lining === undefined && itemClearance(track, it) < SCENERY_CLEARANCE + MARGIN) continue;
     out.push(it);
   }
   props.wants(track).forEach((w, i) => placeWant(track, w, out, i * 31 + 7));
@@ -203,4 +205,31 @@ export function placeProps(track: Track): PropItem[] {
 export function propBlocks(props: PropItem[], x: number, z: number, r: number) {
   for (const p of props) if (Math.hypot(p.x - x, p.z - z) < p.radius + r + 1) return true;
   return false;
+}
+
+/** propBlocks for many questions (the tree placer asks for every tree): the same answers, from
+ *  the props sorted into 50 m cells, so each question looks only at the cells within reach. */
+export function propBlocker(props: PropItem[]): (x: number, z: number, r: number) => boolean {
+  const CELL = 50;
+  const cells = new Map<number, PropItem[]>();
+  const key = (i: number, j: number) => i * 65536 + j;
+  let reachR = 0;
+  for (const p of props) {
+    reachR = Math.max(reachR, p.radius);
+    const k = key(Math.floor(p.x / CELL), Math.floor(p.z / CELL));
+    const list = cells.get(k);
+    if (list) list.push(p);
+    else cells.set(k, [p]);
+  }
+  return (x, z, r) => {
+    const reach = reachR + r + 1;
+    const i1 = Math.floor((x + reach) / CELL), j1 = Math.floor((z + reach) / CELL);
+    for (let i = Math.floor((x - reach) / CELL); i <= i1; i++) {
+      for (let j = Math.floor((z - reach) / CELL); j <= j1; j++) {
+        const list = cells.get(key(i, j));
+        if (list) for (const p of list) if (Math.hypot(p.x - x, p.z - z) < p.radius + r + 1) return true;
+      }
+    }
+    return false;
+  };
 }

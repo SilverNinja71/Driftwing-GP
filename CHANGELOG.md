@@ -17,6 +17,32 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
     (morning sprint), Giostra di Notte (night drift) and Tramonto sulla Cupola (beat the sun
     before it sets behind the great dome).
 
+### Lake Kagami, closer to life
+- **Lantern Street is walled by its houses**: the townhouse fronts stand right at the road's edge, with wooden bollards along it and no rail.
+- **The torii tunnel closes in**: the gates stand 2.4 to 3 metres apart, and their posts are the tunnel's walls.
+- **The shrine precinct** is paved in warm grey stone with moss at its edges, inside a vermilion fence, with sacred cedars girdled in straw rope and paper streamers, a water pavilion, a bell tower and racks of prayer plaques.
+- **The pagoda** is dark timber with vermilion posts, wide upturned eaves with lanterns hanging under them, and a tall bronze spire.
+- **The Koi Garden's pond** has coves and a planted island, moss lawns and gravel in patches, and koi circling under its surface.
+- **The trees**: shrine cedars in drooping tiers, leaning red pines with flat pads of needles, cherry blossom in three pinks, and bamboo groves of tall, thin, leaning stems. Inside the grove the light turns a faint green-gold.
+- **The lake shore**: reed beds along the water, boathouses and jetties, and farms with rice paddies and rows of tea.
+- **Mirror Lake lives up to its name**: the water lies deep and still, and the floating torii is reflected in it.
+- **The hump bridge** stands on twin stone arches instead of square pillars, with a vermilion rail and lanterns at its crest, and it rises higher, for a brief float at speed.
+- **The Heron Inlet glide** flies higher and aims at a lit torii over the road just past the landing, with Mount Takane behind it.
+- **Rain falls**: Plum Rain and the Thousand Lanterns shower now show falling rain, not only grey skies (not on Low).
+- **On the title screen, Mount Takane** stands beside the logo instead of behind it.
+- **Golden Gates finishes as the sun touches the horizon**, so the finish is still lit.
+- Paper windows glow a warm amber after dark instead of flat white.
+
+### Driving
+- **Mirror Lake's last bend** is one long curve round the end of Lantern Street, so you can carry your speed into the finish straight without running wide.
+
+### Fixes
+- Glides stay sharp: the colour fringe is faint and only at the edges of the screen.
+- No more shadow stripes across the gates when the sun or the moon is low.
+- Changing route no longer leaves textures behind on the graphics card, so going back and forth between events doesn't slowly fill its memory.
+- Lake Kagami loads faster: its ground and trees are worked out in less time.
+- No pale slab floats in the water under the hump bridge any more.
+
 ### Blender 5.3.0 hero 3D models & showroom upgrade
 - **Headless Blender 5.3.0 GLB pipeline (`npm run gen:blender`, `scripts/blender/build_models.py`)** generates and optimizes three original PBR `.glb` models joined by material for minimal runtime draw calls (`680 KB` combined):
   - **Sculpted Modern F1 Hero Chassis (`public/models/f1_chassis.glb`, 8 meshes, 267 KB):** Subdivision-smoothed needle nosecone, undercut downwash sidepods, Venturi floor, multi-element front wing, Titanium Halo, driver helmet with iridescent visor, airbox/T-cam/shark-fin engine cover, swan-neck DRS rear wing, multi-strake diffuser, and exposed double-wishbone suspension. Mounted asynchronously via `src/car/blenderShell.ts` with live Garage paint/accent/finish syncing while keeping spinning wheels, Driftwings, nitro flames, and procedural fallbacks intact.
@@ -48,6 +74,13 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **Mirror Lake**, a circuit: up Lantern Street, a glide across the mouth of Heron Inlet, the north shore past the inns and boathouses, then south over the Mirror Causeway's hump bridge and back under the shrine hill.
 - **The Kagami Cup**, five events over one long day: Golden Gates at golden hour, Mirror at Dawn as the mist lifts off the lake, Plum Rain (rain on the shrine hill that clears to show the mountain at the lake), Diamond Takane (finish two laps before the sun sets straight into the volcano's crater) and Thousand Lanterns, three laps from dusk into a lantern-lit night with a shower on lap two.
 - The title screen opens on Mount Takane, and the event cards show the gates under the volcano and the volcano mirrored in the lake.
+
+### Lake Kagami, polished
+- **The Koi Garden is a stroll garden**: raked gravel and granite set in groups at the water, open moss with clipped shrubs, pines and blossom trees leaning over the pond, and a ring of trees up the slopes.
+- **The red bridge shows its arch.** The pond now runs along the shrine's line, so as you fly over the garden the drum bridge stands side-on across your path, with Mount Takane straight behind it.
+- **Mount Takane stands out crisp** from across the lake and from the road: a bright snowcap and a dark slope against the sky, turning pink as the sun gets low.
+- The gates are a warmer vermilion, and the maples a deep orange-red that keeps its shape in the low sun.
+- Diamond Takane's card shows the sun coming down onto the crater.
 
 ### The Solmara Coast is retired
 - The coast's five routes (Corniche Alta, Porto Lume, Gull Point, Greywater Pines and Halvard Pass) and its 18 events have left the game.
