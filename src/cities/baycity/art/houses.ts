@@ -66,8 +66,17 @@ function shell(k: Kit, l: Lot, hTop: number, frontTop: number) {
   wall(k, hw, -d, -hw, -d, yb, frontTop, 3.4, FLOOR_H, p);
   paint(k, C.plain, l.body);
   if (hTop > frontTop + 0.01) wall(k, hw, -d, -hw, -d, frontTop, hTop, 4, 4, 0);
-  wall(k, hw, 0, hw, -d, yb, hTop, 4, 4, 0); // +x side
-  wall(k, -hw, -d, -hw, 0, yb, hTop, 4, 4, 0); // -x side
+  // the sides: an exposed one (a row's end, a corner, a gap) has the front's siding and windows,
+  // lit at night; a party wall against its neighbour is plain shingle
+  const open = l.open ?? [true, true];
+  const side = (ax: number, az: number, bx: number, bz: number, o: boolean) => {
+    if (!o) { paint(k, C.shingle, l.body); wall(k, ax, az, bx, bz, yb, hTop, 2, 2, 0); return; }
+    paint(k, C.siding, l.body, 1);
+    wall(k, ax, az, bx, bz, yb, frontTop, 3.4, FLOOR_H, p);
+    if (hTop > frontTop + 0.01) { paint(k, C.plain, l.body); wall(k, ax, az, bx, bz, frontTop, hTop, 4, 4, 0); }
+  };
+  side(hw, 0, hw, -d, open[1]); // +x side
+  side(-hw, -d, -hw, 0, open[0]); // -x side
 }
 
 /** The bay through the upper storeys: canted (three faces) or square, depth bd; its soffit, and
