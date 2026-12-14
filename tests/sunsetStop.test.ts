@@ -69,14 +69,13 @@ describe('a sunset event on a sprint: the sun setting mid-route', () => {
 describe('Diamond Takane: the sun setting mid-lap', () => {
   for (const frac of [0.4, 0.7]) {
     it(`at ${frac} of the target time: a gentle lap on the asphalt, clear of the walls`, () => {
-      // (a pilot that drifts slides wide into the wall at the last bend's 35 m arc by itself, at 0.4
-      // just as the sun sets: that crash is the pilot's, not the cool-down lap's)
-      const r = sunsetAt(base, track, frac, 0);
+      // the pilot drifts, as in the sprint: the last bend's 55 m arc holds it on the asphalt
+      const r = sunsetAt(base, track, frac);
       expect(r.t0, 'the sun set').toBeGreaterThan(0);
       expect(r.race.coolDown, 'driven round a cool-down lap').not.toBeNull();
       expect(r.player.stop, 'no stop on the racing line').toBeUndefined();
       expect(r.wall, 'wall impact (m/s)').toBeLessThanOrEqual(2);
-      expect(r.off, 'time off the asphalt (s)').toBeLessThanOrEqual(1.5);
+      expect(r.off, 'time off the asphalt (s)').toBe(0);
       expect(r.player.car.speed, 'still rolling').toBeGreaterThan(5);
     });
   }

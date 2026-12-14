@@ -185,6 +185,10 @@ export class Sky {
   bakeInterval = 1.0;
   shadowExtent = 70;
   private shadowTexel = 0;
+  /** the shadow biases with the light overhead: a low light stretches each shadow texel along the
+   *  ground, so update() raises them up to 3 times as it sinks */
+  private baseNormalBias = 0.035;
+  private baseBias = -0.00005;
 
   constructor(private renderer: THREE.WebGLRenderer, private scene: THREE.Scene, cubeSize = 128) {
     const tex = getTextures();
@@ -224,7 +228,7 @@ export class Sky {
     // About 3 cm of depth bias over the 600 m shadow range: a larger one lifts the shadow off
     // the road under each car (and stripes it where the gap and the bias nearly match).
     // The normal bias, which keeps slopes free of acne, follows the texel size below.
-    this.sun.shadow.bias = -0.00005;
+    this.sun.shadow.bias = this.baseBias;
     this.setShadowExtent(70);
     scene.add(this.sun);
     scene.add(this.sun.target);
@@ -249,7 +253,8 @@ export class Sky {
       this.sun.shadow.map = null;
     }
     this.shadowTexel = (ext * 2) / this.sun.shadow.mapSize.x;
-    this.sun.shadow.normalBias = Math.max(0.035, this.shadowTexel * 0.75);
+    this.baseNormalBias = Math.max(0.035, this.shadowTexel * 0.75);
+    this.sun.shadow.normalBias = this.baseNormalBias;
   }
 
   private apply(u: Record<string, THREE.IUniform>, a: Atmosphere, time: number, forEnv: boolean) {
@@ -286,6 +291,11 @@ export class Sky {
       this.sun.color.copy(a.sunColor);
       this.sun.intensity = a.sunIntensity * elevFade;
     }
+    // a low sun or moon: more bias (no acne stripes on the torii), and shadows fade out below 8°
+    const low = 1 + 2 * (1 - THREE.MathUtils.smoothstep(dir.y, 0.05, 0.35));
+    this.sun.shadow.normalBias = this.baseNormalBias * low;
+    this.sun.shadow.bias = this.baseBias * low;
+    this.sun.shadow.intensity = THREE.MathUtils.smoothstep(dir.y, 0.03, 0.14);
     // stable shadow box: snap the focus to shadow texels in light space
     const d = this.sun.position.copy(dir).multiplyScalar(250);
     const t = this.sun.target.position;
@@ -383,6 +393,8 @@ export class Sky {
   }
 
   dispose() {
+    // the sun's shadow map goes with the world
+    this.sun.dispose();
     this.cubeRT.dispose();
     this.envRT?.dispose();
     this.spareRT?.dispose();

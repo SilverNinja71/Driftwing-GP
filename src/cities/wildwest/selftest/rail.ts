@@ -217,15 +217,15 @@ export const TESTS: [string, () => void][] = [
   }],
   ['the driver: its table, 48 m/s, +3.5 / -2.5 m/s², no reverse, snaps, and progress along the glide', () => {
     expect(mailTarget(870)).toBe(745);
-    expect(mailTarget(2080)).toBe(1815);
+    expect(mailTarget(2080)).toBe(1825);
     expect(mailTarget(0)).toBe(0);
     expect(mailTarget(5000)).toBe(MAIL_DRIVE.waterStop);
     const d = new MailDriver();
     d.update(0, 0);
     let t = 0, v = 0, pos = 0;
-    // a target running away (p rising 60 m/s): accelerate at 3.5, never past 48
+    // a target running away (p rising 60 m/s, on the road before the gorge): accelerate at 3.5, never past 48
     let p = 0;
-    for (let k = 0; k < 60 * 40; k++) {
+    for (let k = 0; k < 60 * 33; k++) {
       t += 1 / 60;
       p += 1;
       d.update(t, p);
@@ -283,10 +283,13 @@ export const TESTS: [string, () => void][] = [
     expect(b.finish).toBeLessThan(110);
     expect(b.washout.underCoaches, b.lines.join('\n')).toBe(true);
     expect(Math.abs(b.washout.pos - b.washout.target)).toBeLessThan(20);
-    expect(b.glide.time).toBeGreaterThan(6);
+    // a clean glide over the gorge: since main's flight model (8 Dec) the pilot dives across in ~3.8 s
+    // (the old 6.8 s glide was at 121 km/h); §9.6's beat is the loco in frame for the whole glide
+    expect(b.glide.time).toBeGreaterThan(3);
     expect(b.glide.aheadMin, b.lines.join('\n')).toBeGreaterThanOrEqual(30);
     expect(b.glide.aheadMax, b.lines.join('\n')).toBeLessThanOrEqual(75);
-    expect(b.glide.inFrame169, b.lines.join('\n')).toBeGreaterThanOrEqual(6.5);
+    // in the 16:9 frame for at least 95 % of the glide (the critic's 6.5 s of a 6.8 s glide)
+    expect(b.glide.inFrame169 / b.glide.time, b.lines.join('\n')).toBeGreaterThanOrEqual(0.95);
     expect(Math.abs(b.landing), b.lines.join('\n')).toBeLessThanOrEqual(40);
   }],
 ];

@@ -92,8 +92,11 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor)
     }
   }
   vec3 col = acc / n;
-  if (uCA > 0.0001) {
-    vec2 o = d * uCA * r;
+  // a colour fringe of a pixel or so (uCA is in pixels), only out at the sides of the screen, so
+  // the view stays sharp where the player looks
+  float ca = uCA * smoothstep(0.7, 1.0, r);
+  if (ca > 0.01) {
+    vec2 o = normalize(d) * texelSize * ca;
     col.r = mix(col.r, texture2D(inputBuffer, uv + o).r, 0.7);
     col.b = mix(col.b, texture2D(inputBuffer, uv - o).b, 0.7);
   }
@@ -256,7 +259,7 @@ export class PostFX {
     this.bloom.intensity = 0.55 * a.bloom * s.bloomBoost;
     const sp = this.speed.uniforms;
     sp.get('uBlur')!.value = s.speedBlur;
-    sp.get('uCA')!.value = s.aberration * 0.012;
+    sp.get('uCA')!.value = s.aberration * 1.25;
     // (the speed pass stays enabled: it is the last pass, the one that draws to the screen)
   }
 

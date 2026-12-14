@@ -11,6 +11,26 @@ What the shared engine costs per frame before any city art, what was cut, and ho
 - Grid shots pause the race 4 frames after the start (all six cars in view). Mid-race shots put the
   player at 1500 m.
 
+## What the branch draws now, Japan, Medium (one build, one run)
+
+Trees, shrubs and rocks are drawn **tree by tree** by default (`perTree`, src/world/sceneryTrees.ts),
+for every city. `?scenery=cells` or `?scenery=batched` in the address picks one of the other two
+ways, to compare them. Calls / triangles; not counting the cars in brackets; "trees" is the
+scenery in the main view (its shadow copies add 3-4 calls and 37-47k triangles on every path):
+
+| Shot | perTree (default) | cells | batched |
+|---|---|---|---|
+| Start grid | 267 / 679k [90 / 533k] | 361 / 861k [184 / 715k] | 259 / 757k [82 / 611k] |
+| Trees alone | 16 / 205k | 110 / 387k | 8 / 283k |
+| Mid-race (1500 m) | 120 / 567k [90 / 542k] | 177 / 684k [147 / 659k] | 114 / 610k [84 / 585k] |
+| Trees alone | 14 / 148k | 71 / 265k | 8 / 191k |
+| Title | 172 / 364k [75 / 275k] | 194 / 438k [97 / 349k] | 165 / 369k [68 / 280k] |
+| Trees alone | 12 / 8k | 34 / 78k | 5 / 13k |
+
+With perTree, Japan without the cars fits the budget of about 200 calls and 625k triangles at the
+grid and mid-race. A batched call is a multi-draw: `renderer.info` counts it as one call however
+many draws it makes inside (one per visible tree in WebGL), so its low count hides its real cost.
+
 ## First look (base 38a8bf8, Japan, "Golden Gates", before the pause fix)
 
 | Shot | Calls | Triangles | Cars (calls / tris) | Not cars (calls / tris) |
@@ -38,7 +58,10 @@ On High, the ambient-occlusion pass draws the scene a second time, so the main v
 
 The shadow map was already lean apart from the cars: at the grid, 60 of its 70 calls are cars.
 
-## Before and after (base ca48cfd vs claude/engine-budget, same tool, same shots)
+## Before and after (base ca48cfd vs claude/engine-budget, measured before perTree)
+
+The "after" columns were measured when the branch drew the trees batched; with today's default
+(perTree) the grid is about 8 calls more and 78k triangles fewer (table above).
 
 Japan, "Golden Gates" (calls / triangles; "not cars" leaves out every car's draws, main view and shadow):
 
@@ -54,7 +77,7 @@ Japan, "Golden Gates" (calls / triangles; "not cars" leaves out every car's draw
 | Low, grid | 310 / 637k | 247 / 471k | 133 / 491k | 70 / 325k |
 | High, grid | 732 / 2,753k | 440 / 2,114k | 438 / 2,520k | 146 / 1,881k |
 
-Japan, Medium grid by part, after: trees 8 calls / 283k, terrain 14 / 138k, road 19 / 47k,
+Japan, Medium grid by part, after (trees batched then): trees 8 calls / 283k, terrain 14 / 138k, road 19 / 47k,
 post effects 21, city props 5 / 61k; shadow map apart from cars 9 calls / 72k (road 3 / 4k).
 
 Madrid ("Hora Dorada", and "Noche de La Caldera" at night), on claude/city-madrid ce4b396 with this
@@ -79,11 +102,15 @@ day and night.
 
 ## What changed
 
-1. Trees, shrubs and rocks (src/world/scenery.ts): with multi-draw, one batched mesh per region of
-   cells, culled tree by tree, about 8 calls instead of 110 at the grid. The per-cell switch to the
-   simple trees, the colours, matrices and shadow sets are unchanged. Without multi-draw, or if a
-   city's shapes can't share a batch, it draws as before. The switch distance per kind and the
-   caster kinds each come from one function, ready for a kit's `lodAt` / `casters`.
+1. Trees, shrubs and rocks: drawn tree by tree by default for every city (src/world/sceneryTrees.ts,
+   from the Amazon's branch): one instanced mesh per kind and level of detail, refilled with just
+   the trees in view, each at its own level of detail. The refill is spread over two frames: each
+   frame refills half the kinds (split by tree count) and keeps the other half, filled the frame
+   before; a camera that moved or turned past the refill's margins refills every kind at once.
+   About 16 real draws at Japan's grid instead of 110. The two other ways stay behind the address:
+   `?scenery=cells` (an instanced mesh per 160 m cell and kind, today's picture exactly) and
+   `?scenery=batched` (a few BatchedMesh multi-draws, culled tree by tree; needs multi-draw, else
+   cells). A kit's `lodAt` and `casters` work on all three.
 2. Terrain (src/world/terrainMesh.ts): each merged mesh leaves out the 128 m / 512 m chunks off
    screen by rewriting its index buffer, and draws far chunks coarser only where the error stays
    under half a pixel (border rings stay full resolution, so no cracks). Near chunks are merged into
@@ -105,44 +132,40 @@ day and night.
 
 ## CPU per frame (Medium, main thread)
 
-- Batched trees: scenery update 0.10 ms mean at the grid, 0.34 ms mid-race; the batches' own culling
-  0.04 / 0.17 ms. Cells: 0.22 / 0.26 ms. BatchedMesh's built-in per-tree culling was too slow (2 ms)
-  and is off.
+- Trees: see "Tree paths: CPU" below for all three paths, standing, driving and on a 4x slower CPU.
+  BatchedMesh's built-in per-tree culling was too slow (2 ms) and is off; the batched path culls its
+  cells itself.
 - Terrain: index rewrites when chunks enter or leave the view, about 0.7 per frame while driving,
   uploading only from the first changed chunk on.
 
 ## For cities
 
-- Nothing to change. New optional hooks: `TerrainBuild.update`, `RoadBuild.update`, and
-  `buildScenery(..., { batched })`. `buildShadowProxies(meshes)` (src/world/shadowProxy.ts) is there
+- Nothing to change: every city's scenery draws tree by tree. New optional hooks:
+  `TerrainBuild.update`, `RoadBuild.update`, and `buildScenery(..., { batched, perTree })`. `buildShadowProxies(meshes)` (src/world/shadowProxy.ts) is there
   for a city with long static shadow casters of its own; `viewCull(meshes)` for long static meshes
   that don't cast.
-- A city whose scenery shapes differ in attributes (one with uv, one without) falls back to cells.
-- Amazon's `perTree` path can sit beside the batched one: a kit's `perTree` first, else batched where
-  multi-draw exists, else cells.
+- Measure with the default (perTree). To compare, add `"scenery": "cells"` or `"scenery": "batched"`
+  to a shot in `frame-breakdown.mjs`'s plan.
+- With `?scenery=batched`, a city whose scenery shapes differ in attributes (one with uv, one
+  without) falls back to cells.
 
 ## Cells or batched trees: headless timing
 
-Japan, Medium, 160×90 pixels (where the cost per draw counts most), paused, best of 3 runs of 40
-frames, two passes in opposite orders, software GL (SwiftShader), one browser at a time:
+Japan, Medium, 160×90 pixels (where the cost per draw counts most), paused, software GL
+(SwiftShader), one browser at a time. Each value is the best of 3 runs of 40 frames; two passes, in
+opposite orders, so two values per cell:
 
 | ms per frame | cells | batched |
 |---|---|---|
-| Start grid | 246, 278, 281 | 291, 295 |
-| Mid-race | 177, 177, 201 | 178, 184 |
+| Start grid | 281, 278 | 291, 295 |
+| Mid-race | 177, 201 | 178, 184 |
 
-Batched is not faster here: about 5% slower at the grid, even mid-race. In WebGL, three.js's
+Batched is not faster: about 5% slower at the grid, and mid-race is a tie. In WebGL, three.js's
 multi-draw issues one draw per visible tree (its merged, instanced form is WebGPU-only), and ANGLE
-runs multi-draw as a loop on most backends. So the 8 batched calls can be thousands of driver
-draws, against the cells' ~110 instanced ones. Software GL is not a real GPU: see AB-REAL-GPU.md
-for the owner's check on a real one.
+runs multi-draw as a loop on most backends. Software GL is not a real GPU: AB-REAL-GPU.md is the
+owner's check on one.
 
-**Decision (lead): cells are the default.** Batched draws only with `?scenery=batched` in the
-address (and multi-draw). Note that `renderer.info` (and so `measure.mjs` and
-`frame-breakdown.mjs`) counts a whole multi-draw as one call, however many draws it makes inside:
-the batched path's low call count hides its real cost.
-
-## Reference numbers for cities (cells, the default), Japan, Medium
+## Earlier reference numbers (cells, the default before perTree), Japan, Medium
 
 | Shot | Whole frame | Not cars | Trees (main view) |
 |---|---|---|---|
@@ -152,3 +175,39 @@ the batched path's low call count hides its real cost.
 
 With `?scenery=batched` (same build, same run): grid 259 / 758k, mid-race 112 / 518k, title
 165 / 369k. In `frame-breakdown.mjs` a shot's `"scenery": "batched"` field adds the switch.
+
+## Tree paths: CPU
+
+Japan, Medium, main thread: the scenery's own work each frame (its update, plus a batch's culling
+before its draw), mean / 95th percentile in ms over 60 frames (40 on the slowed CPU), one build,
+paths alternated. Driving is the race running with 1/30 s steps; "4x slower" is Chromium's CPU
+throttle, standing in for a slow laptop. Software GL shares the CPU, so single frames are noisy.
+
+| ms | perTree (default) | cells | batched |
+|---|---|---|---|
+| Grid, standing | 0.15 / 0.4 | 0.11 / 0.2 | 0.12 / 0.5 |
+| Grid, driving | 0.38 / 1.3 | 0.08 / 0.2 | 0.29 / 0.5 |
+| Mid-race, driving | 0.32 / 1.0 | 0.29 / 0.2 | 0.31 / 1.1 |
+| Grid, driving, 4x slower | 0.88 / 3.0 | 0.31 / 1.0 | 1.17 / 3.5 |
+| Mid-race, driving, 4x slower | 1.10 / 3.3 | 0.49 / 2.2 | 1.54 / 4.6 |
+
+The two-frame refill flattens perTree's worst frames on the slowed CPU: the 95th percentile was
+4.3 ms (grid) and 5.9 ms (mid-race) when every kind refilled on the same frame. perTree costs about
+0.6 ms more than cells per frame on the slowed CPU; it saves 94 real draws and 182k triangles at
+Japan's grid.
+
+## The Amazon: two-frame refill against the original
+
+One build with both versions of sceneryTrees.ts, the Amazon's own Medium shots (its
+measure-plan.json), "Golden Canopy", paths alternated. Calls and triangles are the same: both draw
+the same trees (grid 174 / 519k against 191 / 536k, which is the rivals' spread at that moment; alley,
+stair, leap, lagoon at night and storm match within 1 call and 2k triangles). The scenery's CPU, mean / 95th percentile in
+ms:
+
+| ms | two-frame (now) | original |
+|---|---|---|
+| Alley (s 400), standing | 0.12 / 0.2 | 0.13 / 0.4 |
+| Alley, driving | 0.17 / 0.4 | 0.16 / 0.3 |
+| Grid, driving | 0.18 / 0.3 | 0.19 / 0.4 |
+| Alley, driving, 4x slower | 0.75 / 1.9 | 0.94 / 5.0 |
+| Grid, driving, 4x slower | 0.68 / 1.7 | 0.82 / 3.1 |

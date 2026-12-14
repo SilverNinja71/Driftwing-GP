@@ -7,7 +7,7 @@ const L = (id: string, who: string, text: string): RadioLine => ({ id, who, text
 
 export const RADIO: Record<string, RadioLine[]> = {
   'start_japan-golden-gates': [
-    L('tess_jp_gates_start_1', 'tess', 'Golden hour at Lake Kagami. Slide the Bamboo Esses to charge the wing, then fly the Koi Garden.'),
+    L('tess_jp_gates_start_1', 'tess', 'Golden hour at Lake Kagami. Slide the Bamboo Esses, then fly the Koi Garden before the sun goes down.'),
     L('tess_jp_gates_start_2', 'tess', 'Climb through the gates and keep your eyes up at the top. You\'ll see why.'),
   ],
   'start_japan-mirror-dawn': [

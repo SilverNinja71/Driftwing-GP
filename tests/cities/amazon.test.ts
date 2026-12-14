@@ -980,17 +980,22 @@ describe('P4 spans, deck and arches', () => {
   let M: Awaited<ReturnType<typeof load>>;
   const T: Record<string, TrackT> = {};
   const roadOf = new Map<string, import('../../src/world/roadMesh').RoadBuild>();
-  const road = (id: string) => {
-    if (!roadOf.has(id)) {
+  /** A route's road build; `undressed` builds it as if the route had no dressed spans. */
+  const road = (id: string, undressed = false) => {
+    const key = undressed ? `${id}:undressed` : id;
+    if (!roadOf.has(key)) {
       M.vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) });
-      try { roadOf.set(id, M.buildRoad(T[id] ?? new M.Track(M.ROUTES[id]()))); } finally { M.vi.unstubAllGlobals(); }
+      try {
+        const t = undressed ? new M.Track({ ...M.ROUTES[id](), dressedSpans: undefined }) : T[id] ?? new M.Track(M.ROUTES[id]());
+        roadOf.set(key, M.buildRoad(t));
+      } finally { M.vi.unstubAllGlobals(); }
     }
-    return roadOf.get(id)!;
+    return roadOf.get(key)!;
   };
   /** The engine's pillar boxes in a road build: [x, top, foot, z]. */
-  const pillarsOf = (id: string) => {
+  const pillarsOf = (id: string, undressed = false) => {
     const out: [number, number, number, number][] = [];
-    road(id).group.traverse((o) => {
+    road(id, undressed).group.traverse((o) => {
       const im = o as import('three').InstancedMesh;
       if (!im.isInstancedMesh || im.geometry.type !== 'BoxGeometry') return;
       if ((im.material as import('three').MeshStandardMaterial).color?.getHex() !== 0xbfb6a6) return;
@@ -1006,15 +1011,26 @@ describe('P4 spans, deck and arches', () => {
     for (const id of [SPRINT, CIRCUIT]) T[id] = new M.Track(M.ROUTES[id]());
   }, 30000);
 
-  it('the rope span and Brink Bridge hang free (dressedSpans), and Japan keeps its pillars', ({ expect }) => {
+  it('the rope span and Brink Bridge hang free (dressedSpans), and a dressed span takes only the pillars inside it', ({ expect }) => {
     const free = T[SPRINT].def.dressedSpans!.map((d) => [d.from, d.to]);
     expect(free).toEqual([[1385, 1450], [2076, 2112]]);
     for (const [x, , , z] of pillarsOf(SPRINT)) {
       const s = T[SPRINT].nearestGlobal(x, z) * T[SPRINT].ds;
       for (const [a, b] of free) expect(s < a - 2 || s > b + 2).toBe(true);
     }
-    expect(pillarsOf('japan-gates').length).toBe(2);
-    expect(pillarsOf('japan-lake').length).toBe(4);
+    // Japan dresses its own hump bridge in stone arches (14 Dec): undressed, the road stands it on 2 and 4
+    // pillars, and the dressed spans take away exactly the pillars inside them
+    for (const [id, n] of [['japan-gates', 2], ['japan-lake', 4]] as const) {
+      const t = T[id] ?? new M.Track(M.ROUTES[id]());
+      const spans = (t.def.dressedSpans ?? []).map((d) => [d.from, d.to]);
+      const inside = ([x, , , z]: [number, number, number, number]) => {
+        const s = t.nearestGlobal(x, z) * t.ds;
+        return spans.some(([a, b]) => s >= a - 2 && s <= b + 2);
+      };
+      const all = pillarsOf(id, true);
+      expect(all.length, id).toBe(n);
+      expect(pillarsOf(id).length, id).toBe(all.filter((p) => !inside(p)).length);
+    }
   });
 
   it('the casings match the engine\'s pillars to 0.05 m', ({ expect }) => {
@@ -1482,7 +1498,7 @@ describe('P6 nature', async () => {
     b.dispose();
   }, 60000);
 
-  it('E5: the cell walk draws every tree a full walk would, at the same LOD; every 2nd frame keeps them, a cut refills', () => {
+  it('E5: the cell walk draws every tree a full walk would, at the same LOD; each frame refills half the kinds, a cut refills all', () => {
     const t = tracks['amazon-canopy'];
     const items = placeScenery(t, 0.75, placeProps(t));
     const lodAt = cityOf('amazon').kit.scenery.lodAt!;
@@ -1534,18 +1550,24 @@ describe('P6 nature', async () => {
     }
     expect(compared).toBeGreaterThan(1000);
 
-    // frame 1 fills, frame 2 (the camera 1 m on) keeps its trees, frame 3 refills
+    // frame 1 fills every kind; from then on each frame refills half the kinds and keeps the other
+    // half (filled the frame before): the camera 1 m on still sees every tree it should
     const b = buildScenery(items, createSceneryMaterial(), false, 'amazon');
     const meshes = b.group.children as InstanceType<typeof THREE.InstancedMesh>[];
+    const versions = () => meshes.map((m) => m.instanceMatrix.version);
     place(400);
     b.update(cam, 650);
-    const v1 = meshes.map((m) => m.instanceMatrix.version), first = drawn(b);
+    const v1 = versions();
     place(400, 6);
     b.update(cam, 650);
-    expect(meshes.map((m) => m.instanceMatrix.version)).toEqual(v1);
-    for (const key of expected().keys()) expect(first.has(key), `kept tree at ${key}`).toBe(true);
+    const v2 = versions(), second = drawn(b);
+    for (const key of expected().keys()) expect(second.has(key), `kept tree at ${key}`).toBe(true);
     b.update(cam, 650);
-    expect(meshes.map((m) => m.instanceMatrix.version)).not.toEqual(v1);
+    const v3 = versions();
+    // no mesh is refilled on two frames in a row, and each frame refills some
+    meshes.forEach((m, k) => expect(v2[k] !== v1[k] && v3[k] !== v2[k], m.name).toBe(false));
+    expect(v2.some((v, k) => v !== v1[k])).toBe(true);
+    expect(v3.some((v, k) => v !== v2[k])).toBe(true);
     // a cut (a respawn 500 points on) refills that same frame, even right after a refill
     place(900);
     b.update(cam, 650);
