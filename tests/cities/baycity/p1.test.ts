@@ -1,5 +1,6 @@
 // The bay city, P1: ground, routes and events (CITY.md 15, P1's acceptance; 4.2 and 5.4's tables).
 import { describe, it, expect, vi } from 'vitest';
+import { cpuMs } from './cpu';
 import { Track, type RouteDef, type WingGate } from '../../../src/world/track';
 import { CITY_BY_ID } from '../../../src/cities';
 import { validateRamps, validateRings, rampFlightZones, resolveRings, routePlacements } from '../../../src/world/placements';
@@ -27,13 +28,6 @@ const at = (t: Track, s: number) => t.idx(Math.round(s / t.ds));
 const near = (v: number, want: number, tol: number, what: string) =>
   expect(Math.abs(v - want), `${what}: ${v} (want ${want} ± ${tol})`).toBeLessThanOrEqual(tol);
 
-/** CPU milliseconds this process spends in `f` (not wall time: other test workers share the machine) */
-function cpuMs(f: () => void): number {
-  const c = process.cpuUsage();
-  f();
-  const d = process.cpuUsage(c);
-  return (d.user + d.system) / 1000;
-}
 
 /** runs of race samples where `f` holds, as [from s, to s] */
 function spans(t: Track, f: (i: number) => boolean): [number, number][] {
