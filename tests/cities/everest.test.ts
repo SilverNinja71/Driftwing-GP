@@ -82,7 +82,7 @@ describe('P1 ground, routes and events', () => {
 
   it('puts the checkpoints exactly where CITY.md 5.4 lists them', () => {
     const cps = (t: Track) => t.checkpoints.map((i) => i * t.ds);
-    const want = { sprint: [386, 736, 1086, 1436, 1786, 2292, 2486, 2836, 3186, 3536, 4080, 4278], circuit: [360, 720, 1189, 1441, 1801, 0] };
+    const want = { sprint: [386, 736, 1086, 1436, 1786, 2292, 2486, 2836, 3186, 3536, 4080, 4278], circuit: [360, 720, 1229, 1441, 1801, 0] };
     for (const [t, w] of [[sprint, want.sprint], [circuit, want.circuit]] as [Track, number[]][]) {
       const got = cps(t);
       expect(got.length, t.def.id).toBe(w.length);
@@ -98,7 +98,7 @@ describe('P1 ground, routes and events', () => {
     expect(Math.abs(span(circuit, 0) - 180)).toBeLessThanOrEqual(2);
     expect(sprint.gates[0].apex).toBeCloseTo(6.6, 0);
     expect(sprint.gates[1].apex).toBeCloseTo(8.5, 0);
-    expect(circuit.gates[0].apex).toBeCloseTo(7.1, 0);
+    expect(circuit.gates[0].apex).toBeCloseTo(7.2, 0);
     for (const [t, gi] of [[sprint, 0], [sprint, 1], [circuit, 0]] as [Track, number][]) {
       expect(glideClearance(t, gi), `${t.def.id} gate ${gi}`).toBeGreaterThanOrEqual(0.4);
     }
@@ -137,7 +137,7 @@ describe('P1 ground, routes and events', () => {
     for (const def of [sprint.def, circuit.def]) for (const p of def.points) {
       for (const c of `${Math.round(p.x)},${Math.round(p.y ?? 0)},${Math.round(p.z)};`) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
     }
-    expect(h).toBe(-1754733831);
+    expect(h).toBe(690678509);
   });
 
   it('carves the cave\'s floor level and wide, and changes nothing for a route without carve zones', () => {
@@ -1123,7 +1123,7 @@ describe('P6 nature and water', () => {
     const views: [Track, string, number, number, number, number, number][] = [
       [wTrack, 'grid', 0, 24, 0, 63, 73.1e3], [wTrack, 'base camp straight', 198, -1000, 0, 57, 44e3],
       [wTrack, 'glacier run', 150, -1600, 350, 57, 44e3], [wTrack, 'Sky Gate lip', 172.7, -2878, 351, 57, 44e3],
-      [cTrack, 'start line', 197.5, -960, 0, 57, 44e3], [cTrack, 'Tarn Gate', -65.8, -1031.8, 178, 57, 44e3],
+      [cTrack, 'start line', 197.5, -960, 0, 57, 44e3], [cTrack, 'Tarn Gate', -65.8, -991.8, 178, 57, 44e3],
       [cTrack, 'Mani Sweep', -0.3, -560, 55, 57, 44e3],
     ];
     const placed = new Map<Track, SceneryItem[]>();
@@ -1253,7 +1253,7 @@ describe('P6 nature and water', () => {
     ex[0].dispose();
     // the water's outline: on the edge of the bowl or the bay all round
     for (const [x, z] of tarnOutline()) {
-      const d = Math.min(...[[-200, -1000, 120, 170], [-95, -950, 108, 32]].map(([ex2, ez, rx, rz]) => Math.hypot((x - ex2) / rx, (z - ez) / rz)));
+      const d = Math.min(...[[-200, -1000, 120, 170], [-95, -910, 108, 32]].map(([ex2, ez, rx, rz]) => Math.hypot((x - ex2) / rx, (z - ez) / rz)));
       expect(d).toBeCloseTo(1, 3);
     }
   });
@@ -1421,5 +1421,83 @@ describe('Stage 0 data (read by the gameplay merge)', () => {
     expect(lap.wingGates![0].judge).toBe(45);
     expect(sprint.ttSweep).toMatchObject({ from: 12.0, to: 12.6, sunYaw: 0, baseCloud: 0.1 });
     expect(CITY_BY_ID['everest'].title).toEqual({ route: 'everest-basecamp', side: -1, lookUp: 1.2 });
+  });
+});
+
+// ---------- Review fixes: track (the Tarn Gate's run-up and the Yak Bends' radii) ----------
+describe('Review fixes: track', async () => {
+  const { Race } = await import('../../src/game/race');
+  const { AIDriver, PILOT } = await import('../../src/game/ai');
+  const { CAR_BY_ID } = await import('../../src/car/carDefs');
+  const { sprintTurtle, circuitTurtle, YAK } = await import('../../src/cities/everest/plan');
+  const sprint = new Track(EV_ROUTES['everest-windhorse']());
+  const circuit = new Track(EV_ROUTES['everest-basecamp']());
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  /** the pilot alone on the circuit, two laps, its wing kept full; every race event it saw */
+  const pilotRun = (drift: number) => {
+    const ev = everest.events.find((e) => e.id === 'everest-yak-drift')!;
+    const race = new Race({ ...ev, rivals: [] }, circuit);
+    race.addRacer('player', 'You', CAR_BY_ID.albatross, undefined, '#ffffff', null, 0);
+    const pilot = new AIDriver(race.player.car, circuit, { ...PILOT, drift });
+    pilot.useGates = true;
+    race.autopilot = pilot;
+    const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
+    const seen: { type: string; s: number; open?: boolean; impact?: number }[] = [];
+    while (race.time < 300 && race.state !== 'finished') {
+      race.meter = 1;
+      race.step(idle);
+      const c = race.player.car;
+      const s = circuit.sAt(c.index);
+      for (const e of race.events) if (e.type === 'gate' || e.type === 'respawn') seen.push({ type: e.type, s, open: e.type === 'gate' ? e.open : undefined });
+      if (!c.glideGate && c.events.impact > 8) seen.push({ type: 'hardHit', s, impact: c.events.impact });
+    }
+    return { seen, finished: race.state === 'finished' };
+  };
+
+  it('keeps the road within 70 m before every lip within 20 degrees of its gate\'s bearing', () => {
+    for (const t of [sprint, circuit]) t.gates.forEach((g, gi) => {
+      for (let k = 0; k * t.ds <= 70; k++) {
+        const i = t.idx(g.launch - k);
+        const off = Math.abs(wrap(Math.atan2(t.tx[i], t.tz[i]) - g.bearing)) * 180 / Math.PI;
+        expect(off, `${t.def.id} gate ${gi}, ${(k * t.ds).toFixed(0)} m before the lip`).toBeLessThanOrEqual(20);
+      }
+    });
+  });
+
+  it('opens the Tarn Gate once a lap, never "Bad angle", and lands the pilot without a respawn', () => {
+    const { seen, finished } = pilotRun(0);
+    expect(finished).toBe(true);
+    expect(seen.filter((e) => e.type === 'gate' && !e.open)).toEqual([]);
+    expect(seen.filter((e) => e.type === 'gate' && e.open).length).toBe(2);
+    expect(seen.filter((e) => e.type === 'respawn')).toEqual([]);
+  });
+
+  it('lays the Yak Bends at R 60 on both routes, ending on the base-camp straight with every later s unmoved', () => {
+    expect([...YAK.R]).toEqual([60, 60, 60]);
+    const sp = sprintTurtle().t, ci = circuitTurtle().t;
+    const mark = (t: typeof sp, name: string) => t.marks.find((m) => m.name === name)!;
+    for (const t of [sp, ci]) {
+      const to = mark(t, 'Yak Bends to');
+      expect(to.x).toBeCloseTo(197.5, 1);
+      expect(((to.a * 180) / Math.PI + 720) % 360).toBeCloseTo(270, 3);
+    }
+    // the sprint's kicker lip and everything after keep their s and place (CITY.md 5.3's ramps, the cave)
+    const lip = mark(sp, 'Moraine Kicker lip');
+    expect(Math.abs(lip.s - 1316.2)).toBeLessThan(0.05);
+    expect(lip.z).toBeCloseTo(-1153.1, 1);
+    expect(Math.abs(ci.s - 2116.6)).toBeLessThan(0.1);
+    // no bend tighter than the R 60 plan allows once splined (52 m; the old R 50 right built to ~45 m)
+    for (const [t, from, to] of [[sprint, 600, 940], [circuit, 1590, 1935]] as [Track, number, number][]) {
+      for (let i = Math.round(from / t.ds); i <= Math.round(to / t.ds); i++) {
+        expect(1 / Math.max(1e-9, Math.abs(t.curv[i])), `${t.def.id} s ${(i * t.ds).toFixed(0)}`).toBeGreaterThan(52);
+      }
+    }
+  });
+
+  it('lets the drifting pilot through the Yak Bends without a hard wall hit', () => {
+    const { seen, finished } = pilotRun(0.6);
+    expect(finished).toBe(true);
+    const yak = seen.filter((e) => e.type === 'hardHit' && e.s > 1590 && e.s < 1960);
+    expect(yak).toEqual([]);
   });
 });

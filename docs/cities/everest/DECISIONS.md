@@ -663,6 +663,71 @@ Goal: Drive to racing within about 1 s of Japan, shader programs no more than Ja
   They are now `fbm(0.007, 2 octaves)` at the same amplitude: broader swells, which still read as
   moraine. Four chunks build coarser levels at f = 2 (none did). The ground mottle didn't need softening
   (colour deviation was 0.004 on those chunks).
+
+## Review fixes: track
+
+Each finding was reproduced first, with a scratch Node script: the pilot on Normal, seeds 1-5,
+the wing kept full or earned. A hard hit is a wall hit faster than 8 m/s, outside a glide. That
+is the Bay City critic's measure.
+
+- **P3, Tarn Gate (reproduced, fixed).** Before the fix, every lap went 'Gate closed: Bad angle' at
+  s 766, then 'Wing gate open' at s 778, and the kicker dropped and rose (74 frames). The cause: the
+  gate judges the last 70 m, and the lip (s 834) sat 25 m past the end of the west road's R 90 left.
+  The road there was up to 29.4 degrees off the gate's bearing. Now `S(80)` is the run-up
+  (was 40). The lip sits at s 874, 65 m past the arc, and the road within 70 m is 3.2 degrees off
+  at most. The straight after the detour is 40 m shorter (266 m), so the lap stays 2117 m. Moved
+  40 m south along with the gate:
+  - the wing gate (launch [-60.3, -990.8], land [-60.3, -812.8]) and GATES' heights, measured
+    (lip 121.2, target 113.7, apex 7.2);
+  - the Tarn ring (-63.0, 124.7, -901.8);
+  - the bay's water ellipse (z -910) and the water outline's fan point;
+  - the Tarn stand (z -1005);
+  - the 'none' barrier zone (1210-1340);
+  - checkpoint 2 (1229; CITY.md 5.4 still says 1189).
+
+  Every glide the AI flies is a dive (it holds the throttle). With the straighter, faster run-up,
+  the dive touched the bay's far shore 3 m further from the road. That gave lat 21.8 against the
+  AI's 18.6 m limit, so the pilot was respawned on every lap. On the base, it touched down at
+  lat 18.4: just inside the limit. `TARN_RUNOUT` (shape.ts) fixes this: terrain.ts sinks a shallow
+  trough, 2.5 m under the floor, beneath the glide from the shore towards the landing road. The dive
+  now lands clean at lat 16 and rejoins the road. Glide clearance only grows.
+- **P1, Yak Bends (partly reproduced, fixed).** The claim of pilot hard hits at 2-3x Japan's did
+  not reproduce. Pilot hard hits per lap, Everest Dawn against Japan Mirror Dawn and Lanterns:
+  - without drift: 0.00 against 1.00 / 1.00;
+  - at PILOT_DRIFT 0.6: 1.00 against 1.33 / 1.67.
+
+  What did reproduce: 95 % of Everest's hard hits were on the outside of the 95-degree right's exit
+  (s 1800-1850). With a gannet field the rivals hit 0.53 times a lap there. Now all three arcs are
+  R 60 (were 55, 50, 60). Below, 'drift' is PILOT_DRIFT:
+  - pilot hard hits a lap: 0 (drift 0.6, was 1.0) and 0.5 (drift 1, was 1.0);
+  - each gannet rival: 0.07-0.13 a lap (was 0.53).
+
+  The free straights were re-solved so that three things hold: the bends end on x 197.5 heading
+  north, the Moraine lip keeps z -1153.1, and every s after the bends is unchanged on the sprint.
+  The lengths are lead 33.936, legs 16.077 / 35, camp run 81.861. The ramps, the cave, the profile
+  and the lap length stand where they were. A symmetric layout (25.5 / 25.5) was tried: more hits.
+  The right is sampled every 14 m, so the sprint keeps 221 points; the points hash is re-pinned.
+  Other updates:
+  - the sprint's Yak drift zone starts at 627 (was 652);
+  - camp.ts's YAK_ROAD is re-sampled from the new plan.
+
+  Re-timing: scripts/time-events.ts moves Dawn by +0.8 s and the Ascent by -0.8 s. Repeat runs of
+  the same build spread over about 1 s, so no target changed. A side effect for the lead to weigh:
+  the gentler bends charge the drifting pilot's wing less. The meter is at 0.89 at the second
+  Tarn approach (was 1.00), so at drift 0.6 Dawn gets one glide a race instead of two (pilot
+  121.4 s, was 113.0). The Yak Bends Drift score: 31.1k at 5 seeds (was 32.5k), well above
+  Zenith 25.5k.
+- **P2, Snout Hairpin (not reproduced, skipped).** No pilot (albatross or gannet, drift 0.3 to 1)
+  and no rival ever touched the Snout's walls. The drift chain broke in two places:
+  - at s 774/814, a 5 m/s graze of the right wall as the pilot lines up on the Tarn kicker. This
+    is AI line-up and is still there; worth an AI look;
+  - at the Yak Bends' exit (fixed above).
+
+  In races, the chain sometimes breaks at the Snout's exit from car-to-car contact, not the wall.
+  R 50 to R 60 would also have shifted the whole west side by 20 m. The Yak Drift targets are
+  unchanged.
+- Process note: `git stash` is shared across worktrees. A stash swap with the lead's checkout
+  happened here; it was recovered. This package never uses it now.
 - **C3 (cave HemisphereLight) did not reproduce; skipped.** The light sits in the cave extra's group, which is never
   hidden, so every program is compiled once, with it. Measured on the Ascent (medium, swiftshader): 53 programs early
   on the climb (s 600) and in the cathedral (s 3480), with the light and without it. Removing it would only have

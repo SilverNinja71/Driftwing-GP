@@ -42,8 +42,8 @@ const SPRINT_EDGES: BarrierZoneDef[] = OPEN_EDGES ? [
   { from: 4042, to: 4232, kind: 'none', open: true },             // the arete: drops on both sides
 ] : [];
 const TARN_SHORE: BarrierZoneDef = OPEN_EDGES
-  ? { from: 1170, to: 1300, kind: 'none', open: true, side: 1 }  // the tarn shore, on the right
-  : { from: 1170, to: 1300, kind: 'none' };                       // drawn bare; the physical wall stays
+  ? { from: 1210, to: 1340, kind: 'none', open: true, side: 1 }  // the tarn shore, on the right
+  : { from: 1210, to: 1340, kind: 'none' };                       // drawn bare; the physical wall stays
 
 /** Falls (the lead's F2 rule): 12 m under the road for 0.75 s, then a white fade (snow blindness). */
 const FALL: FallRule = { depth: 12, hold: 0.75, fade: '#ffffff' };
@@ -64,7 +64,7 @@ const windhorse = (): RouteDef => ({
     { from: 3254, to: 3656, kind: 'concrete' },  // the bore and the cathedral: drawn as ice kerbs (5.4)
   ],
   driftZones: [
-    { from: 652, to: 936, name: 'The Yak Bends' },
+    { from: 627, to: 936, name: 'The Yak Bends' },
     { from: 2480, to: 3060, name: 'The Stairs' },
     { from: 3324, to: 3610, name: 'The Cathedral S' },
   ],
@@ -96,7 +96,7 @@ const basecamp = (): RouteDef => ({
   id: 'everest-basecamp', name: 'Base Camp Circuit', area: AREA,
   city: 'everest', land: EVEREST_LAND, theme: 'mountain', closed: true,
   points: circuitPoints(), width: 14, barrier: 'stone',
-  wingGates: [{ launch: [-60.3, -1030.8], land: [-60.3, -852.8], minSpeed: 22, judge: 45 }],   // the Tarn Gate (judged from 45 m: C4)
+  wingGates: [{ launch: [-60.3, -990.8], land: [-60.3, -812.8], minSpeed: 22, judge: 45 }],   // the Tarn Gate (judged from 45 m: C4)
   checkpointSpacing: 360, minY: 6,
   barrierZones: [
     { from: 0, to: 330, kind: 'wood' },
@@ -114,7 +114,7 @@ const basecamp = (): RouteDef => ({
   setPieces: [   // GAMEPLAY 5.2
     { s: 330, kind: 'low' },       // the Snout Hairpin's apex, the ice cliff behind
     { s: 560, kind: 'crane' },     // the pack in the air off the Snout Kicker
-    { s: 820, kind: 'glide' },     // from the bay's water, the car passing overhead
+    { s: 860, kind: 'glide' },     // from the bay's water, the car passing overhead
   ],
   lampZones: [   // ATMOSPHERE 9: the camp side of the start straight
     { from: 1950, to: 2117, spacing: 24, side: 1 },
