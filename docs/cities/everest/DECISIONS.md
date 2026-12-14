@@ -655,3 +655,11 @@ Goal: Drive to racing within about 1 s of Japan, shader programs no more than Ja
   only move boot time. For the lead: compiling the scene's programs while the world builds (with the race camera
   and lights as they will be) would take the remaining after-click compiles off the countdown, ~0.4-0.6 s for
   Everest and ~0.4 s for Japan, so ~0.2-0.3 s of the gap; the terrain's ~0.15-0.3 s per frame stays.
+
+## After the reset (14 Dec)
+
+- **terrainLod (everest-basecamp built no coarser level).** Every chunk failed the shade test on its
+  normals: the valley's moraine hummocks (`fbm(0.013, 3 octaves)`) put relief inside every grid cell.
+  They are now `fbm(0.007, 2 octaves)` at the same amplitude: broader swells, which still read as
+  moraine. Four chunks build coarser levels at f = 2 (none did). The ground mottle didn't need softening
+  (colour deviation was 0.004 on those chunks).

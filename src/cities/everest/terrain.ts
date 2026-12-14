@@ -303,7 +303,7 @@ export function groundHeight(x: number, z: number): number {
     const floor = floorY(x, z);
     // moraine hummocks; calmer on the glacier's margin, where both glides cross the ground
     const amp = lerp(0.6, 2.2, smoothstep(-1650, -1500, z));
-    h = floor + amp * nB.fbm(x * 0.013, z * 0.013, 3) + wallRise(x, z, floor);
+    h = floor + amp * nB.fbm(x * 0.007, z * 0.007, 2) + wallRise(x, z, floor);
     const g = glacierAt(x, z);
     if (g > 0) h = Math.max(h, floor + g);
     h += icefall(x, z);
