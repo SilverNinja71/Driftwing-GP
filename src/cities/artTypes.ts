@@ -55,4 +55,8 @@ export interface CityArt {
   extras(track: Track, ctx: ExtrasContext): CityExtra[];
   /** a route's land on its postcard, over the sky and the water (by the route's theme) */
   postcard?(theme: string, scene: PostcardScene): void;
+  /** changes the atmosphere for where the camera is (a cave's own light), before the sky, the
+   *  backdrop and the extras read it. Called only on frames where the world's setTime evaluated the
+   *  atmosphere afresh, so it never applies twice; it changes `atm` in place. Absent: never called. */
+  light?(atm: Atmosphere, camera: THREE.Camera, track: Track): void;
 }

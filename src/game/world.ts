@@ -12,7 +12,7 @@ import { buildScenery, sceneryBatched, sceneryForced, createSceneryMaterial, SCE
 import { placeScenery, type SceneryItem } from '../world/sceneryLayout';
 import { placeProps, type PropItem } from '../world/propsLayout';
 import type { PropsBuild } from '../world/meshKit';
-import { cityArt, type CityExtra } from '../cities/art';
+import { cityArt, type CityArt, type CityExtra } from '../cities/art';
 import { cityOf } from '../cities';
 import type { CityDef } from '../cities/types';
 import type { BandLike } from './tvCams';
@@ -56,6 +56,10 @@ export class World {
   private frame = new THREE.Vector2();
   private city: CityDef;
   private keys: Key[];
+  /** the city's light for where the camera is (CityArt.light), and whether setTime has evaluated
+   *  the atmosphere since it last ran */
+  private light: CityArt['light'];
+  private fresh = false;
 
   constructor(private renderer: THREE.WebGLRenderer, public track: Track, preset: QualityPreset) {
     const scene = this.scene;
@@ -84,6 +88,7 @@ export class World {
     this.road = buildRoad(track);
     scene.add(this.road.group);
     const art = cityArt(track.def.city);
+    this.light = art.light;
     this.extras = art.extras(track, { shadows: preset.shadowMap > 0, preset, renderer });
     for (const x of this.extras) scene.add(x.object);
     this.props = placeProps(track);
@@ -128,11 +133,17 @@ export class World {
   setTime(hour: number, weather: WeatherKey, sweep?: SkySweep) {
     evaluate(this.atm, hour, weather, sweep?.sunYaw ?? 0, sweep?.baseCloud ?? 0.3, this.keys);
     this.atm.fogDensity *= this.city.sky.fogScale ?? 1;
+    this.fresh = true;
   }
 
   /** Per frame, after the atmosphere is set. */
   update(time: number, camera: THREE.Camera, focus: THREE.Vector3, forceBake = false) {
     const a = this.atm;
+    // a city's own light (a cave) changes the atmosphere first, once per fresh evaluation
+    if (this.fresh) {
+      this.fresh = false;
+      this.light?.(a, camera, this.track);
+    }
     // before the sky: its reflection bake draws the backdrop too
     this.backdrop?.update(a, camera);
     this.sky.update(a, time, camera, focus, forceBake);
