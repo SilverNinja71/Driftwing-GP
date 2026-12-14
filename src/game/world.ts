@@ -78,7 +78,7 @@ export class World {
       const b = this.backdrop;
       this.sky.addToEnv(b.envCopy, () => b.refreshEnv());
     }
-    this.terrainMaterial = createTerrainMaterial();
+    this.terrainMaterial = createTerrainMaterial(this.city.terrain);
     this.terrain = buildTerrain(track, this.terrainMaterial, preset.terrainDetail);
     scene.add(this.terrain.group);
     this.road = buildRoad(track);
@@ -147,7 +147,7 @@ export class World {
     this.terrain.update?.(camera, this.frame.y);
     this.road.update?.(camera);
     this.propsBuild.update(time, a.lights);
-    for (const x of this.extras) x.update?.(time, a, camera);
+    for (const x of this.extras) x.update?.(time, a, camera, focus);
     this.fog.color.copy(a.fogColor);
     this.fog.density = a.fogDensity;
     // matches the sky's horizon haze (sky.ts) so land melts into the horizon
