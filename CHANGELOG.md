@@ -59,14 +59,14 @@ The world tour now runs through ten cities. Eight joined it today; each was buil
 
 ### San Francisco: Lantern Hill & the Strait
 
-- **A hilly bay city** of pastel Victorian rows on very steep streets, a granite waterfront of piers and
-  drawbridges, and a red suspension bridge over the strait (an original design, never named) with the marine
+- **A hilly bay city** of pastel Victorian rows on very steep streets, a granite waterfront of piers, a drawbridge
+  and a canal bridge, and a red suspension bridge over the strait (an original design, never named) with the marine
   layer rolling in under its deck.
 - **Two routes.** *Fogline Run* (3.7 km sprint): off the golden headland over Headland Gully's wing gate, Fogline
-  Bend, across the 1 km bridge through both portals above the fog, over the Hollow, down Fort Hill Steps' crests
-  to a plate kicker, past the marina and over both drawbridges to the waterfront. *Lantern Hill Circuit* (3.2 km):
-  the promenade kicker, the marina, Lagoon Sweep, the Old Reservoir glide, Painted Row, the crooked Hydrangea
-  Bends and the 20 % Cable Drop with its kicker.
+  Bend, across the 1 km bridge through both portals above the fog, over the Hollow, down Fort Hill Steps' crests to
+  a plate kicker, past the marina and over the canal bridge and the drawbridge to the waterfront. *Lantern Hill
+  Circuit* (3.2 km): the promenade kicker, the marina, Lagoon Sweep, the Old Reservoir glide, Painted Row, the
+  crooked Hydrangea Bends and the 20 % Cable Drop with its kicker.
 - **The Strait Cup:** Lamplighter (night circuit), Marine Layer (dawn drift in the fog), Squall Line (a squall on
   the strait), Between the Towers (the sun sets between the bridge's two towers) and Above the Fog (golden-hour
   sprint), with radio lines for each.
