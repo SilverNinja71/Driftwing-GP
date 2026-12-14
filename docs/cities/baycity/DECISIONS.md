@@ -87,3 +87,12 @@ Choices made while building, so the lead can check or reverse them.
   mid-race gap is mostly cars: our mid-race frames hold 4 rivals in view, Japan's 1 (about 15 calls each).
 - **High:** hilltop-high's share is 65 draws / 364 k (target 58 / 320 k); left for the lead's call (CITY.md 12.5
   cuts would apply to High only).
+
+## 14 December
+
+- **The canal bridge is fixed** (review C1, by the lead's ruling that New York owns the bascule). The canal crossing
+  on both routes is a plain 16 m steel plate-girder span on granite abutments: side girders rising 1.1 m above the
+  road as parapets (outside the barriers), floor beams, stone end piers. No leaf hinge, no counterweight, nothing over
+  the road. The dress is renamed `canal-bascule` → `canal-bridge`, and the `canal-frame` check entry is gone (the
+  arch count is four, all on Fogline). The slip's bascule (`slip-bascule`, CITY.md 7.3) is unchanged. CITY.md's
+  older text on the canal's leaf and frame (and LANDMARKS 5.12, LAYOUT) is superseded by this note.

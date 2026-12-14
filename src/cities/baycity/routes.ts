@@ -85,7 +85,7 @@ export const fogline = (): RouteDef => ({
   downhillCut: 2, cutGrade: 1,
   dressedSpans: [
     { from: 857, to: 1897, dress: 'suspension-bridge' },
-    { from: 3305, to: 3321, dress: 'canal-bascule' },
+    { from: 3305, to: 3321, dress: 'canal-bridge' },
     { from: 3457, to: 3479, dress: 'slip-bascule' },
   ],
   wingGates: [
@@ -123,7 +123,7 @@ export const lantern = (): RouteDef => ({
   downhillCut: 2, // the reservoir road and the Bends (the plaza corner, R ~79, is too open to be marked)
   dressedSpans: [
     { from: 329, to: 351, dress: 'slip-bascule' },
-    { from: 487, to: 503, dress: 'canal-bascule' },
+    { from: 487, to: 503, dress: 'canal-bridge' },
   ],
   wingGates: [{ launch: [-304, -80], land: [-77.2, -80] }], // the Old Reservoir
   barrierZones: [

@@ -248,7 +248,7 @@ describe('P1 ground, routes and events', () => {
     expect(fcut).toBeGreaterThan(0);
   });
 
-  it('check entries: the five arches pass the arch rule on both routes', () => {
+  it('check entries: the four arches pass the arch rule on both routes', () => {
     let arches = 0;
     for (const t of [fog, lan]) {
       for (const p of checkProps(t).filter((q) => q.arch)) {
@@ -274,8 +274,8 @@ describe('P1 ground, routes and events', () => {
         expect(p.y! + beam - high, `${what}: beam over the road`).toBeGreaterThanOrEqual(6.5);
       }
     }
-    // Fogline's five (two portals, two anchorage gates, the canal frame) and Lantern's canal frame
-    expect(arches).toBe(6);
+    // Fogline's four (two portals, two anchorage gates); the canal bridge is a fixed span, nothing overhead
+    expect(arches).toBe(4);
   });
 
   it('check entries: tall ones 28.6 m from glide lines; the contract\'s §11.4 round the flight zones', () => {

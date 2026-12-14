@@ -84,17 +84,20 @@ describe('P3b waterfront and skyline', () => {
     }
   });
 
-  it('builds the canal bridge with posts at +-12.1 and a lintel 8.1 m up', () => {
+  it('builds the canal bridge as a fixed span: parapets beside the road, nothing over it', () => {
     for (const t of [tracks.fogline, tracks.lantern]) {
+      const span = t.def.dressedSpans!.find((d) => d.dress === 'canal-bridge')!;
+      expect(span).toBeDefined();
       const k = new Kit(); canalBridge(k, 0, t);
       const v = verts(k);
       const roadY = 5.0, z = WATERFRONT.roadZ;
-      const posts = v.filter((p) => p.y > roadY - 1 && p.y < roadY + 7.5 && Math.abs(p.z - z) > 10);
-      const inner = Math.min(...posts.map((p) => Math.abs(p.z - z)));
-      expect(inner).toBeGreaterThanOrEqual(11.6);
-      expect(inner).toBeCloseTo(CANAL.post - CANAL.postW / 2, 2);
-      const over = v.filter((p) => Math.abs(Math.abs(p.z - z) - 12.3) < 0.05 && p.y > roadY + 6); // the counterweight's ends
-      expect(Math.min(...over.map((p) => p.y))).toBeCloseTo(roadY + 8.1, 2);
+      const i = t.nearestGlobal(-455, z);
+      // nothing above the road surface inside the barriers; the parapets stand outside them
+      const over = v.filter((p) => p.y > t.y[i] + 0.05 && Math.abs(p.z - t.z[i]) < CANAL.girder - 0.3);
+      expect(over.length).toBe(0);
+      expect(CANAL.girder - 0.3).toBeGreaterThan(t.halfW[i]);
+      expect(Math.max(...v.map((p) => p.y))).toBeLessThan(roadY + 2);
+      expect(Math.max(...v.map((p) => p.y))).toBeGreaterThan(roadY + 1); // the parapets
     }
   });
 
