@@ -1354,3 +1354,23 @@ describe('P7 assembly', () => {
     }
   });
 });
+
+describe('Stage 0 data (read by the gameplay merge)', () => {
+  it('open edges stay off, falls, gates, sweeps, set pieces and lamp zones are in place', async () => {
+    const { ROUTES: R, OPEN_EDGES } = await import('../../src/cities/everest/routes');
+    const { CITY_BY_ID } = await import('../../src/cities');
+    const sprint = R['everest-windhorse'](), lap = R['everest-basecamp']();
+    // until the merge reads `side` and `open`, nothing is open and the ledge keeps its stone walls
+    expect(OPEN_EDGES).toBe(false);
+    for (const r of [sprint, lap]) {
+      expect((r.barrierZones ?? []).some((z) => z.open)).toBe(false);
+      expect(r.fall).toEqual({ depth: 12, hold: 0.75, fade: '#ffffff' });
+      expect((r.lampZones ?? []).length).toBeLessThanOrEqual(4);
+      for (const p of r.setPieces ?? []) expect(p.s).toBeGreaterThan(0);
+    }
+    expect(sprint.wingGates!.every((g) => g.rivals?.nearest === 25 && g.rivals.stream && g.rivals.queue === 15)).toBe(true);
+    expect(lap.wingGates![0].judge).toBe(45);
+    expect(sprint.ttSweep).toMatchObject({ from: 12.0, to: 12.6, sunYaw: 0, baseCloud: 0.1 });
+    expect(CITY_BY_ID['everest'].title).toEqual({ route: 'everest-basecamp', side: -1, lookUp: 1.2 });
+  });
+});
