@@ -7,9 +7,10 @@
 //
 // The refill walks only the trees in 64 m cells that reach the camera's range and frustum (each kind's
 // trees are stored cell by cell), distance first, planes second, and skips the planes for a cell wholly
-// in view. It runs every second frame: the view it fills is widened by MOVE metres and TURN radians, so
-// the frame after shows every tree it would have, and a camera that moved or turned further (a cut:
-// replay, respawn), or a new lens or distance, refills that same frame.
+// in view. Each kind's meshes are refilled every second frame, half the kinds on one frame and half on
+// the next (so no frame does it all): the view a refill fills is widened by MOVE metres and TURN
+// radians, so the frame after shows every tree it would have, and a camera that moved or turned
+// further (a cut: replay, respawn), or a new lens or distance, refills every kind that same frame.
 
 import * as THREE from 'three';
 import type { SceneryItem } from './sceneryLayout';
@@ -227,22 +228,39 @@ export function buildTreeScenery(items: SceneryItem[], material: THREE.MeshStand
   const counts = [0, 0];
   // the cells in view this refill: id, the plane margin of its trees, and whether it is wholly in view
   const visCell = new Int32Array(nCells), visMargin = new Float32Array(nCells), visIn = new Uint8Array(nCells);
-  // the camera at the last refill, to tell whether a frame may keep its trees
-  let refilled = false, skipped = false, dist0 = 0, mag0 = 0;
-  const cp0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), qNow = new THREE.Quaternion(), proj0 = new Float64Array(16);
-  const holds = (camera: THREE.Camera, maxDist: number, mag: number) => {
-    if (!refilled || maxDist !== dist0 || mag !== mag0 || camera.position.distanceToSquared(cp0) > MOVE * MOVE) return false;
+  // The refill is spread over two frames: the kind sets are split into two halves of about as many
+  // trees, and each frame refills one half and keeps the other, filled the frame before. Each half
+  // remembers the camera at its last refill, to tell whether a frame may keep its trees.
+  const phaseOf = new Uint8Array(sets.length);
+  {
+    const load = [0, 0];
+    sets.map((s, i) => [s.n, i]).sort((a, b) => b[0] - a[0]).forEach(([n, i]) => {
+      const h = load[0] <= load[1] ? 0 : 1;
+      phaseOf[i] = h;
+      load[h] += n;
+    });
+  }
+  const halves = [0, 1].map(() => ({ refilled: false, dist0: 0, mag0: 0, cp0: new THREE.Vector3(), q0: new THREE.Quaternion(), proj0: new Float64Array(16) }));
+  const qNow = new THREE.Quaternion();
+  let turn = 0;
+  const holds = (h: (typeof halves)[number], camera: THREE.Camera, maxDist: number, mag: number) => {
+    if (!h.refilled || maxDist !== h.dist0 || mag !== h.mag0 || camera.position.distanceToSquared(h.cp0) > MOVE * MOVE) return false;
     const pe = camera.projectionMatrix.elements;
-    for (let k = 0; k < 16; k++) if (pe[k] !== proj0[k]) return false;
+    for (let k = 0; k < 16; k++) if (pe[k] !== h.proj0[k]) return false;
     qNow.setFromRotationMatrix(camera.matrixWorld);
-    return Math.abs(qNow.dot(q0)) >= COS_HALF_TURN;
+    return Math.abs(qNow.dot(h.q0)) >= COS_HALF_TURN;
   };
 
-  function refill(camera: THREE.Camera, maxDist: number, mag: number) {
+  /** Refill the sets of half 0, half 1, or both (`which` 0, 1 or 2) for this camera. */
+  function refill(camera: THREE.Camera, maxDist: number, mag: number, which: number) {
     const cp = camera.position;
-    refilled = true; dist0 = maxDist; mag0 = mag; cp0.copy(cp);
-    q0.setFromRotationMatrix(camera.matrixWorld);
-    proj0.set(camera.projectionMatrix.elements);
+    for (let k = 0; k < 2; k++) {
+      if (which !== 2 && which !== k) continue;
+      const h = halves[k];
+      h.refilled = true; h.dist0 = maxDist; h.mag0 = mag; h.cp0.copy(cp);
+      h.q0.setFromRotationMatrix(camera.matrixWorld);
+      h.proj0.set(camera.projectionMatrix.elements);
+    }
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const planes = frustum.planes;
     // the cells that reach the widest range (the far band's) and the widened frustum
@@ -268,7 +286,9 @@ export function buildTreeScenery(items: SceneryItem[], material: THREE.MeshStand
       if (out) continue;
       visCell[nVis] = c; visMargin[nVis] = margin; visIn[nVis] = inside; nVis++;
     }
-    for (const s of sets) {
+    for (let si = 0; si < sets.length; si++) {
+      if (which !== 2 && phaseOf[si] !== which) continue;
+      const s = sets[si];
       const lim = (s.far ? maxDist : Math.min(maxDist, NEAR_LIMIT)) + MOVE;
       const at = maxDist * s.share * mag, lag = HYSTERESIS * mag;
       const sp = s.spheres, start = s.cellStart;
@@ -317,9 +337,11 @@ export function buildTreeScenery(items: SceneryItem[], material: THREE.MeshStand
       const zoom = lens.isPerspectiveCamera ? (RACE_TAN * lens.zoom) / Math.tan(THREE.MathUtils.degToRad(lens.fov) / 2) : 1;
       const mag = Math.max(1, (zoom * frameHeight) / RACE_FRAME);
       camera.updateMatrixWorld();
-      // every second frame keeps the last refill's trees, if the camera stayed within its margins
-      skipped = !skipped && holds(camera, maxDist, mag);
-      if (!skipped) refill(camera, maxDist, mag);
+      // each frame refills one half of the sets; the other keeps the trees it got the frame before,
+      // if the camera stayed within that refill's margins (else it refills now too)
+      turn ^= 1;
+      const other = turn ^ 1;
+      refill(camera, maxDist, mag, holds(halves[other], camera, maxDist, mag) ? turn : 2);
       if (shadowSets.length) updateShadows(sun);
     },
     dispose() {
