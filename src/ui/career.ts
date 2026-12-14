@@ -195,7 +195,7 @@ export class CareerPage {
     cv.width = 640;
     cv.height = 208;
     const art = cityArt(cityOf(def.route).id);
-    drawPostcard(cv, art.postcard ? (s) => art.postcard!(route.theme, s) : null, def.sweep.from, weatherLabel(def));
+    drawPostcard(cv, art.postcard ? (s) => art.postcard!(route.theme, s) : null, def.sweep.from, weatherLabel(def), def.cardSun);
     card.append(cv);
     const url = this.ctx.postcard(def.route);
     if (url) {

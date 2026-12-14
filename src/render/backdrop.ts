@@ -52,21 +52,26 @@ void main() {
   float ndl = max(dot(n, L), 0.0);
   vec3 sky = mix(mix(uAway, uHorizon, 0.5), uZenith, 0.35 + 0.4 * n.y) * uEnv;
   vec3 col = albedo * (uSunColor * uSunI * ndl * day * 0.3183 + sky * 0.75);
-  // the low sun turns the snow pink, and keeps the summit lit after the lake has gone into shadow
-  float alp = smoothstep(-0.07, -0.005, L.y) * (1.0 - smoothstep(0.03, 0.12, L.y));
+  // the low sun turns the snow pink from about 12 degrees up, and keeps the summit lit after the
+  // lake has gone into shadow
+  float alp = smoothstep(-0.07, -0.005, L.y) * (1.0 - smoothstep(0.08, 0.21, L.y));
   vec2 lh = normalize(L.xz + vec2(1e-5, 0.0));
   float facing = 0.45 + 0.55 * max(dot(normalize(n.xz + vec2(1e-5, 0.0)), lh), 0.0);
-  col += uGlowColor * snow * alp * facing * (0.35 + 0.65 * h) * 0.9;
+  vec3 glow = uGlowColor * snow * alp * facing * (0.35 + 0.65 * h);
+  col += glow * 0.9;
   // faint moonlit snow at night
   col += albedo * vec3(0.55, 0.65, 1.0) * max(dot(n, normalize(uMoonDir)), 0.0) * uMoon * 0.3;
   // a soft rim where the slope turns away from the camera, towards the sun
   float rim = pow(1.0 - abs(dot(n, -dir)), 4.0) * max(dot(normalize(dir.xz), lh), 0.0);
   col += uSunColor * rim * day * 0.12 * uGlow;
-  // its own haze: thick at the foot, thin at the summit, the fog's colour on its side of the sky
+  // its own haze, the fog's colour on its side of the sky: thick at the foot, thin on the snow, so
+  // the cap reads crisp and the dark body stands out against the sky from across the lake
   float side = dwSunSide(dir, L);
   vec3 fogc = mix(uFog, uFogSun, side) + uSunColor * pow(max(dot(dir, L), 0.0), 8.0) * 0.12 * uGlow;
-  float haze = clamp(mix(0.9, 0.35, pow(h, 0.7)) * uHaze, 0.0, 1.0);
+  float haze = clamp(mix(0.85, 0.16, pow(h, 0.6)) * uHaze, 0.0, 1.0);
   col = mix(col, fogc, haze);
+  // the glowing snow shines through the haze
+  col += glow * 0.35 * haze;
   gl_FragColor = vec4(col, uVis);
 }`;
 

@@ -6,30 +6,41 @@ import type { PostcardScene } from '../artTypes';
 
 export function postcard(theme: string, s: PostcardScene) {
   const { g, W, H, horizon, night, haze: hz, water: seaTop, land, near, rgb, shade } = s;
-  // the volcano on the horizon, its snowcap catching the light (a mirror image in still water)
+  // the volcano on the horizon, its snowcap catching the light; with `mirror` > 0 its image hangs
+  // in still water below, squashed to that share of its height so the mirrored snowcap fits the card
   const volcano = (cx: number, w: number, h: number, mirror: number) => {
-    const peak = (dir: number) => {
-      const top = horizon - dir * h;
+    const body = shade(hz, land, 0.55), snow = shade([244, 246, 250], hz, night ? 0.7 : 0.15);
+    // k 1 draws the mountain up from the horizon; a negative k draws its image down into the water
+    const peak = (k: number) => {
+      const top = horizon - k * h;
       g.beginPath();
       g.moveTo(cx - w, horizon);
-      g.quadraticCurveTo(cx - w * 0.3, horizon - dir * h * 0.55, cx - w * 0.09, top);
+      g.quadraticCurveTo(cx - w * 0.3, horizon - k * h * 0.55, cx - w * 0.09, top);
       g.lineTo(cx + w * 0.09, top);
-      g.quadraticCurveTo(cx + w * 0.3, horizon - dir * h * 0.55, cx + w, horizon);
+      g.quadraticCurveTo(cx + w * 0.3, horizon - k * h * 0.55, cx + w, horizon);
       g.fill();
     };
-    g.fillStyle = rgb(shade(hz, land, 0.55));
+    const cap = (k: number) => {
+      const y = (f: number) => horizon - k * h * f;
+      g.beginPath();
+      g.moveTo(cx - w * 0.09, y(1)); g.lineTo(cx + w * 0.09, y(1));
+      g.lineTo(cx + w * 0.26, y(0.66)); g.lineTo(cx + w * 0.12, y(0.72)); g.lineTo(cx + w * 0.02, y(0.62));
+      g.lineTo(cx - w * 0.1, y(0.74)); g.lineTo(cx - w * 0.24, y(0.67));
+      g.fill();
+    };
+    g.fillStyle = rgb(body);
     peak(1);
-    g.fillStyle = rgb(shade([244, 246, 250], hz, night ? 0.7 : 0.15));
-    g.beginPath();
-    g.moveTo(cx - w * 0.09, horizon - h); g.lineTo(cx + w * 0.09, horizon - h);
-    g.lineTo(cx + w * 0.26, horizon - h * 0.66); g.lineTo(cx + w * 0.12, horizon - h * 0.72); g.lineTo(cx + w * 0.02, horizon - h * 0.62);
-    g.lineTo(cx - w * 0.1, horizon - h * 0.74); g.lineTo(cx - w * 0.24, horizon - h * 0.67);
-    g.fill();
+    g.fillStyle = rgb(snow);
+    cap(1);
     if (mirror > 0) {
-      g.globalAlpha = mirror;
-      g.fillStyle = rgb(shade(seaTop, land, 0.5));
-      peak(-1);
-      g.globalAlpha = 1;
+      // the image: a little darker and bluer than the mountain, the sun's glitter showing through,
+      // and broken by a few ripples, wider apart nearer the viewer
+      g.fillStyle = rgb(shade(body, seaTop, 0.3), 0.72);
+      peak(-mirror);
+      g.fillStyle = rgb(shade(snow, seaTop, 0.35), 0.62);
+      cap(-mirror);
+      g.fillStyle = rgb(seaTop, 0.5);
+      for (let k = 0; k < 5; k++) g.fillRect(cx - w, horizon + h * mirror * (0.1 + k * k * 0.04), w * 2, 0.8 + k * 0.3);
     }
   };
   if (theme === 'shrine') {
@@ -62,31 +73,45 @@ export function postcard(theme: string, s: PostcardScene) {
       g.fill();
     }
   } else if (theme === 'lake') {
-    // the volcano mirrored in the still lake, low wooded shores, a pagoda on the near shore and
-    // lanterns along the water after dark
-    volcano(W * 0.5, W * 0.34, H * 0.42, 0.5);
+    // the volcano mirrored in the still lake right of the caption, low wooded shores, a pagoda on
+    // the near shore, and lanterns along the far shore after dark
+    volcano(W * 0.62, W * 0.3, H * 0.42, 0.72);
     g.fillStyle = rgb(shade(hz, land, 0.8));
-    g.beginPath(); g.moveTo(0, horizon + 2);
-    g.quadraticCurveTo(W * 0.12, horizon - H * 0.07, W * 0.3, horizon - H * 0.01); g.lineTo(W * 0.3, horizon + 2); g.fill();
-    g.beginPath(); g.moveTo(W * 0.7, horizon + 2);
-    g.quadraticCurveTo(W * 0.86, horizon - H * 0.06, W, horizon - H * 0.03); g.lineTo(W, horizon + 2); g.fill();
+    g.beginPath(); g.moveTo(0, horizon + 2); g.lineTo(0, horizon - H * 0.03);
+    g.quadraticCurveTo(W * 0.14, horizon - H * 0.08, W * 0.36, horizon + 2); g.fill();
+    g.beginPath(); g.moveTo(W * 0.72, horizon + 2);
+    g.quadraticCurveTo(W * 0.88, horizon - H * 0.06, W, horizon - H * 0.035); g.lineTo(W, horizon + 2); g.fill();
     g.fillStyle = rgb(near);
-    g.beginPath(); g.moveTo(0, H * 0.84); g.quadraticCurveTo(W * 0.14, H * 0.8, W * 0.26, H * 0.9); g.lineTo(W * 0.3, H); g.lineTo(0, H); g.fill();
-    g.beginPath(); g.moveTo(W, H * 0.8); g.quadraticCurveTo(W * 0.86, H * 0.82, W * 0.78, H * 0.94); g.lineTo(W * 0.76, H); g.lineTo(W, H); g.fill();
-    // a five-storey pagoda: stacked roofs, each a little narrower
-    const px = W * 0.1, pb = H * 0.84;
+    g.beginPath(); g.moveTo(0, H * 0.86); g.quadraticCurveTo(W * 0.14, H * 0.82, W * 0.26, H * 0.92); g.lineTo(W * 0.3, H); g.lineTo(0, H); g.fill();
+    g.beginPath(); g.moveTo(W, H * 0.76); g.quadraticCurveTo(W * 0.84, H * 0.76, W * 0.76, H * 0.92); g.lineTo(W * 0.74, H); g.lineTo(W, H); g.fill();
+    // a five-storey pagoda on the near headland: stacked roofs, each a little narrower
+    const px = W * 0.9, pb = H * 0.79;
     for (let k = 0; k < 5; k++) {
       const y = pb - H * (0.08 + k * 0.075), w = W * (0.05 - k * 0.006);
-      g.fillRect(px - w * 0.45, y, w * 0.9, H * 0.075);
-      g.beginPath(); g.moveTo(px - w, y + H * 0.012); g.quadraticCurveTo(px, y - H * 0.03, px + w, y + H * 0.012); g.lineTo(px, y - H * 0.01); g.fill();
+      g.fillRect(px - w * 0.32, y, w * 0.64, H * 0.075);
+      g.beginPath(); g.moveTo(px - w * 1.1, y + H * 0.008); g.quadraticCurveTo(px - w * 0.5, y, px - w * 0.3, y - H * 0.022);
+      g.lineTo(px + w * 0.3, y - H * 0.022); g.quadraticCurveTo(px + w * 0.5, y, px + w * 1.1, y + H * 0.008);
+      g.quadraticCurveTo(px, y + H * 0.004, px - w * 1.1, y + H * 0.008); g.fill();
     }
     g.fillRect(px - 1, pb - H * 0.5, 2, H * 0.08); // the spire
     if (night) {
-      g.fillStyle = 'rgba(255,190,110,0.85)';
-      for (let i = 0; i < 9; i++) {
-        const x = W * (0.32 + i * 0.045), y = horizon + H * (0.035 + 0.004 * Math.sin(i * 2.1));
-        g.beginPath(); g.arc(x, y, 1.6, 0, Math.PI * 2); g.fill();
-        g.fillRect(x - 0.5, y + 3, 1, H * 0.05); // its streak on the water
+      // lanterns along the far shore at the mountain's foot: a glow, a bright core, and its image
+      // on the water as a short broken streak
+      const r = H * 0.03;
+      for (let i = 0; i < 8; i++) {
+        const x = W * (0.4 + i * 0.052 + 0.01 * Math.sin(i * 2.1)), y = horizon - 1.5;
+        const glow = g.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, 'rgba(255,170,90,0.5)');
+        glow.addColorStop(1, 'rgba(255,170,90,0)');
+        g.fillStyle = glow;
+        g.fillRect(x - r, y - r, r * 2, r * 2);
+        g.fillStyle = 'rgba(255,190,110,0.85)';
+        g.beginPath(); g.arc(x, y, 1.8, 0, Math.PI * 2); g.fill();
+        for (let k = 0; k < 4; k++) {
+          const dw = 3.6 - k * 0.6;
+          g.fillStyle = `rgba(255,190,110,${(0.55 - k * 0.12).toFixed(2)})`;
+          g.fillRect(x - dw / 2 + Math.sin(i * 1.3 + k * 1.9) * 0.9, horizon + 3 + k * 3.4, dw, 1.1);
+        }
       }
     }
   }

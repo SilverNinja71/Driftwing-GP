@@ -728,3 +728,14 @@ is the Bay City critic's measure.
   unchanged.
 - Process note: `git stash` is shared across worktrees. A stash swap with the lead's checkout
   happened here; it was recovered. This package never uses it now.
+- **C3 (cave HemisphereLight) did not reproduce; skipped.** The light sits in the cave extra's group, which is never
+  hidden, so every program is compiled once, with it. Measured on the Ascent (medium, swiftshader): 53 programs early
+  on the climb (s 600) and in the cathedral (s 3480), with the light and without it. Removing it would only have
+  dimmed the cave's teal fill, so it stays.
+- **Stage 0 data** (the current build ignores all of it): `fall` on both routes (12 m, 0.75 s, white fade);
+  the sprint gates' `rivals` (25 m, stream, 15 m queue); the Tarn Gate's `judge: 45`; `CityDef.title` for the
+  basecamp; the windhorse `ttSweep` (noon Blue Cathedral); GAMEPLAY 5.2's `setPieces` (s and kind only; the
+  camera spots there are suggestions for the TV planner); ATMOSPHERE 9's `lampZones` (the basecamp's start
+  straight as two zones across the line). Open edges sit behind `OPEN_EDGES = false` in routes.ts, as Greece and
+  Rome do: until the merge reads `side` and `open`, a 'none' zone would strip both walls, so the Sky Ledge and
+  the arete keep their stone walls and the tarn shore its 'none' zone with the physical wall.

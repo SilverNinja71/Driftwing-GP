@@ -1,15 +1,19 @@
-// Lake Kagami's art: its trees, the shrine, the gates, the town, the koi pond's water and the
-// postcards.
+// Lake Kagami's art: its trees, the shrine, the gates, the town, the koi pond's water and its koi,
+// the bamboo grove's haze, the floating gate's reflection, the hump bridge's arches, the rain and
+// the postcards.
 
 import * as THREE from 'three';
-import type { CityArt } from '../artTypes';
+import type { CityArt, CityExtra } from '../artTypes';
 import { japanTree, japanColour } from './trees';
 import { buildProps } from './props';
 import { Water } from '../../render/water';
 import { WATERS } from './land';
 import { postcard } from './postcard';
+import { koi, groveHaze, lakeMirror, humpArches } from './lakeArt';
+import { Rain } from '../../render/rain';
 
-/** The koi pond: the lake's water on an ellipse round its lobes (the banks hide the rest). */
+/** The koi pond: the lake's water on an ellipse round its lobes, wide enough for their coves (the
+ *  banks hide the rest). */
 function pond() {
   const p = WATERS[0];
   const e = p.ellipses!;
@@ -18,8 +22,9 @@ function pond() {
     x0 = Math.min(x0, l.x - l.rx); x1 = Math.max(x1, l.x + l.rx);
     z0 = Math.min(z0, l.z - l.rz); z1 = Math.max(z1, l.z + l.rz);
   }
-  const shape = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale((x1 - x0) * 0.56, 1, (z1 - z0) * 0.62);
-  const water = new Water({ colour: p.colour, ripple: p.calm }, shape);
+  const shape = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2).scale((x1 - x0) * 0.66, 1, (z1 - z0) * 0.72);
+  // shallow and clear: near by, its floor and the koi show through (the lake's water is deeper)
+  const water = new Water({ colour: p.colour, ripple: p.calm, near: 0.42, far: 0.9 }, shape);
   water.mesh.position.set((x0 + x1) / 2, p.level, (z0 + z1) / 2);
   water.mesh.name = 'koi-pond';
   return water;
@@ -30,8 +35,16 @@ export const art: CityArt = {
   sceneryColour: japanColour,
   buildProps,
   postcard,
-  extras() {
+  extras(track, ctx) {
     const water = pond();
-    return [{ object: water.mesh, dispose: () => water.dispose() }];
+    const out: CityExtra[] = [{ object: water.mesh, dispose: () => water.dispose() }, koi(), groveHaze(), lakeMirror()];
+    const arches = humpArches(track);
+    if (arches) out.push(arches);
+    // the plum rain and the lanterns' shower, seen falling (not on Low)
+    if (ctx.preset.name !== 'low') {
+      const rain = new Rain();
+      out.push({ object: rain.mesh, update: (t, a, c) => rain.update(t, a, c), dispose: () => rain.dispose() });
+    }
+    return out;
   },
 };

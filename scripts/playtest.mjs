@@ -10,9 +10,11 @@
 //     go makes, later bakes land on show too, and scene.environment stays the same texture (the
 //     spare cube trades WebGLRenderer's own fields with it, as three r187 keeps them: a three
 //     update must keep this passing);
-//   - one click on Drive reaches racing, and the car drives;
+//   - one click on Drive reaches racing within a budget (less the countdown), and the car drives;
 //   - R puts the car back on the road and Enter restarts, each in one frame and well under 0.5 s
 //     of work, and ten restarts don't grow GPU memory;
+//   - going to an event on another route and back never uploads a texture again once it was
+//     disposed, which nothing would ever free (skipped with --quick);
 //   - pausing stops the race and blocks driving input;
 //   - F opens photo mode (the race stands still), Save photo downloads a PNG at least 1920 px
 //     wide, and Escape goes back to the race;
@@ -37,6 +39,8 @@ const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const quick = args.includes('--quick');
 const shots = args.includes('--shots');
+// an event on another route, for each route the playtest may start on
+const OTHER_ROUTE_EVENT = { 'japan-gates': 'japan-mirror-dawn', 'japan-lake': 'japan-golden-gates' };
 const dist = path.resolve(opt('--dist', 'dist'));
 const out = path.resolve(opt('--out', shots ? 'store' : 'playtest-output'));
 fs.mkdirSync(out, { recursive: true });
@@ -246,13 +250,17 @@ try {
   check('the spread reflection bake puts on show what one bake in one go makes', !bake.timeout && bake.frames > 1 && bake.sameEnv
     && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
+  // the jam's 15 s from the title to racing, less the countdown: a slow first race frame fails it
+  const DRIVE_BUDGET_MS = 12000;
+  const countdownMs = await page.evaluate(() => window.__dw.race.countdown * 1000);
   const tClick = Date.now();
   await page.click('.btn-drive');
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   const toRacing = Date.now() - tClick;
   // the most smoke in the air at once from here on
   await page.evaluate(() => { window.__fxMax = 0; const tick = () => { window.__fxMax = Math.max(window.__fxMax, window.__dw.tyreFx.puffs); requestAnimationFrame(tick); }; tick(); });
-  check('one click on Drive reaches racing', true, { wallMs: toRacing, note: 'software rendering; includes the 3 s countdown' });
+  check('one click on Drive reaches racing, within the budget less the countdown', toRacing - countdownMs <= DRIVE_BUDGET_MS,
+    { wallMs: toRacing, countdownMs: Math.round(countdownMs), budgetMs: DRIVE_BUDGET_MS, note: 'software rendering' });
   const pt = await page.evaluate(() => window.__pt);
   check('audio starts only after the click', !pt.audioBeforeInput, pt);
 
@@ -316,6 +324,41 @@ try {
   });
   check('restart work under 0.5 s', leak.worstMs < 500, `worst ${leak.worstMs.toFixed(1)} ms, mean ${leak.meanMs.toFixed(1)} ms`);
   check('ten restarts leak no GPU memory', leak.m1.geometries <= leak.m0.geometries && leak.m1.textures <= leak.m0.textures, leak);
+
+  // ---------- 3b. another route and back ----------
+  // every texture disposed meanwhile (the old worlds', the cars that left) must stay off the GPU:
+  // one drawn again after its dispose() is uploaded anew, and nothing frees it a second time
+  if (!quick) {
+    const swap = await page.evaluate((other) => {
+      const g = window.__dw;
+      const to = other[g.routeId];
+      if (!to) return null;
+      // EventDispatcher.prototype, from any three object
+      let proto = g.world.scene;
+      while (proto && !Object.prototype.hasOwnProperty.call(proto, 'dispatchEvent')) proto = Object.getPrototypeOf(proto);
+      const gone = new Set();
+      const dispatch = proto.dispatchEvent;
+      proto.dispatchEvent = function (ev) { if (ev.type === 'dispose' && this.isTexture) gone.add(this); return dispatch.call(this, ev); };
+      window.__swap = { gone, proto, dispatch, from: g.eventId };
+      g.prepareRace(to);
+      return { from: window.__swap.from, to };
+    }, OTHER_ROUTE_EVENT);
+    if (swap) {
+      await waitFrames(page, 4);
+      await page.evaluate(() => window.__dw.prepareRace(window.__swap.from));
+      await waitFrames(page, 4);
+      const back = await page.evaluate(() => {
+        const g = window.__dw, w = window.__swap;
+        w.proto.dispatchEvent = w.dispatch;
+        const again = [...w.gone].filter((t) => g.renderer.properties.get(t).__webglInit === true);
+        const res = { disposed: w.gone.size, uploadedAgain: again.length, sizes: again.slice(0, 5).map((t) => `${t.image?.width}x${t.image?.height}`), route: g.routeId };
+        window.__swap = null;
+        g.restart();
+        return res;
+      });
+      check('another route and back uploads no disposed texture again', back.disposed > 0 && back.uploadedAgain === 0, { ...swap, ...back });
+    } else check('another route and back uploads no disposed texture again', false, 'no event on another route for this one');
+  }
 
   // ---------- 4. pause blocks input ----------
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });

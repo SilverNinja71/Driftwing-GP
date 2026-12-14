@@ -275,7 +275,9 @@ export class TvPlanner {
       { side: outside, off: 9, h: 9, high: true },
       { side: inside, off: 8, h: 7, high: true },
     ];
-    return { at, cands: highFirst ? [...high, ...low] : [...low, ...high], best: null as TvSpot | null, score: -Infinity };
+    // last of all, where the road is walled in (house fronts, a bamboo grove): a crane above the wall
+    const crane: Candidate = { side: outside, off: 3.2, h: 17, high: true };
+    return { at, cands: [...(highFirst ? [...high, ...low] : [...low, ...high]), crane], best: null as TvSpot | null, score: -Infinity };
   }
 
   private tryCandidate(at: number, c: Candidate): TvSpot | null {

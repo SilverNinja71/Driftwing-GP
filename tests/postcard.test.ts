@@ -10,7 +10,7 @@ const W = 512, H = 140;
 
 /** Every call drawPostcard makes on a canvas, in order, with Lake Kagami's land for a theme
  *  (none: the default hills). */
-function record(theme: string | null, hour: number, weather: string) {
+function record(theme: string | null, hour: number, weather: string, sun?: { x: number; y: number }) {
   const log: unknown[][] = [];
   const gradient = (kind: string, args: unknown[]) => {
     log.push([kind, ...args]);
@@ -23,7 +23,7 @@ function record(theme: string | null, hour: number, weather: string) {
     set: (_o, key, v) => { log.push(['set', String(key), typeof v === 'object' ? 'gradient' : v]); return true; },
   });
   const land = theme ? (sc: PostcardScene) => japan(theme, sc) : null;
-  drawPostcard({ width: W, height: H, getContext: () => ctx } as unknown as HTMLCanvasElement, land, hour, weather);
+  drawPostcard({ width: W, height: H, getContext: () => ctx } as unknown as HTMLCanvasElement, land, hour, weather, sun);
   return log;
 }
 
@@ -41,6 +41,19 @@ describe('postcards', () => {
     const band = (log: unknown[][]) => log.some((c) => c[0] === 'linear' && c[2] === H * 0.3 && c[4] === H * 0.7);
     expect(band(record('shrine', 11.4, 'Low cloud'))).toBe(true);
     for (const weather of ['Clear', 'Mist', 'Showers', 'Storm']) expect(band(record('shrine', 11.4, weather)), weather).toBe(false);
+  });
+
+  it("put Diamond Takane's sun on the volcano's crater, and other suns across the sky by the hour", () => {
+    const disc = (log: unknown[][]) => log.find((c) => c[0] === 'arc' && c[3] === H * 0.075) as number[] | undefined;
+    const diamond = EVENTS.find((e) => e.id === 'japan-diamond')!;
+    expect(diamond.cardSun).toBeDefined();
+    const sun = disc(record('lake', diamond.sweep.from, weatherLabel(diamond), diamond.cardSun))!;
+    // the lake card's summit: 0.62 of the width, 0.42 of the height above the horizon at 0.62
+    expect(sun[1]).toBeCloseTo(W * 0.62, 6);
+    expect(Math.abs(sun[2] - H * 0.2)).toBeLessThan(H * 0.075); // the disc touches the summit
+    const plain = disc(record('lake', diamond.sweep.from, weatherLabel(diamond)))!;
+    expect(plain[1]).not.toBeCloseTo(W * 0.62, 1);
+    for (const e of EVENTS) if (e.id !== 'japan-diamond') expect(e.cardSun, e.id).toBeUndefined();
   });
 
   it('draw each route of Lake Kagami its own land, and hills where a city draws none', () => {

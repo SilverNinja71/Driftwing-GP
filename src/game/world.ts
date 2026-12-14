@@ -8,7 +8,7 @@ import { createAtmosphere, evaluate, cityKeys, type Atmosphere, type Key, type S
 import { Backdrop } from '../render/backdrop';
 import { buildTerrain, createTerrainMaterial, worldUniforms, type TerrainBuild } from '../world/terrainMesh';
 import { buildRoad, type RoadBuild } from '../world/roadMesh';
-import { buildScenery, sceneryBatched, sceneryForced, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
+import { buildScenery, sceneryPath, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
 import { placeScenery, type SceneryItem } from '../world/sceneryLayout';
 import { placeProps, type PropItem } from '../world/propsLayout';
 import type { PropsBuild } from '../world/meshKit';
@@ -71,7 +71,7 @@ export class World {
     // the trees cast their shadows through copies only the sun's shadow camera sees (scenery.ts)
     this.sky.sun.shadow.camera.layers.enable(SCENERY_SHADOW_LAYER);
     this.applyPreset(preset);
-    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind });
+    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind, near: this.city.water.near });
     const sea = track.def.land.seaLevel;
     this.water.mesh.position.y = sea ?? 0;
     this.water.mesh.visible = sea !== null;
@@ -102,10 +102,9 @@ export class World {
   private makeScenery(p: QualityPreset) {
     this.sceneryDensity = p.scenery;
     this.sceneryItems = placeScenery(this.track, Math.min(1, p.scenery), this.props);
-    // a kit's perTree, else one instanced draw per cell and kind; ?scenery=cells|batched overrides
-    // (batched draws a few multi-draw batches)
-    const batched = sceneryBatched(this.renderer.extensions.has('WEBGL_multi_draw'));
-    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched, forced: sceneryForced() });
+    // tree by tree by default; ?scenery=cells or ?scenery=batched picks another way (scenery.ts)
+    const path = sceneryPath(this.renderer.extensions.has('WEBGL_multi_draw'));
+    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched: path === 'batched', perTree: path === 'pertree' });
     this.scene.add(s.group);
     return s;
   }

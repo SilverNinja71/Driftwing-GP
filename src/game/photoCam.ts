@@ -195,7 +195,7 @@ export function photoPixelRatio(cssWidth: number, devicePixelRatio: number, maxS
   return want / Math.max(1, cssWidth);
 }
 
-/** driftwing-gp_gull-point_2026-12-04_17-36-05.png */
+/** driftwing-gp_mirror-lake_2026-12-04_17-36-05.png */
 export function photoFileName(route: string, when: Date) {
   const p = (n: number) => String(n).padStart(2, '0');
   const slug = route.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'photo';
