@@ -10,8 +10,9 @@ import { newyorkArt as newyork } from './newyork/art';
 import { art as wildwest } from './wildwest/art';
 import { art as madrid } from './madrid/art';
 import { art as greece } from './greece/art';
+import { art as venice } from './venice/art';
 
-const ART: Record<string, CityArt> = { japan, amazon, rome, newyork, wildwest, madrid, greece };
+const ART: Record<string, CityArt> = { japan, amazon, rome, newyork, wildwest, madrid, greece, venice };
 
 export function cityArt(id: string): CityArt {
   const a = ART[id];
