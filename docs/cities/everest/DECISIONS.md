@@ -710,3 +710,6 @@ Every finding was reproduced in screenshots first (plan docs/cities/everest/plan
   like every other chorten (unbreakable, off the road). The test checks that every sacred LM entry
   except the rift-head chorten (a Tier-2 cut) has a fixed prop on it, and that the three survive
   placeProps on both routes, clear of the road and its shoulder.
+- **L4 and L5 not done.** The spur's tan face (seen behind the snout chorten and over the Stairs) does
+  reproduce, but it is the terrain's paint (paint.ts, outside this package's files) or a new ice skin in
+  the stairs zone; L5 (re-creasing the granite and massif) was left for the same usage budget.
