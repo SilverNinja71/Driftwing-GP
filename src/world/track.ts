@@ -190,6 +190,8 @@ export interface RouteDef {
   /** the AI's planned speed cut (m/s) on downhill corners (radius under 70 m, grade under -4 %) and
    *  the 40 m before them, floored at 6 m/s (default 0: no cut) */
   downhillCut?: number;
+  /** the grade under which a corner gets downhillCut (default -0.04: downhill only; 1: every corner) */
+  cutGrade?: number;
 }
 
 /**
@@ -847,7 +849,7 @@ export class Track {
     if (cut > 0) {
       const mark = new Uint8Array(n), pre = Math.round(40 / this.ds);
       for (let i = 0; i < n; i++) {
-        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < -0.04) {
+        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < (this.def.cutGrade ?? -0.04)) {
           for (let j = -pre; j <= 0; j++) if (this.closed || i + j >= 0) mark[this.idx(i + j)] = 1;
         }
       }

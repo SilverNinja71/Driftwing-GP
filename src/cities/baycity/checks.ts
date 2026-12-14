@@ -1,4 +1,4 @@
-// Check-only props: the bridge's portals and anchorage gates, the canal bridge's frame, the
+// Check-only props: the bridge's portals and anchorage gates, the
 // landmarks and the crowd stands, as FixedProps that scripts/check-world.ts holds to the rules
 // (arches, glide clearance, dry ground). The city's districts draw them: buildProps draws nothing
 // for these kinds. They also keep searched props and plants off the landmarks.
@@ -10,7 +10,6 @@ import { crowdSpots } from './crowds';
 export const CHECK_SIZES: Record<string, { radius: number; height: number }> = {
   'bridge-portal': { radius: 17, height: 98 },
   anchorage: { radius: 20, height: 14 },
-  'canal-frame': { radius: 12.6, height: 9 },
   'operator-house': { radius: 3.6, height: 9 },
   viewpoint: { radius: 6, height: 2 },
   rotunda: { radius: 21.5, height: 38 },
@@ -52,7 +51,6 @@ export function checkProps(t: Track): FixedProp[] {
     for (const x of [-1112, -1100, -1088]) out.push(P('viewpoint', x, -1959));
   }
   const landmarks: FixedProp[] = [
-    P('canal-frame', -443, -605, { rot: Math.PI / 2, y: 5.0, arch: { half: 12.1, post: 0.5, clear: 8.1 } }),
     P('operator-house', -282, -622), P('operator-house', -318, -588),
     P('rotunda', -605, -470),
     P('campanile', 130, -655, { water: true }),

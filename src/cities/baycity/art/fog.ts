@@ -114,12 +114,17 @@ export function sheetPlace(s: Sheet, cover: number, drift: number, out: { x: num
 // ---------------------------------------------------------------- shaders
 
 const NOISE = /* glsl */ `
-float fgHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 fgGrad(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); float a = fract(p.x * p.y) * 6.2831853; return vec2(cos(a), sin(a)); }
+// gradient noise with a quintic fade, 0..1: no value lattice, so no grid-aligned diamonds
 float fgNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(fgHash(i), fgHash(i + vec2(1.0, 0.0)), u.x), mix(fgHash(i + vec2(0.0, 1.0)), fgHash(i + vec2(1.0, 1.0)), u.x), u.y);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = dot(fgGrad(i), f), b = dot(fgGrad(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0));
+  float c = dot(fgGrad(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)), d = dot(fgGrad(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0));
+  return clamp(0.5 + 0.85 * mix(mix(a, b, u.x), mix(c, d, u.x), u.y), 0.0, 1.0);
 }
+// each octave turned (about 37 degrees) so no two octaves share the lattice's axes
+const mat2 FG_ROT = mat2(0.8, -0.6, 0.6, 0.8);
 float fgMask(vec2 xz, float edge) {
   return (1.0 - smoothstep(edge - ${FOG.edgeSoft.toFixed(1)}, edge + ${FOG.edgeSoft.toFixed(1)}, xz.x))
        * smoothstep(${(BAND.z0 - BAND.soft).toFixed(1)}, ${BAND.z0.toFixed(1)}, xz.y)
@@ -137,11 +142,17 @@ float fgMaskN(vec2 xz, float edge, vec2 drift) {
 }
 // the bank's top ripple, 0..1 (ATMOSPHERE 5.3's two octaves)
 float fgRipple(vec2 xz, vec2 drift) {
-  return fgNoise(xz * 0.0045 - drift * 0.0045) * 0.65 + fgNoise(xz * 0.013 - drift * 0.006) * 0.35;
+  return fgNoise(xz * 0.0045 - drift * 0.0045) * 0.65 + fgNoise(FG_ROT * xz * 0.013 - drift * 0.006) * 0.35;
 }
-// the billows on the surface (shading only), 0..1
+// the billows on the surface (shading only), 0..1: a slow domain warp, then three turned octaves
 float fgRelief(vec2 q) {
-  return fgNoise(q * 0.011) * 0.6 + fgNoise(q * 0.029 + 3.7) * 0.3 + fgNoise(q * 0.07 + 9.1) * 0.1;
+  q += 70.0 * vec2(fgNoise(q * 0.0023 + 1.3), fgNoise(q * 0.0023 + 8.9)) - 35.0;
+  q = FG_ROT * q;
+  float r = fgNoise(q * 0.011) * 0.6;
+  q = FG_ROT * q;
+  r += fgNoise(q * 0.029 + 3.7) * 0.3;
+  q = FG_ROT * q;
+  return r + fgNoise(q * 0.07 + 9.1) * 0.1;
 }
 uniform sampler2D uFgGround;
 float fgGround(vec2 xz) {
@@ -178,7 +189,7 @@ const DECK_FRAG = /* glsl */ `
   float layerA = vFgLayer < 0.5 ? ${DECK.alpha[0].toFixed(2)} : (vFgLayer < 1.5 ? ${DECK.alpha[1].toFixed(2)} : ${DECK.alpha[2].toFixed(2)});
   // the billows: a relief field drifting with the wind, the same one that shades them
   vec2 q = xz - uFgDrift * 0.8 + vFgLayer * 97.0;
-  float r0 = fgRelief(q), rx = fgRelief(q + vec2(4.0, 0.0)), rz = fgRelief(q + vec2(0.0, 4.0));
+  float r0 = fgRelief(q), rx = fgRelief(q + vec2(14.0, 0.0)), rz = fgRelief(q + vec2(0.0, 14.0));
   // the upper layers break into heaped billows with the layer below showing between them
   float heap = smoothstep(0.22 + 0.1 * vFgLayer, 0.5 + 0.08 * vFgLayer, r0 * 0.75 + n * 0.4);
   float breakup = mix(1.0, heap, 0.45 * vFgLayer);
@@ -194,10 +205,12 @@ const DECK_FRAG = /* glsl */ `
           * smoothstep(${NEAR_FADE[0].toFixed(1)}, ${NEAR_FADE[1].toFixed(1)}, d) * layerA;
   if (a < 0.004) discard;
   // shading: the billows' slopes against the low sun, crowns lit and hollows in shade
-  vec3 nrm = normalize(vec3(-(rx - r0) * 14.0, 1.0, -(rz - r0) * 14.0));
+  // (a 14 m step: the finest octave's lattice never reaches the normal)
+  vec3 nrm = normalize(vec3(-(rx - r0) * 4.0, 1.0, -(rz - r0) * 4.0));
   vec3 sun = normalize(uFgSun);
   float sunUp = smoothstep(-0.04, 0.12, sun.y);
-  float slope = clamp(0.5 + 3.0 * (dot(nrm, sun) - sun.y * nrm.y), 0.0, 1.0);
+  // the slopes' contrast fades with distance, so far billows never shimmer into a pattern
+  float slope = clamp(0.5 + mix(1.5, 0.6, smoothstep(300.0, 1500.0, d)) * (dot(nrm, sun) - sun.y * nrm.y), 0.0, 1.0);
   float hi = smoothstep(uFgBank.y - 14.0, uFgBank.y, y);
   float lt = hi * (mix(0.6, 0.15 + 0.95 * slope, sunUp) + 0.9 * (r0 - 0.45)) + 0.1 * vFgLayer;
   if (!gl_FrontFacing) lt = 0.18 + 0.12 * hi;   // seen from below

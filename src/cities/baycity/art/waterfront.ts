@@ -1,6 +1,6 @@
 // The waterfront (CITY.md 7.1-7.4, LANDMARKS 5.2 and 5.11-5.14): the clock pier and its campanile,
 // the five finger piers, the yacht club on the west mole, the sea-lion float, the turntable and its
-// parked tram, the canal bridge and the slip's drawbridge (both dressed spans: no engine pillars,
+// parked tram, the canal bridge (fixed) and the slip's drawbridge (both dressed spans: no engine pillars,
 // so their decks, girders, abutments and heel pits carry the road here), and the harbour lights.
 // One district (L0 within 0.9 D1: a hero), plus the skyline's districts from skyline.ts.
 //
@@ -257,7 +257,7 @@ export function spanRoad(track: Track | null, dress: string): { y: number; z: nu
 
 export const SLIP = { x0: WATERFRONT.slip.x0, x1: WATERFRONT.slip.x1, mid: -300, leaf: 11, girder: 9.3, boom: 12.9, armLen: 5.5 };
 export const OPERATORS = [LM.operatorNE, LM.operatorSW];
-export const CANAL = { x0: -463, x1: -447, frameX: -443, post: 12.1, postW: 0.8, clear: 8.1 };
+export const CANAL = { x0: -463, x1: -447, girder: 9.3, parapet: 1.1 };
 
 /** A lowered leaf from xa to xb at road height y: the deck plate (top flush with the road), side
  *  girders at +-9.3 (level), floor beams under it (L0) and the dark hinge line on the girders at
@@ -311,20 +311,30 @@ export function slipBridge(k: Kit, lod: 0 | 1, track: Track | null, glow: Glow |
   }
 }
 
-/** The canal bridge (LANDMARKS 5.12, CITY.md 7.2): one lowered 16 m leaf hinged at its east end,
- *  abutments, and the overhead counterweight frame at x -443 (posts at +-12.1, underside 8.1 up). */
+/** The canal bridge (CITY.md 7.2, changed 14 December): a fixed 16 m steel plate-girder span on
+ *  masonry abutments. The deck plate sits flush under the road, two side girders at +-9.3 rise
+ *  1.1 m above it as parapets with a stone coping on the abutments, floor beams under it (L0).
+ *  No hinge, no counterweight, nothing over the road. */
 export function canalBridge(k: Kit, lod: 0 | 1, track: Track | null) {
-  const { y, z } = spanRoad(track, 'canal-bascule');
-  leaf(k, lod, CANAL.x0, CANAL.x1, CANAL.x1, y, z);
-  k.paint(C.concrete, CONC);
-  sb(k, CANAL.x0 - 1.5, -3.5, z, 3, y - 1.2 + 3.5, 22);
-  sb(k, CANAL.x1 + 1.5, -3.5, z, 3, y - 1.2 + 3.5, 22);
-  // the frame: two A-posts each side, 0.8 m square, centred 12.1 m off the road's centre
-  const F = CANAL.frameX, top = y + CANAL.clear;
+  const { y, z } = spanRoad(track, 'canal-bridge');
+  const cx = (CANAL.x0 + CANAL.x1) / 2, L = CANAL.x1 - CANAL.x0;
+  k.paint(C.rivetPlate, '#5d6a72'); sb(k, cx, y - 1.2, z, L, 1.2, 18, true);
   k.paint(C.girders, STEEL);
-  for (const s of [-1, 1]) for (const dx of [-1.6, 1.6]) k.beam([F + dx, y - 0.2, z + s * CANAL.post], [F + dx * 0.15, top, z + s * CANAL.post], CANAL.postW, CANAL.postW);
-  if (lod === 0) { k.paint(C.plain, STEEL); for (const s of [-1, 1]) sb(k, F, y + 3.5, z + s * CANAL.post, 3.2, 0.4, 0.4, true); }
-  k.paint(C.concrete, CONC); sb(k, F, top, z, 4, 3, 24.6, true);
+  for (const s of [-1, 1]) sb(k, cx, y - 1.6, z + s * CANAL.girder, L + 2, 1.6 + CANAL.parapet, 0.6, true);
+  if (lod === 0) {
+    k.paint(C.plain, '#56646c');
+    for (let i = 0; i < 4; i++) sb(k, CANAL.x0 + ((i + 0.5) / 4) * L, y - 2.0, z, 0.5, 0.8, 18, true);
+    // the girders' stiffeners: thin ribs on the outer faces
+    k.paint(C.plain, '#4a565e');
+    for (const s of [-1, 1]) for (let i = 1; i < 8; i++) sb(k, CANAL.x0 + (i / 8) * L, y - 1.5, z + s * (CANAL.girder + 0.34), 0.14, 1.5 + CANAL.parapet, 0.08);
+  }
+  // the abutments: granite blocks to the canal floor, a stone coping and end piers past the girders
+  for (const s of [-1, 1]) {
+    const ax = s < 0 ? CANAL.x0 - 1.5 : CANAL.x1 + 1.5;
+    k.paint(C.stone, '#9a958a'); sb(k, ax, -3.5, z, 3, y - 1.2 + 3.5, 22);
+    k.paint(C.stone, '#b8b2a4');
+    for (const side of [-1, 1]) sb(k, ax, y - 1.2, z + side * (CANAL.girder + 0.5), 3.2, 1.2 + CANAL.parapet + 0.25, 1.4);
+  }
 }
 
 // ------------------------------------------------------------------ the district

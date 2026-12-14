@@ -17,7 +17,7 @@ const TEST_RUNOFF: RunoffDef = { stopAt: 150, legs: [{ len: 60, curv: 0.5, grade
 
 const ARRAYS = ['x', 'y', 'z', 'tx', 'tz', 'rx', 'rz', 'halfW', 'bank', 'curv', 'grade', 'bridge', 'lineOff', 'lineCurv', 'lineHeading', 'speed', 'zoneAt'] as const;
 
-for (const id of ['japan-gates']) {
+for (const id of ['japan-gates', 'baycity-fogline']) {
   const def = ROUTES[id]();
   const withDef: RouteDef = def.runoff ? def : { ...def, runoff: TEST_RUNOFF };
   const plain = new Track({ ...def, runoff: undefined });
@@ -108,7 +108,7 @@ describe('closed routes have no run-off', () => {
 });
 
 describe('the sun setting just short of the line', () => {
-  for (const id of ['japan-gates']) {
+  for (const id of ['japan-gates', 'baycity-fogline']) {
     it(`${id}: even a car far faster than any today is given a spot no further than the run-off's last`, () => {
       const t = new Track(ROUTES[id]());
       const ev = EVENTS.find((e) => e.route === id)!;

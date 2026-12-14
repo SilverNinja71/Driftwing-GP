@@ -87,3 +87,35 @@ Choices made while building, so the lead can check or reverse them.
   mid-race gap is mostly cars: our mid-race frames hold 4 rivals in view, Japan's 1 (about 15 calls each).
 - **High:** hilltop-high's share is 65 draws / 364 k (target 58 / 320 k); left for the lead's call (CITY.md 12.5
   cuts would apply to High only).
+
+## 14 December
+
+- **The canal bridge is fixed** (review C1, by the lead's ruling that New York owns the bascule). The canal crossing
+  on both routes is a plain 16 m steel plate-girder span on granite abutments: side girders rising 1.1 m above the
+  road as parapets (outside the barriers), floor beams, stone end piers. No leaf hinge, no counterweight, nothing over
+  the road. The dress is renamed `canal-bascule` → `canal-bridge`, and the `canal-frame` check entry is gone (the
+  arch count is four, all on Fogline). The slip's bascule (`slip-bascule`, CITY.md 7.3) is unchanged. CITY.md's
+  older text on the canal's leaf and frame (and LANDMARKS 5.12, LAYOUT) is superseded by this note.
+
+## 14 December (main's handling, the review's findings)
+
+- **Glides (routes test, gate 0 rescued).** On main's handling a glide reaches 78 m/s. Headland Gully's glide flew
+  parallel to the old 7.5 % fall past its landing and was rescued; once that was flattened (s 420–510 at 2.7 %,
+  then 11 % to Fogline Bend) the race showed the next problem: the car touched down on the gully loop's own road
+  under the glide's last third and was respawned. `minApex: 14` (the Hollow: 12) lifts both glides clear. The
+  landings can't move further into their straights: the shared test caps a glide's span at 230 m.
+- **P2, the S-bends.** Opening the gully loops to R 70 can't fit the gates (300° of turning round a gully head with
+  the lip and the landing 227 m apart needs 366 m of arc and a loop 240 m deep): it would mean new glides. Instead
+  Fogline's AI eases 2 m/s on every corner under R 70 (`cutGrade`, ENGINE-CHANGES E3b). Rival hits a race: 0.20
+  (Albatross field) and 0.05 (Gannet), against Japan's 0.05–0.15 in the same sim; the Albatross field's four are
+  all at s 100, the start's squeeze at gate 1's lip.
+- **P1, the run-off.** Confirmed (the Albatross field reached +286–300 of 300 m): now 640 m, stop at 560 m; the field
+  stops at +486 to +530. Fogline joins the run-off and road-end test lists (finishStop's tests are Japan's alone).
+- **C3:** Lamplighter's win line claims the race; the cup's blurb follows its order.
+- **Stage 0 data:** `lampZones` (from LAMP_ZONES, both sides, staggered), `setPieces`, Lantern's noon `ttSweep`, gate 1
+  `rivals: { gap: 3 }`. Kept: `startWing: 1`, since today a gate opens only on a full wing and gate 1 is 76 m from
+  the line (without it no car glides there). Gate 1's camera look stays in `GATE_LOOK`: Amazon's test allows
+  `WingGateDef.look` on its Leap alone. The bridge draws its own deck pools: when the engine reads `lampZones`, drop
+  the bridge zone's or the bridge's.
+- **Targets** re-timed on main's handling (TIMING.md).
+- **C2:** the timing tests (p1, p2, p4a) read CPU time, best of 3 (`tests/cities/baycity/cpu.ts`).
