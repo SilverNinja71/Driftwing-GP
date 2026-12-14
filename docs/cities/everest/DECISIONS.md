@@ -690,3 +690,12 @@ Every finding was reproduced in screenshots first (plan docs/cities/everest/plan
   and the massif's mist skirt adds the same broad sun term, so the foot meets the deck in any light.
   `DECK_FADE` and `deckFade` keep their values: 0.95 of the far plane is now where the deck turns to
   backdrop, no longer where it turns into the sky.
+- **L3, the climb's chortens.** Reproduced: the snout chorten and both Stairs hairpin chortens
+  (LM, sacred) were in no group's list, so the Stairs read as a bare quarry. `sacredSites()` now
+  places them (`CLIMB_CHORTENS`, kind 'chorten', scale 0.9, rot = π/2 − the road-to-site bearing, so
+  the front faces the road) in the glacier and stairs zones, which already draw material 'A' (no new
+  draw). The snout chorten stands 2 m south of its LM spot: at the spot it was 59.2 m from the Serac
+  Kicker's lip, under P4's 60 m rule. All three are 21-48 m right of the sprint, check-only fixed props
+  like every other chorten (unbreakable, off the road). The test checks that every sacred LM entry
+  except the rift-head chorten (a Tier-2 cut) has a fixed prop on it, and that the three survive
+  placeProps on both routes, clear of the road and its shoulder.

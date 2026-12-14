@@ -26,7 +26,7 @@ export const SIZES: Record<string, { radius: number; height: number }> = {
 };
 
 /** Which merged zone draws a site. */
-export type SacredZone = 'start' | 'pilgrim' | 'north' | 'west';
+export type SacredZone = 'start' | 'pilgrim' | 'glacier' | 'stairs' | 'north' | 'west';
 
 /** One sacred site: its kind, centre, yaw (FixedProp.rot), scale and zone. Darchors carry their
  *  mast's height in `mast`. */
@@ -70,6 +70,15 @@ export const MANI_SWEEP_CHORTENS: [number, number][] = [[-80.8, -735.5], [-80.8,
 /** The two small chortens beside the gompa's path, on the walker's right going in. */
 export const PATH_CHORTENS: [number, number][] = [[24.2, 27.1], [30.2, 32.9]];
 
+/** The climb's chortens: landmark, zone and yaw (facing the sprint's nearest road point). The rift
+ *  head's chorten stays unbuilt: a Tier-2 cut (CITY.md 15, the critic's cuts). */
+export const CLIMB_CHORTENS: ['snoutChorten' | 'hairpinChorten1' | 'hairpinChorten2', SacredZone, number, number][] = [
+  // 2 m south of the landmark's spot, so it stands 60 m from the Serac Kicker's lip (CITY.md 8.3)
+  ['snoutChorten', 'glacier', PI / 2 + 0.4, -2],
+  ['hairpinChorten1', 'stairs', PI / 2 + 0.05, 0],
+  ['hairpinChorten2', 'stairs', PI / 2 + 0.03, 0],
+];
+
 let sites: SacredSite[] | null = null;
 
 /** Every sacred site in the city (built once). */
@@ -94,6 +103,9 @@ export function sacredSites(): SacredSite[] {
   // the circuit's Mani Sweep
   for (const [x, z, rot] of MANI_SWEEP) s.push({ kind: 'mani-module', x, z, rot, zone: 'west' });
   for (const [x, z] of MANI_SWEEP_CHORTENS) s.push({ kind: 'chorten', x, z, rot: 0, scale: 0.35, zone: 'west' });
+  // the climb's three Tier-1 chortens (LANDMARKS 13): the snout's, and one at each Stairs hairpin,
+  // 21-48 m right of the sprint, their fronts turned to the road (rot = PI/2 - the bearing road -> site)
+  for (const [k, zone, rot, dz] of CLIMB_CHORTENS) s.push({ kind: 'chorten', x: LM[k].x, z: LM[k].z + dz, rot, scale: 0.9, zone });
   // the Roof Col's darchor (16 m)
   s.push({ kind: 'darchor', x: LM.darchorCol.x, z: LM.darchorCol.z, rot: 0, mast: 16, zone: 'north' });
   return (sites = s);
