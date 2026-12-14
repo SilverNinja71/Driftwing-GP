@@ -73,7 +73,7 @@ export const LM = {
   colPlatformWest: L(100, -3290, 7, 2, 'left', 0, { w: 14, d: 6 }),
   colPlatformEast: L(156, -3276, 7, 2, 'right', 0, { w: 14, d: 6 }),
   darchorCol: L(166, -3300, 1.5, 16, 'right', 0, { sacred: true }),
-  tarnStand: L(-40, -1045, 4.5, 3, 'left', 0, { w: 8, d: 4 }),
+  tarnStand: L(-40, -1005, 4.5, 3, 'left', 0, { w: 8, d: 4 }),
   tarnCairns: L(-205, -820, 3, 6, 'right'),
   maniSweepWalls: L(-0.3, -570.7, 81, 2, 'right', 0, { sacred: true }),
 } satisfies Record<string, Landmark>;
@@ -90,8 +90,8 @@ export const GATES = [
     launch: [173.3, -2874.3] as [number, number], land: [139.0, -3069.2] as [number, number],
     span: 199, apex: 8.5, lipY: 292.3, targetY: 289.4, heading: 351 },
   { id: 'tarn', name: 'the Tarn Gate', route: 'everest-basecamp', index: 0,
-    launch: [-60.3, -1030.8] as [number, number], land: [-60.3, -852.8] as [number, number],
-    span: 180, apex: 7.1, lipY: 122.7, targetY: 115.2, heading: 178, minSpeed: 22 },
+    launch: [-60.3, -990.8] as [number, number], land: [-60.3, -812.8] as [number, number],
+    span: 180, apex: 7.2, lipY: 121.2, targetY: 113.7, heading: 178, minSpeed: 22 },
 ] as const;
 
 /** The three kickers (CITY.md 5.3): route, lip s, style and the lip as measured. */
@@ -111,7 +111,7 @@ export const RINGS_EXPECTED = [
   { id: 'crevasse', route: 'everest-windhorse', site: { gate: 0, t: 0.5 }, x: 162.9, y: 167.9, z: -1821.6, heading: 2, approx: false },
   { id: 'sky', route: 'everest-windhorse', site: { gate: 1, t: 0.5 }, x: 153.4, y: 299.2, z: -2971.2, heading: 351, approx: false },
   { id: 'snout', route: 'everest-basecamp', site: { ramp: 0, t: 0.5 }, x: 47.8, y: 138.8, z: -1190.0, heading: 230, approx: true },
-  { id: 'tarn', route: 'everest-basecamp', site: { gate: 0, t: 0.5 }, x: -63.1, y: 126.0, z: -941.8, heading: 178, approx: false },
+  { id: 'tarn', route: 'everest-basecamp', site: { gate: 0, t: 0.5 }, x: -63.0, y: 124.7, z: -901.8, heading: 178, approx: false },
 ] as const;
 
 /** The crowds the city adds beyond the automatic ones (CITY.md 5.3): base camp's rails by the road,

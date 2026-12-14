@@ -146,7 +146,7 @@ function crackAtlas(): THREE.CanvasTexture | null {
 /** The outline of the tarn's two lobes (the bowl and its bay) as a fan round a point inside both:
  *  the union of two ellipses that share a point is star-shaped about it. */
 export function tarnOutline(n = 128): [number, number][] {
-  const cx = -120, cz = -950, E = TARN_WATER.ellipses!;
+  const cx = -120, cz = -910, E = TARN_WATER.ellipses!;
   const inside = (x: number, z: number) => E.some((e) => ((x - e.x) / e.rx) ** 2 + ((z - e.z) / e.rz) ** 2 < 1);
   const out: [number, number][] = [];
   for (let k = 0; k < n; k++) {
@@ -161,7 +161,7 @@ export function tarnOutline(n = 128): [number, number][] {
 /** The tarn's water on its outline (pushed 1.5 m out, under the banks), or null in Node. */
 function tarnWater(): Water | null {
   if (typeof document === 'undefined') return null;
-  const cx = -120, cz = -950;
+  const cx = -120, cz = -910;
   const pts = tarnOutline().map(([x, z]) => { const d = Math.hypot(x - cx, z - cz); return new THREE.Vector2(x + ((x - cx) / d) * 1.5, -(z + ((z - cz) / d) * 1.5)); });
   const shape = new THREE.ShapeGeometry(new THREE.Shape(pts)).rotateX(-Math.PI / 2);
   const water = new Water({ colour: TARN_WATER.colour, ripple: TARN_WATER.calm }, shape);

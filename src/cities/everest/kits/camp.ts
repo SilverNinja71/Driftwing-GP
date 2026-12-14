@@ -79,10 +79,12 @@ const TERRACES: [number, number, number, TentKind][] = [
   [240, -1136, 6, 'dome'],
 ];
 
-/** The Yak Bends as both routes drive them (sprint s 625-950 every 25 m): the pasture keeps off it. */
+/** The Yak Bends as both routes drive them (sprint s 600-950 every 25 m, the R 60 bends of the
+ *  review fixes): the pasture keeps off it. */
 const YAK_ROAD: [number, number][] = [
-  [98.9, -572.8], [106.4, -595.4], [103.0, -620.9], [94.8, -643.5], [92.6, -669.1], [102.2, -690.8],
-  [122.5, -706.5], [145.6, -713.2], [169.7, -722.6], [186.9, -739.1], [196.7, -762.9], [197.6, -786.9],
+  [39.8, -525.5], [60.3, -539.9], [78.0, -557.8], [86.7, -580.5], [85.4, -605.7], [77.1, -629.6], [75.3, -654.2],
+  [83.5, -677.5], [100.4, -695.5], [123.1, -705.3], [147.2, -711.8], [170.5, -721.2], [188.2, -739.2], [196.8, -762.1],
+  [197.5, -787.3],
 ];
 /** A yak's centre keeps this far from the bends' centreline: 11 m of corridor, 6 m to the walls,
  *  its own 1.8 m and 3 m for the two routes' small differences and the outline's chords. */

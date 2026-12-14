@@ -33,6 +33,27 @@ export function slotDetour(t: Turtle, side: 1 | -1, turn: number, rim: number, h
 
 export type Detour = ReturnType<typeof slotDetour>;
 
+/** The Yak Bends, shared by both routes: from the T1 exit (heading -35) a left, a right and a left
+ *  onto the base-camp straight (heading -90). Every arc is R 60 (review fix P1: the 95-degree right
+ *  at R 50 threw cars into its outside wall); the free straights are solved so the bends end on the
+ *  base-camp straight's x (197.5), the Moraine Kicker's lip keeps its z and every metre of road
+ *  after them keeps its s (see DECISIONS, 'Review fixes: track'). */
+export const YAK = {
+  /** from the T1 exit to the first left (was 60) */
+  lead: 33.936,
+  /** the straights between the arcs: the second, out of the right, is the long one (were 25, 25) */
+  legs: [16.077, 35] as const,
+  /** the three arcs' radii (were 55, 50, 60) */
+  R: [60, 60, 60] as const,
+  /** from the last left to 'base camp from' on the sprint (was 80) */
+  campRun: 81.861,
+};
+export function yakBends(t: Turtle) {
+  t.S(YAK.lead).mark('Yak Bends from');
+  t.T(-75, YAK.R[0]).S(YAK.legs[0]).T(95, YAK.R[1], 14).S(YAK.legs[1]).T(-75, YAK.R[2]);
+  t.mark('Yak Bends to');
+}
+
 /** The sprint: Windhorse Ascent. Monastery -> base camp -> glacier -> the Stairs -> the Blue
  *  Cathedral -> Sky Gate -> Roof Col. */
 export function sprintTurtle() {
@@ -42,10 +63,8 @@ export function sprintTurtle() {
   t.S(120).mark('white stupa abeam (right)');
   t.S(360).mark('T1 braking board');
   t.T(55, 80).mark('T1 exit');
-  t.S(60).mark('Yak Bends from');
-  t.T(-75, 55).S(25).T(95, 50).S(25).T(-75, 60);
-  t.mark('Yak Bends to');
-  t.S(80).mark('base camp from');
+  yakBends(t);
+  t.S(YAK.campRun).mark('base camp from');
   t.S(300).mark('Moraine Kicker lip');
   t.S(110).mark('kicker landing');
   // glacier run on the east margin of the glacier: sweepers between the valley wall and the ice pinnacles
@@ -96,14 +115,12 @@ export function circuitTurtle() {
   const shift = t.x - xLine;
   const L = (shift - 2 * R1 * (1 - Math.cos((50 * Math.PI) / 180))) / Math.sin((50 * Math.PI) / 180);
   t.S(30).T(50, R1).S(L).T(-50, R1).mark('west road');
-  t.S(40).mark('Tarn Gate run-up');
+  t.S(80).mark('Tarn Gate run-up');
   const tarn = slotDetour(t, -1, 28, 40, 42, 'Tarn');
   t.S(cz - t.z, 40).mark('Mani Sweep from');
   t.T(-125, sweepR, 10).mark('Mani Sweep to (sprint T1 exit)');
   // now the sprint's road exactly
-  t.S(60).mark('Yak Bends from');
-  t.T(-75, 55).S(25).T(95, 50).S(25).T(-75, 60);
-  t.mark('Yak Bends to');
+  yakBends(t);
   t.S(t.z - -960, 40);
   t.mark('lap end');
   return { t, tarn, check: { cx, cz, xLine } };
