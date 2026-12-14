@@ -88,4 +88,14 @@ export const TARN_BAY: Slot = {
   width: [[0, 25], [0.5, 27], [1, 40]],
   floor: 0, // unused: the bay is shaped by the tarn's bowl
 };
+/** The Tarn Gate's run-out (review fixes, track): the strip under the glide from the bay's far
+ *  shore towards the landing straight, kept below the valley floor so a diving glide (as the AI
+ *  flies every glide) is not caught on the shore's lip short of the road. The west road runs due
+ *  south here, so the strip is axis-aligned: x within `half` (+ `fade`) of the glide line, z from
+ *  `z0` (inside the bay) to `z1` (full depth) fading out by `z2`, `drop` m under the floor. */
+export const TARN_RUNOUT = {
+  x: tn.lineCross[0] - 3, half: 16, fade: 10,
+  z0: tn.lineCross[1] + 10, z1: tn.lineCross[1] + 46, z2: tn.lineTo[1] - 12,
+  drop: 2.5,
+};
 export const PLAN = { sprint: sp, circuit: ci };

@@ -14,7 +14,7 @@ const nz = new Simplex(1953);
 /** The tarn below the glacier's snout (CITY.md 4.4): the bowl and its bay toward the Tarn Gate. */
 export const TARN_WATER: WaterBody = {
   id: 'everest-tarn', kind: 'tarn', level: TARN.water,
-  ellipses: [{ x: -200, z: -1000, rx: 120, rz: 170 }, { x: -95, z: -950, rx: 108, rz: 32 }],
+  ellipses: [{ x: -200, z: -1000, rx: 120, rz: 170 }, { x: -95, z: -910, rx: 108, rz: 32 }],
   colour: '#2fa3b0', calm: 0.06,
 };
 

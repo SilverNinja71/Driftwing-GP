@@ -663,3 +663,118 @@ Goal: Drive to racing within about 1 s of Japan, shader programs no more than Ja
   They are now `fbm(0.007, 2 octaves)` at the same amplitude: broader swells, which still read as
   moraine. Four chunks build coarser levels at f = 2 (none did). The ground mottle didn't need softening
   (colour deviation was 0.004 on those chunks).
+
+## Review fixes: track
+
+Each finding was reproduced first, with a scratch Node script: the pilot on Normal, seeds 1-5,
+the wing kept full or earned. A hard hit is a wall hit faster than 8 m/s, outside a glide. That
+is the Bay City critic's measure.
+
+- **P3, Tarn Gate (reproduced, fixed).** Before the fix, every lap went 'Gate closed: Bad angle' at
+  s 766, then 'Wing gate open' at s 778, and the kicker dropped and rose (74 frames). The cause: the
+  gate judges the last 70 m, and the lip (s 834) sat 25 m past the end of the west road's R 90 left.
+  The road there was up to 29.4 degrees off the gate's bearing. Now `S(80)` is the run-up
+  (was 40). The lip sits at s 874, 65 m past the arc, and the road within 70 m is 3.2 degrees off
+  at most. The straight after the detour is 40 m shorter (266 m), so the lap stays 2117 m. Moved
+  40 m south along with the gate:
+  - the wing gate (launch [-60.3, -990.8], land [-60.3, -812.8]) and GATES' heights, measured
+    (lip 121.2, target 113.7, apex 7.2);
+  - the Tarn ring (-63.0, 124.7, -901.8);
+  - the bay's water ellipse (z -910) and the water outline's fan point;
+  - the Tarn stand (z -1005);
+  - the 'none' barrier zone (1210-1340);
+  - checkpoint 2 (1229; CITY.md 5.4 still says 1189).
+
+  Every glide the AI flies is a dive (it holds the throttle). With the straighter, faster run-up,
+  the dive touched the bay's far shore 3 m further from the road. That gave lat 21.8 against the
+  AI's 18.6 m limit, so the pilot was respawned on every lap. On the base, it touched down at
+  lat 18.4: just inside the limit. `TARN_RUNOUT` (shape.ts) fixes this: terrain.ts sinks a shallow
+  trough, 2.5 m under the floor, beneath the glide from the shore towards the landing road. The dive
+  now lands clean at lat 16 and rejoins the road. Glide clearance only grows.
+- **P1, Yak Bends (partly reproduced, fixed).** The claim of pilot hard hits at 2-3x Japan's did
+  not reproduce. Pilot hard hits per lap, Everest Dawn against Japan Mirror Dawn and Lanterns:
+  - without drift: 0.00 against 1.00 / 1.00;
+  - at PILOT_DRIFT 0.6: 1.00 against 1.33 / 1.67.
+
+  What did reproduce: 95 % of Everest's hard hits were on the outside of the 95-degree right's exit
+  (s 1800-1850). With a gannet field the rivals hit 0.53 times a lap there. Now all three arcs are
+  R 60 (were 55, 50, 60). Below, 'drift' is PILOT_DRIFT:
+  - pilot hard hits a lap: 0 (drift 0.6, was 1.0) and 0.5 (drift 1, was 1.0);
+  - each gannet rival: 0.07-0.13 a lap (was 0.53).
+
+  The free straights were re-solved so that three things hold: the bends end on x 197.5 heading
+  north, the Moraine lip keeps z -1153.1, and every s after the bends is unchanged on the sprint.
+  The lengths are lead 33.936, legs 16.077 / 35, camp run 81.861. The ramps, the cave, the profile
+  and the lap length stand where they were. A symmetric layout (25.5 / 25.5) was tried: more hits.
+  The right is sampled every 14 m, so the sprint keeps 221 points; the points hash is re-pinned.
+  Other updates:
+  - the sprint's Yak drift zone starts at 627 (was 652);
+  - camp.ts's YAK_ROAD is re-sampled from the new plan.
+
+  Re-timing: scripts/time-events.ts moves Dawn by +0.8 s and the Ascent by -0.8 s. Repeat runs of
+  the same build spread over about 1 s, so no target changed. A side effect for the lead to weigh:
+  the gentler bends charge the drifting pilot's wing less. The meter is at 0.89 at the second
+  Tarn approach (was 1.00), so at drift 0.6 Dawn gets one glide a race instead of two (pilot
+  121.4 s, was 113.0). The Yak Bends Drift score: 31.1k at 5 seeds (was 32.5k), well above
+  Zenith 25.5k.
+- **P2, Snout Hairpin (not reproduced, skipped).** No pilot (albatross or gannet, drift 0.3 to 1)
+  and no rival ever touched the Snout's walls. The drift chain broke in two places:
+  - at s 774/814, a 5 m/s graze of the right wall as the pilot lines up on the Tarn kicker. This
+    is AI line-up and is still there; worth an AI look;
+  - at the Yak Bends' exit (fixed above).
+
+  In races, the chain sometimes breaks at the Snout's exit from car-to-car contact, not the wall.
+  R 50 to R 60 would also have shifted the whole west side by 20 m. The Yak Drift targets are
+  unchanged.
+- Process note: `git stash` is shared across worktrees. A stash swap with the lead's checkout
+  happened here; it was recovered. This package never uses it now.
+- **C3 (cave HemisphereLight) did not reproduce; skipped.** The light sits in the cave extra's group, which is never
+  hidden, so every program is compiled once, with it. Measured on the Ascent (medium, swiftshader): 53 programs early
+  on the climb (s 600) and in the cathedral (s 3480), with the light and without it. Removing it would only have
+  dimmed the cave's teal fill, so it stays.
+- **Stage 0 data** (the current build ignores all of it): `fall` on both routes (12 m, 0.75 s, white fade);
+  the sprint gates' `rivals` (25 m, stream, 15 m queue); the Tarn Gate's `judge: 45`; `CityDef.title` for the
+  basecamp; the windhorse `ttSweep` (noon Blue Cathedral); GAMEPLAY 5.2's `setPieces` (s and kind only; the
+  camera spots there are suggestions for the TV planner); ATMOSPHERE 9's `lampZones` (the basecamp's start
+  straight as two zones across the line). Open edges sit behind `OPEN_EDGES = false` in routes.ts, as Greece and
+  Rome do: until the merge reads `side` and `open`, a 'none' zone would strip both walls, so the Sky Ledge and
+  the arete keep their stone walls and the tarn shore its 'none' zone with the physical wall.
+
+## Review fixes: look
+
+Every finding was reproduced in screenshots first (plan docs/cities/everest/plans/look.json, Medium).
+
+- **L1, the West Spire's cut edge.** Reproduced: at the Roof Col the spire's right ridge ended in a
+  vertical edge (its polar grid stopped at 1000 m, where the ridges still stand up to 520 m). The grid
+  now runs out to 2400 m (`ringsTo(2400, 16, 1.36, ...)`). The same test found the Wall's open east end
+  (crest 641 m at (2900, −4620)): its strip now runs 900 m on past the end along the last segment, and
+  every LOD gets a −1600 m column on the back side, whose −600..−700 m edge stood 220-440 m above the
+  deck where viewers can see it. The grids are exported (`massifGrids`, `keptTriangles`) so the test
+  checks every kept triangle's outer-ring, outer-column and end corners sit under CLOUD_Y − 8 (or under
+  another hero). Cost: +3.5-4.5 % massif triangles (still inside P3's 5 % band), same draw.
+- **L2, the deck read as an ocean.** Reproduced: from the col the deck stopped at the far plane in
+  one ruler line across every peak's foot, and at last light it was a wavy sea with a sun-glitter path.
+  The deck is now one draw still (one program): a polar grid round (150, −1500) out to 16 km
+  (`DECK_RINGS` x 96 spokes, ~3.6 k triangles). Vertices nearer than 0.95 of the far plane keep real
+  depth (the deck still hides the land under 60 m); past it the vertex shader puts them on the far
+  plane (p.z = p.w) like the massif. The massif is transparent and so drawn after the opaque deck, so
+  it paints over that backdrop and keeps its feet; renderOrder needs no change. The far band's tops
+  rise unevenly toward the rim (`aLift`, up to 260 m; positions stay at y 60) and only its last 7 km
+  melt 80 % toward the sky, so the rim reads as a line of cumulus. Bigger noise cells (first octave
+  0.0004), half the normal strength, and the sun term is broad (exponent 2, x 0.1) at every hour.
+  `deckColour` (the massif's uDeck) now adds the deck's starlit night term and its gaps' mean shade,
+  and the massif's mist skirt adds the same broad sun term, so the foot meets the deck in any light.
+  `DECK_FADE` and `deckFade` keep their values: 0.95 of the far plane is now where the deck turns to
+  backdrop, no longer where it turns into the sky.
+- **L3, the climb's chortens.** Reproduced: the snout chorten and both Stairs hairpin chortens
+  (LM, sacred) were in no group's list, so the Stairs read as a bare quarry. `sacredSites()` now
+  places them (`CLIMB_CHORTENS`, kind 'chorten', scale 0.9, rot = π/2 − the road-to-site bearing, so
+  the front faces the road) in the glacier and stairs zones, which already draw material 'A' (no new
+  draw). The snout chorten stands 2 m south of its LM spot: at the spot it was 59.2 m from the Serac
+  Kicker's lip, under P4's 60 m rule. All three are 21-48 m right of the sprint, check-only fixed props
+  like every other chorten (unbreakable, off the road). The test checks that every sacred LM entry
+  except the rift-head chorten (a Tier-2 cut) has a fixed prop on it, and that the three survive
+  placeProps on both routes, clear of the road and its shoulder.
+- **L4 and L5 not done.** The spur's tan face (seen behind the snout chorten and over the Stairs) does
+  reproduce, but it is the terrain's paint (paint.ts, outside this package's files) or a new ice skin in
+  the stairs zone; L5 (re-creasing the granite and massif) was left for the same usage budget.

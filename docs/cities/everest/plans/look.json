@@ -1,0 +1,7 @@
+[
+  {"name": "look-col-west", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 4190, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [136, 302, -3250], "look": [-1650, 500, -4300], "fov": 60}},
+  {"name": "look-col-east", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 4190, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [136, 302, -3250], "look": [2900, 400, -4620], "fov": 60}},
+  {"name": "look-col-summit", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 4190, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [136, 299, -3170], "look": [-80, 500, -6000], "fov": 70}},
+  {"name": "look-stairs", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 2460, "autopilot": false, "pause": true, "frames": 6},
+  {"name": "look-hairpins", "quality": "medium", "event": "everest-ascent", "at": "race", "s": 2460, "autopilot": false, "pause": true, "frames": 6, "cam": {"pos": [330, 260, -1980], "look": [380, 225, -2250], "fov": 60}}
+]

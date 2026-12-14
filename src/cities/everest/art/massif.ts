@@ -43,7 +43,7 @@ type Top = (x: number, z: number, own: number) => number;
 const topOf = (others: H[]): Top => (x, z, own) => { let m = own; for (const f of others) m = Math.max(m, f(x, z)); return m; };
 /** x, y, z and the whole massif's height there (the trim test) */
 type P3 = [number, number, number, number];
-interface Grid { P: P3[][]; closed: boolean }
+export interface Grid { P: P3[][]; closed: boolean }
 
 /** rings x spokes around (cx, cz); spoke bearings in degrees (sorted), ring radii from 0 */
 function polar(h: H, top: Top, cx: number, cz: number, rings: number[], spokes: number[]): Grid {
@@ -141,12 +141,15 @@ const lanternColour: Colour = (x, y, z, ny) => {
 
 interface Tris { pos: number[]; col: ColKey[] }
 
-/** triangles of a grid: drop those under the cloud deck, those where another hero is on top, and
- *  those no viewer can face */
-function mesh(out: Tris, g: Grid, colour: Colour) {
+/** The kept triangles of a grid as [row, column] corners (upward winding): drop those under the
+ *  cloud deck, those where another hero is on top, and those no viewer can face. */
+export function keptTriangles(g: Grid): [number, number][][] {
   const P = g.P, rows = P.length, cn = P[0].length;
   const under = CLOUD_Y - 8;
-  const tri = (a: P3, b: P3, c: P3) => {
+  const out: [number, number][][] = [];
+  const tri = (ia: [number, number], ib: [number, number], ic: [number, number]) => {
+    const a = P[ia[0]][ia[1]];
+    let b = P[ib[0]][ib[1]], c = P[ic[0]][ic[1]];
     if (a[1] < under && b[1] < under && c[1] < under) return;
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
     const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
@@ -155,26 +158,34 @@ function mesh(out: Tris, g: Grid, colour: Colour) {
     if (l2 < 1e-6) return;
     // each hero keeps only the triangles where it is the top surface, so the four never overlap
     if (a[1] < a[3] - 0.5 && b[1] < b[3] - 0.5 && c[1] < c[3] - 0.5) return;
-    if (ny < 0) { const t = b; b = c; c = t; nx = -nx; ny = -ny; nz = -nz; } // upward winding
+    if (ny < 0) { const t = b; b = c; c = t; const ti = ib; ib = ic; ic = ti; nx = -nx; ny = -ny; nz = -nz; } // upward winding
     const l = Math.sqrt(l2); nx /= l; ny /= l; nz /= l;
     const mx = (a[0] + b[0] + c[0]) / 3, my = (a[1] + b[1] + c[1]) / 3, mz = (a[2] + b[2] + c[2]) / 3;
-    let seen = false;
     for (const v of VIEWERS) {
       const dx = v[0] - mx, dy = v[1] - my, dz = v[2] - mz;
-      if (nx * dx + ny * dy + nz * dz > -0.02 * Math.sqrt(dx * dx + dy * dy + dz * dz)) { seen = true; break; }
+      if (nx * dx + ny * dy + nz * dz > -0.02 * Math.sqrt(dx * dx + dy * dy + dz * dz)) { out.push([ia, ib, ic]); return; }
     }
-    if (!seen) return;
-    out.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-    out.col.push(colour(mx, my, mz, ny));
   };
   for (let i = 0; i + 1 < rows; i++) {
     const last = g.closed ? cn : cn - 1;
     for (let j = 0; j < last; j++) {
       const j2 = (j + 1) % cn;
-      const a = P[i][j], b = P[i][j2], c = P[i + 1][j], d = P[i + 1][j2];
+      const a: [number, number] = [i, j], b: [number, number] = [i, j2], c: [number, number] = [i + 1, j], d: [number, number] = [i + 1, j2];
       if (i === 0 && g.closed) { tri(a, c, d); continue; } // the apex ring is one point
-      if (Math.abs(a[1] - d[1]) < Math.abs(b[1] - c[1])) { tri(a, c, d); tri(a, d, b); } else { tri(a, c, b); tri(b, c, d); }
+      if (Math.abs(P[i][j][1] - P[i + 1][j2][1]) < Math.abs(P[i][j2][1] - P[i + 1][j][1])) { tri(a, c, d); tri(a, d, b); } else { tri(a, c, b); tri(b, c, d); }
     }
+  }
+  return out;
+}
+
+/** append a grid's kept triangles and their colours */
+function mesh(out: Tris, g: Grid, colour: Colour) {
+  for (const t of keptTriangles(g)) {
+    const [a, b, c] = t.map(([i, j]) => g.P[i][j]);
+    out.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    out.col.push(colour((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3, ny / Math.hypot(nx, ny, nz)));
   }
 }
 
@@ -212,9 +223,9 @@ function ringsTo(rmax: number, first: number, k: number, scale: number) {
 export type MassifLod = 'low' | 'medium' | 'high';
 interface LodSpec { base: number; fine: number; ringScale: number; wallStep: number; wallCols: number[] }
 const LODS: Record<MassifLod, LodSpec> = {
-  low: { base: 12, fine: 4, ringScale: 1.8, wallStep: 55, wallCols: [-600, -260, -90, 0, 90, 260, 600, 1000, 1500] },
-  medium: { base: 8, fine: 2.5, ringScale: 1.3, wallStep: 34, wallCols: [-650, -380, -200, -90, -30, 0, 30, 90, 200, 380, 650, 1000, 1500] },
-  high: { base: 5, fine: 1.5, ringScale: 1, wallStep: 22, wallCols: [-700, -450, -280, -160, -80, -30, 0, 30, 80, 160, 280, 450, 700, 1050, 1500] },
+  low: { base: 12, fine: 4, ringScale: 1.8, wallStep: 55, wallCols: [-1600, -600, -260, -90, 0, 90, 260, 600, 1000, 1500] },
+  medium: { base: 8, fine: 2.5, ringScale: 1.3, wallStep: 34, wallCols: [-1600, -650, -380, -200, -90, -30, 0, 30, 90, 200, 380, 650, 1000, 1500] },
+  high: { base: 5, fine: 1.5, ringScale: 1, wallStep: 22, wallCols: [-1600, -700, -450, -280, -160, -80, -30, 0, 30, 80, 160, 280, 450, 700, 1050, 1500] },
 };
 
 /** the preset's massif LOD: Low, Medium, then High for High and Ultra */
@@ -228,6 +239,31 @@ export interface MassifBuild {
   ms: number;
 }
 
+/** The Wall's crest line for its strip, run on past its east end (2900, -4620, 640 m) until its
+ *  flanks have fallen under the deck there, so the strip has no open end above the cloud. */
+const WALL_LINE: [number, number][] = (() => {
+  const line = WALL.map(([x, z]) => [x, z] as [number, number]);
+  const [ax, az] = line[line.length - 2], [bx, bz] = line[line.length - 1], L = Math.hypot(bx - ax, bz - az);
+  line.push([bx + ((bx - ax) / L) * 900, bz + ((bz - az) / L) * 900]);
+  return line;
+})();
+
+/** The four heroes' grids at a LOD, with their colourings (summit, Wall, West Spire, Lantern). Every
+ *  grid reaches down under the deck at its outer ring, outer columns and ends (the look test). */
+export function massifGrids(lod: MassifLod): { name: 'summit' | 'wall' | 'spire' | 'lantern'; grid: Grid; colour: Colour }[] {
+  const l = LODS[lod];
+  return [
+    { name: 'summit', colour: summitColour, grid: polar(summitH, topOf([wallH, spireH, lanternH]), SUMMIT.x, SUMMIT.z, ringsTo(3200, 14, 1.28, l.ringScale),
+      spokes(l.base, l.fine, [[95, 125], [255, 300], [175, 215]], [...ridgeBearings(SUMMIT_FACES), 106.5, 107.4, 108.4, 114.1, 117.9, 268, 274])) },
+    { name: 'wall', colour: wallColour, grid: strip(wallH, topOf([summitH, spireH, lanternH]), WALL_LINE, l.wallStep, l.wallCols) },
+    // out to 2400 m: at 1000 m the spire's ridges still stood 200-300 m above the deck (a cut edge)
+    { name: 'spire', colour: spireColour, grid: polar(spireH, topOf([summitH, wallH, lanternH]), WEST_SPIRE.x, WEST_SPIRE.z, ringsTo(2400, 16, 1.36, l.ringScale),
+      spokes(l.base * 1.5, l.fine * 1.6, [[105, 175], [240, 280]], ridgeBearings(SPIRE_FACES))) },
+    { name: 'lantern', colour: lanternColour, grid: polar(lanternH, topOf([summitH, wallH, spireH]), LANTERN.x, LANTERN.z, ringsTo(1500, 8, 1.3, l.ringScale),
+      spokes(l.base, l.fine, [[55, 85], [275, 310], [330, 30]], ridgeBearings([[350, 2.6], [80, 2.4], [170, 2.2], [260, 2.4]]))) },
+  ];
+}
+
 const built = new Map<MassifLod, MassifBuild>();
 
 /** Build (or take from the cache) the massif's geometry at a LOD: non-indexed positions with creased
@@ -236,17 +272,10 @@ export function massifGeometry(lod: MassifLod): MassifBuild {
   const hit = built.get(lod);
   if (hit) return hit;
   const t0 = performance.now();
-  const l = LODS[lod];
   const parts: Tris = { pos: [], col: [] };
   const counts: number[] = [];
   const go = (f: () => void) => { const n0 = parts.col.length; f(); counts.push(parts.col.length - n0); };
-  go(() => mesh(parts, polar(summitH, topOf([wallH, spireH, lanternH]), SUMMIT.x, SUMMIT.z, ringsTo(3200, 14, 1.28, l.ringScale),
-    spokes(l.base, l.fine, [[95, 125], [255, 300], [175, 215]], [...ridgeBearings(SUMMIT_FACES), 106.5, 107.4, 108.4, 114.1, 117.9, 268, 274])), summitColour));
-  go(() => mesh(parts, strip(wallH, topOf([summitH, spireH, lanternH]), WALL.map(([x, z]) => [x, z] as [number, number]), l.wallStep, l.wallCols), wallColour));
-  go(() => mesh(parts, polar(spireH, topOf([summitH, wallH, lanternH]), WEST_SPIRE.x, WEST_SPIRE.z, ringsTo(1000, 16, 1.36, l.ringScale),
-    spokes(l.base * 1.5, l.fine * 1.6, [[105, 175], [240, 280]], ridgeBearings(SPIRE_FACES))), spireColour));
-  go(() => mesh(parts, polar(lanternH, topOf([summitH, wallH, spireH]), LANTERN.x, LANTERN.z, ringsTo(1500, 8, 1.3, l.ringScale),
-    spokes(l.base, l.fine, [[55, 85], [275, 310], [330, 30]], ridgeBearings([[350, 2.6], [80, 2.4], [170, 2.2], [260, 2.4]]))), lanternColour));
+  for (const { grid, colour } of massifGrids(lod)) go(() => mesh(parts, grid, colour));
 
   const raw = new THREE.BufferGeometry();
   raw.setAttribute('position', new THREE.Float32BufferAttribute(parts.pos, 3));
@@ -483,7 +512,15 @@ export function nightness(a: Atmosphere) {
 export function deckColour(a: Atmosphere, out: THREE.Color) {
   const lit = THREE.MathUtils.clamp(a.sunDir.y * 0.6 + 0.4, 0, 1);
   const vis = THREE.MathUtils.smoothstep(a.sunDir.y, -0.04, 0.06);
-  return out.copy(a.cloudShade).lerp(a.cloudLit, lit).multiplyScalar((0.55 + 0.45 * vis) * 0.85);
+  out.copy(a.cloudShade).lerp(a.cloudLit, lit).multiplyScalar((0.55 + 0.45 * vis) * 0.85);
+  // the starlit night term, with the relief's mean moonlight (flat tops), as the deck adds it
+  const night = nightness(a);
+  if (night > 0) {
+    const k = night * (0.5 + 0.5 * THREE.MathUtils.clamp(a.moonDir.y * 0.6 + 0.4, 0, 1));
+    out.r += (a.cloudLit.r * 0.9 + 0.05) * k; out.g += (a.cloudLit.g * 0.9 + 0.06) * k; out.b += (a.cloudLit.b * 0.9 + 0.09) * k;
+  }
+  // the gaps darken a little of every few hundred metres
+  return out.multiplyScalar(0.96);
 }
 
 // ---------------------------------------------------------------- M_MASSIF
@@ -571,7 +608,8 @@ void main() {
   float rim = pow(1.0 - abs(dot(n, -dir)), 4.0) * max(dot(normalize(dir.xz), lh), 0.0);
   col += uSunColor * rim * day * 0.12 * uGlow;
   // the mist skirt: below 140 m the foot fades into the cloud deck by y 60
-  col = mix(col, uDeck, 1.0 - smoothstep(60.0, 140.0, vWP.y));
+  // (with the deck's own broad brightening toward the sun, so the foot meets it in any light)
+  col = mix(col, uDeck + uFogSun * pow(max(dot(dir, L), 0.0), 2.0) * 0.1, 1.0 - smoothstep(60.0, 140.0, vWP.y));
   col = evHaze(col, vWP);
   gl_FragColor = vec4(col, uVis);
 }`;
