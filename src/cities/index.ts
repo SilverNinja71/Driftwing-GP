@@ -11,8 +11,9 @@ import { rome } from './rome';
 import { newyork } from './newyork';
 import { wildwest } from './wildwest';
 import { madrid } from './madrid';
+import { greece } from './greece';
 
-export const CITIES: CityDef[] = [japan, amazon, rome, newyork, wildwest, madrid];
+export const CITIES: CityDef[] = [japan, amazon, rome, newyork, wildwest, madrid, greece];
 
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 
