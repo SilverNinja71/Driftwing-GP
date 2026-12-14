@@ -1,0 +1,23 @@
+# P6 weather (rain, steam, lights): decisions
+
+- Branch reset onto claude/city-newyork (the worktree started on the pre-New York main commit).
+- Rain: one instanced draw, every drop placed in the vertex shader from uNyTime, wrapped in a 60 x 36 x 60 m box 15 m ahead of the camera (6 m below to 30 m above); no CPU per drop.
+- Rain alpha: the spec's unlit 0.08 is invisible at night, so opacity is min(0.32, 0.12 + 0.3 rain) (fading in over rain 0-0.1), colour fog x 1.6 plus a little warm street light x atm.lights. Drop count N x clamp(rain / 0.35); hidden under rain 0.02.
+- Rain streak length uses the camera's velocity (from its positions, smoothed over 0.15 s; ignored on cuts > 200 m/s); width 0.02 m but at least 1.2 px assuming a 1080 px tall frame.
+- Shelters: the 4 SHELTERS boxes are shader uniforms; `sheltered()` in rain.ts is the same test for the audit.
+- Steam: puffs are timed in the shader (age = fract(time / life + phase)); #13 rises 2.0 m/s with a 4.5 s life (not 3.5) so its column reaches the ring at y 13.4; its sideways drift is 40 % of the others' so the column stays on the ring.
+- Steam ring centre taken from the task: (-521.9, 13.4, 650.0) (ATMOSPHERE's (-521.9, 9.4, 646.6) predates moving #13).
+- "Doubled" (Steam at Sunrise) = a second, phase-shifted set of puffs per vent built at load and drawn only while doubled (instanceCount), fading in over 4 s, plus alpha x 1.43 (0.35 -> 0.5). Life stays 3.5 s (changing it in a time-based shader would jump every puff).
+- Steam alpha also x (1 + 0.5 wet) and size x (1 + 0.3 fog) (ATMOSPHERE 7.4); the puff texture is a 64^2 value-noise DataTexture computed in code (same as a canvas paint, and it builds in Node for the audit).
+- Steam light: colour (fog x 0.6 + 0.05 + warm night light + 0.25 sun) x #e8ecef, plus each vent's nearest c.lights source within 30 m x (1 - d/30)^2 x lights, chosen at load. Car tail-light and headlight terms are Tier 2.
+- Steam stack #14: puffs start 3.5 m over its given base (guess at the stack's top until the props kit fixes it).
+- Glows: one ShaderMaterial draw (additive, analytic radial sprite, no texture), own exp2 fog attenuation (an additive sprite must fade to black, not to the fog colour); noFog glows skip it. 2-60 px on screen.
+- Signal glows: kind 'signal-r' / 'signal-a' / 'signal-g' cycle 20/3/23 s with glow.phase x 46 s as the offset (cross streets 0.5). Cedar Lane = kind containing 'cedar' or within 30 m of (-840, 300): red steady, green and amber dark.
+- Aviation: kind 'aviation' without `blink` flashes at 0.5 Hz (a short flash, about 25 % of the period).
+- Glows other than `always` fade in over lights 0.05-0.25.
+- Streaks: the ATMOSPHERE 9.9 quad (lobe bound, 60 m road / 500 m water cap, true lobe per fragment, alpha 0.12 road / 0.08 water) instead of a plain vertical quad. Sources are re-chosen every 0.25 s on the CPU into preallocated arrays (best S x luminance / d^2 within 220 m road / 900 m water and +-75 deg), not once at load: a load-time pick would leave most of the lap without streaks. No allocation.
+- Streak surface: the nearest point of either route within 30 m (road y), else the river (WATER_Y) where the land is under water; other sources get no streak.
+- Streaks x uNyWet x lights (0.05-0.25), 0.30 soft lobe + 0.25 sharp lobe (no puddle mask yet).
+- Effects are 4 draws (rain, steam, glows, streaks), within CITY.md 12's "4".
+- No aviation blinkers added here (the skyline agent adds its own).
+- Under a full parallel `npx vitest run`, P1's audit (Track build < 300 ms) can time out on a loaded box; it passes alone. Not P6's.
