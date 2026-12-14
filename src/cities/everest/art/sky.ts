@@ -16,6 +16,7 @@ import type { Atmosphere } from '../../../render/tod';
 import { getTextures } from '../../../render/textures';
 import { sunSideGLSL } from '../../../render/shaderChunks';
 import { CLOUD_Y } from '../places';
+import { Simplex } from '../../../core/rng';
 import { ALPENGLOW, SKY_KEYS } from '../sky';
 import { CAVE_VIEW } from '../tunnel';
 import { CREVASSE, SKY_RIFT, type Slot } from '../shape';
@@ -80,12 +81,26 @@ export const DECK_FADE: [number, number] = [0.5, 0.95];
 /** fbm octaves by preset, Low / Medium / High / Ultra */
 export const DECK_OCTAVES = [1, 2, 3, 3];
 
+/** The deck's rings (m from its centre): a near disc fine enough that its real depth hides the land
+ *  under 60 m out to the far plane, then a far band out to 16 km drawn as a backdrop. */
+export const DECK_RINGS = [0, 250, 500, 800, 1100, 1450, 1800, 2200, 2600, 3000, 3500, 4000, 4700, 5500, 6500, 7700, 9200, 11000, 13300, 16000];
+export const DECK_SPOKES = 96;
+/** The far band's cumulus: the tops rise from 0 at 4 km to `lift` m at the rim, unevenly. */
+export const DECK_CUMULUS = { from: 4000, lift: 260 };
+
 const deckVert = /* glsl */ `
+attribute float aLift;
+uniform float uFar;
 varying vec3 vWP;
 void main() {
   vec4 wp = modelMatrix * vec4(position, 1.0);
+  wp.y += aLift;
   vWP = wp.xyz;
-  gl_Position = projectionMatrix * viewMatrix * wp;
+  vec4 p = projectionMatrix * viewMatrix * wp;
+  // past 0.95 of the far plane the deck is a backdrop at the far plane, like the massif: never
+  // clipped, and the massif (drawn after, at the far plane) paints over it, so the peaks keep their feet
+  if (distance(wp.xyz, cameraPosition) > ${DECK_FADE[1].toFixed(2)} * uFar) p.z = p.w;
+  gl_Position = p;
 }`;
 
 // built on first use: massif.ts and this file import each other, so HAZE_GLSL is not yet set
@@ -100,13 +115,14 @@ varying vec3 vWP;
 ${sunSideGLSL}
 ${HAZE_GLSL}
 float deckN(vec2 p) {
-  float n = texture2D(uNoise, p * 0.0012).r * 0.6;
+  // big cells (a 2.5 km first octave): billows, not waves
+  float n = texture2D(uNoise, p * 0.0004).r * 0.6;
   float amp = 0.6;
 #if OCTAVES > 1
-  n += texture2D(uNoise, p * 0.0031 + 0.37).g * 0.28; amp += 0.28;
+  n += texture2D(uNoise, p * 0.0011 + 0.37).g * 0.28; amp += 0.28;
 #endif
 #if OCTAVES > 2
-  n += texture2D(uNoise, p * 0.0079 + 0.71).b * 0.12; amp += 0.12;
+  n += texture2D(uNoise, p * 0.0029 + 0.71).b * 0.12; amp += 0.12;
 #endif
   return clamp((n / amp - 0.5) * 1.7 + 0.5, 0.0, 1.0);
 }
@@ -115,7 +131,7 @@ void main() {
   float n = deckN(p);
 #if OCTAVES > 1
   float e = 6.0;
-  vec3 N = normalize(vec3(-(deckN(p + vec2(e, 0.0)) - n) / e * 120.0, 1.0, -(deckN(p + vec2(0.0, e)) - n) / e * 120.0));
+  vec3 N = normalize(vec3(-(deckN(p + vec2(e, 0.0)) - n) / e * 60.0, 1.0, -(deckN(p + vec2(0.0, e)) - n) / e * 60.0));
 #else
   vec3 N = vec3(0.0, 1.0, 0.0);
 #endif
@@ -128,7 +144,7 @@ void main() {
   vec3 V = vWP - cameraPosition;
   float dist = length(V);
   V /= max(dist, 1e-3);
-  c += uFogSun * pow(max(dot(V, L), 0.0), 8.0) * 0.35;
+  c += uFogSun * pow(max(dot(V, L), 0.0), 2.0) * 0.1; // a broad brightening toward the sun, no glitter path
   c = evHaze(c, vWP);
   // the sky dome's own colour just under the horizon in this direction (render/sky.ts), so the deck
   // has become the horizon before the far plane clips it
@@ -138,7 +154,8 @@ void main() {
   float sd = max(dot(V, L), 0.0);
   vec3 skyc = mix(mix(hz, fogc, 0.6), uGround, 1.0 - smoothstep(-0.22, 0.0, V.y));
   skyc = mix(skyc, fogc + uSunColor * pow(sd, 8.0) * 0.12 * uGlow, exp(-max(V.y + 0.01, 0.0) * 18.0) * 0.65);
-  c = mix(c, skyc, smoothstep(${DECK_FADE[0].toFixed(2)} * uFar, ${DECK_FADE[1].toFixed(2)} * uFar, dist));
+  // only the far band's last few km melt toward the sky: the rim's uneven cumulus tops stay an outline
+  c = mix(c, skyc, 0.8 * smoothstep(9000.0, 16000.0, dist));
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -149,10 +166,41 @@ export function deckFade(d: number, far: number) {
   return THREE.MathUtils.smoothstep(d, DECK_FADE[0] * far, DECK_FADE[1] * far);
 }
 
+const nCu = new Simplex(6060);
+
+/** The deck: DECK_RINGS x DECK_SPOKES round (DECK.x, DECK.z), every vertex at CLOUD_Y; the far band's
+ *  cumulus tops ride in `aLift` (m), lumpy along the rim by bearing and growing outward. */
+export function deckGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], lift: number[] = [], idx: number[] = [];
+  const n = DECK_SPOKES, C = DECK_CUMULUS;
+  DECK_RINGS.forEach((r, i) => {
+    const k = Math.max(0, (r - C.from) / (DECK_RINGS[DECK_RINGS.length - 1] - C.from));
+    for (let j = 0; j < (i === 0 ? 1 : n); j++) {
+      const b = (j / n) * Math.PI * 2;
+      pos.push(DECK.x + r * Math.sin(b), DECK.y, DECK.z - r * Math.cos(b));
+      // heaped tops: a few broad towers and many small ones, never below the deck
+      const t = 0.6 * Math.max(0, nCu.noise(Math.cos(b) * 2.2 + r * 1e-4, Math.sin(b) * 2.2)) + 0.4 * (0.5 + 0.5 * nCu.noise(b * 7.3, r * 3e-4 + 4));
+      lift.push(C.lift * k * k * t);
+    }
+  });
+  for (let j = 0; j < n; j++) idx.push(0, 1 + ((j + 1) % n), 1 + j);
+  for (let i = 1; i + 1 < DECK_RINGS.length; i++) {
+    const a0 = 1 + (i - 1) * n, b0 = a0 + n;
+    for (let j = 0; j < n; j++) {
+      const j2 = (j + 1) % n;
+      idx.push(a0 + j, a0 + j2, b0 + j, a0 + j2, b0 + j2, b0 + j);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('aLift', new THREE.Float32BufferAttribute(lift, 1));
+  g.setIndex(idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
 function deckExtra(preset: string): CityExtra {
-  const geometry = new THREE.PlaneGeometry(DECK.size, DECK.size, 1, 1);
-  geometry.rotateX(-Math.PI / 2);
-  geometry.translate(DECK.x, DECK.y, DECK.z);
+  const geometry = deckGeometry();
   const material = new THREE.ShaderMaterial({
     vertexShader: deckVert, fragmentShader: deckFrag(), fog: false,
     defines: { OCTAVES: DECK_OCTAVES[presetIndex(preset)] },

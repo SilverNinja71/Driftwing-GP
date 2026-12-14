@@ -674,3 +674,42 @@ Goal: Drive to racing within about 1 s of Japan, shader programs no more than Ja
   straight as two zones across the line). Open edges sit behind `OPEN_EDGES = false` in routes.ts, as Greece and
   Rome do: until the merge reads `side` and `open`, a 'none' zone would strip both walls, so the Sky Ledge and
   the arete keep their stone walls and the tarn shore its 'none' zone with the physical wall.
+
+## Review fixes: look
+
+Every finding was reproduced in screenshots first (plan docs/cities/everest/plans/look.json, Medium).
+
+- **L1, the West Spire's cut edge.** Reproduced: at the Roof Col the spire's right ridge ended in a
+  vertical edge (its polar grid stopped at 1000 m, where the ridges still stand up to 520 m). The grid
+  now runs out to 2400 m (`ringsTo(2400, 16, 1.36, ...)`). The same test found the Wall's open east end
+  (crest 641 m at (2900, −4620)): its strip now runs 900 m on past the end along the last segment, and
+  every LOD gets a −1600 m column on the back side, whose −600..−700 m edge stood 220-440 m above the
+  deck where viewers can see it. The grids are exported (`massifGrids`, `keptTriangles`) so the test
+  checks every kept triangle's outer-ring, outer-column and end corners sit under CLOUD_Y − 8 (or under
+  another hero). Cost: +3.5-4.5 % massif triangles (still inside P3's 5 % band), same draw.
+- **L2, the deck read as an ocean.** Reproduced: from the col the deck stopped at the far plane in
+  one ruler line across every peak's foot, and at last light it was a wavy sea with a sun-glitter path.
+  The deck is now one draw still (one program): a polar grid round (150, −1500) out to 16 km
+  (`DECK_RINGS` x 96 spokes, ~3.6 k triangles). Vertices nearer than 0.95 of the far plane keep real
+  depth (the deck still hides the land under 60 m); past it the vertex shader puts them on the far
+  plane (p.z = p.w) like the massif. The massif is transparent and so drawn after the opaque deck, so
+  it paints over that backdrop and keeps its feet; renderOrder needs no change. The far band's tops
+  rise unevenly toward the rim (`aLift`, up to 260 m; positions stay at y 60) and only its last 7 km
+  melt 80 % toward the sky, so the rim reads as a line of cumulus. Bigger noise cells (first octave
+  0.0004), half the normal strength, and the sun term is broad (exponent 2, x 0.1) at every hour.
+  `deckColour` (the massif's uDeck) now adds the deck's starlit night term and its gaps' mean shade,
+  and the massif's mist skirt adds the same broad sun term, so the foot meets the deck in any light.
+  `DECK_FADE` and `deckFade` keep their values: 0.95 of the far plane is now where the deck turns to
+  backdrop, no longer where it turns into the sky.
+- **L3, the climb's chortens.** Reproduced: the snout chorten and both Stairs hairpin chortens
+  (LM, sacred) were in no group's list, so the Stairs read as a bare quarry. `sacredSites()` now
+  places them (`CLIMB_CHORTENS`, kind 'chorten', scale 0.9, rot = π/2 − the road-to-site bearing, so
+  the front faces the road) in the glacier and stairs zones, which already draw material 'A' (no new
+  draw). The snout chorten stands 2 m south of its LM spot: at the spot it was 59.2 m from the Serac
+  Kicker's lip, under P4's 60 m rule. All three are 21-48 m right of the sprint, check-only fixed props
+  like every other chorten (unbreakable, off the road). The test checks that every sacred LM entry
+  except the rift-head chorten (a Tier-2 cut) has a fixed prop on it, and that the three survive
+  placeProps on both routes, clear of the road and its shoulder.
+- **L4 and L5 not done.** The spur's tan face (seen behind the snout chorten and over the Stairs) does
+  reproduce, but it is the terrain's paint (paint.ts, outside this package's files) or a new ice skin in
+  the stairs zone; L5 (re-creasing the granite and massif) was left for the same usage budget.
