@@ -74,24 +74,98 @@ export function findTrademarkedTerms(text: string): string[] {
 
 export interface Args { dryRun: boolean; force: boolean; only: Set<string> | null; flags: Set<string>; values: Map<string, string> }
 
-/** --dry-run, --force, --only a,b and any other --flag or --name value. */
-export function parseArgs(argv = process.argv.slice(2)): Args {
+/** A command line a script that spends credits won't guess at. */
+export class ArgError extends Error {}
+
+/** What a strict script accepts: plain flags, and options that take a value. `script` is its npm
+ *  script name (gen:voice), for the messages. */
+export interface ArgSpec { flags: string[]; values: string[]; script?: string }
+
+/** Options that take a value in every script. */
+const VALUED = ['model', 'concurrency', 'out', 'only'];
+
+/** --dry-run, --force, --only a,b, --name value and --name=value. With a spec, an unknown option,
+ *  a valued option with no value or a stray word is an ArgError: a script that spends credits
+ *  must not guess what was meant. A lone -- is skipped. */
+export function parseArgs(argv = process.argv.slice(2), spec?: ArgSpec): Args {
   const flags = new Set<string>(), values = new Map<string, string>();
+  const valued = new Set([...VALUED, ...(spec?.values ?? [])]);
+  if (spec) for (const f of spec.flags) valued.delete(f);
   let only: Set<string> | null = null;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) continue;
-    const name = a.slice(2);
-    const next = argv[i + 1];
-    if (name === 'only' && next) { only = new Set(next.split(',').map((s) => s.trim()).filter(Boolean)); i++; continue; }
-    if (next !== undefined && !next.startsWith('--') && ['model', 'concurrency', 'out'].includes(name)) { values.set(name, next); i++; continue; }
+    if (a === '--') continue;
+    if (!a.startsWith('--')) {
+      if (spec) throw new ArgError(strayWord(a, spec));
+      continue;
+    }
+    const eq = a.indexOf('=');
+    const name = eq < 0 ? a.slice(2) : a.slice(2, eq);
+    let value = eq < 0 ? undefined : a.slice(eq + 1);
+    if (spec && !spec.flags.includes(name) && !spec.values.includes(name)) {
+      throw new ArgError(`Unknown option --${name}. This script takes ${joinList([...spec.flags, ...spec.values].map((o) => `--${o}`))}.`);
+    }
+    if (valued.has(name)) {
+      if (value === undefined && argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) value = argv[++i];
+      if (value === undefined || value === '') {
+        if (spec) throw new ArgError(`--${name} needs a value: --${name} <value> or --${name}=<value>.`);
+        flags.add(name);
+        continue;
+      }
+      if (name === 'only') only = new Set(value.split(',').map((s) => s.trim()).filter(Boolean));
+      else values.set(name, value);
+      continue;
+    }
+    if (value !== undefined && spec) throw new ArgError(`--${name} takes no value (it was given --${name}=${value}).`);
     flags.add(name);
   }
   return { dryRun: flags.has('dry-run'), force: flags.has('force'), only, flags, values };
 }
 
-/** The key from the environment, or a clear message and exit. */
+function strayWord(word: string, spec: ArgSpec): string {
+  const script = spec.script ?? 'gen:…';
+  return `"${word}" isn't an option. With npm run, put -- before the options (npm run ${script} -- --model eleven_v4_turbo), `
+    + `or run the script directly (npx tsx ${scriptFile(script)} --model eleven_v4_turbo).`;
+}
+
+const scriptFile = (script: string) => `scripts/${script.replace(/^gen:/, 'gen-')}.ts`;
+
+/** Options npm may keep for itself. */
+const NPM_TRAPS = ['dry-run', 'force', 'all', 'only', 'model', 'concurrency', 'out', 'design', 'match', 'list-voices', 'max-credits'];
+
+/**
+ * Options `npm run gen:…` kept for itself. Without -- in front of them, npm keeps --dry-run,
+ * --force, --all and most other --flags, and leaves npm_config_dry_run=true and the like in the
+ * environment instead (and `--model x` reaches the script as a stray x). So
+ * `npm run gen:voice --dry-run` would NOT be a dry run. (--only leaves no trace at all.) Only under
+ * an npm script named gen:…, so other npm commands' settings never trip it.
+ */
+export function npmKeptOptions(env: NodeJS.ProcessEnv = process.env, names = NPM_TRAPS): string[] {
+  if (!/^gen:/.test(env.npm_lifecycle_event ?? '')) return [];
+  return names.filter((o) => env[`npm_config_${o.replace(/-/g, '_')}`] !== undefined);
+}
+
+export function npmKeptMessage(kept: string[], env: NodeJS.ProcessEnv = process.env): string {
+  const script = env.npm_lifecycle_event ?? 'gen:…';
+  // npm leaves "true" for `--model x` (x goes to the script as a stray word) and the value for --model=x
+  const shown = (o: string) => {
+    const v = env[`npm_config_${o.replace(/-/g, '_')}`];
+    return v && v !== 'true' ? `--${o} ${v}` : [...VALUED, 'max-credits'].includes(o) ? `--${o} <value>` : `--${o}`;
+  };
+  const opts = kept.map(shown).join(' ');
+  return `npm kept ${joinList(kept.map((o) => `--${o}`))} for itself, so this script never saw ${kept.length > 1 ? 'them' : 'it'}. Nothing was sent.\n`
+    + `Put -- before the options: npm run ${script} -- ${opts}\n`
+    + `or run the script directly: npx tsx ${scriptFile(script)} ${opts}`;
+}
+
+/** The key from the environment, or a clear message and exit. Also the last stop before a paid
+ *  run: it refuses when npm kept the script's options (npmKeptOptions). */
 export function requireKey(names: string[], what: string): string {
+  const kept = npmKeptOptions();
+  if (kept.length) {
+    console.error(`\n${npmKeptMessage(kept)}\n`);
+    process.exit(2);
+  }
   for (const n of names) {
     const v = process.env[n]?.trim();
     if (v) {
@@ -123,8 +197,12 @@ export class ApiError extends Error {
   constructor(public status: number, public body: string, message: string) { super(message); }
 }
 
-/** Plain-language advice for an HTTP status from an AI service. */
-export function explain(status: number, service: string): string {
+/** Plain-language advice for an HTTP status from an AI service. An answer that says the quota is
+ *  used up is worded as that, whatever its status (ElevenLabs answers an empty account with a 401). */
+export function explain(status: number, service: string, body = ''): string {
+  if (/quota_exceeded|exceeds your quota|out of credits|insufficient[_ ](credits|funds)/i.test(body)) {
+    return `${service} says the account doesn't have the credits for this (${status}).`;
+  }
   if (status === 401) return `${service} refused the key (401). Check that it is copied in full and still active.`;
   if (status === 402) return `${service} says the account is out of credits or this needs a paid plan (402).`;
   if (status === 403) return `${service} says this key or plan can't use this feature (403).`;
@@ -156,7 +234,7 @@ export async function request(url: string, init: RequestInit & { service: string
         await sleep(wait);
         continue;
       }
-      throw new ApiError(res.status, scrub(body), explain(res.status, init.service));
+      throw new ApiError(res.status, scrub(body), explain(res.status, init.service, body));
     } catch (e) {
       clearTimeout(timer);
       if (e instanceof ApiError) throw e;
