@@ -156,6 +156,9 @@ describe('sponsor dry-run planners across all World Tour cities', () => {
     expect(byId.tess_amz_night_win_1.tag).toBe('[excited] ');
     // Mags's flight line is a dry jab, not a cheer
     expect(byId.mags_flight_1.tag).toBe('[sarcastic] ');
+    // the angle scope main.ts adds keeps the refusal's tag
+    expect(byId.tess_gate_angle.baseGroup).toBe('gateRefused');
+    expect(byId.tess_gate_angle.tag).toBe('[sighs] ');
   });
 
   it('plans ElevenLabs SFX beds for every place in CITIES plus all shared beds and one-shots', () => {

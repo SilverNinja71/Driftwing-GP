@@ -14,9 +14,9 @@ import { defaultCarSetup } from '../src/core/save';
 const t = new Track(ROUTES['japan-gates']());
 const gate = t.gates[0];
 
-/** The player driven up to the lip from `from` m out, held at `speed`, with an empty bar: the
- *  gate's events, and whether it is open at the lip. */
-function runUp(from: number, speed: number) {
+/** A time attack with the player `from` m short of the lip, on the kicker lane at `speed`, and the
+ *  test pilot steering. */
+function start(from: number, speed: number) {
   const def: EventDef = {
     id: 'gate-test', name: 'Gate test', type: 'timeattack', route: t.def.id, laps: 1, sweep: { from: 12, to: 12.5 },
     classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [1e9, 1e9, 1e9, 1e9], reward: 0, blurb: '',
@@ -33,20 +33,57 @@ function runUp(from: number, speed: number) {
   race.countdown = 0;
   const ai = new AIDriver(car, t, { ...PILOT, drift: 0 });
   ai.useGates = true;
+  return { race, car, ai };
+}
+
+/** One step with an empty bar: the pilot steers (up the kicker lane), and the speed is held by
+ *  hand at `speed`, or left to the pilot (`speed` null). */
+function drive({ race, car, ai }: ReturnType<typeof start>, speed: number | null) {
+  race.meter = 0; // never a boost, and nothing to charge
+  const inp = ai.update(DT, [car], 1);
+  if (speed === null) {
+    race.step({ ...inp, wing: false });
+    return;
+  }
+  const err = speed - car.speed;
+  race.step({ ...inp, throttle: Math.min(1, Math.max(0, 0.5 + err)), brake: err < -0.3 ? 0.3 : 0, handbrake: false, wing: false });
+  const k = speed / Math.max(1, car.speed);
+  car.vx *= k;
+  car.vz *= k;
+}
+
+/** The player driven up to the lip from `from` m out, held at `speed`, with an empty bar: the
+ *  gate's events, and whether it is open at the lip. */
+function runUp(from: number, speed: number) {
+  const run = start(from, speed), { race, car } = run;
   const events: string[] = [];
   for (let n = 0; n < 20 / DT; n++) {
     if (t.forward(car.index, gate.launch) * t.ds <= 2) break;
-    race.meter = 0; // never a boost, and nothing to charge
-    // the pilot steers up the kicker lane; the speed is held by hand
-    const err = speed - car.speed;
-    race.step({ ...ai.update(DT, [car], 1), throttle: Math.min(1, Math.max(0, 0.5 + err)), brake: err < -0.3 ? 0.3 : 0, handbrake: false, wing: false });
-    const k = speed / Math.max(1, car.speed);
-    car.vx *= k;
-    car.vz *= k;
+    drive(run, speed);
     for (const e of race.events) if (e.type === 'gate') events.push(e.open ? 'open' : `shut: ${e.reason}`);
   }
   // the latch is private to the race
   return { events, open: (race as unknown as { gateLatched: boolean[] }).gateLatched[0], kicker: t.kickRaise[0] };
+}
+
+/** Like runUp, but on until `beyond` m past the lip: `kickerSpeed` is held from the foot of the
+ *  kicker, and nothing once the car leaves the ground (the pilot flies the wing). Besides the
+ *  gate's events: the radio's cue as the car passes a shut gate (`missed: <reason>`), and the glide. */
+function runPast(from: number, speed: number, kickerSpeed = speed, beyond = 70) {
+  const run = start(from, speed), { race, car } = run;
+  const events: string[] = [];
+  let flown = false;
+  for (let n = 0; n < 30 / DT; n++) {
+    if (t.delta(gate.launch, car.index) * t.ds >= beyond) break;
+    flown ||= car.airborne || !!car.glideGate;
+    drive(run, flown ? null : t.delta(gate.kickFrom, car.index) >= 0 ? kickerSpeed : speed);
+    for (const e of race.events) {
+      if (e.type === 'gate') events.push(e.open ? 'open' : `shut: ${e.reason}`);
+      else if (e.type === 'gateMissed') events.push(`missed: ${e.reason}`);
+      else if (e.type === 'glideStart') events.push('glide');
+    }
+  }
+  return events;
 }
 
 describe('wing gates open for free, on speed and angle (Thousand Gates, the Koi Garden)', () => {
@@ -74,5 +111,18 @@ describe('wing gates open for free, on speed and angle (Thousand Gates, the Koi 
     const quick = runUp(50, gate.minSpeed + 3);
     expect(quick.events).toEqual(['open']);
     expect(quick.open).toBe(true);
+  });
+
+  it('a gate that refuses says why once, as the car passes the lip', () => {
+    expect(runPast(50, gate.minSpeed + 1)).toEqual(['shut: Too slow', 'missed: Too slow']);
+  });
+
+  it('an open gate says nothing at the lip: the car flies', () => {
+    expect(runPast(50, gate.minSpeed + 3)).toEqual(['open', 'glide']);
+  });
+
+  it('a gate held open on the kicker never says it shut, though the car slows below minSpeed there', () => {
+    // the first career race's line across the Koi Garden: 25 m/s on the run-up, 21 up the kicker
+    expect(runPast(120, gate.minSpeed + 1, gate.minSpeed - 3)).toEqual(['open', 'glide']);
   });
 });

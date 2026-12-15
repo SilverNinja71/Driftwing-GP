@@ -83,6 +83,8 @@ export type RaceEvent =
   | { type: 'chainBanked'; points: number }
   | { type: 'chainLost'; points: number }
   | { type: 'gate'; open: boolean; reason?: string }
+  /** the player passed a gate's lip with the gate shut: why it last refused ('Too slow' or 'Bad angle') */
+  | { type: 'gateMissed'; reason: string }
   | { type: 'glideStart' }
   | { type: 'glideEnd'; clean: boolean; rescued: boolean }
   | { type: 'wrongWay' }
@@ -195,6 +197,8 @@ export class Race {
   private snapTimer = 0;
   private gateWarned: boolean[] = [];
   private gateLatched: boolean[] = [];
+  /** why each gate refuses the player on this approach, or null while it would open */
+  private gateRefusal: (string | null)[] = [];
   /** race time a rival last glided from each gate */
   private rivalGateAt: number[] = [];
   private wrongWayTime = 0;
@@ -237,6 +241,7 @@ export class Race {
     this.track = track;
     this.gateWarned = track.gates.map(() => false);
     this.gateLatched = track.gates.map(() => false);
+    this.gateRefusal = track.gates.map(() => null);
     this.rivalGateAt = track.gates.map(() => -Infinity);
     track.kickRaise.fill(0);
     this.updateSweep();
@@ -1042,6 +1047,7 @@ export class Race {
         const reason = this.gateReason(gi);
         if (this.gateLatched[gi] && onKicker) want = 1;
         else want = reason === null ? 1 : 0;
+        this.gateRefusal[gi] = want === 0 ? reason : null;
         if (want === 1 && !this.gateLatched[gi]) {
           this.gateLatched[gi] = true;
           this.events.push({ type: 'gate', open: true });
@@ -1051,12 +1057,16 @@ export class Race {
           this.gateWarned[gi] = true; // this event is the warning
           this.events.push({ type: 'gate', open: false, reason: reason ?? undefined });
         }
-        // a gate that refuses gets one warning per approach
-        if (reason && ahead < 120 && !this.gateWarned[gi]) {
+        // a gate that refuses gets one warning per approach (not one held open on the kicker)
+        if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {
           this.gateWarned[gi] = true;
           this.events.push({ type: 'gate', open: false, reason });
         }
       } else {
+        // past the lip with the gate shut: say why, once, as the car passes it
+        const past = t.delta(g.launch, car.index) * t.ds, why = this.gateRefusal[gi];
+        if (why && !car.glideGate && this.state === 'racing' && past >= 0 && past < 60) this.events.push({ type: 'gateMissed', reason: why });
+        this.gateRefusal[gi] = null;
         this.gateLatched[gi] = false;
         this.gateWarned[gi] = false;
       }
@@ -1126,6 +1136,8 @@ export class Race {
     // a gate opened on the run-up stays open (a closed one needs 2 m/s more to open again)
     this.gateLatched = [...s.latched];
     this.gateWarned = [...s.warned];
+    // a refusal is worked out afresh on the next step of the run-up, never reused from before
+    this.gateRefusal.fill(null);
     this.score = s.score; this.chain = s.chain; this.mult = s.mult;
     this.zone = s.zone; // so a rewind inside a drift zone doesn't announce it again
     // the ghost recording and the replay follow the rewind

@@ -24,8 +24,10 @@ const SHARED: Record<string, RadioLine[]> = {
   ],
   gateRefused: [
     L('tess_gate_slow', 'tess', 'Too slow for the gate. Carry more speed onto the ramp.'),
-    L('tess_gate_angle', 'tess', 'Square up to the ramp, or the gate stays shut.'),
   ],
+  // main.ts adds the 'angle' scope when the gate refused on angle. A city's own refusal lines come
+  // first, so they name both reasons or neither
+  gateRefused_angle: [L('tess_gate_angle', 'tess', 'Square up to the ramp, or the gate stays shut.')],
   glideClean: [
     L('tess_glide_1', 'tess', "Beautiful landing! That's how it's done."),
     L('tess_glide_2', 'tess', 'Textbook. Nobody even saw you go.'),

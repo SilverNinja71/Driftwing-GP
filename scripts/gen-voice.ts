@@ -113,7 +113,8 @@ interface Voice { voice_id: string; name?: string; category?: string; descriptio
 export type ScopedRadioLine = RadioLine & { group: string; baseGroup: string; tag: string; sent: string };
 
 export function cityScopes(cities: CityDef[] = CITIES): string[] {
-  const scopes = new Set<string>(['sunset']);
+  // the scopes main.ts adds itself: a win at sunset, a gate refused on angle
+  const scopes = new Set<string>(['sunset', 'angle']);
   for (const c of cities) {
     scopes.add(c.id);
     for (const r of Object.keys(c.routes)) scopes.add(r);

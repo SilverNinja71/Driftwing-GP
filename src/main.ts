@@ -1016,8 +1016,15 @@ class Game {
     this.crowd.onEvent(e, race);
     const now = this.clock;
     switch (e.type) {
-      case 'gate':
-        if (!e.open && e.reason) this.radio.say('gateRefused', now, { cooldown: 25 });
+      case 'gateMissed':
+        // once the car is past the lip, so "stayed shut" is true. Not in a drift event: only drift
+        // points count there, and the road under the flight is often a drift zone (the Ronda, Cannon Street)
+        if (race.def.type !== 'drift') {
+          const scope = this.radio.scope;
+          if (e.reason === 'Bad angle') this.radio.scope = [...scope, 'angle'];
+          this.radio.say('gateRefused', now, { cooldown: 25 });
+          this.radio.scope = scope;
+        }
         break;
       case 'glideEnd': {
         // the vehicle's events still hold this step's landing. A ramp flight's landing says only the

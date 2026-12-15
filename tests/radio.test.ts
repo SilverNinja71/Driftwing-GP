@@ -16,7 +16,7 @@ const PLAIN = [
   'gateAhead', 'rampAhead', 'launch', 'landPerfect', 'ring', 'careerWin', 'careerRetry', 'demoOffer', 'unlockCar', 'ttStart', 'ttBest', ...RIVALS.filter((r) => r.voiced).map((r) => `flight_${r.id}`),
   ...RIVALS.filter((r) => r.voiced).flatMap((r) => [`passed_${r.id}`, `bump_${r.id}`]),
 ];
-const SCOPES = [...EVENTS.map((e) => e.id), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset'];
+const SCOPES = [...EVENTS.map((e) => e.id), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset', 'angle'];
 
 /** A radio with this scope and a fake show: `ids` and `texts` list what it said, in order. */
 function radio(...scope: string[]) {
@@ -55,6 +55,19 @@ describe('team radio', () => {
     const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan', 'sunset');
     r.say('win', 0, { force: true });
     expect(ids[0]).toBe('tess_win_2');
+  });
+
+  it('says why the gate stayed shut: main.ts adds the angle scope, and a city\'s own line comes first', () => {
+    const slow = radio('japan-mirror-dawn', 'japan-lake', 'japan');
+    expect(slow.r.say('gateRefused', 0)).toBe(true);
+    expect(slow.ids).toEqual(['tess_gate_slow']);
+    const angle = radio('japan-mirror-dawn', 'japan-lake', 'japan', 'angle');
+    expect(angle.r.say('gateRefused', 0)).toBe(true);
+    expect(angle.ids).toEqual(['tess_gate_angle']);
+    // the Koi Garden's own line names both reasons, so it plays for either
+    const koi = radio('japan-golden-gates', 'japan-gates', 'japan', 'angle');
+    expect(koi.r.say('gateRefused', 0)).toBe(true);
+    expect(koi.ids).toEqual(['tess_jp_gate_refused_1']);
   });
 
   it('prefers the event\'s group to the route\'s, and the route\'s to the city\'s', () => {
