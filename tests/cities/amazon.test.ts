@@ -426,9 +426,9 @@ describe('P1 ground, routes and events', () => {
 
   it('files the radio lines by the rules (CITY.md 12.3)', ({ expect }) => {
     const scopes = new Set(['amazon', ...Object.keys(p1Routes.ROUTES), ...p1Events.EVENTS.map((e) => e.id)]);
-    const all = { ...p1Radio.RADIO, ...p1Radio.RADIO_B11 };
-    expect(Object.keys(p1Radio.RADIO).length).toBe(9);
-    expect(Object.keys(p1Radio.RADIO_B11).length).toBe(4);
+    const all = p1Radio.RADIO;
+    // nine groups the base fired, and four the gameplay contract's radio (B11) added
+    expect(Object.keys(p1Radio.RADIO).length).toBe(13);
     const ids: string[] = [];
     for (const [key, lines] of Object.entries(all)) {
       const scope = key.slice(key.lastIndexOf('_') + 1);
@@ -441,7 +441,6 @@ describe('P1 ground, routes and events', () => {
     }
     expect(new Set(ids).size).toBe(ids.length);
     expect(p1Radio.RADIO['win_amazon-sun-in-the-crown']).toBeDefined();
-    // the city carries RADIO only until the radio test knows B11's groups
     expect(p1Amazon.radio).toBe(p1Radio.RADIO);
   });
 
@@ -1830,9 +1829,11 @@ describe('P8 assembly', () => {
     for (const e of p8Events.EVENTS) expect(e.rivals.length).toBe(e.type === 'drift' || e.type === 'sunset' ? 0 : 5);
   });
 
-  it('holds RADIO_B11 back while the base fires none of its groups (CITY.md 12.3)', ({ expect }) => {
+  it('wires the B11 groups (gate and ramp calls, the rivals\' flights) into the city\'s radio (CITY.md 12.3)', ({ expect }) => {
     expect(city.radio).toBe(p8Radio.RADIO);
-    for (const k of Object.keys(p8Radio.RADIO_B11)) expect(city.radio[k], k).toBeUndefined();
+    for (const k of ['gateAhead_amazon-canopy', 'rampAhead_amazon', 'flight_nyx_amazon-canopy', 'flight_dario_amazon-canopy']) {
+      expect(city.radio[k]?.length, k).toBe(1);
+    }
   });
 
   it('stands Brink Bridge\'s anchors at least 4 m beyond the corridor, from BRINK_ANCHORS alone', ({ expect }) => {

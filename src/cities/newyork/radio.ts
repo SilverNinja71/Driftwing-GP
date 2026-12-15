@@ -15,7 +15,7 @@ export const RADIO: Record<string, RadioLine[]> = {
   'gateRefused_newyork-lumen': [L('tess_ny_gate_refused_2', 'tess', 'The Leap stayed shut. Carry more speed up the approach.')],
   'glideClean_newyork-rainlight': [L('tess_ny_glide_rainlight_1', 'tess', 'Wheels down, nice and clean. The city\'s watching.')],
   'glideClean_newyork-lumen': [L('tess_ny_glide_lumen_1', 'tess', 'Over the El and through the gate. The whole square saw that.')],
-  'wingFull_newyork-lumen': [L('tess_ny_wing_lumen_1', 'tess', 'Wing is full. The Leap is next: up the ramp beside the El and fly it straight.')],
+  'gateAhead_newyork-lumen': [L('tess_ny_wing_lumen_1', 'tess', 'The Leap is next: up the ramp beside the El and fly it straight.')],
   'driftZone_newyork-rainlight': [L('tess_ny_zone_rainlight_1', 'tess', 'Drift zone. Wet stone all the way: every slide counts double in here.')],
   'driftZone_newyork-lumen': [L('tess_ny_zone_lumen_1', 'tess', 'Drift zone. Slide it like the streets are glass: every slide counts double.')],
   'finalLap_newyork-lumen-nights': [L('tess_ny_final_nights_1', 'tess', 'Last lap. The rain\'s stopped, but the road\'s still wet.')],

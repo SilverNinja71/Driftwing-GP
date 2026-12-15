@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check, all, type Spec } from './assert';
 import { EVENTS, CHAMPIONSHIPS } from '../events';
-import { RADIO, PENDING_RADIO } from '../radio';
+import { RADIO } from '../radio';
 import { greece } from '../index';
 
 const ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
@@ -36,7 +36,7 @@ export const SPECS: Spec[] = [
     name: 'radio: every line has a unique id, a speaker and plain text; no danger_ lines yet',
     run: () => {
       const ids = new Set<string>();
-      for (const [key, lines] of [...Object.entries(RADIO), ...Object.entries(PENDING_RADIO)]) {
+      for (const [key, lines] of Object.entries(RADIO)) {
         check(!key.startsWith('danger_'), `${key}: danger lines wait for R12`);
         all(lines, (l) => {
           check(!ids.has(l.id), `${l.id} is unique`); ids.add(l.id);

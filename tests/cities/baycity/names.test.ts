@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { CITY_BY_ID } from '../../../src/cities';
 import { CHAMPIONSHIPS, EVENTS } from '../../../src/cities/baycity/events';
-import { RADIO, RADIO_PENDING } from '../../../src/cities/baycity/radio';
+import { RADIO } from '../../../src/cities/baycity/radio';
 
 const ENCODED = [
   'R29sZGVuIEdhdGU=', 'QWxjYXRyYXo=', 'TG9tYmFyZA==', 'Q29pdA==', 'U3V0cm8=', 'VHJhbnNhbWVyaWNh', 'QWxhbW8gU3F1YXJl',
@@ -78,7 +78,7 @@ describe('the bay city\'s names', () => {
     const all: string[] = [];
     strings({ ...city, land: null, kit: null, audio: null, routes: null }, all);
     for (const id of Object.keys(city.routes)) strings({ ...city.routes[id](), land: null, points: null }, all);
-    strings([EVENTS, CHAMPIONSHIPS, RADIO, RADIO_PENDING, Object.keys(RADIO), Object.keys(RADIO_PENDING)], all);
+    strings([EVENTS, CHAMPIONSHIPS, RADIO, Object.keys(RADIO)], all);
     expect(all.length).toBeGreaterThan(50);
     const bad = all.filter((s) => hits(s).length).map((s) => `name ${hits(s).join(', ')} in a ${s.length}-character string`);
     expect(bad).toEqual([]);

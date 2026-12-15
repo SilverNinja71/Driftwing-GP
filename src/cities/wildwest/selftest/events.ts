@@ -69,12 +69,10 @@ export const TESTS: [string, () => void][] = [
       expect(b > 260 && b < 280, id).toBe(true);
     }
   }],
-  ['the radio: 23 groups, none of them gateAhead_* (D30), and no Boot Hill jokes (D34)', () => {
+  ['the radio: 23 groups, the gate calls as gateAhead_* (D30, renamed by the gameplay merge), and no Boot Hill jokes (D34)', () => {
     const groups = Object.keys(RADIO);
     expect(groups.length).toBe(23);
-    expect(groups.filter((g) => g.startsWith('gateAhead'))).toEqual([]);
-    expect(groups).toContain('wingFull_wildwest-sundown');
-    expect(groups).toContain('wingFull_wildwest-goldspur');
+    expect(groups.filter((g) => g.startsWith('gateAhead')).sort()).toEqual(['gateAhead_wildwest-goldspur', 'gateAhead_wildwest-sundown']);
     const text = Object.values(RADIO).flat().map((l) => l.text.toLowerCase()).join(' ');
     for (const w of ['graveyard', 'boot hill', 'bell', 'grave']) expect(text.includes(w), w).toBe(false);
     expect(CITY_BY_ID.wildwest.radio).toBe(RADIO);

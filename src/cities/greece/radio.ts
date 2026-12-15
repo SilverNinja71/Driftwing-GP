@@ -27,10 +27,6 @@ export const RADIO: Record<string, RadioLine[]> = {
   passed_nyx_greece: [L('nyx_gr_passed_1', 'nyx', 'Nice view back there? Enjoy it.')],
   passed_dario_greece: [L('dario_gr_passed_1', 'dario', 'Magnifico! The whole island saw that!')],
   passed_celeste_greece: [L('celeste_gr_passed_1', 'celeste', 'Measured, like a column. Smooth is fast.')],
-};
-
-/** Held back until the merged base's radio fires `gateAhead` (P8 moves them into RADIO). */
-export const PENDING_RADIO: Record<string, RadioLine[]> = {
   'gateAhead_greece-helios': [L('tess_gr_gate_ahead_helios_1', 'tess', "The gate's at the cove: square up after the village and fly at the temple.")],
   'gateAhead_greece-akropolis': [L('tess_gr_gate_ahead_ring_1', 'tess', 'The Lion Leap is at the end of the Sacred Way: keep it straight past the lions.')],
 };

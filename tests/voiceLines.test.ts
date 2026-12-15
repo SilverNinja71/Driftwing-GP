@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { RADIO, SPEAKERS } from '../src/game/radio';
 import { RIVALS } from '../src/game/roster';
 
-// The radio lines for boost, flights, the career and time trials: each has a line, a voice that
+// The radio lines for nitro, flights, the career and time trials: each has a line, a voice that
 // can speak it, and a row in VOICE_LINES.md, the list to generate them from.
 
 const NEW_KEYS = [
@@ -31,7 +31,8 @@ describe('voice lines', () => {
   it('every new group has lines, and the voiced rivals each have a flight line', () => {
     for (const k of NEW_KEYS) expect(RADIO[k]?.length, k).toBeGreaterThan(0);
     expect(NEW_KEYS.filter((k) => k.startsWith('flight_'))).toEqual(['flight_mags', 'flight_nyx', 'flight_dario', 'flight_celeste']);
-    expect(RADIO.wingFull, 'renamed to boostFull').toBeUndefined();
+    // the full meter's old group is gone, plain or scoped: nothing says it any more
+    expect(Object.keys(RADIO).filter((k) => /^wing/.test(k))).toEqual([]);
   });
 
   it('every speaker has a casting brief in the voice script', () => {

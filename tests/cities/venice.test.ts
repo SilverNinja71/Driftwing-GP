@@ -261,13 +261,17 @@ describe('Venice P1: data, land, routes and events', () => {
   });
 
   it('files the radio under known groups, and sets the two ambience beds', () => {
-    const plain = ['start', 'wingFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead', 'finalLap', 'respawn', 'win', 'podium', 'finish'];
+    // the plain groups main.ts fires (tests/radio.test.ts's PLAIN, without the rivals' own)
+    const plain = [
+      'start', 'boostFull', 'gateRefused', 'glideClean', 'glideRough', 'driftZone', 'lead', 'lostLead', 'finalLap', 'respawn', 'win', 'podium', 'finish',
+      'gateAhead', 'rampAhead', 'launch', 'landPerfect', 'ring', 'careerWin', 'careerRetry', 'demoOffer', 'unlockCar', 'ttStart', 'ttBest',
+    ];
     const scopes = ['venice', 'venice-laguna', 'venice-ponte', ...events.EVENTS.map((e) => e.id)];
     for (const key of Object.keys(radio.RADIO)) {
       const cut = key.indexOf('_');
       expect(plain.includes(key.slice(0, cut)) && scopes.includes(key.slice(cut + 1)), key).toBe(true);
     }
-    const ids = [...Object.values(radio.RADIO), ...Object.values(radio.RADIO_PENDING)].flat().map((l) => l.id);
+    const ids = Object.values(radio.RADIO).flat().map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(city.venice.radio).toBe(radio.RADIO);
     const audio = city.venice.audio;

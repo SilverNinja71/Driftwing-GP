@@ -36,11 +36,7 @@ export const RADIO: Record<string, RadioLine[]> = {
   'win_venice-notte-dei-fuochi': [
     L('tess_ve_win_fuochi_1', 'tess', 'Ten cities. And you finished it on the Molo.'),
   ],
-};
-
-/** Lines for the plain groups the gameplay contract adds (gateAhead, rampAhead, landPerfect): they
- *  move into RADIO once the shared radio test lists those groups. */
-export const RADIO_PENDING: Record<string, RadioLine[]> = {
+  // the groups the gameplay contract added: the Volo della Dogana is a wing gate, so gateAhead
   gateAhead_venice: [
     L('tess_ve_gateAhead_1', 'tess', 'Kicker\'s up on the Zattere. Stay off the brakes till the lip!'),
   ],

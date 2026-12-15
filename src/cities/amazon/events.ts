@@ -23,7 +23,7 @@ export const EVENTS: EventDef[] = [
     sweep: { from: 17.0, to: 20.0, weather: HUMID_HAZE, sunYaw: -1.0, baseCloud: 0.35 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'],
     targets: [0, 0, 0, 110000], reward: 4000,
-    blurb: 'Golden hour at Sumaúma Falls. Slide through the buttress roots to fill your boost, climb the Canopy Stair, and leap the gorge beside the falls. Finish on the beach as the torches light.',
+    blurb: 'Golden hour at Sumaúma Falls. Slide through the buttress roots to fill your nitro, climb the Canopy Stair, and leap the gorge beside the falls. Finish on the beach as the torches light.',
   },
   {
     id: 'amazon-buttress-ballet', name: 'Buttress Ballet', type: 'drift', route: 'amazon-canopy', laps: 1,

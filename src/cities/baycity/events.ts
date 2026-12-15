@@ -16,7 +16,7 @@ const DAY: EventDef[] = [
     sweep: { from: 17.8, to: 18.9, weather: clear(0.2), sunYaw: 0, baseCloud: 0.2 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 1,
     targets: [0, 0, 0, 78000], reward: 3000,
-    blurb: 'Golden hour on the north headland. Jump the gully, slide Fogline Bend to fill your boost, and cross the strait high above the fog. Then down Fort Hill and over the drawbridge to the waterfront.',
+    blurb: 'Golden hour on the north headland. Jump the gully, slide Fogline Bend to fill your nitro, and cross the strait high above the fog. Then down Fort Hill and over the drawbridge to the waterfront.',
   },
   {
     id: 'baycity-marine-layer', name: 'Marine Layer', type: 'drift', route: 'baycity-lantern', laps: 2,

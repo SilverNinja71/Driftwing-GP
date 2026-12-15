@@ -20,22 +20,22 @@ function radio(...scope: string[]) {
 const group = (key: string) => RADIO[key].map((l) => l.id);
 
 describe('the radio', () => {
-  it('says the boost line for a full meter, under its old name too', () => {
+  it('says the nitro line for a full meter', () => {
     const { r, ids } = radio('no-such-event', 'no-such-route');
-    expect(r.say('wingFull', 0, { force: true })).toBe(true);
+    expect(r.say('boostFull', 0, { force: true })).toBe(true);
     expect(group('boostFull')).toContain(ids[0]);
     expect(r.say('boostFull', 40, { force: true })).toBe(true);
     expect(group('boostFull')).toContain(ids[1]);
   });
 
-  it('keeps a place\'s own line under the old name', () => {
-    RADIO['wingFull_test-route'] = [{ id: 'test_wing', who: 'tess', text: 'The route\'s own line.' }];
+  it('says a place\'s own line for a full meter', () => {
+    RADIO['boostFull_test-route'] = [{ id: 'test_nitro', who: 'tess', text: 'The route\'s own line.' }];
     try {
       const { r, ids } = radio('no-such-event', 'test-route');
-      r.say('wingFull', 0, { force: true });
-      expect(ids).toEqual(['test_wing']);
+      r.say('boostFull', 0, { force: true });
+      expect(ids).toEqual(['test_nitro']);
     } finally {
-      delete RADIO['wingFull_test-route'];
+      delete RADIO['boostFull_test-route'];
     }
   });
 

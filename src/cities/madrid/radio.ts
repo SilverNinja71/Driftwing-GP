@@ -24,10 +24,9 @@ export const RADIO: Record<string, RadioLine[]> = {
   'start_madrid-noche-caldera': [
     L('tess_md_noche_start_1', 'tess', 'Three laps under the floodlights. The streets have just been hosed, so mind the paint.'),
   ],
-  // The game calls wingFull only while a gate is still ahead, so it carries the gate's line until
-  // the contract's gateAhead key reaches the radio (see RADIO_LATER).
-  'wingFull_madrid-paseo': [L('tess_md_gate_paseo_1', 'tess', GATE)],
-  'wingFull_madrid-anillo': [L('tess_md_gate_anillo_1', 'tess', GATE)],
+  'gateAhead_madrid-paseo': [L('tess_md_gateahead_paseo_1', 'tess', GATE)],
+  'gateAhead_madrid-anillo': [L('tess_md_gateahead_anillo_1', 'tess', GATE)],
+  'rampAhead_madrid-anillo': [L('tess_md_ramp_anillo_1', 'tess', 'Bridge ahead. Keep it flat, fly the cutting.')],
   'gateRefused_madrid-paseo': [L('tess_md_refused_paseo_1', 'tess', 'The gate stayed shut. Square up in the right lane and carry more speed.')],
   'gateRefused_madrid-anillo': [L('tess_md_refused_anillo_1', 'tess', 'The gate stayed shut. Square up in the right lane and carry more speed.')],
   'glideClean_madrid-paseo': [L('tess_md_glide_paseo_1', 'tess', 'In one end and out the other. They\'ll be singing about that.')],
@@ -46,10 +45,3 @@ export const RADIO: Record<string, RadioLine[]> = {
   passed_celeste_madrid: [L('celeste_md_pass_1', 'celeste', 'Patience. Even the sun takes its time here.')],
 };
 
-/** Groups for keys the contract adds but the radio does not know yet (gateAhead, rampAhead): merge
- *  them into RADIO when tests/radio.test.ts lists those keys. */
-export const RADIO_LATER: Record<string, RadioLine[]> = {
-  'gateAhead_madrid-paseo': [L('tess_md_gateahead_paseo_1', 'tess', GATE)],
-  'gateAhead_madrid-anillo': [L('tess_md_gateahead_anillo_1', 'tess', GATE)],
-  'rampAhead_madrid-anillo': [L('tess_md_ramp_anillo_1', 'tess', 'Bridge ahead. Keep it flat, fly the cutting.')],
-};

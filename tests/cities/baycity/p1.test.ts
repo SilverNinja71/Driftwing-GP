@@ -9,7 +9,7 @@ import { land, POND } from '../../../src/cities/baycity/land';
 import { FLIGHT_ZONES, GAP_SIGHT, LM } from '../../../src/cities/baycity/places';
 import { SUNSET_GAP, MARINE_LAYER, SQUALL, clear } from '../../../src/cities/baycity/sky';
 import { CHAMPIONSHIPS, CUP_ORDER, EVENTS } from '../../../src/cities/baycity/events';
-import { RADIO, RADIO_PENDING } from '../../../src/cities/baycity/radio';
+import { RADIO } from '../../../src/cities/baycity/radio';
 import { checkProps } from '../../../src/cities/baycity/checks';
 import { weatherLabel } from '../../../src/game/career';
 import { Race } from '../../../src/game/race';
@@ -391,17 +391,15 @@ describe('P1 ground, routes and events', () => {
     expect(zones(lan.def)).toEqual(['Lagoon Sweep', 'Hydrangea Bends']);
   });
 
-  it('radio: 19 lines (14 now, 5 waiting for the gameplay merge)', () => {
-    const now = Object.values(RADIO).flat(), later = Object.values(RADIO_PENDING).flat();
-    expect(now.length).toBe(14);
-    expect(later.length).toBe(5);
-    const lines = [...now, ...later];
+  it('radio: 19 lines (14 from the start, 5 for the groups the gameplay merge brought)', () => {
+    const lines = Object.values(RADIO).flat();
+    expect(lines.length).toBe(19);
     expect(new Set(lines.map((l) => l.id)).size).toBe(19);
     for (const l of lines) {
       expect(/^[a-z]+_bay_/.test(l.id), l.id).toBe(true);
       expect(['tess', 'mags', 'nyx', 'dario', 'celeste']).toContain(l.who);
     }
-    for (const key of [...Object.keys(RADIO), ...Object.keys(RADIO_PENDING)]) expect(/_baycity(-[a-z-]+)?$/.test(key), key).toBe(true);
+    for (const key of Object.keys(RADIO)) expect(/_baycity(-[a-z-]+)?$/.test(key), key).toBe(true);
     expect(city.radio).toBe(RADIO);
   });
 

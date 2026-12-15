@@ -96,10 +96,6 @@ export const SPEAKERS: Record<string, string> = {
   tess: 'Tess', mags: 'Mags', nyx: 'Nyx', dario: 'Dario', celeste: 'Celeste',
 };
 
-/** Groups the table renamed that the race code may still say: a full meter said 'wingFull' before
- *  it became the boost. Tried after the old name's own (scoped) lines. */
-const RENAMED: Record<string, string> = { wingFull: 'boostFull' };
-
 /** Picks lines, avoids repeats and keeps the radio from talking over itself. */
 export class Radio {
   private busyUntil = 0;
@@ -125,7 +121,7 @@ export class Radio {
   }
 
   private pick(key: string, plain = false): RadioLine[] | undefined {
-    for (const k of [this.swap[key], key, RENAMED[key]]) {
+    for (const k of [this.swap[key], key]) {
       if (!k) continue;
       if (!plain) for (const s of this.scope) {
         const l = RADIO[`${k}_${s}`];
