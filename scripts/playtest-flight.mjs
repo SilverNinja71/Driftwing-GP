@@ -10,9 +10,10 @@
 //   - the player flies (a launch) before 40 s. A route without a kicker skips this with a note;
 //     with --strict it fails instead (career race 1 must have one);
 //   - the first flight, steered at 0.4 from 0.2 s in to the side with more room (the road's, less
-//     any rival flying beside it: two cars in the air keep their wings apart), lands that way (2 m
-//     over, or as far as that room allows), on the road, and isn't rescued (full steer would bank
-//     the wing past 60 degrees in under a second and fold it; at 0.4 that takes about 6 s);
+//     any rival flying beside it: two cars in the air keep their wings apart), flies that way (2 m
+//     over, or as far as that room allows) and lands that way, on the road, and isn't rescued (full
+//     steer would bank the wing past 60 degrees in under a second and fold it; at 0.4 that takes
+//     about 6 s);
 //   - the replay (pause menu) shows a rival's boost flames while it follows that rival;
 //   - the kickers, the rings and the boost flames add at most 3 draw calls on Medium, the shadow
 //     pass included: on the grid against the same build with all three switched off
@@ -121,7 +122,7 @@ async function hook(page, shots) {
   await page.evaluate((wanted) => {
     const g = window.__dw;
     const want = new Set(wanted);
-    const fl = window.__fl = { hold: null, info: {}, boostAt: null, launchAt: null, launchVia: null, launchLat: 0, steer: 0, side: 0, room: 0, land: null, rings: 0, drift: false, driftFrom: 0, rivalBoosts: [], rivalFlights: [], was: new Map() };
+    const fl = window.__fl = { hold: null, info: {}, boostAt: null, launchAt: null, launchVia: null, launchLat: 0, steer: 0, side: 0, room: 0, far: 0, land: null, rings: 0, drift: false, driftFrom: 0, rivalBoosts: [], rivalFlights: [], was: new Map() };
     // one moment per held step: a later one waits for a later step
     const take = (name, info) => { if (fl.hold || !want.delete(name)) return; fl.hold = name; fl.info[name] = info; };
     const proto = Object.getPrototypeOf(g.race);
@@ -183,6 +184,8 @@ async function hook(page, shots) {
         fl.steer = 0.4 * fl.side;
         fl.room = room[String(fl.side)];
       }
+      // the furthest the steered flight gets that way
+      if (fl.side && !fl.land && c.glideGate) fl.far = Math.max(fl.far, (c.lat - fl.launchLat) * fl.side);
       if (this.state !== 'racing') return;
       if (c.boosting && fl.boostAt !== null && this.time - fl.boostAt >= 0.4) take('boost', { time: this.time, meter: this.meter, kmh: c.speed * 3.6 });
       const tip = document.querySelector('.hud-tip:not(.hidden)');
@@ -276,16 +279,19 @@ try {
     await page.waitForTimeout(250);
   }
   if (!report.shots.fill) note('no drift filled a tenth of the boost bar before the replay step, so there is no shot of it');
-  const fl = await page.evaluate(() => { const f = window.__fl; return { boostAt: f.boostAt, launchAt: f.launchAt, launchVia: f.launchVia, launchLat: f.launchLat, side: f.side, room: f.room, land: f.land, rings: f.rings }; });
+  const fl = await page.evaluate(() => { const f = window.__fl; return { boostAt: f.boostAt, launchAt: f.launchAt, launchVia: f.launchVia, launchLat: f.launchLat, side: f.side, room: f.room, far: f.far, land: f.land, rings: f.rings }; });
   check('the player boosts before 10 s', fl.boostAt !== null && fl.boostAt < 10, { boostAt: fl.boostAt && +fl.boostAt.toFixed(2) });
   if (!event.kicker && !strict) note(`${event.id}'s route has no kicker yet: the flight checks are skipped`);
   else {
     check('the player flies before 40 s', fl.launchAt !== null && fl.launchAt < 40, { launchAt: fl.launchAt && +fl.launchAt.toFixed(2), via: fl.launchVia, kicker: event.kicker });
-    // 2 m that way, or to within 0.3 m of the room it had (and at least 0.5 m): a car already
-    // flying out towards the edge may have under a metre left when the lean starts
+    // the flight gets 2 m that way, or to within 0.3 m of the room it had (and at least 0.5 m): a
+    // car already flying out towards the edge may have under a metre left when the lean starts.
+    // It lands on that side of where the lean started: over a ramp flight's last 1.5 m to the
+    // corridor's edge the line takes over (physics.ts glideStep), so a car that reaches the edge
+    // is turned back in, by up to about 0.8 m, before it lands
     const l = fl.land, side = fl.side, need = Math.max(0.5, Math.min(2, fl.room - 0.3));
-    check('a steered flight lands that way, on the road, unrescued', !!l && !l.rescued && (l.lat - fl.launchLat) * side >= need && Math.abs(l.lat) <= l.halfW,
-      l ? { moved: +((l.lat - fl.launchLat) * side).toFixed(2), need: +need.toFixed(2), side, room: +fl.room.toFixed(2), lat: +l.lat.toFixed(2), halfW: +l.halfW.toFixed(2), clean: l.clean, perfect: l.perfect, rescued: l.rescued, air: +l.air.toFixed(2), dist: Math.round(l.dist) } : 'no landing');
+    check('a steered flight goes that way and lands that way, on the road, unrescued', !!l && !l.rescued && fl.far >= need && (l.lat - fl.launchLat) * side > 0 && Math.abs(l.lat) <= l.halfW,
+      l ? { far: +fl.far.toFixed(2), moved: +((l.lat - fl.launchLat) * side).toFixed(2), need: +need.toFixed(2), side, room: +fl.room.toFixed(2), lat: +l.lat.toFixed(2), halfW: +l.halfW.toFixed(2), clean: l.clean, perfect: l.perfect, rescued: l.rescued, air: +l.air.toFixed(2), dist: Math.round(l.dist) } : 'no landing');
   }
   // ---------- 2. the replay: rivals boosting and flying ----------
   const rivals = await page.evaluate(() => ({ boosts: window.__fl.rivalBoosts, flights: window.__fl.rivalFlights }));
