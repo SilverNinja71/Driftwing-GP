@@ -49,12 +49,12 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
 
 // ---------- the events, from the source ----------
 const ids = JSON.parse(execFileSync('npx', ['tsx', '-e', `
-Promise.all([import('./src/game/careerRules.ts'), import('./src/game/timeTrial.ts'), import('./src/game/gameplay.ts')]).then(([c, t, g]) => {
+Promise.all([import('./src/game/careerRules.ts'), import('./src/game/timeTrial.ts'), import('./src/game/gameplay.ts'), import('./src/car/carDefs.ts')]).then(([c, t, g, d]) => {
   t.registerTimeTrials();
   console.log(JSON.stringify({
     first: c.careerEvents()[0].id, races: c.careerRaces().map((e) => e.id), events: c.careerEvents().map((e) => e.id),
     names: c.careerEvents().map((e) => e.name),
-    cars: c.unlockPlan().map((u) => u.car), demoAfter: c.DEMO_AFTER, trial: t.timeTrials()[0].id, starter: g.STARTER_CAR,
+    cars: c.unlockPlan().map((u) => u.car), carNames: c.unlockPlan().map((u) => d.CAR_BY_ID[u.car].name), demoAfter: c.DEMO_AFTER, trial: t.timeTrials()[0].id, starter: g.STARTER_CAR,
   }));
 });`], { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
 
@@ -308,7 +308,7 @@ try {
     pros: document.querySelectorAll('.page.garage .car-traits .pro').length, cons: document.querySelectorAll('.page.garage .car-traits .con').length,
   }));
   // the car just won: its trade-offs
-  await page.locator('.page.garage .car-row', { hasText: new RegExp(ids.cars[0], 'i') }).first().click();
+  await page.locator('.page.garage .car-row', { hasText: ids.carNames[0] }).first().click();
   await waitFrames(page, 2);
   const garage = await page.evaluate(() => {
     // in the window as first shown, nothing scrolled
@@ -324,7 +324,7 @@ try {
   });
   await shot(page, '07-garage-cars.png');
   check('Garage, Cars: six bars; the starter is balanced, the won car has strengths and weaknesses, all in view without scrolling; only owned cars unlocked',
-    garage.picked.toLowerCase() === ids.cars[0] && garage.bars.length === 6 && starter.pros > 0 && starter.cons === 0 && garage.pros > 0 && garage.cons > 0
+    garage.picked === ids.carNames[0] && garage.bars.length === 6 && starter.pros > 0 && starter.cons === 0 && garage.pros > 0 && garage.cons > 0
     && garage.inView.traits && garage.inView.bars && garage.states.filter((s) => s !== 'Locked').length === owned.length, { starter, ...garage });
   await button(page, '.page.garage .tabs', 'Livery').click();
   await waitFrames(page, 1);

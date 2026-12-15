@@ -303,8 +303,8 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.95em; padding: 0.
 .plate-tag { margin-top: calc(10 * var(--u)); display: inline-block; font-family: var(--cond); font-weight: 700; font-size: calc(14 * var(--u)); letter-spacing: 0.14em; text-transform: uppercase; padding: calc(3 * var(--u)) calc(10 * var(--u)); background: rgba(14, 17, 22, .6); border: 1px solid var(--glass-edge); border-radius: 2px; text-shadow: none; }
 .garage-side { min-height: 0; overflow: auto; padding-right: calc(6 * var(--u)); scrollbar-width: thin; }
 .garage-panel > .btn { margin-top: calc(6 * var(--u)); }
-.car-list { display: flex; flex-direction: column; gap: calc(5 * var(--u)); margin-bottom: calc(12 * var(--u)); }
-.car-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(12 * var(--u)); padding: calc(7 * var(--u)) calc(12 * var(--u)); background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 3px; cursor: pointer; text-align: left; }
+.car-list { display: flex; flex-direction: column; gap: calc(4 * var(--u)); margin-bottom: calc(12 * var(--u)); }
+.car-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: calc(12 * var(--u)); padding: calc(5 * var(--u)) calc(12 * var(--u)); background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 3px; cursor: pointer; text-align: left; }
 .car-row:hover { border-color: rgba(255, 176, 32, .5); }
 .car-row.on { border-color: var(--amber); background: rgba(255, 176, 32, .12); }
 .class-badge { width: calc(28 * var(--u)); height: calc(28 * var(--u)); display: grid; place-items: center; font-family: var(--cond); font-weight: 800; font-style: italic; font-size: calc(17 * var(--u)); border-radius: 3px; color: var(--ink); }
