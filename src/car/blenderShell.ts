@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { assetUrl, loadAssetIndexes } from '../core/assets';
 import type { CarVisual } from './carModel';
+import type { CarDef } from './carDefs';
 import type { CarSetup } from '../core/save';
 import { refreshCarEnv } from '../render/carEnv';
 
@@ -46,6 +47,28 @@ export function loadBlenderTurntable(): Promise<THREE.Group | null> {
   return turntablePromise;
 }
 
+/** The GLB chassis' exhaust: its one chrome tip, centred over the rain light (the mouth's centre,
+ *  in the GLB's own units, before the shell is fitted to a car). */
+export const GLB_EXHAUST = { y: 0.375, z: -2.262 } as const;
+
+/** How the GLB shell is fitted to a car: its scale, and where its middle sits along the car
+ *  (canonical GLB: length 5.0 m with axles at z = +1.50 / -1.50, width 2.04 m, wheelR 0.35 m). */
+export function shellFit(def: CarDef) {
+  return {
+    sx: def.width / 2.04,
+    sy: THREE.MathUtils.clamp(def.wheelR / 0.35, 0.92, 1.06),
+    sz: def.length / 4.95,
+    z: ((def.axleF + def.axleR) / 2 - 0.5) * def.length,
+  };
+}
+
+/** Where the nitro flames leave a car wearing the shell (car space): the chassis' own exhaust, not
+ *  the hidden procedural body's pipes. */
+export function shellFlamePos(def: CarDef): THREE.Vector3[] {
+  const f = shellFit(def);
+  return [new THREE.Vector3(0, GLB_EXHAUST.y * f.sy, GLB_EXHAUST.z * f.sz + f.z)];
+}
+
 export interface BlenderShellHandle {
   syncSetup(setup: CarSetup): void;
   dispose(): void;
@@ -65,8 +88,8 @@ function applyFinish(mat: THREE.MeshPhysicalMaterial, setup: CarSetup) {
 /**
  * Asynchronously attaches the sculpted Blender F1 chassis GLB to a CarVisual, scaling it to the
  * car's exact wheelbase/width and binding its paint/accent/lights to the live car setup.
- * Keeps the procedural wheels, Driftwings and contact shadow untouched (the nitro flames are
- * drawn for every car at once by BoostFx, at the car's exhausts).
+ * Keeps the procedural wheels, Driftwings and contact shadow untouched. The nitro flames (drawn for
+ * every car at once by BoostFx) move to the shell's own exhaust.
  */
 export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): BlenderShellHandle {
   let disposed = false;
@@ -159,14 +182,9 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
       const clone = template.clone(true);
       clone.name = 'blender-f1-shell';
 
-      const def = vis.def;
-      // Canonical GLB dimensions: length 5.0 m (axles at z=+1.50 / -1.50), width 2.04 m, wheelR 0.35 m
-      const sx = def.width / 2.04;
-      const sz = def.length / 4.95;
-      const sy = THREE.MathUtils.clamp(def.wheelR / 0.35, 0.92, 1.06);
-      const uMid = (def.axleF + def.axleR) / 2;
-      clone.scale.set(sx, sy, sz);
-      clone.position.set(0, 0, (uMid - 0.5) * def.length);
+      const fit = shellFit(vis.def);
+      clone.scale.set(fit.sx, fit.sy, fit.sz);
+      clone.position.set(0, 0, fit.z);
 
       clone.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -188,6 +206,8 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
 
       vis.body.add(clone);
       shellGroup = clone;
+      // the nitro flames leave the shell's own exhaust (the procedural pipes are hidden with the body)
+      vis.flamePos = shellFlamePos(vis.def);
       // the car's reflections and night fill were collected before the shell loaded
       refreshCarEnv(vis.root);
     });
