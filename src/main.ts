@@ -1027,10 +1027,14 @@ class Game {
         }
         break;
       case 'glideEnd': {
-        // the vehicle's events still hold this step's landing. A ramp flight's landing says only the
-        // plain lines: a city's own landing lines name its wing gate ("Over the Koi Garden")
-        const perfect = e.clean && race.player.car.events.perfect, plain = this.flightCue.via === 'ramp';
-        if (!(perfect && this.radio.say('landPerfect', now, { cooldown: 8, force: true, plain }))) this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean, plain });
+        // the vehicle's events still hold this step's flight end. A wing rescue puts the car back on the
+        // road, so it says the reset lines. A ramp flight, or a wing folded in the air, says only the
+        // plain lines: a city's landing lines name its wing gate ("Over the Koi Garden") and a touchdown.
+        // Ramp landings aren't forced: the next gate's call can be playing (Greece's Stair Jump, 250 m
+        // before the Icarus lip)
+        const ev = race.player.car.events, ramp = this.flightCue.via === 'ramp', plain = ramp || ev.folded;
+        if (e.rescued) this.radio.say('respawn', now, { cooldown: 25 });
+        else if (!(e.clean && ev.perfect && this.radio.say('landPerfect', now, { cooldown: 8, force: !ramp, plain }))) this.radio.say(e.clean ? 'glideClean' : 'glideRough', now, { cooldown: 8, force: e.clean && !ramp, plain });
         this.rig.bump(e.clean ? 0.25 : 0.6);
         break;
       }

@@ -42,6 +42,8 @@ export interface VehicleEvents {
   glideEnd: 0 | 1 | 2 | 3; // 1 clean (or perfect), 2 rough, 3 rescued
   /** with glideEnd 1: the landing was perfect */
   perfect: boolean;
+  /** with glideEnd 2: the wing folded in the air (over-banked); the car is still falling */
+  folded: boolean;
   /** with glideEnd: seconds in the air and metres flown */
   air: number;
   dist: number;
@@ -171,7 +173,7 @@ export class Vehicle {
   private driftBlend = 0;
   private driftCalm = 0;
   dbg = { aF: 0, aR: 0, FyF: 0, FyR: 0, Nf: 0, Nr: 0, FxR: 0, sR: 1 };
-  events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, perfect: false, air: 0, dist: 0, ring: 0, splash: false, backfire: false, shift: 0 };
+  events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, perfect: false, folded: false, air: 0, dist: 0, ring: 0, splash: false, backfire: false, shift: 0 };
   assists: VehicleAssists = { tcs: true, stability: true, steerSensitivity: 1 };
   private hit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
   private aheadHit: GroundHit = { y: 0, nx: 0, ny: 1, nz: 0, surface: 'asphalt', onRoad: true, index: 0, lat: 0 };
@@ -784,6 +786,7 @@ export class Vehicle {
       this.overbanked = true;
       this.recoverTimer = 1.5;
       ev.glideEnd = 2;
+      ev.folded = true;
       ev.air = this.glideTime;
       ev.dist = Math.hypot(this.x - g.start[0], this.z - g.start[2]);
       this.endFlight();
@@ -1123,7 +1126,7 @@ export class Vehicle {
 
   clearEvents() {
     const e = this.events;
-    e.impact = 0; e.scrape = 0; e.landed = 0; e.glideStart = 0; e.glideEnd = 0; e.perfect = false; e.air = 0; e.dist = 0; e.ring = 0; e.splash = false; e.backfire = false; e.shift = 0;
+    e.impact = 0; e.scrape = 0; e.landed = 0; e.glideStart = 0; e.glideEnd = 0; e.perfect = false; e.folded = false; e.air = 0; e.dist = 0; e.ring = 0; e.splash = false; e.backfire = false; e.shift = 0;
   }
 
   /** Compact snapshot for rewind. */

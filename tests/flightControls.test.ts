@@ -29,6 +29,7 @@ describe('Driftwing locked flight controls', () => {
     let maxDeploy = 0;
     let maxProfileErr = 0;
     let landEnd = 0;
+    let landFolded = true;
     let landSpeed = 0;
     let landedStep = -1;
 
@@ -45,6 +46,7 @@ describe('Driftwing locked flight controls', () => {
       if (wasGlide && !car.glideGate && landedStep < 0) {
         landedStep = k;
         landEnd = car.events.glideEnd;
+        landFolded = car.events.folded;
         landSpeed = car.speed;
       }
       if (landedStep >= 0 && k - landedStep >= Math.round(0.8 / DT)) break;
@@ -53,6 +55,7 @@ describe('Driftwing locked flight controls', () => {
     expect(maxDeploy).toBe(1);
     expect(maxProfileErr).toBeLessThan(0.6);
     expect(landEnd).toBe(1);
+    expect(landFolded).toBe(false);
     expect(landSpeed).toBeCloseTo(34, 1);
     expect(car.wingDeploy).toBe(0);
     expect(Math.abs(car.flightRoll)).toBeLessThan(1e-4);
@@ -145,6 +148,7 @@ describe('Driftwing locked flight controls', () => {
       let triggerStep = -1;
       let peakRoll = 0;
       let triggerEnd = 0;
+      let triggerFolded = false;
       let touchdownStep = -1;
       let touchdownRoll = 0;
       let touchdownContacts = 0;
@@ -162,6 +166,7 @@ describe('Driftwing locked flight controls', () => {
         if (wasGlide && !car.glideGate && triggerStep < 0) {
           triggerStep = k;
           triggerEnd = car.events.glideEnd;
+          triggerFolded = car.events.folded;
         }
         if (triggerStep >= 0 && car.airborne && car.events.impact > 0.5) airImpacts++;
         if (triggerStep >= 0 && !car.airborne && touchdownStep < 0) {
@@ -176,6 +181,7 @@ describe('Driftwing locked flight controls', () => {
         triggerStep,
         peakRoll,
         triggerEnd,
+        triggerFolded,
         touchdownStep,
         touchdownRoll,
         touchdownContacts,
@@ -201,6 +207,7 @@ describe('Driftwing locked flight controls', () => {
     expect(leftA.triggerStep).toBeGreaterThan(0);
     expect(leftA.peakRoll).toBeLessThan(-OVERBANK_RAD);
     expect(leftA.triggerEnd).toBe(2);
+    expect(leftA.triggerFolded).toBe(true); // the wing folded in the air, not a rough landing
     expect(leftA.wingDeploy).toBe(0);
     expect(leftA.touchdownStep).toBeGreaterThan(leftA.triggerStep);
     expect(leftA.touchdownContacts).toBeGreaterThan(0);
@@ -213,6 +220,7 @@ describe('Driftwing locked flight controls', () => {
     expect(rightD.triggerStep).toBeGreaterThan(0);
     expect(rightD.peakRoll).toBeGreaterThan(OVERBANK_RAD);
     expect(rightD.triggerEnd).toBe(2);
+    expect(rightD.triggerFolded).toBe(true);
     expect(rightD.wingDeploy).toBe(0);
     expect(rightD.airborne).toBe(false);
     expect(rightD.airImpacts).toBe(0);
