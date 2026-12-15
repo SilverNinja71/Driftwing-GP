@@ -778,3 +778,19 @@ Every finding was reproduced in screenshots first (plan docs/cities/everest/plan
 - **L4 and L5 not done.** The spur's tan face (seen behind the snout chorten and over the Stairs) does
   reproduce, but it is the terrain's paint (paint.ts, outside this package's files) or a new ice skin in
   the stairs zone; L5 (re-creasing the granite and massif) was left for the same usage budget.
+
+## Medal targets after the gameplay merge
+
+Re-timed as CITY.md 11.3 says, on the merged build (free gate launches, the owner's flight law, the F1
+ground model, drift-only nitro), Albatross pilot on Normal. The script still isn't deterministic run to
+run, so each event ran two to five times and the targets come from the median.
+- **Base Camp Dawn** (`GATES=1`): 109.1, 109.4 s, 5 glides (gates and ramps) → `[0, 0, 0, 107000]`.
+- **Windhorse Ascent** (`GATES=1`): 99.5, 99.7 s, 4 glides → `[0, 0, 0, 97500]`.
+- **Starlight Ascent** (`GATES=1`): 99.4-100.0 s over five runs, median 99.6 s → `[0, 0, 0, 97500]`. The two ascents'
+  Zeniths now agree, as phase A expected of free launches.
+- **Last Light** (`GATES=1`, no rivals, deterministic): 98.8 s → `[123500, 111000, 103000, 96000]`;
+  `deadline === sweep.to` (19.1) kept. With `GATES=0` the pilot takes 123.4 s (1.25 P, under Bronze), so the blurb's
+  "fly both gates for Gold" holds: skipping both still beats the sun, and Gold needs the gates.
+- **Yak Bends Drift** (`PILOT_DRIFT=0.6`): `GATES=0` 36291-41716 (median 40579), `GATES=1` 17654-28996 (median
+  28195): driving round the bay still scores more. S = 40579; `[14000, 24500, 34500, 46500]` = [0.35, 0.6, 0.85,
+  1.15] x S to 500. The scores nearly doubled with the merged drift and boost rules.

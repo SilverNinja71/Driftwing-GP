@@ -180,3 +180,11 @@ Every place the build departs from `CITY.md`, and why. Newest last.
   `#ffcf87`; the city's `title` is `{ route: 'venice-laguna', side: -1, lookUp: 2.3 }`; the cup's `unlock` is 0.
 - `TIME_TRIALS` became `TT_TARGETS` (route → targets) for the lead's `ttTargets`; the local `LampZone` and
   `SetPiece` types are gone (the engine's are used), and `lampPosts` reads the route's own `lampZones`.
+
+## After the gameplay merge
+- **Arrivo re-timed** (`GATES=1 PILOT_DRIFT=0.6`, Albatross, Normal, four runs): the gate launches the wing for free,
+  so the pilot flies the Volo and finishes in 66.2-66.9 s (median 66.45 s, P1, 3 glides): Zenith 65,000 (was the
+  provisional 79,500). The other four events keep their 8 December targets; the merged pilot is faster on all of
+  them (Temporale 193.5 s, L'Ultimo Raggio 175.1 s, Notte dei Fuochi 178.2 s), so a later pass may re-time them too.
+- `TT_TARGETS` here stays as the 8 December pilot data; the game's trial medals come from `scripts/tt-targets.ts`
+  (`src/game/ttTargets.ts`), timed on the merged build.

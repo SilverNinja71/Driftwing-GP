@@ -2,8 +2,8 @@
 // golden-hour arrival over the causeway, then starting the day again: the flooded Piazza in the
 // morning, a storm clearing to a rainbow, the race against the sunset and the fireworks finale.
 // Medal targets timed with `GATES=1 PILOT_DRIFT=0.6 npx tsx scripts/time-events.ts` on 8 December
-// (DECISIONS.md). Arrivo's stays provisional: the pilot can't charge the wing for the Volo on the sprint
-// until the gameplay branch lets gates launch the wing for free.
+// (DECISIONS.md); Arrivo's re-timed on the merged build, where the gate launches the wing for free and
+// the pilot flies the Volo.
 
 import type { EventDef } from '../../game/race';
 import type { Championship } from '../types';
@@ -16,7 +16,7 @@ export const EVENTS: EventDef[] = [
     id: 'venice-arrivo', name: 'Arrivo', type: 'sprint', route: 'venice-ponte', laps: 1,
     sweep: B,
     classes: ALL, rivals: ['mags', 'dario', 'nyx', 'rook', 'pia'],
-    targets: [0, 0, 0, 79500], reward: 4000, // provisional: timed without the Volo (81.2 s)
+    targets: [0, 0, 0, 65000], reward: 4000, // the pilot flies the Volo: 66.2-66.9 s
     blurb: 'Golden hour over the lagoon: fly La Passerella, cross the long causeway with the city lit gold ahead, and arrive over the Bacino.',
   },
   {
@@ -63,7 +63,8 @@ export const CHAMPIONSHIPS: Championship[] = [
 ];
 
 /** The time trials' medal targets per route, for the lead's `ttTargets` (R11; their skies are the
- *  routes' `ttSweep`: F on the circuit, D on the sprint). The sprint's row is provisional. */
+ *  routes' `ttSweep`: F on the circuit, D on the sprint), timed before the gameplay merge. The game
+ *  uses scripts/tt-targets.ts' (src/game/ttTargets.ts), timed on the merged build. */
 export const TT_TARGETS: Record<string, [number, number, number, number]> = {
   'venice-laguna': [159000, 143000, 132000, 123500],
   'venice-ponte': [88000, 79000, 73000, 68000],

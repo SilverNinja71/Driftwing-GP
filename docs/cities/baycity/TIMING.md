@@ -99,3 +99,17 @@ standstill on it to 86 km/h in 60 m, so the grade costs a car very little going 
 73.0 s; Squall Line 76.9 s (P2) → par 75.5 s; Between the Towers 164.8 s (1 glide; 175.4 s in the 1 run in 4 that
 doesn't glide) → 206 / 185.5 / 171.5 / 160 s, bronze the deadline; Lamplighter 252.4 s → par 247.5 s. Marine
 Layer's drift targets unchanged.
+
+## 15 December: the gameplay merge
+
+`GATES=1 PILOT_DRIFT=0.6`, Albatross pilot, Normal, on the merged build (free gate launches, the owner's flight law,
+drift-only nitro, and the rivals' landing cap, which stops a dive before Fort Hill's crest throws the car off the
+road). The pilot now flies both of Fogline's gates (the design's 7-8 s) and every gate on Lantern. Three runs each:
+- Above the Fog 70.0 / 70.1 / 70.0 s (P1, 3 glides) → par 68.5 s.
+- Squall Line 72.0 / 72.0 / 72.2 s (P1, 3 glides) → par 70.5 s.
+- Between the Towers 159.8 / 159.9 / 159.8 s (6 glides; the p1 test's run 159.825 s) → 200 / 180 / 166 / 155 s,
+  bronze the deadline. The pilot finishes between Zenith and gold, as the test asks.
+- Lamplighter 238.5 / 238.3 / 238.5 s (10 glides) → par 233.5 s.
+- Marine Layer: twelve scores, 13,898-15,536 (median 14,878), about twice main's: the merged drift and boost rules
+  pay more. Set by the same rule as before: Gold 14,500 (10 runs in 12 earn it), Zenith 15,500 (beaten once in 12),
+  and Bronze and Silver at their old shares of Gold (7/13 and 10/13): 8,000 / 11,000 / 14,500 / 15,500.
