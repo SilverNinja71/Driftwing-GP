@@ -236,16 +236,42 @@ try {
 
   // ---------- 3. the perfect run ----------
   const demoBtn = page.locator('.overlay.results .btn-demo');
-  await demoBtn.click();
-  await page.waitForSelector('.demo-prep', { timeout: 300000 });
-  await waitFrames(page, 2);
-  const prep = await page.evaluate(() => ({ text: document.querySelector('.demo-prep-title')?.textContent, results: !document.querySelector('.overlay.results').classList.contains('hidden'), mode: window.__dw.mode }));
+  // At the page's demobudget the run can be worked out, and playing, before a click, a wait for its
+  // overlay and two frames have come back at a software renderer's frame rate (it was: the read
+  // found mode 'replay' and no overlay). So the overlay is opened from the page and watched there,
+  // frame by frame, from 0 % until it has counted up. Every mode the game is in from then on is
+  // noted, so a run that finished before Escape came (and was skipped, not cancelled) fails.
+  const prep = await page.evaluate(async () => {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const read = () => ({
+      text: document.querySelector('.demo-prep-title')?.textContent ?? null,
+      results: !document.querySelector('.overlay.results').classList.contains('hidden'), mode: window.__dw.mode,
+    });
+    window.__modes = [];
+    window.__noteModes = true;
+    const note = () => {
+      if (!window.__noteModes) return;
+      if (window.__modes[window.__modes.length - 1] !== window.__dw.mode) window.__modes.push(window.__dw.mode);
+      requestAnimationFrame(note);
+    };
+    note();
+    document.querySelector('.overlay.results .btn-demo').click();
+    const first = read();
+    let now = first;
+    for (let k = 0; k < 30 && now.text === first.text && now.mode === 'results'; k++) { await frame(); now = read(); }
+    return { first: first.text, ...now };
+  });
   await shot(page, '03-perfect-run-preparing.png');
   await page.keyboard.press('Escape');
   await waitFrames(page, 2);
-  const cancelled = await page.evaluate(() => ({ overlay: !!document.querySelector('.demo-prep'), results: !document.querySelector('.overlay.results').classList.contains('hidden'), mode: window.__dw.mode }));
+  const cancelled = await page.evaluate(() => {
+    window.__noteModes = false;
+    return { overlay: !!document.querySelector('.demo-prep'), results: !document.querySelector('.overlay.results').classList.contains('hidden'), mode: window.__dw.mode, modes: window.__modes };
+  });
+  const pct = (t) => Number(/^Preparing the perfect run… (\d+) %$/.exec(t ?? '')?.[1] ?? NaN);
   check('the perfect run: its overlay counts up, and Escape cancels it back to the results',
-    /Preparing the perfect run… \d+ %/.test(prep.text ?? '') && !prep.results && !cancelled.overlay && cancelled.results && cancelled.mode === 'results', { prep, cancelled });
+    pct(prep.first) === 0 && pct(prep.text) > 0 && prep.mode === 'results' && !prep.results
+    && !cancelled.overlay && cancelled.results && cancelled.mode === 'results' && !cancelled.modes.includes('replay'), { prep, cancelled });
 
   await demoBtn.click();
   const t0 = Date.now();
