@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Track, glideShape, type WingGate } from '../src/world/track';
-import { DT, type Vehicle } from '../src/car/physics';
+import { DT, DIVE_MAX_SPEED, type Vehicle } from '../src/car/physics';
 import { Race, type RaceEvent } from '../src/game/race';
 import { BOOST, FLIGHT, FLIGHT_LINE } from '../src/game/boost';
 import { FLY, RAMP, type RampSite } from '../src/world/placements';
@@ -35,9 +35,11 @@ interface FlyOpts {
   lat?: number;
   /** burn a bar that never runs out, flat out, all the way */
   boost?: boolean;
-  /** in the air: steer, and brake (a dive) while the line's fraction is in [from, to) */
+  /** in the air (the owner's flight law): steer banks, the throttle dives while the line's fraction is
+   *  in dive's [from, to), the brake climbs in climb's; otherwise neither is held */
   steer?: number;
   dive?: { from?: number; to?: number };
+  climb?: { from?: number; to?: number };
   /** called before every step */
   each?: (car: Vehicle, race: Race) => void;
   race?: ReturnType<typeof soloRace>;
@@ -102,12 +104,12 @@ function fly(track: Track, o: FlyOpts): Trace {
     if (!tr.approach && s >= foot) tr.approach = car.speed;
     if (o.boost) race.meter = 1;
     o.each?.(car, race);
-    const diving = flying && car.glideT >= (o.dive?.from ?? 0) && car.glideT < (o.dive?.to ?? Infinity) && !!o.dive;
+    const within = (w?: { from?: number; to?: number }) => !!w && flying && car.glideT >= (w.from ?? 0) && car.glideT < (w.to ?? Infinity);
     const hold = o.boost || car.speed < o.v ? 1 : 0;
     race.step({
       ...FLAT_OUT, wing: !!o.boost,
-      throttle: flying ? 1 : hold,
-      brake: diving ? 1 : !flying && !o.boost && car.speed > o.v + 1 ? 0.2 : 0,
+      throttle: flying ? (within(o.dive) ? 1 : 0) : hold,
+      brake: flying ? (within(o.climb) ? 1 : 0) : !o.boost && car.speed > o.v + 1 ? 0.2 : 0,
       steer: flying ? o.steer ?? 0 : 0,
     });
     for (const e of race.events) {
@@ -245,14 +247,26 @@ describe('ramp flights', () => {
     }
   });
 
-  it('full steer lands 3 m or more to that side, with the wing over the asphalt all the way', () => {
-    for (const [v, boost] of [[45, false], [90, true]] as const) for (const steer of [-1, 1]) {
+  it('half steer lands 2.5 m or more to that side, with the wing over the asphalt all the way', () => {
+    for (const [v, boost] of [[45, false], [90, true]] as const) for (const steer of [-0.5, 0.5]) {
       const what = `${v} m/s, steer ${steer}`;
       const tr = fly(kickerRoad, { s: LIP - 120, v, boost, steer });
       expectCleanLanding(tr, what);
-      // steering right (+1) lands on the road's right (+lat)
-      expect(tr.landLat * steer, what).toBeGreaterThanOrEqual(3);
+      // steering right (+) lands on the road's right (+lat)
+      expect(tr.landLat * Math.sign(steer), what).toBeGreaterThanOrEqual(2.5);
       expect(tr.maxLat, what).toBeLessThanOrEqual(rampEdge(kickerRoad, LIP + 40) + 0.01);
+    }
+  });
+
+  it('full steer held rolls the wing past 60 degrees: it folds and the car comes down, never rescued', () => {
+    // the owner's flight law (flightControls.test): a held bank rolls over in under a second
+    for (const steer of [-1, 1]) {
+      const tr = fly(kickerRoad, { s: LIP - 120, v: 45, steer });
+      expect(tr.launches.length).toBe(1);
+      expect(tr.land, `steer ${steer}`).toBeDefined();
+      expect(tr.land!.clean).toBe(false);
+      expect(tr.land!.rescued).toBe(false);
+      expect(tr.flyTime).toBeLessThan(1);
     }
   });
 
@@ -304,7 +318,7 @@ describe('ramp flights', () => {
     expect(tr.burst).toBeCloseTo(BOOST.landPerfect + BOOST.perRing, 1);
   });
 
-  it('the caps: 3.0 s and 12 m in the air, and speed from dives and rings only up to max(75, lift-off)', () => {
+  it('the caps: 3.0 s and 12 m in the air, a dive up to 78 m/s, and a ring up to max(75, lift-off)', () => {
     // a long flight from a tall kicker at the slowest speed that flies: down (or rescued) by 3.0 s
     const tall = new Track(straightRoute({ ramps: [{ s: LIP, kind: 'kicker', h: 3, flight: 150 }] }));
     const slow = fly(tall, { s: LIP - 60, v: 23 });
@@ -316,12 +330,14 @@ describe('ramp flights', () => {
     const high = fly(cliff, { s: CREST - 120, v: 45 });
     expectCleanLanding(high, 'cliff');
     expect(high.maxH).toBeLessThanOrEqual(FLIGHT.maxHeight + 0.25);
-    // a dive: +8 m/s at most, and never past 75 unless the car took off faster
+    // a dive trades height for speed (the owner's law): up to 78 m/s, never past it unless the car took
+    // off faster
     const dive30 = fly(kickerRoad, { s: LIP - 120, v: 30, dive: {} });
-    expect(dive30.maxSpeed).toBeGreaterThan(dive30.lift + 1);
-    expect(dive30.maxSpeed).toBeLessThanOrEqual(dive30.lift + FLIGHT.diveExtra + 1e-6);
+    expect(dive30.maxSpeed).toBeGreaterThan(dive30.lift + 5);
+    expect(dive30.maxSpeed).toBeLessThanOrEqual(DIVE_MAX_SPEED + 1e-6);
     const dive72 = fly(kickerRoad, { s: LIP - 120, v: 72, dive: {} });
-    expect(dive72.maxSpeed).toBeLessThanOrEqual(Math.max(FLIGHT.maxSpeed, dive72.lift) + 1e-6);
+    expect(dive72.maxSpeed).toBeGreaterThan(DIVE_MAX_SPEED - 0.5);
+    expect(dive72.maxSpeed).toBeLessThanOrEqual(Math.max(DIVE_MAX_SPEED, dive72.lift) + 1e-6);
     // a ring: the same caps
     const ring74 = fly(ringRoad, { s: LIP - 120, v: 74 });
     expect(ring74.rings).toBe(1);
@@ -437,8 +453,10 @@ describe('wing gates', () => {
   const lipS = gate.launch * gateRoad.ds, landS = gate.land * gateRoad.ds;
   const glide = (o: Omit<FlyOpts, 's'>, road = gateRoad) => fly(road, { s: lipS - 200, lat: lane, ...o });
 
-  it('a gate glide at full steer stays within 6 m of its line', () => {
-    for (const steer of [-1, 1]) {
+  it('a gate glide steered at 0.3 (a bank short of the corridor letting go) stays within 6 m of its line', () => {
+    // held, 0.3 banks the wing to ~47 degrees; at 0.4 it banks past 55 and the corridor lets go, and full
+    // steer rolls it over (flightControls.test)
+    for (const steer of [-0.3, 0.3]) {
       const tr = glide({ v: 45, steer });
       expectCleanLanding(tr, `steer ${steer}`);
       expect(tr.launches[0].via).toBe('gate');
@@ -447,26 +465,30 @@ describe('wing gates', () => {
     }
   });
 
-  it('a gate dive stays within 6 m under its line and 3 m over the ground until the landing road', () => {
+  it('a gate dive stays within 22 m under its line, over the landing\'s height and 3 m over the ground until the landing road', () => {
     for (const v of [32, 45, 75]) {
       const what = `${v} m/s`;
       const tr = glide({ v, dive: {} });
       expectCleanLanding(tr, what);
       expect(tr.maxDive, what).toBeGreaterThan(0.9);
-      expect(tr.maxBelow, what).toBeGreaterThan(FLIGHT.gateDiveDepth - 0.5);
-      expect(tr.maxBelow, what).toBeLessThanOrEqual(FLIGHT.gateDiveDepth + 0.15);
+      // over this gorge the landing's own height + FLIGHT.diveClear is the floor that binds (~5 m under the line)
+      expect(tr.maxBelow, what).toBeGreaterThan(4);
+      expect(tr.maxBelow, what).toBeLessThanOrEqual(FLIGHT.diveDepth + 0.15);
       expect(tr.minDiveClear, what).toBeGreaterThanOrEqual(FLIGHT.gateDiveFloor - 0.2);
       expect(tr.sinkT, what).toBeGreaterThanOrEqual(FLIGHT.landFromGate);
     }
     // over flat ground the floor holds it higher
+    const gorge = glide({ v: 45, dive: {} });
     const flat = glide({ v: 45, dive: {} }, flatGateRoad);
     expectCleanLanding(flat, 'flat');
     expect(flat.maxBelow).toBeGreaterThan(1);
-    expect(flat.maxBelow).toBeLessThan(FLIGHT.gateDiveDepth - 1);
+    expect(flat.maxBelow).toBeLessThan(gorge.maxBelow - 1);
     expect(flat.minDiveClear).toBeGreaterThanOrEqual(FLIGHT.gateDiveFloor - 0.2);
   });
 
-  it('over the landing road a gate dive comes down: 15 m or more sooner, never more than 60 m before the landing', () => {
+  it('a gate dive lands at 78 m/s, in less time from 45 m/s or slower, on the road past the gate\'s landing', () => {
+    // the owner's dive is for speed (flightControls.test: 150 mph or more at the landing), and from 78 m/s
+    // its gentle touchdown onto the landing road (from t 0.84) runs 10-35 m past the plain glide's
     for (const road of [gateRoad, flatGateRoad]) for (const v of [32, 45, 75]) {
       const what = `${road === gateRoad ? 'gorge' : 'flat'}, ${v} m/s`;
       const plain = glide({ v }, road);
@@ -474,19 +496,23 @@ describe('wing gates', () => {
       expectCleanLanding(plain, what);
       expectCleanLanding(dive, what);
       if (road === gateRoad) expect(Math.abs(plain.landS - landS), what).toBeLessThan(4);
-      expect(dive.landS, what).toBeLessThanOrEqual(plain.landS - 15);
-      expect(dive.landS, what).toBeGreaterThanOrEqual(landS - FLIGHT.gateLandRoad);
-      expect(dive.flyTime, what).toBeLessThan(plain.flyTime - 0.3);
+      expect(dive.car.speed, what).toBeCloseTo(DIVE_MAX_SPEED, 0);
+      expect(dive.burst, what).toBeGreaterThan(1);
+      expect(dive.landS, what).toBeGreaterThan(plain.landS);
+      expect(dive.landS, what).toBeLessThanOrEqual(landS + 40);
+      if (v <= 45) expect(dive.flyTime, what).toBeLessThan(plain.flyTime - 1);
     }
   });
 
-  it('a dive before t 0.35 is ignored', () => {
+  it('a dive held only before t 0.10 never takes the car down off its line', () => {
+    // the owner's law: the dive goes down from t 0.10 (its nose-down pitch gains speed from the start)
     const plain = glide({ v: 45 });
-    const early = glide({ v: 45, dive: { to: FLIGHT.gateDiveFrom - 0.01 } });
+    const early = glide({ v: 45, dive: { to: 0.1 } });
     expectCleanLanding(early, 'early');
-    expect(early.maxDive).toBe(0);
-    expect(Math.abs(early.flyTime - plain.flyTime)).toBeLessThanOrEqual(DT);
-    expect(early.landS).toBeCloseTo(plain.landS, 6);
+    expect(early.maxDive).toBeGreaterThan(0.9);
+    expect(early.maxBelow).toBeLessThanOrEqual(plain.maxBelow + 0.05);
+    expect(early.maxSpeed).toBeGreaterThan(plain.maxSpeed + 2);
+    expect(Math.abs(early.landS - plain.landS)).toBeLessThan(0.5);
   });
 
   it('a rewind out of a glide flown at minSpeed + 1 takes the car back to the open gate, and it flies again', () => {
@@ -527,8 +553,9 @@ describe('wing gates', () => {
     expect(tr.lift).toBeGreaterThan(92);
     expectCleanLanding(tr, '95 m/s');
     expect(Math.abs(tr.landS - landS)).toBeLessThan(4);
-    // a gate glide flies at 75 m/s at most
-    expect(tr.car.speed).toBeLessThanOrEqual(FLIGHT.maxSpeed + 1);
+    // a gate glide over 70 m/s eases back towards it (2.5 m/s²)
+    expect(tr.car.speed).toBeLessThan(tr.lift - 4);
+    expect(tr.car.speed).toBeGreaterThan(70);
     expect(Math.abs(wrapAngle(tr.car.heading - gateRoad.pointAt(tr.car.index).heading))).toBeLessThan(0.12);
   });
 });

@@ -33,25 +33,37 @@ function onRoad(s = 300, v = 32, t = road) {
 
 /** A driver for the loop: a real handbrake drift. Full throttle up to `speed` (a light one
  *  above it), steering into the bend and back to the road's centre, and the handbrake pulled for
- *  0.35 s whenever the car isn't sliding (with `handbrake` false it drives the bend on grip).
- *  Returns the controls for the next step; `boost` holds the boost key. */
-function drifter(car: Racer['car'], speed = 28, handbrake = true) {
+ *  0.35 s whenever the car isn't sliding. The F1 ground model holds a slide on its line with the
+ *  throttle (the drive pushes along the nose, into the bend), so the default `speed` is above
+ *  what the slide reaches here: a lift at 28 m/s runs the car wide off the road.
+ *  With `handbrake` false it drives the bend on grip: steering at the road's centre 12 m ahead
+ *  and holding `speed` on the throttle, never sliding (an open-loop steer into the bend
+ *  oversteers it into a drift). Returns the controls for the next step; `boost` holds the boost key. */
+function drifter(car: Racer['car'], speed = 34, handbrake = true) {
   let pull = 0;
   const d = (boost = false): DriveInput => {
     const t = car.track;
+    if (!handbrake) {
+      const p = t.pointAt(t.idx(car.index + Math.round(12 / t.ds)));
+      const off = wrapAngle(Math.atan2(p.x - car.x, p.z - car.z) - car.heading);
+      return {
+        ...IDLE, throttle: Math.max(0, Math.min(1, (speed - car.speed) * 0.5)), wing: boost,
+        steer: Math.max(-1, Math.min(1, -2 * off)),
+      };
+    }
     const bend = wrapAngle(t.pointAt(t.idx(car.index + 5)).heading - t.pointAt(car.index).heading) > 0 ? 1 : -1;
-    if (handbrake && !car.drifting && car.speed > speed * 0.6 && pull <= 0) pull = 0.35;
+    if (!car.drifting && car.speed > speed * 0.6 && pull <= 0) pull = 0.35;
     pull -= DT;
     return {
       ...IDLE, throttle: car.speed < speed ? 1 : 0.35, wing: boost,
-      steer: Math.max(-1, Math.min(1, -bend * (handbrake ? 0.6 : 0.3) + car.lat * 0.15)), handbrake: pull > 0,
+      steer: Math.max(-1, Math.min(1, -bend * 0.6 + car.lat * 0.15)), handbrake: pull > 0,
     };
   };
   return d;
 }
 
 /** The starter on the loop at speed v, already racing, and its drift driver. */
-function onLoop(v = 22, speed = 28, handbrake = true) {
+function onLoop(v = 22, speed = 34, handbrake = true) {
   const r = soloRace(loop, STARTER_CAR);
   placeAt(r.race, r.player, 100, v);
   return { ...r, drive: drifter(r.car, speed, handbrake) };

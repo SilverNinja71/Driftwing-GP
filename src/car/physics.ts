@@ -20,7 +20,7 @@ export const BOTTOM_OUT_VY_MAX = 12;
 /** Bank angle (rad) past which the Driftwing rolls over and automatically retracts (~60 deg). */
 export const OVERBANK_RAD = (60 * Math.PI) / 180;
 /** Maximum dive airspeed during glide (m/s, > 150 mph / 67.06 m/s). */
-const DIVE_MAX_SPEED = 78;
+export const DIVE_MAX_SPEED = 78;
 /** Minimum stall airspeed floor during climb (m/s). */
 const STALL_MIN_SPEED = 16;
 
