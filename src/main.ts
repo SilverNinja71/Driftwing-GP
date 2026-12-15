@@ -15,7 +15,7 @@ import { PRESETS, guessFromGpu, pickFromBenchmark, DynamicResolution, type Quali
 import { CameraRig, CAMERA_NAMES, HERO_LOOK_UP, aroundCar } from './game/camera';
 import { CarView } from './game/carView';
 import { GhostCar, packGhost, unpackGhost, type GhostData } from './game/ghost';
-import { Radio, RADIO } from './game/radio';
+import { Radio, cityVoiceIds } from './game/radio';
 import { AudioEngine } from './audio/audio';
 import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
@@ -273,6 +273,7 @@ class Game {
     this.radio = new Radio(
       (who, text, secs, speaker) => { if (this.save.data.settings.subtitles) this.hud.say(who, text, secs, assetUrl('art', `portrait_${speaker}`)); },
       (id) => this.audio.playVoice(id),
+      (id) => this.audio.voiceStatus(id),
     );
     this.title = new TitleScreen(this.ui, {
       drive: () => this.drive(),
@@ -529,6 +530,8 @@ class Game {
     this.halfTipShown = false;
     this.radio.reset();
     this.radio.scope = [eventId, def.route, cityOf(def.route).id];
+    // this city's voice lines (and the shared ones), the start line first; the last city's go
+    this.audio.voices.want(this.radio.lines('start').map((l) => l.id), cityVoiceIds(cityOf(def.route)));
     this.hud.reset();
     this.world.setTime(this.hourOverride ?? race.hour, race.weather, def.sweep);
     if (this.showroom) for (const v of this.views) v.root.visible = v === this.playerView;
@@ -588,7 +591,8 @@ class Game {
       this.blendT = 0;
     } else this.blendT = 1;
     this.rig.snap(car, this.playerView.root);
-    this.radio.say('start', this.clock, { force: true });
+    // waits up to 1.2 s (of the 3.2 s countdown) for its voice, so the voice and subtitle start together
+    this.radio.say('start', this.clock, { force: true, wait: 1.2 });
     // no tip carries over from the last race: the start's tips come from flightTips()
     this.tips.clear();
     this.flightCue = { ramp: false, launch: false, empty: false, ground: 0, gateAt: -1, via: 'gate' };
@@ -627,9 +631,7 @@ class Game {
 
   /** Audio may only start from a click or key press. */
   private startAudio() {
-    const first = !this.audio.ctx;
     this.audio.unlock();
-    if (first && this.audio.ctx) void this.audio.preloadVoice(Object.values(RADIO).flat().map((l) => l.id));
   }
 
   /** Results → Next event after a win, else the same event again. */
@@ -1826,6 +1828,7 @@ class Game {
     }
     const race = this.race;
     if (this.mode === 'race' || this.mode === 'results') this.stepRace(dt);
+    if (this.mode === 'race') this.radio.update(this.clock);
     if (this.mode === 'race' && race.state === 'finished' && this.clock >= this.resultsAt) {
       this.resultsAt = Infinity;
       this.hud.hide();
@@ -2145,6 +2148,8 @@ class Game {
     this.benchmark();
     this.setMode('title');
     this.showTitle();
+    // the voice index and the first race's lines load while the title is up
+    this.audio.voices.begin();
     const boot = document.getElementById('boot');
     if (boot) {
       boot.classList.add('gone');

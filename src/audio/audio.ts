@@ -24,6 +24,7 @@ import { clamp, smoothstep } from '../core/math';
 import { assetUrl, loadAssetIndexes } from '../core/assets';
 import { CITIES } from '../cities';
 import { FlightSound } from './flightSound';
+import { VoiceBank, type VoiceStatus } from './voiceBank';
 
 export interface Volumes { master: number; music: number; sfx: number; voice: number }
 
@@ -361,9 +362,10 @@ export class AudioEngine {
   private glideWind!: NoiseBed;
   private nitroBed!: NoiseBed;
   private volumes: Volumes = { master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9 };
-  private voiceIndex: Set<string> | null = null;
-  private voiceIndexReady: Promise<void> | null = null;
-  private voiceBufs = new Map<string, AudioBuffer | null>();
+  /** the radio's voice files, decoded ahead of time (main.ts says which) */
+  readonly voices = new VoiceBank();
+  /** the radio line playing: one at a time */
+  private voiceLine: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private voiceDuckUntil = 0;
   private ambGain!: GainNode;
   private streams = new Map<string, Stream>();
@@ -436,7 +438,8 @@ export class AudioEngine {
     this.pines = new NoiseBed(ctx, n, 'bandpass', 750, 0.6, s);
     this.applyVolumes();
     if (this.playerDef) this.setPlayerCar(this.playerDef, true);
-    this.voiceIndexReady = this.loadVoiceIndex();
+    this.voices.useLive(ctx);
+    this.voices.begin();
     void loadAssetIndexes().then(() => this.loadBaked());
   }
 
@@ -785,37 +788,22 @@ export class AudioEngine {
 
   // ---------- voice ----------
 
-  private async loadVoiceIndex() {
-    try {
-      const res = await fetch('./voice/index.json');
-      if (!res.ok) return;
-      const ids = (await res.json()) as string[];
-      this.voiceIndex = new Set(ids);
-    } catch { /* no voice pack in this build: subtitles only */ }
+  /** Whether a radio line's voice can start now: 'loading' while it decodes, or while audio is
+   *  still starting (the click that made the context is still resuming it). */
+  voiceStatus(id: string): VoiceStatus {
+    const s = this.voices.status(id);
+    if (s !== 'ready') return s;
+    if (!this.ctx) return 'none';
+    return this.ready ? 'ready' : 'loading';
   }
 
-  /** Decode voice lines in the background so they play in sync with their subtitles. */
-  async preloadVoice(ids: string[]) {
-    if (this.voiceIndexReady) await this.voiceIndexReady;
-    if (!this.ctx || !this.voiceIndex) return;
-    for (const id of ids) {
-      if (!this.voiceIndex.has(id) || this.voiceBufs.has(id)) continue;
-      this.voiceBufs.set(id, null);
-      try {
-        const res = await fetch(`./voice/${id}.mp3`);
-        if (!res.ok) continue;
-        const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
-        this.voiceBufs.set(id, buf);
-      } catch { /* skip that line */ }
-    }
-  }
-
-  /** Play a voice line if it is loaded. Returns its length in seconds, or 0. */
+  /** Play a voice line if it is decoded, fading out the one still playing. Returns its length in
+   *  seconds, or 0. */
   playVoice(id: string): number {
     if (!this.ready) return 0;
-    const buf = this.voiceBufs.get(id);
+    const buf = this.voices.get(id);
     if (!buf) return 0;
-    const ctx = this.ctx!;
+    const ctx = this.ctx!, t = ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = buf;
     // a touch of radio: band-limited
@@ -825,9 +813,22 @@ export class AudioEngine {
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.value = 4200;
-    src.connect(hp).connect(lp).connect(this.voiceGain);
+    const gain = ctx.createGain();
+    src.connect(hp).connect(lp).connect(gain).connect(this.voiceGain);
+    const prev = this.voiceLine;
+    if (prev) {
+      try {
+        prev.gain.gain.setTargetAtTime(0, t, 0.02);
+        prev.src.stop(t + 0.12);
+      } catch { /* it had already stopped */ }
+    }
+    const line = { src, gain };
+    this.voiceLine = line;
+    src.onended = () => {
+      if (this.voiceLine === line) this.voiceLine = null;
+    };
     src.start();
-    this.voiceDuckUntil = ctx.currentTime + buf.duration + 0.3;
+    this.voiceDuckUntil = t + buf.duration + 0.3;
     return buf.duration;
   }
 }
