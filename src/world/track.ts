@@ -153,8 +153,8 @@ export interface RouteDef {
   /** how high (m) the road may stand above the ground on an earth bank before it becomes a
    *  bridge (default 7) */
   bridgeAbove?: number;
-  /** wing charge (0..1) every car starts with: for a sprint whose one gate comes early, before
-   *  there's been time to earn a full wing */
+  /** wing charge (0..1) every car started with, when gates needed a charge. Unread: gates and
+   *  ramps launch for free, so no route sets it */
   startWing?: number;
   /** stretches where drift points count double */
   driftZones?: DriftZoneDef[];

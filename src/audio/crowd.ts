@@ -52,8 +52,9 @@ export function falloff(d: number, size = 1) {
   return Math.min(1, smoothstep(FAR, NEAR, d) * size);
 }
 
-/** Where a route's crowds stand: the start and finish lines, every wing gate's lip and every ramp,
- *  then the route's own (`s` by the road on one side or both, or a world spot). */
+/** Where a route's crowds stand: the start and finish lines, every wing gate's lip and every ramp
+ *  (but one marked `crowd: false`, where nobody could stand), then the route's own (`s` by the road
+ *  on one side or both, or a world spot). */
 export function crowdSpots(track: Track): CrowdSpot[] {
   const spots: CrowdSpot[] = [];
   const atSample = (i: number, size: number, side = 0) => {
@@ -64,7 +65,7 @@ export function crowdSpots(track: Track): CrowdSpot[] {
   if (!track.closed) atSample(track.finishIndex, SPOT_SIZE.line);
   for (const g of track.gates) spots.push({ x: g.start[0], z: g.start[2], size: SPOT_SIZE.gate });
   const pl = routePlacements(track.def);
-  for (const r of pl.ramps) atSample(Math.round(r.s / track.ds), SPOT_SIZE.ramp);
+  for (const r of pl.ramps) if (r.crowd !== false) atSample(Math.round(r.s / track.ds), SPOT_SIZE.ramp);
   for (const c of pl.crowds) {
     const size = clamp(c.size ?? 1, 0.5, 3);
     if (c.x !== undefined && c.z !== undefined) spots.push({ x: c.x, z: c.z, size });

@@ -80,7 +80,6 @@ export const fogline = (): RouteDef => ({
     { from: 3305, to: 3321, dress: 'canal-bascule' },
     { from: 3457, to: 3479, dress: 'slip-bascule' },
   ],
-  startWing: 1, // gate 1 is 76 race m after the line
   wingGates: [
     { launch: [-1191.5, -1940], land: [-1418.4, -1940], minSpeed: 18 }, // Headland Gully
     { launch: [-1438.5, -500], land: [-1211.6, -500] }, // the Hollow

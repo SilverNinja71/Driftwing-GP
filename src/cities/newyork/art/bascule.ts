@@ -7,9 +7,10 @@
 // operator hut at (526, 180) with its barrier arms raised straight up, and amber warning lights
 // 4 m above the road at x 536, flashing at 1 Hz. The leaf never moves; nothing spans it.
 //
-// Where the engine draws no kicker yet (the base's rampAt adds nothing), the leaf lies flat on the
-// sprint, so no steel stands above the road; on the circuit, which doesn't drive Dock Street, the
-// leaf is raised and this module's deck slab draws its road surface.
+// On the sprint the engine draws the leaf's road surface as the route's kicker (rampAt), so the leaf
+// is raised wherever rampAt lifts the road; without that kicker it would lie flat, with no steel
+// above the road. On the circuit, which doesn't drive Dock Street, the leaf is raised and this
+// module's deck slab draws its road surface.
 
 import * as THREE from 'three';
 import { rampAt, type RampHit } from '../../../world/placements';

@@ -52,6 +52,18 @@ describe('crowd spots', () => {
     expect(big.size).toBe(3);
   });
 
+  it('skip a ramp marked crowd: false, where nobody could stand', () => {
+    const def = ROUTES['amazon-canopy']();
+    const ramps = routePlacements(def).ramps;
+    const quiet = ramps.filter((r) => r.crowd === false).length;
+    expect(quiet).toBe(1); // the Causeway Step
+    const t = new Track({ ...def, crowds: [] });
+    const lines = t.closed ? 1 : 2;
+    expect(crowdSpots(t).length).toBe(lines + t.gates.length + ramps.length - quiet);
+    const all = crowdSpots(new Track({ ...def, crowds: [], ramps: ramps.map((r) => ({ ...r, crowd: true })) }));
+    expect(all.length).toBe(lines + t.gates.length + ramps.length);
+  });
+
   it('are heard in full close by, fading to nothing by 220 m, and never louder than 1', () => {
     expect(falloff(0)).toBe(1);
     expect(falloff(NEAR)).toBe(1);

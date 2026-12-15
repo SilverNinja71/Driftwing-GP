@@ -28,8 +28,8 @@ export interface RampSite {
   flight?: number;
   /** kicker: looks only */
   style?: 'plate' | 'planks' | 'stone' | 'earth';
-  /** the automatic crowd spot at this ramp cheers (default true; false where nobody could stand).
-   *  Read from Stage 1 (W19). */
+  /** the automatic crowd spot at this ramp cheers (default true; false where nobody could stand;
+   *  audio/crowd.ts crowdSpots) */
   crowd?: boolean;
 }
 
