@@ -4,7 +4,7 @@
 import { Race, type EventDef, type RaceEvent, type Racer } from '../src/game/race';
 import { Track } from '../src/world/track';
 import { ROUTES } from '../src/world/routes';
-import { AIDriver, PILOT, type AIStyle } from '../src/game/ai';
+import { AIDriver, BOOST_DRIFT, PILOT, type AIStyle } from '../src/game/ai';
 import { DT } from '../src/car/physics';
 import { mulberry32 } from '../src/core/rng';
 import { defaultCarSetup } from '../src/core/save';
@@ -13,9 +13,10 @@ import { CARS } from '../src/car/carDefs';
 import { addGrid } from '../src/game/demo';
 import { startingBar } from '../src/game/careerRules';
 
-/** The proxies' drift. Drifting fills the meter that opens the wing gates, and rivals glide, so the
- *  proxies drift too (otherwise "the pilot wins" fails for the wrong reason). */
-export const PROXY_DRIFT = 0.5;
+/** The proxies' drift. Drifting fills the Nitro bar, and rivals drift to fill theirs, so the proxies
+ *  drift as keenly as a rival that boosts (otherwise "the pilot wins" fails for the wrong reason).
+ *  The career's paces (RACE_PACE, the bands) are fitted with these proxies. */
+export const PROXY_DRIFT = BOOST_DRIFT;
 
 /** AI stand-ins for players of every standard. */
 export function proxies(drift = PROXY_DRIFT): Record<'pilot' | 'avg' | 'weak' | 'awful', AIStyle> {
