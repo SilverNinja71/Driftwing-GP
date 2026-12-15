@@ -92,3 +92,10 @@ standstill on it to 86 km/h in 60 m, so the grade costs a car very little going 
   unchanged. If the lead holds the rule strictly, the fallback is one line (`maxGrade: 0.16` on
   Lantern); the test pins then become ≤ 16.5 % at s ~2,629, and Lantern's E3 spans and rings need
   re-measuring.
+
+## 14 December: main's handling
+
+`GATES=1 PILOT_DRIFT=0.6`, Albatross pilot, Normal, after the glide fixes: Above the Fog 74.5 s (P2, 1 glide) → par
+73.0 s; Squall Line 76.9 s (P2) → par 75.5 s; Between the Towers 164.8 s (1 glide; 175.4 s in the 1 run in 4 that
+doesn't glide) → 206 / 185.5 / 171.5 / 160 s, bronze the deadline; Lamplighter 252.4 s → par 247.5 s. Marine
+Layer's drift targets unchanged.

@@ -9,10 +9,12 @@
 // Props that span the road (a torii, a lantern string) are held to the arch rule instead: posts
 // behind the barrier, at least 2.5 m beyond the wall line and 8.6 m from any glide line, and the
 // lowest beam at least 6.5 m above the highest road under it (4 m above any flight under it, and
-// its underside over the asphalt 16 m above the road over a ramp's flight zone, GAMEPLAY.md 11.4).
-// A prop under a glide line (a garden bridge) may stand in the glide band only with its top 10 m
-// below the line. Nothing stands where water covers the ground, except props made to stand in it,
-// and landmarks over 10 m keep 20 m from the glide lines.
+// its underside over the asphalt 16 m above the road over a ramp's flight zone, GAMEPLAY.md 11.4);
+// the posts of a torii tunnel are its wall, and may stand from 0.5 m beyond the wall line. A prop
+// that lines the road (a street front) keeps its own gap beyond the wall line, and 4 m from glide
+// lines. A prop under a glide line (a garden bridge) may stand in the glide band only with its top
+// 10 m below the line. Nothing stands where water covers the ground, except props made to stand in
+// it, and landmarks over 10 m keep 20 m from the glide lines.
 
 import { ROUTES } from '../src/world/routes';
 import { Track, glideShape, type WingGate } from '../src/world/track';
@@ -86,7 +88,7 @@ function bruteClearance(track: Track, it: { x: number; z: number; radius: number
   return best;
 }
 
-/** True where the ground lies under water: the sea, or a pond, tarn or river. */
+/** True where the ground lies under water: below the land's sea level, or under a city's standing water. */
 function wet(track: Track, x: number, z: number) {
   const land = track.def.land;
   const h = track.terrainHeight(x, z);
@@ -107,15 +109,22 @@ function special(track: Track, p: PropItem): string[] {
       }
     }
   }
+  if (p.lining !== undefined) {
+    const need = Math.max(0.5, p.lining);
+    const wall = roadGap(track, p, 0.4);
+    if (wall < need - 1e-6) out.push(`${wall.toFixed(2)} m beyond the wall line (lines the road: needs ${need} m)`);
+    if (glideGap(track, p) < SCENERY_CLEARANCE) out.push('within 4 m of a glide line');
+  }
   if (p.arch) {
-    const { half, clear, post } = p.arch;
+    const { half, clear, post, wall: isWall } = p.arch;
     const ux = Math.cos(p.rot), uz = -Math.sin(p.rot); // the arch's span, its local +x
     for (const side of [-1, 1]) {
       const at = { x: p.x + ux * half * side, z: p.z + uz * half * side, radius: post };
       const wall = roadGap(track, at, 0.4);
-      if (wall < 2.5) out.push(`post ${wall.toFixed(2)} m beyond the wall line (needs 2.5 m)`);
+      const need = isWall ? 0.5 : 2.5;
+      if (wall < need) out.push(`post ${wall.toFixed(2)} m beyond the wall line (needs ${need} m)`);
       const kind = track.barrierAt?.(track.nearestGlobal(at.x, at.z));
-      if (kind === 'none') out.push('post with no barrier in front of it');
+      if (kind === 'none' && !isWall) out.push('post with no barrier in front of it');
       const fly = glideGap(track, at, 0) + GLIDE_HALF_WIDTH;
       if (fly < 8.6) out.push(`post ${fly.toFixed(2)} m from a glide line (needs 8.6 m)`);
     }
@@ -153,7 +162,7 @@ for (const id of Object.keys(ROUTES)) {
   // under a glide by their own rules)
   const props = placeProps(track);
   {
-    const plain = props.filter((p) => !p.arch && !p.underGlide);
+    const plain = props.filter((p) => !p.arch && !p.underGlide && p.lining === undefined);
     const own = checkClearance(track, plain as unknown as SceneryItem[]);
     let worst = Infinity;
     const bad: string[] = [];

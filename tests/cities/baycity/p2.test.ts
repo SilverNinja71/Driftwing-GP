@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { cpuMs } from './cpu';
 import * as THREE from 'three';
 import { Kit, at } from '../../../src/cities/baycity/art/kit';
 import { ATLAS_CELL, paintCells, TIER1_CELLS, scheduleAtlas, type Paint2D } from '../../../src/cities/baycity/art/atlas';
@@ -234,10 +235,9 @@ describe('P2 look core and the bridge', () => {
     const ctx = { shadows: true, preset: PRESETS.medium, renderer: null };
     // best of three (the suite runs files in parallel, so one run can be slowed by its neighbours)
     let ms = Infinity;
-    for (let i = 0; i < 2; i++) { const t0 = performance.now(); bridgeExtras(fog, ctx)[0].dispose(); ms = Math.min(ms, performance.now() - t0); }
-    const t0 = performance.now();
-    const ex = bridgeExtras(fog, ctx);
-    ms = Math.min(ms, performance.now() - t0);
+    for (let i = 0; i < 2; i++) ms = Math.min(ms, cpuMs(() => bridgeExtras(fog, ctx)[0].dispose()));
+    let ex: ReturnType<typeof bridgeExtras> = [];
+    ms = Math.min(ms, cpuMs(() => { ex = bridgeExtras(fog, ctx); }));
     expect(ms).toBeLessThan(150);
     expect(ex.length).toBe(1);
     const meshes: THREE.Mesh[] = [];

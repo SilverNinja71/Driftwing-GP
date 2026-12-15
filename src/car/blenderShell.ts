@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { assetUrl, loadAssetIndexes } from '../core/assets';
 import type { CarVisual } from './carModel';
 import type { CarSetup } from '../core/save';
+import { refreshCarEnv } from '../render/carEnv';
 
 let chassisPromise: Promise<THREE.Group | null> | null = null;
 let turntablePromise: Promise<THREE.Group | null> | null = null;
@@ -187,6 +188,8 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
 
       vis.body.add(clone);
       shellGroup = clone;
+      // the car's reflections and night fill were collected before the shell loaded
+      refreshCarEnv(vis.root);
     });
   }
 

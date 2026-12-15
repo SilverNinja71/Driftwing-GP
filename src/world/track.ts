@@ -8,7 +8,7 @@ import { rampAt, type CrowdSite, type RampHit, type RampSite, type RingSite } fr
 import { humpParts, humpProfile, type HumpDef } from './humps';
 
 export type BarrierKind = 'guardrail' | 'stone' | 'concrete' | 'wood' | 'none';
-/** A city's tag for the look of a route ('shrine', 'lake', 'cliff'...); the city's kit reads it. */
+/** A city's tag for the look of a route ('shrine', 'lake'...); the city's kit reads it. */
 export type Theme = string;
 
 export interface RoutePoint {
@@ -146,7 +146,10 @@ export interface RouteDef {
   rings?: RingSite[];
   crowds?: CrowdSite[];
   checkpointSpacing?: number;
-  /** minimum road height above the sea */
+  /** open routes: where the checkpoints stand (m along the road) instead of every checkpointSpacing,
+   *  to keep them out of a set piece's frame (one in a glide shortcut moves past its landing) */
+  checkpointsAt?: number[];
+  /** minimum road height above the land's sea level (and its lakes) */
   minY?: number;
   /** zones, in metres along the road, that use a different barrier */
   barrierZones?: BarrierZoneDef[];
@@ -187,6 +190,8 @@ export interface RouteDef {
   /** the AI's planned speed cut (m/s) on downhill corners (radius under 70 m, grade under -4 %) and
    *  the 40 m before them, floored at 6 m/s (default 0: no cut) */
   downhillCut?: number;
+  /** the grade under which a corner gets downhillCut (default -0.04: downhill only; 1: every corner) */
+  cutGrade?: number;
 }
 
 /**
@@ -780,6 +785,13 @@ export class Track {
     } else {
       this.startIndex = Math.round(36 / this.ds);
       this.finishIndex = this.n - 1 - Math.round(30 / this.ds);
+      const at = this.def.checkpointsAt?.map((s) => Math.round(s / this.ds));
+      for (const i of at ?? []) {
+        let k = i;
+        while (this.inShortcut(k) && k < this.finishIndex - 1) k++;
+        if (k > this.startIndex && k < this.finishIndex) this.checkpoints.push(k);
+      }
+      if (at) { this.checkpoints.push(this.finishIndex); return; }
       for (let i = this.startIndex + step; i < this.finishIndex - step / 2; i += step) {
         let k = i;
         while (this.inShortcut(k) && k < this.finishIndex - 1) k++;
@@ -843,7 +855,7 @@ export class Track {
     if (cut > 0) {
       const mark = new Uint8Array(n), pre = Math.round(40 / this.ds);
       for (let i = 0; i < n; i++) {
-        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < -0.04) {
+        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < (this.def.cutGrade ?? -0.04)) {
           for (let j = -pre; j <= 0; j++) if (this.closed || i + j >= 0) mark[this.idx(i + j)] = 1;
         }
       }
@@ -1054,7 +1066,7 @@ export class Track {
       return roadY;
     }
     const diff = Math.abs(nat - roadY);
-    // fills drop away steeply (cliff roads keep their cliffs); cuts lean back further
+    // fills drop away steeply (a road along a steep face keeps it); cuts lean back further
     let fade = nat < roadY ? Math.min(3 + diff * 0.3, 16) : Math.min(5 + diff * 0.9, 45);
     if (c >= 0 && nat >= roadY && this.carveW[c] > 0) fade = lerp(fade, this.carveFade[c], this.carveW[c]);
     const t = smoothstep(edge, edge + fade, dist);
@@ -1075,7 +1087,7 @@ export class Track {
     if (dist <= 0) return roadY;
     const diff = Math.abs(nat - roadY);
     // ahead of the end, an embankment of about 1:1.5 down to the land; beside it the road's own
-    // sides, which fall steeper (keeping the cliffs on cliff roads); round the corners, between the two
+    // sides, which fall steeper (keeping steep faces steep); round the corners, between the two
     const fill = lerp(Math.min(3 + diff * 0.3, 16), Math.min(4 + diff * 2.3, 50), smoothstep(0, 1, ahead / (side + ahead)));
     const fade = nat < roadY ? fill : Math.min(5 + diff * 0.9, 45);
     return lerp(roadY, nat, smoothstep(0, fade, dist));

@@ -16,7 +16,7 @@ const paint: unknown = new Proxy({}, {
   set: () => true,
 });
 
-const OPEN = ['japan-gates'];
+const OPEN = ['japan-gates', 'baycity-fogline'];
 const built: Record<string, { t: Track; end: RoadEndBuild }> = {};
 beforeAll(() => {
   vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) });

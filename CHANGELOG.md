@@ -2,6 +2,162 @@
 
 What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
 
+## 14 December 2026
+
+The world tour now runs through ten cities. Eight joined it today; each was built on its own branch from 1 to 9 December.
+
+### Sumaúma Falls joins the world tour (the Amazon)
+
+- **A wide brown river, a flooded forest and a lagoon**, an escarpment and a plateau with a waterfall into a
+  round gorge under a giant kapok, the Mother Tree.
+- **Two routes.** The **Sumaúma Canopy Run** sprint (3.8 km) climbs the creek, slides through the buttress roots,
+  jumps out of a fallen giant's hollow trunk, crosses rope bridges up the Canopy Stair and leaps the gorge beside
+  the falls, then runs down a stone causeway past the ruins to the beach. The **Várzea Loop** circuit (1.8 km) runs
+  a boardwalk through the flooded forest and glides over Lily Lagoon.
+- **The Sumaúma Cup:** Golden Canopy (golden hour), Buttress Ballet (a morning drift), Cloudburst (a storm on the
+  Canopy Stair), Sun in the Crown (beat the sun into the Mother Tree's crown) and Firefly Night (five laps into
+  the dark).
+- **The look:** six kinds of rainforest trees, a canopy roof, ruins with fire bowls and stone jaguars, the falls
+  with spray and a rainbow, caimans, macaws, riverboats and canoes, mist, light shafts, rain and fireflies, and two
+  table mountains on the horizon.
+- Engine: an optional camera turn while gliding through a wing gate (the Leap looks toward the falls), and
+  optional per-kind tree detail and shadow settings for a city's forest. Other cities are unchanged.
+
+### The tour climbs Chomolungma (Everest)
+
+- **Base camp under Chomolungma**, an invented corner of the Himalaya with our own peaks, glacier and ice cave:
+  black granite, snow, a deep cobalt sky and a sea of cloud at the foot of the valley instead of a coast.
+- **Windhorse Ascent**, a 4 km sprint up the mountain: through the village and base camp, over the Double Kicker,
+  glide the Crevasse, slide up the Stairs, race through the glowing Blue Cathedral ice cave, then fly out through
+  the Sky Gate into open air and on to the finish at the Roof Col.
+- **Base Camp Circuit**: drift the Snout Hairpin, jump the Snout Kicker as the valley opens up, glide across the
+  turquoise tarn, then back round the Yak Bends between the tents.
+- **The Roof of the World Cup**, five events through one day: Base Camp Dawn, Yak Bends Drift in falling snow,
+  Windhorse Ascent under a cobalt afternoon sky, Last Light on the Roof (reach the col before the sun sets into
+  the cloud sea) and Starlight Ascent, the finale under the Milky Way against the four fastest rivals on the tour.
+- Prayer flags in five colours snap in the wind over the start and the Rift Bridge; the camp's tents, yaks and
+  lodges glow amber after dark, and headlamps climb the icefall at night. Chortens, stone walls and prayer wheels
+  stand beside the road, never on it, and nothing in the city carries lettering or script.
+- Inside the Blue Cathedral the light turns turquoise and the sun goes out; it comes back as your eyes adjust at
+  the Sky Gate, where the whole summit fills the doorway.
+
+### New York in light rain
+
+- **Brooklyn's brick wharves and Manhattan's canyons on a wet evening**, with lit windows, neon pictograms,
+  wet-road reflections, manhole steam and rain.
+- **Two routes.** *Rainlight Run* (3.8 km sprint): a plate kicker down Ropewalk Street's brick canyon, the Ferry
+  Slip glide beside the ferry, under the bridge on the Quay, the Belgian Block Bends, the canal bascule, the
+  Granite Bridge, and the Lumen Leap over the El into Lumen Square. *Lumen Loop* (2.8 km circuit): Lantern
+  Avenue's theatres, the tow-truck plates, Iron Avenue under the El, the steam-main plates and the Steam Ring,
+  River Drive, the Flyover and the Leap every lap.
+- **The Rainlight Cup:** Rainlight Run, Steam at Sunrise, Arch Sunset (the sun sets into the bridge's west arch),
+  Iron & Steam (drift) and Lumen Nights, with radio lines for each.
+- **Landmarks, all invented:** the Granite Bridge (one pointed arch per tower), the Aurelian (Art Deco, amber
+  lantern crown), Vela Tower (glass, sail crown), the Lumen Gate's twin screen towers and lit truss, the
+  green-girder El with a train timed to pass under the Leap, the Clockworks, the Courthouse, a far skyline with
+  the Riveter Bridge, the Northgate Arch, harbour cranes and a lighthouse. No lettering anywhere.
+
+### San Francisco: Lantern Hill & the Strait
+
+- **A hilly bay city** of pastel Victorian rows on very steep streets, a granite waterfront of piers, a drawbridge
+  and a canal bridge, and a red suspension bridge over the strait (an original design, never named) with the marine
+  layer rolling in under its deck.
+- **Two routes.** *Fogline Run* (3.7 km sprint): off the golden headland over Headland Gully's wing gate, Fogline
+  Bend, across the 1 km bridge through both portals above the fog, over the Hollow, down Fort Hill Steps' crests to
+  a plate kicker, past the marina and over the canal bridge and the drawbridge to the waterfront. *Lantern Hill
+  Circuit* (3.2 km): the promenade kicker, the marina, Lagoon Sweep, the Old Reservoir glide, Painted Row, the
+  crooked Hydrangea Bends and the 20 % Cable Drop with its kicker.
+- **The Strait Cup:** Lamplighter (night circuit), Marine Layer (dawn drift in the fog), Squall Line (a squall on
+  the strait), Between the Towers (the sun sets between the bridge's two towers) and Above the Fog (golden-hour
+  sprint), with radio lines for each.
+- **Landmarks, all invented:** the bridge (elliptical portals, X panels, oculus crowns), about 6,100 Victorians in
+  three levels of detail, Painted Row, the Brick Fort, the Rotunda, Pelican Island's lighthouse and its beam, the
+  clock pier's campanile, finger piers, a parked cable tram, Lantern Hill's lantern and the Twin Summits mast.
+- **The marine layer:** a fog sea that rolls into the strait through the golden hour, with drifting sheets, plus
+  the East Bay hills on the horizon, rain for the squall, birds and sea lions.
+- Engine: two optional route fields, `maxGrade`/`heightWindow` (steep streets) and `downhillCut` (the AI's
+  braking on steep downhill corners); the defaults change nothing.
+
+### Sundown Mesas (the Wild West)
+
+- **A gold-rush town in the red-rock desert**, with tumbleweeds.
+- **Two routes.** *Sundown Run*, a 3.9 km sprint: out of Goldspur's Main Street, along the Rail Run beside the
+  Sundown Mail, under the Washout Trestle, through Prospector's Bends and the Last Chance mine's timber gallery,
+  off the rim over Sundown Gorge (a 230 m wing gate) under Sundown Arch, and down to the dry lake. *Goldspur Loop*,
+  a 1.6 km circuit round the town, with Rattlesnake Gully's wing gate.
+- **The Sundown Cup:** Sundown Run (dusk), First Light (dawn), Prospector's Drift, Beat the Sundown and Lantern
+  Night.
+- **The look:** strata of rust, brick and cream sandstone; false fronts on boardwalks, a water tower and depot, a
+  church and Boot Hill beside the loop; a steam train that races the field on timber trestles; saguaros, scrub and
+  cottonwoods; tumbleweeds rolling across the road, steam, dust devils and lamp halos at night; ranch gates over
+  the wing gates.
+- Engine (optional fields, defaults unchanged): a city can set its terrain's rock mix and bare colour, a dirt road
+  without lines or kerbs, hide the wing gate's steel frame, and have its extras follow the focus car.
+
+### The world tour reaches Madrid
+
+- **An invented take on a warm stone city on a high plateau:** ochre, terracotta and cream blocks with zinc roofs
+  and slate church spires, grand avenues and plazas with fountains and monuments, four copper-and-glass towers in
+  the north with the snowy Sierra behind, and a steep drop down to a walled river with a city beach.
+- **La Caldera**, a steel-and-glass football stadium under a pale membrane roof, sunk into the Gran Paseo. The
+  wing gate flies you straight through it: in at the north end, high over the pitch and the crowd, and out the
+  south end.
+- **Paseo Dorado**, a sprint of about 4 km: jump off the plaza under the twin towers' sky-bridge, fly La Caldera,
+  run the Avenida de las Luces, then launch off the brow of the Cuesta into the sunset and race down to the line
+  beside the river beach. **Anillo de La Caldera**, a circuit of about 2.5 km round the towers and through the
+  stadium every lap, with three drift zones.
+- **The Copa del Ocaso**, five events from a dusty golden hour to a floodlit night: Hora Dorada, Calima (drift two
+  laps in Saharan dust under a copper sun), Tormenta de Mayo (a May storm over the stadium that clears by the
+  river), Último Sol (reach the beach before the sun sets onto the hills) and Noche de La Caldera, three laps under
+  the floodlights on freshly hosed streets.
+- **The river beach**, the Playa de los Surtidores, has fountain jets, parasols and loungers beside the canal, with
+  a nine-arch granite bridge and a cable car climbing into the wooded hills across the water.
+
+### Helionisos (Greece)
+
+- **A drowned volcano in the Aegean:** a harbour town (Kato Poli) under its own Akropolis, a white village
+  (Asprochori) on the striped caldera rim, windmills on Mill Ridge, and a ruined Temple of Helios on the western
+  cape, all with the sea to the horizon and far islands.
+- **Two routes.** *Helios Run* (3.2 km sprint) from the theatre along the quay, up the Skala's hairpins and through
+  the village, with the Icarus Leap across a sea cove straight at the temple. *Akropolis Ring* (2.2 km circuit)
+  through the Propylaia, past the Parthenon on the Sacred Way, over the Lion Leap and down the Lion Arches viaduct.
+- **The Helionisos Cup:** Skala at Dawn, Akropolis Ring, White Noon Drift, Parthenon Sunset (beat the sun as it
+  sets behind the Parthenon) and Helios Run (the whole island at sunset).
+- **Landmarks built in code in our own stylised way:** the Parthenon, the Propylaia, a maiden-porch temple, a
+  theatre, a stoa, the Agora dig, four marble lions, the Temple of Helios, whitewashed churches with blue domes,
+  windmills, the kamara arch and a lighthouse; about 540 houses, fishing boats that bob at the quays, tavernas,
+  crowds in the theatre and on the temple platform, olive groves and cypress avenues, and floodlit monuments at
+  night.
+
+### Venice joins the world tour
+
+- **An original Venice:** race the quays, campi and hump-backed bridges, with the lagoon all round, gondolas and
+  vaporetti on the canals below, and the Alps low on the horizon.
+- **Two routes.** *Laguna d'Oro*, a 2.6 km circuit round San Marco and Dorsoduro, under the Arco della Sera, over
+  the Ponte Grande and through Campo dei Remi. *Ponte Lungo*, a 3.4 km sprint from a mainland villa across the
+  lagoon causeway (with a timber kicker, La Passerella) and in through the Porta di Terra.
+- **Il Volo della Dogana.** Both routes end with a 208 m wing-gate flight from the Zattere, past a gilded globe on
+  its tower, across the canal mouth and down onto the Molo in front of the crowd.
+- **The Coppa della Laguna**, five events over one day: Arrivo (a golden-hour sprint), Acqua Alta (a drift event in
+  a flooded Piazza), Temporale (a storm that clears to a rainbow), L'Ultimo Raggio (a race against the sunset) and
+  Notte dei Fuochi (a night race under fireworks).
+- Every building, bridge, event and venue has an invented name; there is no lettering anywhere.
+
+### Every city
+
+- **All ten cities are drawn in code** (geometry, canvas textures and shaders): no downloaded models or images,
+  and nothing real is copied. The only model files are our own Blender ones: the cars' F1 shell, the trophy and
+  the showroom turntable.
+- **Trees are drawn tree by tree in every city**, refilled over two frames as you drive.
+- **Cars after dark:** a soft fill from the camera's side keeps each car's shape and colour readable at chase
+  distance at night, capped so white and silver paint still look like paint under Everest's stars. The F1 shell,
+  which loads a moment after the car, now gets the night fill and the city's reflections too.
+
+### Fixes
+
+- The playtest that runs before each release waits up to three minutes for a frame, so GitHub's slow software
+  renderer no longer fails it.
+
 ## 8–9 December 2026
 
 ### Rome joins the world tour
@@ -16,6 +172,32 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
   - Events: Ponentino (golden hour), Sampietrini Bagnati (a wet dawn, time attack), Il Trionfo
     (morning sprint), Giostra di Notte (night drift) and Tramonto sulla Cupola (beat the sun
     before it sets behind the great dome).
+
+### Lake Kagami, closer to life
+- **Lantern Street is walled by its houses**: the townhouse fronts stand right at the road's edge, with wooden bollards along it and no rail.
+- **The torii tunnel closes in**: the gates stand 2.4 to 3 metres apart, and their posts are the tunnel's walls.
+- **The shrine precinct** is paved in warm grey stone with moss at its edges, inside a vermilion fence, with sacred cedars girdled in straw rope and paper streamers, a water pavilion, a bell tower and racks of prayer plaques.
+- **The pagoda** is dark timber with vermilion posts, wide upturned eaves with lanterns hanging under them, and a tall bronze spire.
+- **The Koi Garden's pond** has coves and a planted island, moss lawns and gravel in patches, and koi circling under its surface.
+- **The trees**: shrine cedars in drooping tiers, leaning red pines with flat pads of needles, cherry blossom in three pinks, and bamboo groves of tall, thin, leaning stems. Inside the grove the light turns a faint green-gold.
+- **The lake shore**: reed beds along the water, boathouses and jetties, and farms with rice paddies and rows of tea.
+- **Mirror Lake lives up to its name**: the water lies deep and still, and the floating torii is reflected in it.
+- **The hump bridge** stands on twin stone arches instead of square pillars, with a vermilion rail and lanterns at its crest, and it rises higher, for a brief float at speed.
+- **The Heron Inlet glide** flies higher and aims at a lit torii over the road just past the landing, with Mount Takane behind it.
+- **Rain falls**: Plum Rain and the Thousand Lanterns shower now show falling rain, not only grey skies (not on Low).
+- **On the title screen, Mount Takane** stands beside the logo instead of behind it.
+- **Golden Gates finishes as the sun touches the horizon**, so the finish is still lit.
+- Paper windows glow a warm amber after dark instead of flat white.
+
+### Driving
+- **Mirror Lake's last bend** is one long curve round the end of Lantern Street, so you can carry your speed into the finish straight without running wide.
+
+### Fixes
+- Glides stay sharp: the colour fringe is faint and only at the edges of the screen.
+- No more shadow stripes across the gates when the sun or the moon is low.
+- Changing route no longer leaves textures behind on the graphics card, so going back and forth between events doesn't slowly fill its memory.
+- Lake Kagami loads faster: its ground and trees are worked out in less time.
+- No pale slab floats in the water under the hump bridge any more.
 
 ### Blender 5.3.0 hero 3D models & showroom upgrade
 - **Headless Blender 5.3.0 GLB pipeline (`npm run gen:blender`, `scripts/blender/build_models.py`)** generates and optimizes three original PBR `.glb` models joined by material for minimal runtime draw calls (`680 KB` combined):
@@ -83,6 +265,13 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **Mirror Lake**, a circuit: up Lantern Street, a glide across the mouth of Heron Inlet, the north shore past the inns and boathouses, then south over the Mirror Causeway's hump bridge and back under the shrine hill.
 - **The Kagami Cup**, five events over one long day: Golden Gates at golden hour, Mirror at Dawn as the mist lifts off the lake, Plum Rain (rain on the shrine hill that clears to show the mountain at the lake), Diamond Takane (finish two laps before the sun sets straight into the volcano's crater) and Thousand Lanterns, three laps from dusk into a lantern-lit night with a shower on lap two.
 - The title screen opens on Mount Takane, and the event cards show the gates under the volcano and the volcano mirrored in the lake.
+
+### Lake Kagami, polished
+- **The Koi Garden is a stroll garden**: raked gravel and granite set in groups at the water, open moss with clipped shrubs, pines and blossom trees leaning over the pond, and a ring of trees up the slopes.
+- **The red bridge shows its arch.** The pond now runs along the shrine's line, so as you fly over the garden the drum bridge stands side-on across your path, with Mount Takane straight behind it.
+- **Mount Takane stands out crisp** from across the lake and from the road: a bright snowcap and a dark slope against the sky, turning pink as the sun gets low.
+- The gates are a warmer vermilion, and the maples a deep orange-red that keeps its shape in the low sun.
+- Diamond Takane's card shows the sun coming down onto the crater.
 
 ### The Solmara Coast is retired
 - The coast's five routes (Corniche Alta, Porto Lume, Gull Point, Greywater Pines and Halvard Pass) and its 18 events have left the game.

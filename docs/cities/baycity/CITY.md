@@ -169,7 +169,7 @@ package edits only its own block, so merges touch separate hunks. `tests/cities.
   the tint hash only. `minItems` (default 1,000) is the count the shared scenery suite holds every route to at full
   density: Lantern places 266, so the kit sets `minItems: 150` (section 9.2).
 - `PropKit.fixed(track)`: exact props that `check-world` holds to the rules (`arch`, `underGlide`, `water`). The
-  landmarks, bridge portals, anchorage gates, canal frame and crowd stands are **check-only**: `buildProps` draws
+  landmarks, bridge portals, anchorage gates, and crowd stands are **check-only**: `buildProps` draws
   nothing for kinds in `CHECK_KINDS`; the districts draw them. They keep searched props and plants off the landmarks.
 - `CityArt.extras(track, ctx)` → `CityExtra { object, update?(time, atm, camera), setShadows?, dispose, bands? }`;
   `ExtrasContext { shadows, preset, renderer }`; `atm` carries `hour`, `lights`, `rain`, `wetness`, `fogColor`,
@@ -204,8 +204,8 @@ forbidden file. (E2, `dressedSpans`, is already on the base: `RouteDef.dressedSp
 | E3 | `downhillCut?: number` (m/s; default 0) | `Track.computeRacingLine`, after its two passes: mark every sample with `Math.abs(curv) > 1 / 70` and `grade < -0.04`, and the 40 m before each (wrapping on circuits); then `v[i] = Math.max(6, v[i] - cut)` on the marked samples | The AI plans braking at 9.5 m/s² on flat ground, and its coasting band carries speed past the plan downhill: at the foot of Hydrangea Bends' 8.6–9.8 % legs the fastest car hits the hairpin walls about twice a lap. `downhillCut: 2` on Lantern (566 m of road: s 1,514–1,620, 2,183–2,291, 2,313–2,421, 2,441–2,593 and 2,885–2,967, the reservoir road, the Bends and the plaza corner) takes the Albatross pilot from 2.0 hits a lap to 0 and its rivals from 2.23 to 0.44 (Japan's lake circuit: 0.30), and the Gannet field's rivals from 0.94 to 0.60 (Japan: 0.53); the two pilots' two laps get 1.3 and 0.4 s faster (seven seeds, `critic2/out_e3var.txt` and `out_e3var3.txt`). Marking the Bends alone (under 40 m) left the rivals at 0.84 and 0.76. The Gannet pilot, clean without E3, then brushes the plaza corner's exit about once a lap (section 17.3). The first version, `gradeBrake` (braking at 9.5 − g × fall), moved planned speeds by under 1 m/s and changed no hit. | Lantern's planned speed exactly 2 m/s lower (floor 6) on the marked 566 m and unchanged elsewhere; every other route's `speed` unchanged |
 
 The spans the city dresses (the base's `dressedSpans`; no engine pillars inside them, so none stand under the deck, in
-the Brick Fort or in the slip): Fogline `{ 857, 1897, 'suspension-bridge' }`, `{ 3305, 3321, 'canal-bascule' }`,
-`{ 3457, 3479, 'slip-bascule' }`; Lantern `{ 329, 351, 'slip-bascule' }`, `{ 487, 503, 'canal-bascule' }`.
+the Brick Fort or in the slip): Fogline `{ 857, 1897, 'suspension-bridge' }`, `{ 3305, 3321, 'canal-bridge' }`,
+`{ 3457, 3479, 'slip-bascule' }`; Lantern `{ 329, 351, 'slip-bascule' }`, `{ 487, 503, 'canal-bridge' }`.
 
 ### 2.4 Requests to the lead (each with its fallback; none blocks the build)
 
@@ -419,7 +419,7 @@ export const fogline = (): RouteDef => ({
   maxGrade: 0.2, heightWindow: 9,                 // E1; section 5.5 has the lead's fallback
   dressedSpans: [                                 // the base's field: no engine pillars here
     { from: 857, to: 1897, dress: 'suspension-bridge' },
-    { from: 3305, to: 3321, dress: 'canal-bascule' },
+    { from: 3305, to: 3321, dress: 'canal-bridge' },
     { from: 3457, to: 3479, dress: 'slip-bascule' },
   ],
   startWing: 1,                                   // gate 1 is 76 race m after the line
@@ -466,7 +466,7 @@ export const lantern = (): RouteDef => ({
   downhillCut: 2,                                 // E3: the reservoir road, the Bends, the plaza corner (566 m)
   dressedSpans: [
     { from: 329, to: 351, dress: 'slip-bascule' },
-    { from: 487, to: 503, dress: 'canal-bascule' },
+    { from: 487, to: 503, dress: 'canal-bridge' },
   ],
   wingGates: [{ launch: [-304, -80], land: [-77.2, -80] }],   // the Old Reservoir
   barrierZones: [
@@ -690,8 +690,8 @@ rest at 0.45 D1 (Medium 585 and 293 m), measured to the district's bounding sphe
 
 ### 7.2 Changes to LANDMARKS (settled here)
 
-1. **The canal bridge's frame posts** stand at ±12.1 m (inner faces 11.6), not ±11.8: section 7.6's arch entry needs
-   `half − post − wall ≥ 2.5` with the wall at 9.0 on Fogline.
+1. **The canal bridge** is a fixed girder span with no frame over the road (14 December; DECISIONS.md), so it has
+   no arch entry.
 2. **The reservoir's coping** leaves a 26.2 m gap centred on the glide line (no segment within 13.1 m of it), not
    LANDMARKS' 10.4 m: the glide's 2.5 m clearance at t 0.15–0.35 is the thinnest in the city (GAMEPLAY §3.2).
 3. **The lookout** stands at (650, 70.5, −330), LAYOUT's table (LANDMARKS 11.1 item 17 asked).
@@ -700,8 +700,8 @@ rest at 0.45 D1 (Medium 585 and 293 m), measured to the district's bounding sphe
 5. **No lettering anywhere**: the clock faces carry bar marks, the piers' bulkheads no numbers, the tram no boards, the
    fort's pennant no emblem, the hotels and downtown no signs.
 6. **The tram's livery is cream `#efe3c2` and bottle green `#2f5d46`**; it never moves.
-7. **The slip's drawbridge is dress only** (7.3): both leaves down and flush, no jump; the canal bridge's leaf is
-   always lowered too.
+7. **The slip's drawbridge is dress only** (7.3): both leaves down and flush, no jump; the canal bridge is fixed
+   (no leaf).
 
 ### 7.3 The slip's drawbridge (`slip-bascule`)
 
@@ -738,7 +738,6 @@ Both routes get every entry that stands within 720 m of them; `y` is explicit wh
 |---|---|---|---|---|
 | `bridge-portal` | (−1,640, −1,530), (−1,640, −830) | arch half 17, post 3, clear 14 | `rot: 0`, `y` = road | Fogline |
 | `anchorage` | (−1,640, −1,700), (−1,640, −660) | arch half 16.3, post 3.7, clear 7.0 | `rot: 0`, `y` = road (52.44, 52.10) | Fogline |
-| `canal-frame` | (−443, −605) | arch half 12.1, post 0.5, clear 8.1 | `rot: π/2`, `y` 5.0 | both |
 | `operator-house` | (−282, −622), (−318, −588) | r 3.6, h 9 | | both |
 | `viewpoint` | (−1,112, −1,959), (−1,100, −1,959), (−1,088, −1,959) | r 6, h 2 | | Fogline |
 | `rotunda` | (−605, −470) | r 21.5, h 38 | | both |

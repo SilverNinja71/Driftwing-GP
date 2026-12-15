@@ -4,7 +4,7 @@
 
 import type { Track } from '../../world/track';
 import type { CityKit, FixedProp } from '../types';
-import { regionNoise, treeDensity, AXIS_X, PRECINCT, POND } from './land';
+import { regionNoise, treeDensity, pondD, naturalHeight, AXIS_X, PRECINCT, POND, BOWL, LAKE, INLET, CHANNEL } from './land';
 import { hash2 } from '../../core/rng';
 import { smoothstep } from '../../core/math';
 import { rampFlightZones } from '../../world/placements';
@@ -13,15 +13,15 @@ export const SCENERY_KINDS = ['cedar', 'pine', 'blossom', 'bamboo', 'shrub', 'ro
 
 /** Footprint radius of each kind at scale 1 (canopy, not trunk: branches must stay clear too). */
 const KIND_RADIUS: Record<string, number> = {
-  cedar: 2.2, pine: 3.0, blossom: 3.2, bamboo: 2.4, shrub: 1.2, rock: 1.3,
+  cedar: 2.2, pine: 3.0, blossom: 3.4, bamboo: 2.6, shrub: 1.2, rock: 1.3,
 };
 
 // The scenery's shapes as bands (from art.ts): [radius, bottom, top] at scale 1.
 const BANDS: Record<string, [number, number, number][]> = {
-  cedar: [[0.4, 0, 3], [2.0, 3, 16]],
+  cedar: [[0.4, 0, 2], [2.0, 2, 16]],
   pine: [[0.4, 0, 5.5], [2.8, 5, 9.6]],
   blossom: [[0.35, 0, 2.4], [3.0, 2.2, 7.2]],
-  bamboo: [[1.6, 0, 12]],
+  bamboo: [[1.2, 0, 6], [2.6, 6, 14.5]],
   shrub: [[1.0, 0, 1.4]],
   rock: [[1.1, -0.3, 1.1]],
 };
@@ -43,19 +43,36 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
     case 'village':
       blossom = 0.4; pine = 0.3; shrub = 0.3; none = 2.2;
       break;
-    case 'garden':
-      // blossom and pines round the pond, clipped shrubs and granite between
-      blossom = 0.45; pine = 0.15; shrub = 0.3; rock = 0.1 + rocky * 0.2; none = 0.7;
+    case 'garden': {
+      // a stroll garden: raked gravel at the water with granite set in groups, then open moss with
+      // clipped shrubs, specimen pines and blossom trees leaning over the pond, and a frame of
+      // trees up the bowl's sides
+      const pd = pondD(x, z);
+      const group = regionNoise(x + 31, z - 17, 0.09);
+      if (pd < 1.6) {
+        rock = group > 0.3 ? 0.5 : 0.03;
+      } else if (Math.hypot((x - BOWL.x) / BOWL.rx, (z - BOWL.z) / BOWL.rz) > 0.8) {
+        blossom = 0.3; pine = 0.25; shrub = 0.2; rock = 0.04 + rocky * 0.2; none = 0.8;
+      } else {
+        const water = 1 - smoothstep(1.6, 2.4, pd);
+        blossom = 0.1 + 0.22 * water; pine = 0.08 + 0.2 * water; shrub = 0.3 * (0.5 + grove);
+        rock = (group > 0.45 ? 0.3 : 0.03) + rocky * 0.2; none = 1.3;
+      }
       break;
-    case 'cedar':
-      // the shrine's old cedar forest, with the odd blossom tree where the light gets in
-      cedar = 0.9 * (0.55 + trees); blossom = 0.1 * smoothstep(0.55, 0.8, grove); rock = 0.04 + rocky * 0.3; none = 0.25;
+    }
+    case 'cedar': {
+      // the shrine's old cedar forest, with the odd blossom tree where the light gets in; round the
+      // Koi Garden's rim it opens to pines and blossom, so the garden shows from the loop road
+      const rim = 1 - smoothstep(1.2, 1.35, Math.hypot((x - BOWL.x) / BOWL.rx, (z - BOWL.z) / BOWL.rz));
+      cedar = 0.9 * (0.55 + trees) * (1 - 0.8 * rim); blossom = 0.1 * smoothstep(0.55, 0.8, grove) + 0.35 * rim;
+      pine = 0.3 * rim; rock = 0.04 + rocky * 0.3; none = 0.25 + 0.3 * rim;
       break;
+    }
     case 'bamboo':
       bamboo = 0.7; cedar = 0.3; none = 0.2;
       break;
     case 'shore':
-      pine = 0.5; blossom = 0.3 * smoothstep(0.3, 0.6, grove); rock = 0.2 + rocky * 0.3; none = 1.4;
+      pine = 0.5; blossom = 0.3 * smoothstep(0.3, 0.6, grove); rock = 0.05 + rocky * 0.15; none = 1.4;
       break;
     case 'fields':
       blossom = 0.3 * smoothstep(0.5, 0.75, grove); shrub = 0.4; none = 4;
@@ -67,9 +84,9 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
       return null; // the precinct's gravel and the lake
   }
   if (plazaView(x, z)) { cedar = pine = blossom = bamboo = 0; shrub *= 0.5; }
-  // steep ground: rocks and the odd shrub; the waterline: rocks only
+  // steep ground: rocks and the odd shrub; the waterline: reeds (props) and a few rocks
   if (slope > 0.65) { cedar = pine = blossom = bamboo = 0; shrub *= 0.3; rock += 0.3; }
-  if (h < 1.8) { cedar = pine = blossom = bamboo = shrub = 0; rock *= 0.6; none += 1; }
+  if (h < 1.8) { cedar = pine = blossom = bamboo = shrub = 0; rock *= 0.35; none += 1.5; }
   const total = cedar + pine + blossom + bamboo + shrub + rock + none;
   let u = r * total;
   if ((u -= cedar) < 0) return 'cedar';
@@ -84,21 +101,44 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
 /** Footprint radius and height (m) of each prop kind at scale 1. */
 export const PROP_SIZE: Record<string, { radius: number; height: number }> = {
   torii: { radius: 13, height: 15.6 },
-  pagoda: { radius: 8.5, height: 32 },
+  pagoda: { radius: 9.6, height: 34 },
   hall: { radius: 16.5, height: 14 },
-  red_bridge: { radius: 10.5, height: 3.9 },
+  red_bridge: { radius: 8.6, height: 6.2 },
   stone_lantern: { radius: 0.62, height: 2.7 },
   lantern_string: { radius: 11, height: 8.6 },
-  townhouse: { radius: 6.6, height: 8.6 },
-  townhouse_b: { radius: 6.4, height: 7.2 },
+  townhouse: { radius: 6.6, height: 9.1 },
+  townhouse_b: { radius: 6.4, height: 7.8 },
   inn: { radius: 10, height: 10.5 },
   banner: { radius: 0.5, height: 6.6 },
+  fence: { radius: 4.1, height: 1.5 },
+  sacred_cedar: { radius: 4.8, height: 26 },
+  temizuya: { radius: 3.7, height: 4.9 },
+  bell_tower: { radius: 4.2, height: 8.6 },
+  ema: { radius: 2.2, height: 2.4 },
+  bamboo_row: { radius: 1.3, height: 14.5 },
+  reeds: { radius: 0.9, height: 2.3 },
+  boathouse: { radius: 9, height: 6.8 },
+  jetty: { radius: 7.6, height: 1.2 },
+  minka: { radius: 9.5, height: 9.3 },
+  bollard: { radius: 0.2, height: 1.0 },
+  bridge_rail: { radius: 2.1, height: 1.8 },
+  crest_lantern: { radius: 0.4, height: 3.7 },
+  inlet_gate: { radius: 3.9, height: 6.2 },
 };
 
 /** The torii's shape at scale 1, in metres from its base (the road under its middle): posts
  *  `post` thick, sunk `sink` below the base to reach the ground on banks, the tie beam (nuki) from
- *  `nuki` up, the top lintel (kasagi) up to `top`. Trees keep `behind` metres clear behind them. */
-export const TORII = { post: 0.8, nuki: 11.2, top: 15.6, sink: 6, behind: 4 };
+ *  `nuki` up, the top lintel (kasagi) up to `top`, and a hung lantern's foot at `lantern`. Trees
+ *  keep `behind` metres clear behind them. */
+export const TORII = { post: 0.8, nuki: 11.2, top: 15.6, sink: 6, behind: 4, lantern: 9.1 };
+/** The floating gate in Mirror Lake, off the causeway's north end (the lake mirrors it). */
+export function floatingTorii(): FixedProp {
+  const scale = 1.3;
+  return {
+    kind: 'torii', x: 5, z: -800, y: 0, rot: 0, scale, water: true, radius: (10.5 + TORII.behind) * scale, height: TORII.top * scale,
+    variant: 2, arch: { half: 10.5 * scale, clear: TORII.nuki * scale, post: (TORII.post / 2) * scale },
+  };
+}
 /** Lantern strings over Lantern Street: poles beyond the barrier, the wire's lowest point `wire`
  *  metres up and the lanterns hanging below it. */
 export const STRING = { wire: 8.1, lanterns: 7.3, every: 25 };
@@ -108,28 +148,36 @@ const across = (t: Track, i: number) => Math.atan2(-t.rz[i], t.rx[i]);
 /** Yaw that turns a prop's front (+z) to face the road from the side it stands on. */
 const facing = (t: Track, i: number, side: number) => Math.atan2(-t.rx[i] * side, -t.rz[i] * side);
 
-/** The torii tunnel: about 95 gates 5.0-6.5 m apart from road s 1000 to 1500, then the great gate
- *  at the precinct, 1.6 times the size. Posts stand 2.5 m beyond the barrier, whatever the width. */
+/** The torii tunnel: about 160 gates 2.4-3.0 m apart from road s 1000 to 1440, their posts 0.6 m
+ *  beyond the wall line so they are the tunnel's wall (the road has no rail there), a paper
+ *  lantern under every eighth; then 80 m of open approach and the great gate at the precinct, 1.6
+ *  times the size, its posts 2.5 m beyond the barrier. */
+export const TUNNEL = { from: 1000, to: 1440, great: 1522 };
+
 function toriiRun(t: Track, out: FixedProp[]) {
-  const from = 1000, to = 1500, great = 1522;
-  let wall = 0;
-  for (let s = from - 10; s <= great + 10; s += t.ds) wall = Math.max(wall, t.wallOffset(Math.round(s / t.ds)));
-  const half = wall + 2.5 + TORII.post / 2;
-  const gate = (s: number, scale: number) => {
+  const { from, to, great } = TUNNEL;
+  const widest = (a: number, b: number) => {
+    let w = 0;
+    for (let s = a; s <= b; s += t.ds) w = Math.max(w, t.wallOffset(Math.round(s / t.ds)));
+    return w;
+  };
+  const gate = (s: number, half: number, scale: number, lantern: boolean, wall: boolean) => {
     const i = Math.round(s / t.ds);
     out.push({
       kind: 'torii', x: t.x[i], z: t.z[i], y: t.y[i], rot: across(t, i), scale, radius: (half + TORII.behind) * scale,
-      height: TORII.top * scale, arch: { half: half * scale, clear: TORII.nuki * scale, post: (TORII.post / 2) * scale },
+      height: TORII.top * scale, variant: lantern ? 1 : 0,
+      arch: { half: half * scale, clear: (lantern ? TORII.lantern : TORII.nuki) * scale, post: (TORII.post / 2) * scale, wall },
     });
   };
+  const half = widest(from - 10, to + 10) + 0.6 + TORII.post / 2;
   let s = from, k = 0;
   while (s <= to) {
-    gate(s, 1);
-    // spacing wanders between 5.0 and 6.5 m so the gates never beat at one steady rhythm
-    s += 5.0 + 1.5 * (0.5 + 0.35 * Math.sin(k * 0.9) + 0.15 * (hash2(k, 77) * 2 - 1));
+    gate(s, half, 1, k % 8 === 4, true);
+    // spacing wanders between 2.4 and 3.0 m so the gates never beat at one steady rhythm
+    s += 2.4 + 0.6 * (0.5 + 0.35 * Math.sin(k * 0.9) + 0.15 * (hash2(k, 77) * 2 - 1));
     k++;
   }
-  gate(great, 1.6);
+  gate(great, widest(great - 10, great + 10) + 2.5 + TORII.post / 2, 1.6, false, false);
 }
 
 /** Samples on Lantern Street, in road order (both routes drive it). */
@@ -187,7 +235,7 @@ function street(t: Track, out: FixedProp[]) {
     if (Math.min(wallGap(t, t.x[i] + ux * half, t.z[i] + uz * half), wallGap(t, t.x[i] - ux * half, t.z[i] - uz * half)) < 2.75) continue;
     out.push({
       kind: 'lantern_string', x: t.x[i], z: t.z[i], y: t.y[i], rot, radius: half + 0.6, height: STRING.wire + 0.6,
-      variant: (k++ % 4) / 4, arch: { half, clear: STRING.lanterns - 0.45, post: 0.12 },
+      variant: (k++ % 4) / 4, arch: { half, clear: STRING.lanterns - 0.45, post: 0.12, wall: true },
     });
   }
   // townhouses: a row each side, about 9.5 m apart, with a gap here and there for a lane
@@ -202,9 +250,52 @@ function street(t: Track, out: FixedProp[]) {
       n++;
       if (t.z[i] < -300 || t.z[i] > 30 || hash2(i, side * 13) < 0.12) continue; // the plaza; a lane
       const kind = hash2(i * 3, side) < 0.62 ? 'townhouse' : 'townhouse_b';
-      const r = PROP_SIZE[kind].radius;
-      const off = (t.wallOffset(i) - 0.4 + 4 + r + 0.7) * side;
-      out.push({ kind, x: t.x[i] + t.rx[i] * off, z: t.z[i] + t.rz[i] * off, rot: facing(t, i, side), variant: (n * 0.37) % 1 });
+      // the fronts are the street's wall: their eaves 0.8 m beyond the wall line
+      out.push(lineAt(t, i, side, kind, STREET_FRONT, { variant: (n * 0.37) % 1 }));
+    }
+  }
+  // wooden bollards along both edges, every 6 m, where the street has no rail
+  for (const side of [-1, 1]) {
+    let along = 6;
+    for (let a = 1; a < ids.length; a++) {
+      const i = ids[a];
+      if (ids[a] !== ids[a - 1] + 1) continue;
+      along += t.ds;
+      if (along < 6 || lineGap(t, i) < 12 || t.barrierAt?.(i) !== 'none') continue;
+      along = 0;
+      out.push(lineAt(t, i, side, 'bollard', 0.5));
+    }
+  }
+}
+
+/** How far the townhouse fronts stand beyond Lantern Street's wall line (m). */
+const STREET_FRONT = 0.8;
+
+/** A prop lining the road at sample i on `side`: its footprint `lining` metres beyond the wall
+ *  line (with a little to spare on a bend), facing the road. */
+function lineAt(t: Track, i: number, side: number, kind: string, lining: number, extra: Partial<FixedProp> = {}): FixedProp {
+  const r = extra.radius ?? PROP_SIZE[kind].radius * (extra.scale ?? 1);
+  const off = (t.wallOffset(i) + lining + r + 0.15) * side;
+  return { kind, x: t.x[i] + t.rx[i] * off, z: t.z[i] + t.rz[i] * off, rot: facing(t, i, side), lining, ...extra };
+}
+
+/** Bamboo in two staggered rows along both sides of the Bamboo Esses, 1.5 and 3 m beyond the
+ *  wall line, so the culms lean in over the road. */
+function bambooRows(t: Track, out: FixedProp[]) {
+  const from = Math.round(450 / t.ds), to = Math.round(960 / t.ds);
+  for (const side of [-1, 1]) {
+    for (const [lining, every, shift] of [[1.5, 3.3, 0], [3.0, 4.2, 1.7]] as [number, number, number][]) {
+      let s = from * t.ds + shift, k = 0;
+      while (s < to * t.ds) {
+        const i = Math.round(s / t.ds);
+        const clump = lineAt(t, i, side, 'bamboo_row', lining, { variant: (k % 3) / 3 + 0.1, rot: hash2(i, side * 7 + lining) * Math.PI * 2 });
+        // set back by its whole spread, but a grove is seen through between the culms: its
+        // footprint (what a trackside camera can't see past) is the thick of the clump only
+        clump.radius = 0.55;
+        out.push(clump);
+        s += every * (0.85 + 0.3 * hash2(k, side * 11 + lining));
+        k++;
+      }
     }
   }
 }
@@ -212,31 +303,158 @@ function street(t: Track, out: FixedProp[]) {
 /** The shrine: the pagoda and the hall either side of the precinct's road, the red bridge over the
  *  koi pond's waist (under the garden glide), the floating gate in the lake, stone lanterns along
  *  the precinct, the pond and the causeway, and banners on the terrace. */
-function shrine(out: FixedProp[]) {
-  out.push({ kind: 'pagoda', x: -80, z: 255, y: PRECINCT.y - 0.3, rot: Math.PI / 2 });
+function shrine(t: Track, out: FixedProp[]) {
+  // from the lake circuit the pagoda is seen from 600 m and more: it stands taller there
+  const pagoda = t.def.id === 'japan-lake' ? 1.4 : 1;
+  out.push({ kind: 'pagoda', x: -80, z: 255, y: PRECINCT.y - 0.3, rot: Math.PI / 2, scale: pagoda });
   out.push({ kind: 'hall', x: 12, z: 248, y: PRECINCT.y - 0.3, rot: -Math.PI / 2 });
+  // a stone lantern on the pond's island, far under the garden glide
+  out.push({ kind: 'stone_lantern', x: POND.island.x, z: POND.island.z, rot: 0.4, variant: 0.8, underGlide: true });
   const waist = POND.lobes[2];
-  out.push({ kind: 'red_bridge', x: waist.x, z: waist.z, y: POND.water - 0.2, rot: 0, underGlide: true, water: true });
-  out.push({
-    kind: 'torii', x: 5, z: -800, y: 0, rot: 0, scale: 1.3, water: true, radius: (10.5 + TORII.behind) * 1.3, height: TORII.top * 1.3,
-    arch: { half: 10.5 * 1.3, clear: TORII.nuki * 1.3, post: (TORII.post / 2) * 1.3 },
-  });
-  // the precinct: lanterns and banners both sides of the road from the great gate to the terrace
-  for (let z = PRECINCT.z1 - 8; z > PRECINCT.z0 + 18; z -= 12) {
-    for (const side of [-1, 1]) out.push({ kind: 'stone_lantern', x: AXIS_X + side * 14.2, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+  out.push({ kind: 'red_bridge', x: waist.x, z: waist.z, y: POND.water - 0.2, rot: Math.PI / 2, underGlide: true, water: true });
+  // the floating gate, its posts lit from below after dark
+  out.push(floatingTorii());
+  // the precinct: an avenue of lanterns 8 m apart, and banners, both sides of the road from the
+  // great gate to the terrace
+  for (let z = PRECINCT.z1 - 8; z > PRECINCT.z0 + 18; z -= 8) {
+    for (const side of [-1, 1]) out.push({ kind: 'stone_lantern', x: AXIS_X + side * 14.2, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2, variant: 0.2 });
   }
+  precinct(out);
   for (let z = PRECINCT.z1 - 14; z > PRECINCT.z0 + 24; z -= 24) {
     for (const side of [-1, 1]) out.push({ kind: 'banner', x: AXIS_X + side * 16.4, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
   }
   // round the pond, clear of the flight lane
-  for (const [x, z] of [[-96, 66], [-82, 104], [16, 50], [8, 88], [-62, 48]] as [number, number][]) {
-    out.push({ kind: 'stone_lantern', x, z, rot: Math.atan2(-40 - x, 72 - z) });
+  for (const [x, z] of [[-74, 60], [-71, 106], [-6, 86], [-5, 42], [-58, 118]] as [number, number][]) {
+    out.push({ kind: 'stone_lantern', x, z, rot: Math.atan2(-40 - x, 72 - z), variant: 0.8 });
   }
-  // the causeway's parapets, outside the barrier (none on the hump bridge)
+  // the causeway's parapets, outside the barrier (none on the hump bridge), burning bright
   for (let z = -186; z > -890; z -= 24) {
     if (z < -548 && z > -612) continue;
-    for (const side of [-1, 1]) out.push({ kind: 'stone_lantern', x: AXIS_X + side * 14.3, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2 });
+    for (const side of [-1, 1]) out.push({ kind: 'stone_lantern', x: AXIS_X + side * 14.3, z, rot: side > 0 ? -Math.PI / 2 : Math.PI / 2, variant: 0.8 });
   }
+  humpBridge(t, out);
+}
+
+/** The precinct's edge and grounds: a vermilion fence round it (left out where the road and the
+ *  glide pass), sacred cedars in the corners, the purification pavilion, the bell tower and the
+ *  prayer-plaque rack, all clear of the road and the flight. */
+function precinct(out: FixedProp[]) {
+  const { x0, x1, z0, z1 } = PRECINCT;
+  const edge = (ax: number, az: number, bx: number, bz: number) => {
+    const len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 8.2);
+    for (let k = 0; k < n; k++) {
+      const f = (k + 0.5) / n;
+      out.push({ kind: 'fence', x: ax + (bx - ax) * f, z: az + (bz - az) * f, rot: Math.atan2(-(bz - az), bx - ax) });
+    }
+  };
+  edge(x0, z0, x0, z1); edge(x1, z0, x1, z1); edge(x0, z1, x1, z1); edge(x0, z0, x1, z0);
+  const cedars: [number, number][] = [[-160, 336], [-163, 300], [-158, 168], [78, 338], [82, 300], [80, 170], [-122, 340], [44, 342], [-166, 232]];
+  cedars.forEach(([x, z], k) => out.push({ kind: 'sacred_cedar', x, z, rot: k * 1.7, variant: (k * 0.37) % 1 }));
+  out.push({ kind: 'temizuya', x: -12, z: 318, rot: -Math.PI / 2 });
+  out.push({ kind: 'bell_tower', x: -128, z: 318, rot: 0.2 });
+  out.push({ kind: 'ema', x: -70, z: 302, rot: Math.PI / 2, variant: 0.3 });
+  out.push({ kind: 'ema', x: -70, z: 292, rot: Math.PI / 2, variant: 0.6 });
+}
+
+/** The hump bridge over the boat channel: a vermilion railing behind both stone parapets and a
+ *  lantern post either side of the crest. */
+function humpBridge(t: Track, out: FixedProp[]) {
+  const span: number[] = [];
+  const end = t.closed ? t.n : t.raceEnd + 1;
+  for (let i = 0; i < end; i++) if (Math.abs(t.x[i] - AXIS_X) < 20 && t.z[i] > CHANNEL.z0 - 22 && t.z[i] < CHANNEL.z1 + 22) span.push(i);
+  if (!span.length) return;
+  let crest = span[0];
+  for (const i of span) if (t.y[i] > t.y[crest]) crest = i;
+  for (const side of [-1, 1]) {
+    // 4 m lengths (thin, so footprints of their own width), stepping up and over the hump
+    for (let a = 1; a < span.length - 1; a += 2) {
+      const i = span[a];
+      const last = a <= 1 || a >= span.length - 3;
+      out.push(lineAt(t, i, side, 'bridge_rail', 0.5, { y: t.y[i], radius: 0.12, height: 2.3, variant: last ? 0.9 : 0.1, water: true }));
+    }
+    out.push(lineAt(t, crest, side, 'crest_lantern', 0.5, { y: t.y[crest], water: true }));
+  }
+}
+
+/** Reed beds where the lake meets the shore (and round Heron Inlet), in patches, kept clear of the
+ *  causeway and the plaza's view. */
+function reedBeds(t: Track, out: FixedProp[]) {
+  const shoreAt = (cx: number, cz: number, rx: number, rz: number, a: number) => {
+    // walk out from inside the water until the ground rises through 0.2 m
+    let lo = 0.85, hi = 1.25;
+    const h = (f: number) => naturalHeight(cx + Math.cos(a) * rx * f, cz + Math.sin(a) * rz * f) - 0.2;
+    if (h(lo) > 0 || h(hi) < 0) return null;
+    for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (h(m) < 0) lo = m; else hi = m; }
+    return [cx + Math.cos(a) * rx * lo, cz + Math.sin(a) * rz * lo] as [number, number];
+  };
+  const bed = (cx: number, cz: number, rx: number, rz: number, steps: number, keep: (x: number, z: number) => boolean) => {
+    for (let k = 0; k < steps; k++) {
+      const a = (k / steps) * Math.PI * 2;
+      const p = shoreAt(cx, cz, rx, rz, a);
+      if (!p || !keep(p[0], p[1]) || regionNoise(p[0], p[1], 0.02) < 0.15) continue;
+      for (let j = 0; j < 2; j++) {
+        const x = p[0] + (hash2(k, j * 5 + 1) - 0.5) * 4, z = p[1] + (hash2(k, j * 5 + 2) - 0.5) * 4;
+        if (!clearOf(t, x, z, PROP_SIZE.reeds.radius)) continue;
+        out.push({ kind: 'reeds', x, z, y: Math.max(-0.35, naturalHeight(x, z)) - 0.05, rot: hash2(k, j) * 6.28, variant: hash2(j, k * 3), water: true });
+      }
+    }
+  };
+  // the west half only (its shore is what the roads look across), not by the causeway or in
+  // the plaza's view
+  bed(LAKE.x, LAKE.z, LAKE.rx, LAKE.rz, 420, (x, z) => x < AXIS_X - 30 && !(z > -420 && x < -470 && x > -600));
+  bed(INLET.x, INLET.z, INLET.rx, INLET.rz, 110, () => true);
+}
+
+/** A glide corridor's half-width (m): sceneryLayout's GLIDE_HALF_WIDTH, not imported because that
+ *  module imports the cities (check-world catches any drift between the two). */
+const GLIDE_HALF_WIDTH = 8.6;
+
+/** True when a footprint of radius r at (x, z) keeps the corridor rule's 4 m (and a little) from
+ *  the road and from every glide (props standing in water are not left out by the placer). */
+function clearOf(t: Track, x: number, z: number, r: number) {
+  if (wallGap(t, x, z) + 0.4 - r < 4.3) return false;
+  for (const g of t.gates) {
+    const ax = g.start[0], az = g.start[2], dx = g.target[0] - ax, dz = g.target[2] - az;
+    const l2 = dx * dx + dz * dz;
+    const f = l2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / l2)) : 0;
+    if (Math.hypot(x - ax - dx * f, z - az - dz * f) - GLIDE_HALF_WIDTH - r < 4.3) return false;
+  }
+  return true;
+}
+
+/** Where the land around (x, z) first rises above the water, walking from (x, z) along (dx, dz). */
+function shoreFrom(x: number, z: number, dx: number, dz: number) {
+  for (let d = 0; d < 300; d += 0.5) if (naturalHeight(x + dx * d, z + dz * d) > 0.15) return [x + dx * d, z + dz * d] as [number, number];
+  return [x, z] as [number, number];
+}
+
+/** The north shore's boathouse with its pier, a jetty in Heron Inlet with the glide's far-bank
+ *  gate beside the landing, and thatched farmhouses in the fields. */
+function lakeside(t: Track, out: FixedProp[]) {
+  const wet = (kind: string, x: number, z: number, y: number, rot: number) => {
+    if (clearOf(t, x, z, PROP_SIZE[kind].radius)) out.push({ kind, x, z, y, rot, water: true });
+  };
+  const [bx, bz] = shoreFrom(-300, -700, 0, -1);
+  wet('boathouse', bx, bz + 1, 0, 0);
+  const [jx, jz] = shoreFrom(INLET.x, INLET.z, -1, 0);
+  wet('jetty', jx - 1, jz, 0, Math.PI / 2);
+  const [gx, gz] = shoreFrom(-500, -650, 0, -1);
+  wet('inlet_gate', gx, gz - 1.5, 0.25, 0);
+  // Heron Inlet's glide aims at an uplit torii over the road 40 m past the landing, Takane behind it
+  if (t.def.id === 'japan-lake' && t.gates.length) {
+    const i = t.idx(t.gates[0].land + Math.round(40 / t.ds)), scale = 0.85;
+    let wall = 0;
+    for (let d = -5; d <= 5; d++) wall = Math.max(wall, t.wallOffset(t.idx(i + d)));
+    const half = wall + 2.5 + (TORII.post / 2) * scale;
+    out.push({
+      kind: 'torii', x: t.x[i], z: t.z[i], y: t.y[i], rot: across(t, i), scale, radius: half + TORII.behind * scale,
+      height: TORII.top * scale, variant: 2, arch: { half, clear: TORII.nuki * scale, post: (TORII.post / 2) * scale },
+    });
+  }
+  // farms in the fields below the tunnel (seen from the sprint only) and north of the inns
+  const farms: [number, number, number][] = [[-390, -1060, 0.1], [-200, -1075, -0.2]];
+  if (t.def.id === 'japan-gates') farms.push([-660, 650, 0.3], [-740, 560, 1.1], [-210, 770, -0.4], [-330, 790, 0.6]);
+  farms.forEach(([x, z, rot], k) => out.push({ kind: 'minka', x, z, rot, variant: (k * 0.41) % 1 }));
 }
 
 /** Inns along the north shore, facing the lake across the shore road. */
@@ -247,9 +465,14 @@ const PLAZA_BANNERS: [number, number][] = [[-556, -352], [-551, -366], [-506, -3
 
 function fixed(t: Track): FixedProp[] {
   const out: FixedProp[] = [];
-  if (t.def.id === 'japan-gates') toriiRun(t, out);
+  if (t.def.id === 'japan-gates') {
+    toriiRun(t, out);
+    bambooRows(t, out);
+  }
   street(t, out);
-  shrine(out);
+  shrine(t, out);
+  reedBeds(t, out);
+  lakeside(t, out);
   for (const [x, z] of INNS) out.push({ kind: 'inn', x, z, rot: 0 });
   for (const [x, z] of PLAZA_BANNERS) out.push({ kind: 'banner', x, z, rot: Math.atan2(-530 - x, -340 - z) });
   return out;

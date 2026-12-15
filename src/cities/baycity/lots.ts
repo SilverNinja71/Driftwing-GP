@@ -33,6 +33,9 @@ export interface Lot {
   flight: boolean;
   /** 3 x 3 sector of the grid box (9: Fort Hill) */
   sector: number;
+  /** its local -x and +x side walls are exposed (no neighbour within about 1 m: a row's end, a
+   *  corner, a gap, a neighbour pushed back); set once the fabric is built, absent means exposed */
+  open?: [boolean, boolean];
 }
 
 // ---------------------------------------------------------------- colours (CITY.md 3.1)
@@ -371,6 +374,27 @@ function fortHillRows(C: Corridors, out: Lot[], blockOf: Map<string, number>) {
   }
 }
 
+/** Mark each lot's exposed sides: a side is a party wall when a neighbour's facing front corner
+ *  is within 1.2 m of its own (the same row, abutting or nearly so). */
+export function neighbours(row: Lot[]): void {
+  const corner = (l: Lot, sx: number): [number, number] => {
+    const c = Math.cos(l.yaw), s = Math.sin(l.yaw), h = sx * l.w / 2;
+    return [l.x + c * h, l.z - s * h];
+  };
+  const cs = row.map((l) => [corner(l, -1), corner(l, 1)]);
+  row.forEach((l, i) => {
+    const open: [boolean, boolean] = [true, true];
+    for (let j = 0; j < row.length; j++) {
+      if (j === i) continue;
+      for (let e = 0; e < 2; e++) {
+        const a = cs[i][e], b = cs[j][1 - e];
+        if (Math.abs(a[0] - b[0]) < 1.2 && Math.abs(a[1] - b[1]) < 1.2 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.2) open[e] = false;
+      }
+    }
+    l.open = open;
+  });
+}
+
 function build(given?: Track): Fabric {
   const C = corridors(given);
   const all: Lot[] = [];
@@ -385,6 +409,7 @@ function build(given?: Track): Fabric {
     for (const [x, z] of footprint(l, 0)) { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); }
   }
   for (const b of blocks) b.tile = b.lots[0].tile;
+  for (const b of blocks) neighbours(b.lots);
   return { lots: all, blocks };
 }
 

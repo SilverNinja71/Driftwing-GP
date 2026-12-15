@@ -1,5 +1,6 @@
 // The bay city, P1: ground, routes and events (CITY.md 15, P1's acceptance; 4.2 and 5.4's tables).
 import { describe, it, expect, vi } from 'vitest';
+import { cpuMs } from './cpu';
 import { Track, type RouteDef, type WingGate } from '../../../src/world/track';
 import { CITY_BY_ID } from '../../../src/cities';
 import { validateRamps, validateRings, rampFlightZones, resolveRings, routePlacements } from '../../../src/world/placements';
@@ -27,13 +28,6 @@ const at = (t: Track, s: number) => t.idx(Math.round(s / t.ds));
 const near = (v: number, want: number, tol: number, what: string) =>
   expect(Math.abs(v - want), `${what}: ${v} (want ${want} ± ${tol})`).toBeLessThanOrEqual(tol);
 
-/** CPU milliseconds this process spends in `f` (not wall time: other test workers share the machine) */
-function cpuMs(f: () => void): number {
-  const c = process.cpuUsage();
-  f();
-  const d = process.cpuUsage(c);
-  return (d.user + d.system) / 1000;
-}
 
 /** runs of race samples where `f` holds, as [from s, to s] */
 function spans(t: Track, f: (i: number) => boolean): [number, number][] {
@@ -144,8 +138,8 @@ describe('P1 ground, routes and events', () => {
       expect(g.minSpeed).toBe(min);
     };
     expect(fog.gates.length).toBe(2);
-    gate(fog, fog.gates[0], 112, 444, 227.3, 10.4, 18);
-    gate(fog, fog.gates[1], 2212, 2544, 227.3, 7.3, 24);
+    gate(fog, fog.gates[0], 112, 444, 227.3, 14, 18); // minApex 14: the glide clears the loop (14 Dec)
+    gate(fog, fog.gates[1], 2212, 2544, 227.3, 12, 24); // minApex 12
     expect(lan.gates.length).toBe(1);
     gate(lan, lan.gates[0], 1484.4, 1814.5, 225.4, 6.1, 24);
   });
@@ -160,7 +154,7 @@ describe('P1 ground, routes and events', () => {
     expect(FLIGHT_ZONES.fogline.map((z) => [z.from, z.to])).toEqual([[2875, 2995]]);
     expect(FLIGHT_ZONES.lantern.map((z) => [z.from, z.to])).toEqual([[185, 305], [2665, 2785]]);
     const rings: [Track, number[][]][] = [
-      [fog, [[-1305.6, 108.6, -1937.7, -1.591], [-1324.7, 56.8, -502.3, 1.55], [-840.0, 23.8, -581.6, 1.822]]],
+      [fog, [[-1305.6, 112.9, -1937.7, -1.591], [-1324.7, 61.5, -502.3, 1.55], [-840.0, 23.8, -581.6, 1.822]]],
       [lan, [[-190.6, 64.8, -77.7, 1.591], [-195.1, 14.4, -605.0, -1.571], [300.0, 46.4, -342.1, 3.142]]],
     ];
     for (const [t, want] of rings) {
@@ -235,14 +229,20 @@ describe('P1 ground, routes and events', () => {
     let plazaR = Infinity;
     for (let i = 0; i < lan.n; i++) if (lan.sAt(i) > 2880 && lan.sAt(i) < 3060) plazaR = Math.min(plazaR, 1 / Math.abs(lan.curv[i]));
     expect(plazaR, 'plaza corner radius').toBeGreaterThan(70);
-    // Fogline asks for no cut: its plan is the same with the field at 0
-    const f0 = new Track({ ...city.routes['baycity-fogline'](), downhillCut: 0 });
-    let dv = 0;
-    for (let i = 0; i < fog.n; i++) dv = Math.max(dv, Math.abs(f0.speed[i] - fog.speed[i]));
-    expect(dv).toBeLessThan(1e-6);
+    // Fogline cuts 2 m/s on every corner under R 70 whatever the grade (cutGrade 1: the gully loops), and nowhere else
+    const fdef = city.routes['baycity-fogline']();
+    expect([fdef.downhillCut, fdef.cutGrade]).toEqual([2, 1]);
+    const f0 = new Track({ ...fdef, downhillCut: 0 });
+    let fcut = 0;
+    for (let i = 0; i < fog.n; i++) {
+      if (Math.abs(f0.speed[i] - fog.speed[i]) < 1e-6) continue;
+      fcut++;
+      near(fog.speed[i], Math.max(6, f0.speed[i] - 2), 1e-4, `Fogline's planned speed at s ${fog.sAt(i).toFixed(0)}`);
+    }
+    expect(fcut).toBeGreaterThan(0);
   });
 
-  it('check entries: the five arches pass the arch rule on both routes', () => {
+  it('check entries: the four arches pass the arch rule on both routes', () => {
     let arches = 0;
     for (const t of [fog, lan]) {
       for (const p of checkProps(t).filter((q) => q.arch)) {
@@ -268,8 +268,8 @@ describe('P1 ground, routes and events', () => {
         expect(p.y! + beam - high, `${what}: beam over the road`).toBeGreaterThanOrEqual(6.5);
       }
     }
-    // Fogline's five (two portals, two anchorage gates, the canal frame) and Lantern's canal frame
-    expect(arches).toBe(6);
+    // Fogline's four (two portals, two anchorage gates); the canal bridge is a fixed span, nothing overhead
+    expect(arches).toBe(4);
   });
 
   it('check entries: tall ones 28.6 m from glide lines; the contract\'s §11.4 round the flight zones', () => {

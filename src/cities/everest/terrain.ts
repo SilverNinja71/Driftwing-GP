@@ -16,7 +16,7 @@
 
 import { Simplex } from '../../core/rng';
 import { clamp, lerp, smoothstep } from '../../core/math';
-import { ROAD_SPINE, STAIRS, CREVASSE, SKY_RIFT, TARN_BAY, type Slot } from './shape';
+import { ROAD_SPINE, STAIRS, CREVASSE, SKY_RIFT, TARN_BAY, TARN_RUNOUT, type Slot } from './shape';
 import { TARN } from './places';
 
 const nA = new Simplex(8848);
@@ -175,8 +175,14 @@ function tarnBowl(x: number, z: number, h: number) {
   let k = 1 - smoothstep(0.85, 1.15, r);
   const b = slotFrame(TARN_BAY, x, z);
   if (b) k = Math.max(k, 1 - smoothstep(b.w * 0.75, b.w * 1.1, b.r));
-  if (k <= 0) return h;
-  return lerp(h, TARN.water - 5, k);
+  if (k > 0) h = lerp(h, TARN.water - 5, k);
+  // the Tarn Gate's run-out: a shallow trough under the glide from the far shore to the landing
+  const R = TARN_RUNOUT;
+  if (z > R.z0 && z < R.z2) {
+    const q = (1 - smoothstep(R.half, R.half + R.fade, Math.abs(x - R.x))) * (1 - smoothstep(R.z1, R.z2, z));
+    if (q > 0) h = Math.min(h, lerp(h, floorY(x, z) - R.drop, q));
+  }
+  return h;
 }
 
 // ------------------------------------------------------------------ the spur
@@ -303,7 +309,7 @@ export function groundHeight(x: number, z: number): number {
     const floor = floorY(x, z);
     // moraine hummocks; calmer on the glacier's margin, where both glides cross the ground
     const amp = lerp(0.6, 2.2, smoothstep(-1650, -1500, z));
-    h = floor + amp * nB.fbm(x * 0.013, z * 0.013, 3) + wallRise(x, z, floor);
+    h = floor + amp * nB.fbm(x * 0.007, z * 0.007, 2) + wallRise(x, z, floor);
     const g = glacierAt(x, z);
     if (g > 0) h = Math.max(h, floor + g);
     h += icefall(x, z);

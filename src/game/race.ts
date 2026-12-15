@@ -37,6 +37,9 @@ export interface EventDef {
   deadline?: number;
   /** rivals' pace for this event (1 = flat out); early events go easier on newcomers */
   pace?: number;
+  /** where the event's postcard puts the sun, as fractions of the card's width and height
+   *  (default: across the sky by the hour) */
+  cardSun?: { x: number; y: number };
 }
 
 export interface Racer {

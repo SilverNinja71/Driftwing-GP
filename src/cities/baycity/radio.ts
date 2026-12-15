@@ -19,7 +19,7 @@ export const RADIO: Record<string, RadioLine[]> = {
   'finalLap_baycity-lamplighter': [L('tess_bay_lamp_last_1', 'tess', 'Last lap, and every lamp\'s on. Easy into the plaza.')],
   passed_celeste_baycity: [L('celeste_bay_pass_1', 'celeste', 'Steep hills, soft hands. Smooth is fast.')],
   'win_baycity-between-the-towers': [L('tess_bay_towers_win_1', 'tess', 'You beat the sun to the bridge. Keep watching, here it goes.')],
-  'win_baycity-lamplighter': [L('tess_bay_lamp_win_1', 'tess', 'First through the lamplight! The Strait Cup is ours!')],
+  'win_baycity-lamplighter': [L('tess_bay_lamp_win_1', 'tess', 'First through the lamplight! That is how you open a cup.')],
   // the groups the gameplay merge brought: the full nitro bar, gate and ramp calls, rivals' flights
   'boostFull_baycity-fogline': [L('tess_bay_boost_1', 'tess', 'Full nitro. Save it for the deck: it\'s a long way across.')],
   'gateAhead_baycity-fogline': [L('tess_bay_gate_1', 'tess', 'Wing gate on the left lane. Line up straight and it\'s yours.')],

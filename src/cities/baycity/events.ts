@@ -15,7 +15,7 @@ const DAY: EventDef[] = [
     id: 'baycity-above-the-fog', name: 'Above the Fog', type: 'sprint', route: 'baycity-fogline', laps: 1,
     sweep: { from: 17.8, to: 18.9, weather: clear(0.2), sunYaw: 0, baseCloud: 0.2 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 1,
-    targets: [0, 0, 0, 78000], reward: 3000,
+    targets: [0, 0, 0, 73000], reward: 3000,
     blurb: 'Golden hour on the north headland. Jump the gully, slide Fogline Bend to fill your nitro, and cross the strait high above the fog. Then down Fort Hill and over the drawbridge to the waterfront.',
   },
   {
@@ -28,13 +28,13 @@ const DAY: EventDef[] = [
     id: 'baycity-squall', name: 'Squall Line', type: 'sprint', route: 'baycity-fogline', laps: 1,
     sweep: { from: 15.8, to: 16.6, weather: SQUALL, sunYaw: 0, baseCloud: 0.3 },
     classes: ALL, rivals: ['dario', 'celeste', 'rook', 'pia', 'nyx'], pace: 1,
-    targets: [0, 0, 0, 81500], reward: 4500,
+    targets: [0, 0, 0, 75500], reward: 4500,
     blurb: 'A Pacific squall is coming through the strait. It hits on the deck, eases on the bluff and clears for the waterfront.',
   },
   {
     id: 'baycity-between-the-towers', name: 'Between the Towers', type: 'sunset', route: 'baycity-lantern', laps: 2,
     sweep: { from: 18.0, to: SUNSET_GAP.hour, weather: clear(0.15), sunYaw: SUNSET_GAP.yaw, baseCloud: 0.15 },
-    classes: ALL, rivals: [], targets: [219000, 197000, 182000, 170000], reward: 6000,
+    classes: ALL, rivals: [], targets: [206000, 185500, 171500, 160000], reward: 6000,
     deadline: SUNSET_GAP.hour,
     blurb: 'Look out past the marina: the sun is going down between the two towers. Finish two laps before it reaches the bridge.',
   },
@@ -42,7 +42,7 @@ const DAY: EventDef[] = [
     id: 'baycity-lamplighter', name: 'Lamplighter', type: 'circuit', route: 'baycity-lantern', laps: 3,
     sweep: { from: 19.1, to: 19.8, weather: clear(0.25), sunYaw: 0, baseCloud: 0.25 },
     classes: ALL, rivals: ['nyx', 'mags', 'celeste', 'dario', 'pia'], pace: 1,
-    targets: [0, 0, 0, 260500], reward: 12000,
+    targets: [0, 0, 0, 247500], reward: 12000,
     blurb: 'Three laps as the city lights up. The sun sets dead ahead on the waterfront, the lamps come on lap by lap, and the Cable Drop throws you at the bay in the dark.',
   },
 ];
@@ -57,5 +57,5 @@ export const EVENTS: EventDef[] = CUP_ORDER.map((id) => DAY.find((e) => e.id ===
 
 export const CHAMPIONSHIPS: Championship[] = [{
   id: 'baycity-cup', name: 'Strait Cup', classes: ALL, unlock: 0, events: CUP_ORDER, bonus: 15000,
-  blurb: 'Five races round the bay: above the fog on the strait, down the steepest streets of the tour, and into the night under the lamps.',
+  blurb: 'Five races round the bay: a night under the lamps, the fog at dawn, a squall on the strait, a race with the sunset, and last of all the run above the fog.',
 }];
