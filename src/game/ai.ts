@@ -3,17 +3,49 @@
 // The same driver also powers the scripted test pilot.
 
 import type { DriveInput } from '../core/input';
-import type { Vehicle } from '../car/physics';
+import { DIVE_MAX_SPEED, type Vehicle } from '../car/physics';
 import type { Track, WingGate } from '../world/track';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
 import { fairTraffic, type TrafficAdvice } from './fairPlay';
 import { FLIGHT_LINE, roll } from './boost';
+import { RAMP, kickersOf, routePlacements } from '../world/placements';
 
-/** Where along a flight's line a rival starts its dive: a gate glide's, and a ramp flight's (only
- *  before a slow stretch). */
+/** Where along a flight's line a rival starts its dive: a gate glide's (only as fast as its landing
+ *  can take, landingCap), and a ramp flight's (only before a slow stretch). */
 const GATE_DIVE_FROM = 0.35;
 const RAMP_DIVE_FROM = 0.25;
-import { kickersOf } from '../world/placements';
+/** How hard a driver brakes once down (m/s²): the track's speed profile brakes at this too. */
+const LAND_BRAKE = 9.5;
+
+const landCaps = new WeakMap<Track, Map<number, number>>();
+/**
+ * The fastest a gate glide may land at sample `land` and still brake (at LAND_BRAKE) to keep its
+ * wheels down over every crest within a dive's braking reach. A crest whose road curves over by k
+ * (1/m) throws a car faster than sqrt(9.81 / k) into a plain hop (RAMP.crestSpeed's rule), and in
+ * the air the car can neither steer nor brake while the road bends away under it. A listed crest
+ * launches a ramp flight instead, which flies itself down the road, so it doesn't count. Infinity:
+ * no crest limits the landing. Kept per track and landing.
+ */
+export function landingCap(t: Track, land: number): number {
+  let caps = landCaps.get(t);
+  if (!caps) landCaps.set(t, (caps = new Map()));
+  let cap = caps.get(land);
+  if (cap !== undefined) return cap;
+  cap = Infinity;
+  const listed = routePlacements(t.def).ramps.filter((r) => r.kind === 'crest');
+  const reach = Math.ceil((DIVE_MAX_SPEED * DIVE_MAX_SPEED) / (2 * LAND_BRAKE) / t.ds);
+  for (let j = 0; j <= reach; j++) {
+    const k = t.raceIdx(land + j);
+    // the grade's fall over 4 samples: the road's curvature over the top
+    const over = (t.grade[t.raceIdx(k - 2)] - t.grade[t.raceIdx(k + 2)]) / (4 * t.ds);
+    if (over <= 1e-4) continue;
+    const s = t.sAt(k);
+    if (listed.some((r) => s >= r.s - RAMP.crestBefore && s <= r.s + RAMP.crestAfter)) continue;
+    cap = Math.min(cap, Math.sqrt(9.81 / over + 2 * LAND_BRAKE * j * t.ds));
+  }
+  caps.set(land, cap);
+  return cap;
+}
 
 export interface AIStyle {
   id: string;
@@ -216,11 +248,13 @@ export class AIDriver {
     this.wobble += dt;
     inp.handbrake = false;
     if (car.glideGate) {
-      // the wing flies itself. A gate glide always takes the speed dive (the throttle dives) from
-      // GATE_DIVE_FROM of its line; a ramp flight dives only to land sooner before a slow stretch
+      // the wing flies itself. A gate glide takes the speed dive (the throttle dives) from
+      // GATE_DIVE_FROM of its line, up to the fastest landing whose road it can keep to after (a
+      // crest just past it would throw a faster car off the road); a ramp flight dives only to land
+      // sooner before a slow stretch
       const g = car.glideGate;
       let dive: boolean;
-      if (car.glideGateIndex < FLIGHT_LINE) dive = car.glideT >= GATE_DIVE_FROM;
+      if (car.glideGateIndex < FLIGHT_LINE) dive = car.glideT >= GATE_DIVE_FROM && speed < landingCap(t, g.land);
       else dive = car.glideT >= RAMP_DIVE_FROM && t.speed[t.raceIdx(g.land + Math.round(40 / t.ds))] < speed - 10;
       inp.steer = 0; inp.throttle = dive ? 1 : 0; inp.brake = 0; inp.wing = false;
       return inp;
