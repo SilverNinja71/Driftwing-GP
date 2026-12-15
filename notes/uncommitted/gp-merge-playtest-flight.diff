@@ -1,0 +1,169 @@
+diff --git a/scripts/playtest-flight.mjs b/scripts/playtest-flight.mjs
+index 25bb7ffe..faa3c5fd 100644
+--- a/scripts/playtest-flight.mjs
++++ b/scripts/playtest-flight.mjs
+@@ -9,8 +9,9 @@
+ //   - the player boosts before 10 s of race time;
+ //   - the player flies (a launch) before 40 s. A route without a kicker skips this with a note;
+ //     with --strict it fails instead (career race 1 must have one);
+-//   - the first flight, steered hard to the side with more room, lands that way, on the road,
+-//     and isn't rescued;
++//   - the first flight, steered hard from 0.2 s in to the side with more room (the road's, less any
++//     rival flying beside it: two cars in the air keep their wings apart), lands that way (2 m
++//     over, or as far as that room allows), on the road, and isn't rescued;
+ //   - the replay (pause menu) shows a rival's boost flames while it follows that rival;
+ //   - the kickers, the rings and the boost flames add at most 3 draw calls on Medium, the shadow
+ //     pass included: on the grid against the same build with all three switched off
+@@ -22,7 +23,8 @@
+ // The test pilot drifts at every chance (a keener drift than ?autopilot=1's), so the bar fills.
+ // Screenshots, each with the race (and the HUD's timers) held still: the first-race hint, a boost,
+ // a ramp launch, the steered flight, the landing, a rival flying ahead, a rival boosting ahead (if
+-// one does near the player), and the bar filling in a drift; then, in the replay, a rival boosting
++// one does near the player), and the bar filling in a drift (a note instead where no drift fills a
++// tenth of the bar: on Golden Gates the pilot hardly drifts); then, in the replay, a rival boosting
+ // (from behind) and a rival flying.
+ // Software rendering here draws about two frames a second, so the pages run with ?maxdt=0.5.
+ 
+@@ -89,6 +91,8 @@ async function openPage(query) {
+     return route.abort();
+   });
+   const page = await context.newPage();
++  // a screenshot or a click waits for a drawn frame: on a busy machine one can take over 30 s
++  page.setDefaultTimeout(180000);
+   page.on('console', (m) => {
+     const t = m.text();
+     if (m.type() !== 'error') return;
+@@ -99,14 +103,14 @@ async function openPage(query) {
+   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
+   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
+   await page.goto(`${origin}/?test&quality=medium&maxdt=0.5&autopilot=1${query ? `&${query}` : ''}`, { timeout: 180000 });
+-  await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
+-  await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
++  await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 600000 });
++  await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 600000 });
+   return { page, context };
+ }
+ 
+ const waitFrames = async (page, n) => {
+   const f0 = await page.evaluate(() => window.__dw.frames);
+-  await page.waitForFunction((t) => window.__dw.frames >= t, f0 + n, { timeout: 60000 });
++  await page.waitForFunction((t) => window.__dw.frames >= t, f0 + n, { timeout: 180000 });
+ };
+ 
+ /** Watch the page's races step by step (race time, not wall time), and hold the race still on
+@@ -116,7 +120,7 @@ async function hook(page, shots) {
+   await page.evaluate((wanted) => {
+     const g = window.__dw;
+     const want = new Set(wanted);
+-    const fl = window.__fl = { hold: null, info: {}, boostAt: null, launchAt: null, launchVia: null, launchLat: 0, steer: 0, land: null, rings: 0, drift: false, driftFrom: 0, rivalBoosts: [], rivalFlights: [], was: new Map() };
++    const fl = window.__fl = { hold: null, info: {}, boostAt: null, launchAt: null, launchVia: null, launchLat: 0, steer: 0, side: 0, room: 0, land: null, rings: 0, drift: false, driftFrom: 0, rivalBoosts: [], rivalFlights: [], was: new Map() };
+     // one moment per held step: a later one waits for a later step
+     const take = (name, info) => { if (fl.hold || !want.delete(name)) return; fl.hold = name; fl.info[name] = info; };
+     const proto = Object.getPrototypeOf(g.race);
+@@ -141,9 +145,6 @@ async function hook(page, shots) {
+         if (e.type === 'launch' && e.racer === p.id && fl.launchAt === null) {
+           fl.launchAt = this.time;
+           fl.launchVia = e.via;
+-          fl.launchLat = c.lat;
+-          // steer hard to the side with more room for the whole flight
+-          fl.steer = c.lat > 0 ? -1 : 1;
+           take('launch', { time: this.time, via: e.via, kmh: c.speed * 3.6, lat: c.lat });
+         }
+         if (e.type === 'land' && e.racer === p.id && !fl.land) {
+@@ -163,6 +164,22 @@ async function hook(page, shots) {
+         if (r.ai && !on && was) { const b = fl.rivalBoosts.findLast((q) => q.id === r.id); if (b) b.end = this.time; }
+         fl.was.set(r.id, on);
+       }
++      // 0.2 s into the first flight (a car beside it on the ramp has taken off by then too), steer
++      // hard for the rest of it to the side with more room: the flight's corridor (the road, less
++      // the wing's half span of 2.6 m), less any rival flying beside it (two cars in the air keep
++      // their wings apart, 5.2 m, so one there stops the lean)
++      if (fl.launchAt !== null && !fl.side && !fl.land && c.glideGate && this.time - fl.launchAt >= 0.2) {
++        fl.launchLat = c.lat;
++        const edge = Math.max(1.5, this.track.halfW[c.index] - 2.6);
++        const room = { '-1': edge + c.lat, '1': edge - c.lat };
++        for (const r of this.racers) {
++          if (r === p || !r.car.glideGate || Math.abs(r.progress - p.progress) > 15) continue;
++          const d = r.car.lat - c.lat, k = d > 0 ? '1' : '-1';
++          room[k] = Math.min(room[k], Math.max(0, Math.abs(d) - 5.2));
++        }
++        fl.steer = fl.side = room['1'] > room['-1'] ? 1 : -1;
++        fl.room = room[String(fl.side)];
++      }
+       if (this.state !== 'racing') return;
+       if (c.boosting && fl.boostAt !== null && this.time - fl.boostAt >= 0.4) take('boost', { time: this.time, meter: this.meter, kmh: c.speed * 3.6 });
+       const tip = document.querySelector('.hud-tip:not(.hidden)');
+@@ -220,12 +237,15 @@ try {
+   await page.click('.btn-drive', { timeout: 180000 });
+   let shotNo = 0, gridCalls = null;
+   const callsSeen = [];
+-  const deadline = Date.now() + 10 * 60000;
++  // the race runs to 45-75 s of race time: on a busy machine a frame can take 15 s
++  const deadline = Date.now() + 45 * 60000;
+   while (Date.now() < deadline) {
+     const s = await page.evaluate(() => {
+       const r = window.__dw.race;
+-      return { hold: window.__fl.hold, time: r.state === 'countdown' ? -1 : r.time, state: r.state };
++      return { hold: window.__fl.hold, time: r.state === 'countdown' ? -1 : r.time, state: r.state, finished: r.player.finished };
+     });
++    // the replay below starts from the pause menu, which a finished race doesn't have
++    if (s.finished) throw new Error(`the player finished at ${s.time.toFixed(1)} s, before the replay step`);
+     if (s.hold) {
+       const name = s.hold;
+       if (name === 'grid') {
+@@ -248,29 +268,32 @@ try {
+       await page.evaluate(() => { window.__fl.hold = null; });
+       continue;
+     }
+-    const done = await page.evaluate(() => window.__fl.land !== null && window.__fl.boostAt !== null && window.__fl.rivalBoosts.length > 0 && !!window.__fl.info.fill);
++    const done = await page.evaluate(() => window.__fl.land !== null && window.__fl.boostAt !== null && window.__fl.rivalBoosts.length > 0);
+     if (s.time > 75 || (done && s.time > 45)) break;
+     await page.waitForTimeout(250);
+   }
+-  const fl = await page.evaluate(() => { const f = window.__fl; return { boostAt: f.boostAt, launchAt: f.launchAt, launchVia: f.launchVia, launchLat: f.launchLat, land: f.land, rings: f.rings }; });
++  if (!report.shots.fill) note('no drift filled a tenth of the boost bar before the replay step, so there is no shot of it');
++  const fl = await page.evaluate(() => { const f = window.__fl; return { boostAt: f.boostAt, launchAt: f.launchAt, launchVia: f.launchVia, launchLat: f.launchLat, side: f.side, room: f.room, land: f.land, rings: f.rings }; });
+   check('the player boosts before 10 s', fl.boostAt !== null && fl.boostAt < 10, { boostAt: fl.boostAt && +fl.boostAt.toFixed(2) });
+   if (!event.kicker && !strict) note(`${event.id}'s route has no kicker yet: the flight checks are skipped`);
+   else {
+     check('the player flies before 40 s', fl.launchAt !== null && fl.launchAt < 40, { launchAt: fl.launchAt && +fl.launchAt.toFixed(2), via: fl.launchVia, kicker: event.kicker });
+-    const l = fl.land, side = fl.launchLat > 0 ? -1 : 1;
+-    check('a flight steered hard lands that way, on the road, unrescued', !!l && !l.rescued && (l.lat - fl.launchLat) * side >= 2 && Math.abs(l.lat) <= l.halfW,
+-      l ? { moved: +((l.lat - fl.launchLat) * side).toFixed(2), lat: +l.lat.toFixed(2), halfW: +l.halfW.toFixed(2), clean: l.clean, perfect: l.perfect, rescued: l.rescued, air: +l.air.toFixed(2), dist: Math.round(l.dist) } : 'no landing');
++    // 2 m that way, or to within 0.3 m of the room it had (and at least 0.5 m): a car already
++    // flying out towards the edge may have under a metre left when the lean starts
++    const l = fl.land, side = fl.side, need = Math.max(0.5, Math.min(2, fl.room - 0.3));
++    check('a flight steered hard lands that way, on the road, unrescued', !!l && !l.rescued && (l.lat - fl.launchLat) * side >= need && Math.abs(l.lat) <= l.halfW,
++      l ? { moved: +((l.lat - fl.launchLat) * side).toFixed(2), need: +need.toFixed(2), side, room: +fl.room.toFixed(2), lat: +l.lat.toFixed(2), halfW: +l.halfW.toFixed(2), clean: l.clean, perfect: l.perfect, rescued: l.rescued, air: +l.air.toFixed(2), dist: Math.round(l.dist) } : 'no landing');
+   }
+   // ---------- 2. the replay: rivals boosting and flying ----------
+   const rivals = await page.evaluate(() => ({ boosts: window.__fl.rivalBoosts, flights: window.__fl.rivalFlights }));
+   report.rivals = rivals;
+   console.log(`     rivals: ${rivals.boosts.length} boosts, ${rivals.flights.length} flights by ${(await page.evaluate(() => window.__dw.race.time)).toFixed(1)} s`);
+   await page.keyboard.press('Escape');
+-  await page.waitForFunction(() => window.__dw.mode === 'paused', null, { timeout: 120000 });
++  await page.waitForFunction(() => window.__dw.mode === 'paused', null, { timeout: 600000 });
+   // a click waits for drawn frames, and software rendering on a busy machine can draw fewer than
+   // one a second (a click once took 22 s)
+   await page.getByRole('button', { name: 'Watch replay' }).click({ timeout: 180000 });
+-  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 60000 });
++  await page.waitForFunction(() => window.__dw.mode === 'replay', null, { timeout: 300000 });
+   /** Follow rival `id` at race time t in the replay, paused there, with replay camera `cam` (the
+    *  director's choice if null): the flames drawn and a screenshot. */
+   const replayAt = async (name, id, t, cam = null) => {
+@@ -308,13 +331,13 @@ try {
+   const off = await openPage('noPlacements');
+   await hook(off.page, ['grid']);
+   await off.page.click('.btn-drive', { timeout: 180000 });
+-  await off.page.waitForFunction(() => window.__fl.hold === 'grid', null, { timeout: 120000 });
++  await off.page.waitForFunction(() => window.__fl.hold === 'grid', null, { timeout: 600000 });
+   await waitFrames(off.page, 2);
+   const base = await drawCalls(off.page);
+   report.drawCalls.grid = { placements: gridCalls, noPlacements: base };
+   check('on the grid, at most 3 draw calls over ?noPlacements', gridCalls !== null && gridCalls.all - base.all <= 3, { placements: gridCalls?.all, noPlacements: base.all });
+   await off.page.evaluate(() => { window.__fl.hold = null; });
+-  await off.page.waitForFunction(() => window.__dw.race.state === 'racing' && window.__dw.race.time > 3, null, { timeout: 120000 });
++  await off.page.waitForFunction(() => window.__dw.race.state === 'racing' && window.__dw.race.time > 3, null, { timeout: 600000 });
+   await off.context.close();
+ } catch (e) {
+   check('flight playtest ran to the end', false, String(e?.message ?? e).split('\n')[0]);

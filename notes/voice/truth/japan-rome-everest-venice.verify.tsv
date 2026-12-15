@@ -1,0 +1,66 @@
+id	verdict	fix_kind	final_text	final_scope	final_code	note
+tess_jp_gates_start_1	ok					agree: 17.6-19.1 h; Bamboo Esses s450-960; Koi Garden gate lip s1718 at hour ~18.5, before 19.1
+tess_jp_gates_start_2	ok					agree: torii tunnel climbs s990-1512 to the great gate; blurb calls it the Thousand Gates
+tess_jp_dawn_start_1	ok					agree: 5.2-6.9 h, LAKE_MIST, 2 laps, causeway each lap
+tess_jp_rain_start_1	ok					agree: PLUM_RAIN rain .8 -> .1 at t .68; event blurb says the same
+tess_jp_diamond_start_1	ok					agree: sunset event, 2 laps, deadline = sun on the summit
+tess_jp_lanterns_start_1	ok					agree: 3 laps; LANTERN_SHOWER rises after t .4, peaks .55 (lap 2 = .33-.67); blurb says the same
+tess_jp_wing_gates_1	ok					agree: call at lip-250 = s1468 inside the torii tunnel; great gate ~s1536 then the terrace lip s1718
+tess_jp_wing_lake_1	ok					agree: call at s268, lip s518; road at lip 15 deg off the gate bearing, so 'line up' is right
+tess_jp_gate_refused_1	missed	code			race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	false when the warning fires on the kicker: race.ts:1043 keeps the gate latched (want 1) once the car is on the kicker, but race.ts:1055 still pushes {open:false, reason}; HUD shows 'Gate closed: Too slow' and Tess says the gate stayed shut, then the car flies (startGlide lifts speed to minSpeed+4, physics.ts:697). Racing line here is 25 -> 21 m/s across the kicker s1700-1718, so a braking player hits it in the first career race. Words are fine once fixed.
+tess_jp_glide_gates_1	ok					agree: gate glides only (ramp landings plain, main.ts:1025)
+tess_jp_glide_lake_1	ok					agree
+tess_jp_rough_gates_1	missed	code	Rough one, and the drop to the lake starts at the landing. Settle it first.		physics.ts:37-53,174,1126 add VehicleEvents.fold (false each step); physics.ts:786 set ev.fold = true beside ev.glideEnd = 2 in the overbank branch; race.ts:87 add folded:boolean to the glideEnd event and race.ts:859 push folded: ev.fold; main.ts:1022 first line of case 'glideEnd': if (e.folded) { this.rig.bump(0.6); break; }	odd/false: an overbank fold (full A/D held ~0.9 s) sets glideEnd 2 mid-air (physics.ts:782-786) so 'Heavy landing ... right there' plays before any landing; a fold over the pond is placed on the road wherever the car is (physics.ts:682-684), not at the landing point. Code fix preferred (also fixes tess_rough_1 and every city's rough line); text is the fallback.
+tess_jp_zone_1	confirmed	text	Bamboo Esses! Every slide counts double in here.			clearer only (true as written: zone s450-960 ends 30 m before the Thousand Gates). 'gate' is the game's word for the wing gate (HUD 'Wing gate ahead'), first career race; 'torii' is in no UI text and is a TTS risk, so drop the end point instead. 48 chars vs 56.
+tess_jp_lead_1	ok					agree: Mirror Causeway is straight; late japan-lake lead makes it moot, not false
+tess_jp_lost_1	confirmed	text	They got you. Keep pushing.			false late in a race: main.ts:1059 has no distance check (e.g. the causeway's last metres on japan-gates, final lap of japan-lake). Keep [calm]. Alt code: say lostLead only with >400 m left (also fixes tess_lost_1).
+tess_jp_reset_1	ok					agree
+tess_jp_diamond_win_1	ok					agree: win_japan-diamond picked before 'sunset'
+tess_jp_lanterns_win_1	ok					agree
+mags_jp_pass_1	ok					agree
+nyx_jp_pass_1	ok					agree
+dario_jp_pass_1	confirmed	text	Did you see that? Even the koi applauded!			minor: passed_dario fires on any lost place (main.ts:1060-1062), incl. straights and the player's reset; Dario drifts a lot (roster drift 0.95) but not on every pass. Keep [laughs].
+celeste_jp_pass_1	ok					agree
+tess_rm_oro_start_1	ok					agree: kicker s180 on the Fori, gate lip s414 along the arena, Giro dell'Arena s690-1070; blurb says the same
+tess_rm_samp_start_1	ok					agree: AFTER_RAIN; game calls the roads cobbles
+tess_rm_trionfo_start_1	ok					agree: kicker s286 on the Chariot Straight (routes.ts:130,146), start line said at countdown start (main.ts:591, 3.2 s); blurb: 'flies in the first ten seconds'
+tess_rm_giostra_start_1	confirmed	text	Rome by night. Three drift zones, two laps, monuments lit gold.			false: rome-anello lamps stop s1250-2233 (routes.ts:100-105); the Porta Capena zone s1525-1630 and the Circus s1630-2020 are dark on purpose (ATMOSPHERE.md:408). Fix copies the event blurb; floodlights are warm gold (ATMOSPHERE 9.2). +2 chars, same 5 syllables; shorter alt: 'Rome by night, lit gold. Three drift zones, two laps.'
+tess_rm_cupola_start_1	ok					agree
+tess_rm_zone_1	ok					agree: DRIFT_ZONE_MULT 2 in every event type (race.ts:819)
+tess_rm_gate_refused_1	missed	code			race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	same on-kicker bug as tess_jp_gate_refused_1: the warning can fire while the gate stays open on the kicker, then the car flies. Racing line ~32 -> 28 m/s here, so rarer than Japan/Venice. Words true once fixed (run-up straight at h65, bearing 66).
+tess_rm_gate_refused_2	missed	code			race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	same as tess_rm_gate_refused_1 (same gate, rome-trionfi lip s1968, run-up straight h65)
+tess_rm_glide_clean_1	ok					agree
+tess_rm_glide_clean_2	ok					agree: same gate on both routes (start 522.5,16.4,290.1)
+tess_rm_rough_1	missed	code	Rough one. Settle it before the long right.		physics.ts:37-53,174,1126 add VehicleEvents.fold (false each step); physics.ts:786 set ev.fold = true beside ev.glideEnd = 2 in the overbank branch; race.ts:87 add folded:boolean to the glideEnd event and race.ts:859 push folded: ev.fold; main.ts:1022 first line of case 'glideEnd': if (e.folded) { this.rig.bump(0.6); break; }	odd: 'Heavy landing' plays at the overbank fold mid-air (physics.ts:786), 1-2 s before any touchdown. Long right is real (anello s690-1050, trionfi s2250-2610, R~110). Code fix preferred; text fallback 43 chars.
+tess_rm_final_1	ok					agree: finalLap on closed multi-lap runs in every mode (race.ts:532)
+tess_rm_cupola_win_1	ok					agree
+tess_rm_reset_1	ok					agree
+dario_rm_pass_1	confirmed	text	Ciao! My country, my line.			odd: Dario's in-game bio is 'A showman from a Mediterranean harbour town' (roster.ts:34); Rome is not his city. Italian accent and Rome docs make 'my country' safe. +3 chars. Keep [laughs].
+tess_ev_dawn_start_1	ok					agree: matches blurb
+tess_ev_ascent_start_1	confirmed	text	Four kilometres of climbing. Save some nitro for the top.			odd: 'the ledge' (Sky Ledge s3760-4042) is named nowhere the player sees, is a run of hairpins (R31-49, line 16-21 m/s) where nitro is useless, and the Sky Gate glide (lip 3656, land 4066) skips it. The last 200 m climb to the Roof Col finish (y 289 -> 300, line 33 -> 59 m/s) in every run. Proposed 'Save nitro for the Sky Gate' is weak: the lip only needs 24 m/s and the line has 27-33.
+tess_ev_wing_windhorse_1	confirmed	text	Gate ahead. Straight onto the kicker and let the wing take it.			odd: plural gates/kickers for one gate; the Double Kicker ramps (s1316, s1484) are behind the call (s1654) and none precede the Sky Gate. Each gate has its own 18 m kicker (kickFrom->launch), so the fix is true at both. Keep [excited].
+tess_ev_gate_refused_1	confirmed	text	The gate stayed shut. Square up and carry more speed, the thin air won't help.		race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	false on 'Bad angle' (main.ts:1020 drops e.reason): speed-only advice. Sky Gate run-up leaves the Cathedral S drift zone 46 m before the lip. Also needs the race.ts:1055 fix or it plays before the car flies anyway. Keep [sighs]. 78 vs 80 chars.
+tess_ev_zone_basecamp_1	confirmed	text	Drift zone. Every slide counts double, so hang it out.			false: no snow falls in basecamp-dawn or basecamp-tt (DAWN wet 0; events.ts:3), base camp verge is dirt (paint.ts:163-167, y 107-139 < 240), patches need h>140; a wide line meets wood/stone walls or gravel. 54 vs 58.
+tess_ev_glide_windhorse_1	ok					agree
+tess_ev_glide_basecamp_1	ok					agree
+tess_ev_reset_1	confirmed	text	Back on the road. Deep breath, and go.			false near the end: respawn has no distance check (main.ts:1075); e.g. R on the arete below the Roof Col. Keep [calm].
+tess_ev_win_1	ok					agree
+nyx_ev_pass_1	confirmed	text	Night's my time. Try to keep up.			odd: 'Enjoy it while it lasts' is said to whoever is ahead; Nyx just passed. Only plays in everest-starlight (21.2-22 h). Phrase is from Nyx's own voice sample; not used by another line. Keep [mischievously].
+tess_ve_start_arrivo_1	ok					agree: Passerella kicker s430; Volo lands s3340 on the Molo, finish s3442
+tess_ve_start_raggio_1	confirmed	text	Three Volos before the sun goes. Fly every one.			odd: medals come from the time (targets 238.5/214.5/198/185 s); by design one OR two Volos both give silver, three gold (GAMEPLAY.md 1.3 table), so 'every one is a medal' is not even the design. 47 vs 54.
+tess_ve_start_fuochi_1	ok					agree: last career event; fireworks after 21 h
+tess_ve_gateRefused_1	confirmed	text	No Volo. The Punta's next: brake now!		race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	false on 'Bad angle', which is likely here (gate bearing 111 vs road 90: 21 deg straight-on, latched limit 25.8, re-open limit 21.8). Punta hairpin R23-25 starts ~4 m past the lip, so 'brake now' is right. Needs the race.ts:1055 fix too: racing line is 29 -> 21 m/s across the kicker, and steering right on the kicker (to meet the Molo) pushes the error past 25.8, so the warning fires while the gate stays open and the car flies. Residual: a car refused before the kicker that straightens can still re-open. Keep [sighs].
+tess_ve_glideClean_laguna_1	ok					agree
+tess_ve_glideClean_ponte_1	ok					agree
+tess_ve_glideRough_1	confirmed	text	Rough one. Next time line up: the Molo runs east.			false after over-correcting right, after an overbank fold (mid-air, physics.ts:786) and after rescues; geometry otherwise right (glide 111 vs Molo 90). Fix is true in all three cases.
+tess_ve_driftZone_laguna_1	ok					agree
+tess_ve_driftZone_ponte_1	missed	text	Porta di Terra. Drift both bends!			clearer/odd: the zone (s1040-1300) starts at the arch itself (causeway arcade ends 1058; set piece 'inside the Porta di Terra' at s1052), so at ~41 m/s the car is through the arch before 'Drift the gate!' is spoken; the drifting is the left (s1040-1120) and right (s1200-1300) after it. 'gate' is also the HUD's word for the wing gate. +2 chars.
+tess_ve_win_fuochi_1	confirmed	text	The finale. And you won it on the Molo.			false with Settings > Open all events (ui/settings.ts:129): the finale can be won without the other nine cities, and careerNext is null after the last event so it is always 'win' (careerRules.ts:100, 252). Start/finish is on the Molo (venice/routes.ts:47). 39 vs 44. Keep [excited].
+tess_ve_gateAhead_1	confirmed	text	Kicker's up on the Zattere. Flat out from the turn to the lip!			false: call at lip-250 = laguna s1775 / ponte s2702, inside the Zattere left (R53-60, line 44 -> 22); then a straight east to the lip (laguna s1891-2025, ponte s2820-2952). +1 char. Keep [excited].
+tess_ve_rampAhead_laguna_1	ok					agree: only ramp is the Ponte Grande crest s1261
+tess_ve_rampAhead_ponte_1	ok					agree: first ramp La Passerella kicker s430
+tess_ve_landPerfect_1	ok					agree: gate landings only
+tess_gate_slow	confirmed	code			main.ts:1020 -> if (!e.open && e.reason) { const scope = this.radio.scope; this.radio.scope = [...scope, e.reason === 'Too slow' ? 'slow' : 'angle']; this.radio.say('gateRefused', now, { cooldown: 25 }); this.radio.scope = scope; } ; radio.ts:25-28 split into gateRefused_slow:[tess_gate_slow] and gateRefused_angle:[tess_gate_angle]; gen-voice.ts DELIVERY add gateRefused_slow/gateRefused_angle: 'sighs' (baseRadioGroup strips only city scopes); plus race.ts:1055: if (reason && want === 0 && ahead < 120 && !this.gateWarned[gi]) {  (no refusal warning while the gate is held open on the kicker)	in this batch the shared lines play only at Heron Inlet (japan-lake) and the Tarn Gate (everest-basecamp); city gateRefused_* lines still win, so they must stay true for both reasons (they do after the fixes above).
+tess_gate_angle	confirmed	code			same as tess_gate_slow	see tess_gate_slow
+nyx_pass_1	confirmed	text	Too slow. Catch me if you can.			false where it plays in this batch: rome-trionfo 9.5-10.3, everest-ascent 15.4-16.4, venice-temporale (storm, 16.4-17.8), venice-notte-dei-fuochi 21.6-22.4 (Japan and everest-starlight have their own Nyx lines). Keep [mischievously].
+tess_win_2	confirmed	code			main.ts:1085 -> if (hour > 17.5 && hour < 20.5 && isRace(this.race.def.type)) this.radio.scope = [...scope, 'sunset'];  (isRace already imported, main.ts:29)	in this batch only venice-ultimo-raggio (solo sunset, no win_venice* line) reaches win_sunset 'P1 at sunset'; with the guard it gets plain 'win'.

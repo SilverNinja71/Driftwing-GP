@@ -1,0 +1,73 @@
+city	event	type	route	laps	from	to	rivals(def)	rivalsFor	classes	champs	deadline	targets0
+japan	japan-golden-gates	sprint	japan-gates	1	17.6	19.1	mags,nyx,dario,celeste,rook	mags,nyx,dario,celeste,rook	A,B,C,D	japan-cup		0
+japan	japan-mirror-dawn	circuit	japan-lake	2	5.2	6.9	nyx,dario,celeste,rook,pia	nyx,dario,celeste,rook,pia	A,B,C,D	japan-cup		0
+japan	japan-plum-rain	sprint	japan-gates	1	12.6	13.8	dario,celeste,rook,pia,mags	dario,celeste,rook,pia,mags	A,B,C,D	japan-cup		0
+japan	japan-diamond	sunset	japan-lake	2	17.75	18.3644			A,B,C,D	japan-cup	18.3644	187500
+japan	japan-lanterns	circuit	japan-lake	3	19.4	22.4	mags,nyx,celeste,dario,rook	mags,nyx,celeste,dario,rook	A,B,C,D	japan-cup		0
+amazon	amazon-golden-canopy	sprint	amazon-canopy	1	17	20	mags,nyx,dario,celeste,rook	mags,nyx,dario,celeste,rook	A,B,C,D	amazon-cup		0
+amazon	amazon-buttress-ballet	drift	amazon-canopy	1	8	9.2			A,B,C,D	amazon-cup		2000
+amazon	amazon-cloudburst	sprint	amazon-canopy	1	14.6	16.2	nyx,dario,celeste,rook,pia	nyx,dario,celeste,rook,pia	A,B,C,D	amazon-cup		0
+amazon	amazon-sun-in-the-crown	sunset	amazon-varzea	2	17.6871	18.4371			A,B,C,D	amazon-cup	18.4371	140000
+amazon	amazon-firefly-night	circuit	amazon-varzea	5	18.6	21.4	nyx,mags,celeste,dario,pia	nyx,mags,celeste,dario,pia	A,B,C,D	amazon-cup		0
+rome	rome-oro	circuit	rome-anello	1	18.2	19.3	dario,mags,celeste,nyx,pia	dario,mags,celeste,nyx,pia	A,B,C,D	rome-cup		0
+rome	rome-sampietrini	timeattack	rome-trionfi	1	7.2	8			A,B,C,D	rome-cup		114000
+rome	rome-trionfo	sprint	rome-trionfi	1	9.5	10.3	dario,nyx,rook,mags,celeste	dario,nyx,rook,mags,celeste	A,B,C,D	rome-cup		0
+rome	rome-carosello	drift	rome-anello	2	21	22			A,B,C,D	rome-cup		6500
+rome	rome-cupolone	sunset	rome-anello	2	17.77	19.1			A,B,C,D	rome-cup	19.1	229500
+everest	everest-basecamp-dawn	circuit	everest-basecamp	2	5.9	7.1	mags,celeste,dario,rook,pia	mags,celeste,dario,rook,pia	A,B,C,D	everest-cup		0
+everest	everest-yak-drift	drift	everest-basecamp	2	14.8	15.6			A,B,C,D	everest-cup		8000
+everest	everest-ascent	sprint	everest-windhorse	1	15.4	16.4	nyx,mags,celeste,dario,rook	nyx,mags,celeste,dario,rook	A,B,C,D	everest-cup		0
+everest	everest-last-light	sunset	everest-windhorse	1	18.4	19.1			A,B,C,D	everest-cup	19.1	161000
+everest	everest-starlight	sprint	everest-windhorse	1	21.2	22	nyx,mags,dario,celeste,pia	nyx,mags,dario,celeste,pia	A,B,C,D	everest-cup		0
+newyork	newyork-rainlight-run	sprint	newyork-rainlight	1	19.3	20.1	nyx,celeste,mags,dario,pia	nyx,celeste,mags,dario,pia	A,B,C,D	newyork-cup		0
+newyork	newyork-steam-sunrise	circuit	newyork-lumen	2	6	6.9	mags,celeste,rook,dario,pia	mags,celeste,rook,dario,pia	A,B,C,D	newyork-cup		0
+newyork	newyork-arch-sunset	sunset	newyork-rainlight	1	18.3	19			A,B,C,D	newyork-cup	19	114000
+newyork	newyork-iron-steam	drift	newyork-lumen	2	20.3	21			A,B,C,D	newyork-cup		8000
+newyork	newyork-lumen-nights	circuit	newyork-lumen	3	21	22.4	nyx,mags,celeste,dario,rook	nyx,mags,celeste,dario,rook	A,B,C,D	newyork-cup		0
+baycity	baycity-lamplighter	circuit	baycity-lantern	3	19.1	19.8	nyx,mags,celeste,dario,pia	nyx,mags,celeste,dario,pia	A,B,C,D	baycity-cup		0
+baycity	baycity-marine-layer	drift	baycity-lantern	2	6	6.9			A,B,C,D	baycity-cup		3500
+baycity	baycity-squall	sprint	baycity-fogline	1	15.8	16.6	dario,celeste,rook,pia,nyx	dario,celeste,rook,pia,nyx	A,B,C,D	baycity-cup		0
+baycity	baycity-between-the-towers	sunset	baycity-lantern	2	18	18.801			A,B,C,D	baycity-cup	18.801	206000
+baycity	baycity-above-the-fog	sprint	baycity-fogline	1	17.8	18.9	mags,nyx,dario,celeste,rook	mags,nyx,dario,celeste,rook	A,B,C,D	baycity-cup		0
+wildwest	wildwest-sundown-run	sprint	wildwest-sundown	1	18.55	19.15	mags,nyx,dario,celeste,rook	mags,nyx,dario,celeste,rook	A,B,C,D	wildwest-cup		0
+wildwest	wildwest-first-light	circuit	wildwest-goldspur	3	5.6	6.67	celeste,mags,pia,dario,nyx	celeste,mags,pia,dario,nyx	A,B,C,D	wildwest-cup		0
+wildwest	wildwest-prospectors-drift	drift	wildwest-sundown	1	16.6	17.4			A,B,C,D	wildwest-cup		5000
+wildwest	wildwest-beat-the-sundown	sunset	wildwest-goldspur	3	18.6	18.97			A,B,C,D	wildwest-cup	18.97	180000
+wildwest	wildwest-lantern-night	circuit	wildwest-goldspur	4	20.8	21.6	nyx,rook,mags,celeste,pia	nyx,rook,mags,celeste,pia	A,B,C,D	wildwest-cup		0
+madrid	madrid-hora-dorada	sprint	madrid-paseo	1	17.9	18.7	mags,dario,nyx,rook,pia	mags,dario,nyx,rook,pia	A,B,C,D	madrid-cup		0
+madrid	madrid-calima	drift	madrid-anillo	2	16.6	17.4			A,B,C,D	madrid-cup		5000
+madrid	madrid-tormenta	sprint	madrid-paseo	1	17.6	18.3	celeste,pia,mags,nyx,dario	celeste,pia,mags,nyx,dario	A,B,C,D	madrid-cup		0
+madrid	madrid-ultimo-sol	sunset	madrid-paseo	1	18.45	18.9			A,B,C,D	madrid-cup	18.9	122000
+madrid	madrid-noche-caldera	circuit	madrid-anillo	3	20.8	21.8	nyx,mags,celeste,dario,rook	nyx,mags,celeste,dario,rook	A,B,C,D	madrid-cup		0
+greece	greece-skala-dawn	sprint	greece-helios	1	5.9	7.1	nyx,dario,celeste,pia,mags	nyx,dario,celeste,pia,mags	A,B,C,D	greece-cup		0
+greece	greece-akropolis-ring	circuit	greece-akropolis	2	10	10.9	mags,nyx,dario,celeste,rook	mags,nyx,dario,celeste,rook	A,B,C,D	greece-cup		0
+greece	greece-noon-drift	drift	greece-akropolis	2	12	12.4			A,B,C,D	greece-cup		6500
+greece	greece-parthenon-sunset	sunset	greece-akropolis	2	17.7	18.489			A,B,C,D	greece-cup	18.489	146500
+greece	greece-helios-run	sprint	greece-helios	1	18.68	19.08	celeste,mags,nyx,dario,rook	celeste,mags,nyx,dario,rook	A,B,C,D	greece-cup		0
+venice	venice-arrivo	sprint	venice-ponte	1	17.6	18.6	mags,dario,nyx,rook,pia	mags,dario,nyx,rook,pia	A,B,C,D	venice-cup		0
+venice	venice-acqua-alta	drift	venice-laguna	2	10	10.6			A,B,C,D	venice-cup		10000
+venice	venice-temporale	circuit	venice-laguna	3	16.4	17.8	celeste,pia,mags,nyx,dario	celeste,pia,mags,nyx,dario	A,B,C,D	venice-cup		0
+venice	venice-ultimo-raggio	sunset	venice-laguna	3	18.55	19			A,B,C,D	venice-cup	19	238500
+venice	venice-notte-dei-fuochi	circuit	venice-laguna	3	21.6	22.4	mags,nyx,celeste,dario,rook	mags,nyx,celeste,dario,rook	A,B,C,D	venice-cup		0
+
+city	route	closed	gates	ramps	rings	driftZones	ttSweep	routeOrder
+japan	japan-gates	false	1	["kicker@256"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.4},{"gate":0,"t":0.6}]	["Bamboo Esses:450-960"]		japan-gates,japan-lake
+japan	japan-lake	true	1	[]	[{"gate":0,"t":0.5}]	[]		japan-gates,japan-lake
+amazon	amazon-canopy	false	1	["kicker@626","kicker@886","kicker@2680"]	[{"ramp":0,"t":0.6},{"ramp":1,"t":0.5},{"gate":0,"t":0.475,"lat":-5},{"ramp":2,"t":0.55}]	["Buttress Alley:262-612","Turnstile Tree:1040-1140","The Lianas:3120-3440"]		amazon-canopy,amazon-varzea
+amazon	amazon-varzea	true	1	["kicker@740"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.48,"lat":4,"r":4}]	["Buttress Alley:170-520","Caiman Corner:1050-1160"]		amazon-canopy,amazon-varzea
+rome	rome-anello	true	1	["kicker@180","kicker@1323","kicker@2263"]	[{"gate":0,"t":0.5},{"ramp":1,"t":0.667}]	["Giro dell'Arena:690-1070","Porta Capena:1525-1630","Piazza Venezia:2850-3000"]		rome-anello,rome-trionfi
+rome	rome-trionfi	false	1	["kicker@286","kicker@660"]	[{"gate":0,"t":0.5},{"ramp":0,"t":0.5}]	["Piazza Venezia:1247-1397","Giro dell'Arena:2243-2623"]		rome-anello,rome-trionfi
+everest	everest-windhorse	false	2	["kicker@1316","kicker@1484"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.5},{"gate":1,"t":0.5}]	["The Yak Bends:627-936","The Stairs:2480-3060","The Cathedral S:3324-3610"]	12-12.6	everest-basecamp,everest-windhorse
+everest	everest-basecamp	true	1	["kicker@596"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.5}]	["The Snout Hairpin:342-520","Tarn Sweep and the Yak Bends:1457-1931"]		everest-basecamp,everest-windhorse
+newyork	newyork-rainlight	false	2	["kicker@236","kicker@1680"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.5},{"gate":1,"t":0.53}]	["Belgian Block Bends:1276-1604","Anchorage Curve:1926-2180"]	12-13	newyork-rainlight,newyork-lumen
+newyork	newyork-lumen	true	1	["kicker@490","kicker@1176"]	[{"gate":0,"t":0.53},{"ramp":1,"t":0.35,"r":3}]	["Clock Corner:350-460","Iron Corner:690-802","The Flyover:1689-2199","Cannon Street:2290-2651"]	12-13	newyork-rainlight,newyork-lumen
+baycity	baycity-fogline	false	2	["kicker@2890"]	[{"gate":0,"t":0.5},{"gate":1,"t":0.5},{"ramp":0,"t":0.5}]	["Fogline Bend:544.7-744.7","Anchorage Corner:1937.4-2137.4"]		baycity-fogline,baycity-lantern
+baycity	baycity-lantern	true	1	["kicker@200","kicker@2680"]	[{"gate":0,"t":0.5},{"ramp":0,"t":0.5},{"ramp":1,"t":0.5}]	["Lagoon Sweep:970.6-1347.6","Hydrangea Bends:2192.3-2600.4"]	12.4-12.9	baycity-fogline,baycity-lantern
+wildwest	wildwest-sundown	false	1	["kicker@316","kicker@922","kicker@2960"]	[{"ramp":0,"t":0.5,"lat":-3},{"ramp":1,"t":0.5},{"gate":0,"t":0.413},{"ramp":2,"t":0.5}]	["Prospector's Bends:1114-1634"]		wildwest-sundown,wildwest-goldspur
+wildwest	wildwest-goldspur	true	1	["kicker@280","kicker@610"]	[{"ramp":0,"t":0.5,"lat":-3},{"ramp":1,"t":0.5},{"gate":0,"t":0.45}]	["Hillside Bends:1247-1457"]		wildwest-sundown,wildwest-goldspur
+madrid	madrid-paseo	false	1	["kicker@270","kicker@2980"]	[{"s":322},{"gate":0,"t":0.5}]	["Glorieta del Globo:490-690","Ronda de La Caldera:865-1210","Plaza de la Diosa:2000-2115"]		madrid-paseo,madrid-anillo
+madrid	madrid-anillo	true	1	["kicker@1040"]	[{"s":1085},{"gate":0,"t":0.5}]	["Glorieta del Globo:1195-1390","Ronda de La Caldera:1565-1910","Las Esquinas del Coso:1945-2265"]	17.9-18.7	madrid-paseo,madrid-anillo
+greece	greece-helios	false	1	["kicker@470","kicker@2410"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.5}]	["Agora corner:290-370","The Skala:1100-1500","Round the cove:2680-3040"]		greece-helios,greece-akropolis
+greece	greece-akropolis	true	1	["kicker@1982"]	[{"ramp":0,"t":0.5},{"gate":0,"t":0.55}]	["Agora corner:220-330","Propylaia bends:560-700","Lion Arches:960-1110","Lykeion sweep:1420-1760"]		greece-helios,greece-akropolis
+venice	venice-laguna	true	1	["crest@1261"]	[{"gate":0,"t":0.3},{"gate":0,"t":0.6,"lat":-7,"r":3.5},{"s":1291}]	["Campo dei Remi and the Zattere turn:1500-1830"]	11.6-12.1	venice-laguna,venice-ponte
+venice	venice-ponte	false	1	["kicker@430","crest@2420"]	[{"ramp":0,"t":0.5},{"s":2444},{"gate":0,"t":0.3},{"gate":0,"t":0.6,"lat":-7,"r":3.5}]	["Porta di Terra:1040-1300"]	6.3-7.1	venice-laguna,venice-ponte

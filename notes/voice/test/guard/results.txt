@@ -1,0 +1,4 @@
+fake-bake.mts: exit 3 (want 3), 1.4 s, 4 "made" lines in the log, 0 processes left -> PASS
+fake-ok.mts: exit 0 (want 0), 1.3 s, 10 "made" lines in the log, 0 processes left -> PASS
+fake-fail.mts: exit 1 (want 1), 0.6 s, 4 "made" lines in the log, 0 processes left -> PASS
+3 of 3 watchdog cases passed

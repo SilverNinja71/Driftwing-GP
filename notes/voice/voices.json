@@ -1,0 +1,27 @@
+{
+  "tess": {
+    "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+    "voice_name": "Lily - Velvety Actress",
+    "how": "chosen"
+  },
+  "mags": {
+    "voice_id": "EXAVITQu4vr4xnSDxMaL",
+    "voice_name": "Sarah - Mature, Reassuring, Confident",
+    "how": "chosen"
+  },
+  "nyx": {
+    "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+    "voice_name": "Laura - Enthusiast, Quirky Attitude",
+    "how": "chosen"
+  },
+  "dario": {
+    "voice_id": "iP95p4xoKVk53GoZ742B",
+    "voice_name": "Chris - Charming, Down-to-Earth",
+    "how": "chosen"
+  },
+  "celeste": {
+    "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+    "voice_name": "Bella - Professional, Bright, Warm",
+    "how": "chosen"
+  }
+}

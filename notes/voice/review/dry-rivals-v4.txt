@@ -1,0 +1,50 @@
+
+Driftwing GP team radio: 227 lines from 5 speakers (model eleven_v4).
+
+  Marisol "Mags" Ferro    8 lines   291 characters  0 made  voice: Sarah - Mature, Reassuring, Confident (chosen)
+      + mags_flight_1            [excited] Wings are for show-offs. Watch this.
+      + mags_pass_1              [sarcastic] Stay in my mirrors, rookie.
+      + mags_bump_1              [annoyed] Hands off the paint.
+      + mags_jp_pass_1           [sarcastic] Long way from home, rookie. Stay behind me.
+      + mags_ny_pass_1           [sarcastic] Big city, rookie. Stay in my mirrors.
+      + mags_ww_pass_1           [sarcastic] Eat my dust, rookie. There's plenty of it.
+      + mags_md_pass_1           [sarcastic] Nice city. Enjoy the view of my exhaust.
+      + mags_gr_passed_1         [sarcastic] Nice island. Shame you'll only see my exhaust.
+  Nyx Calder             11 lines   400 characters  0 made  voice: Laura - Enthusiast, Quirky Attitude (chosen)
+      + nyx_flight_1             [mischievously] See you on the other side.
+      + nyx_pass_1               [mischievously] Too slow. Sun is going down on you.
+      + nyx_bump_1               [mischievously] Oh, you want to play?
+      + nyx_jp_pass_1            [mischievously] Lanterns suit me. You, not so much.
+      + nyx_amz_flight_1         [mischievously] Mind the edge. Oh, wait, there isn't one.
+      + nyx_ev_pass_1            [mischievously] Night's my time. Enjoy it while it lasts.
+      + nyx_ny_pass_1            [mischievously] Neon suits me. You're just a reflection.
+      + nyx_bay_flight_1         [mischievously] Steepest street in town, and I'm not even touching it.
+      + nyx_ww_pass_1            [mischievously] Sun in your eyes? Mine are fine.
+      + nyx_md_pass_1            [mischievously] Bright lights, and I'm ahead of all of them.
+      + nyx_gr_passed_1          [mischievously] Nice view back there? Enjoy it.
+  Dario Venn             11 lines   390 characters  0 made  voice: Chris - Charming, Down-to-Earth (chosen)
+      + dario_flight_1           [laughs] Magnifico! Did you see that?
+      + dario_pass_1             [laughs] Ciao! See you at the finish.
+      + dario_bump_1             [annoyed] Hey! Watch the bodywork!
+      + dario_jp_pass_1          [laughs] Did you see that slide? Even the koi applauded!
+      + dario_amz_flight_1       [laughs] Past the waterfall! Bellissimo!
+      + dario_rm_pass_1          [laughs] Ciao! My city, my line.
+      + dario_ny_pass_1          [laughs] Did you see that slide? Even the cabs honked!
+      + dario_bay_flight_1       [laughs] Flying over the fog! Fantastico!
+      + dario_ww_pass_1          [laughs] A slide like that deserves a whole saloon of applause!
+      + dario_md_pass_1          [laughs] Ciao! Madrid looks better from the front.
+      + dario_gr_passed_1        [laughs] Magnifico! The whole island saw that!
+  Celeste Arden           9 lines   348 characters  0 made  voice: Bella - Professional, Bright, Warm (chosen)
+      + celeste_flight_1         [calm] Textbook flight. Your move.
+      + celeste_pass_1           [calm] Smooth is fast. Try it sometime.
+      + celeste_bump_1           [sighs] Really? Was that necessary?
+      + celeste_jp_pass_1        [calm] Quiet hands, like raking gravel. Smooth is fast.
+      + celeste_ny_pass_1        [calm] Smooth on wet stone. That's the whole trick.
+      + celeste_bay_pass_1       [calm] Steep hills, soft hands. Smooth is fast.
+      + celeste_ww_pass_1        [calm] Patience, like water in a wash. Smooth is fast.
+      + celeste_md_pass_1        [calm] Patience. Even the sun takes its time here.
+      + celeste_gr_passed_1      [calm] Measured, like a column. Smooth is fast.
+
+Would make 39 voice files, about 1429 characters of text to speech (ElevenLabs bills by the character; check your plan's rate).
+Nothing was sent: this was a dry run.
+

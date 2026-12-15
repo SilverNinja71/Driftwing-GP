@@ -1,0 +1,20 @@
+japan-gates	open	n*ds=3670	start=36	finish=2988	raceEnd=3018	gates=1718	ramps=kicker@256	zones=Bamboo Esses:450-960	77ms
+japan-lake	closed	n*ds=2816	start=0	finish=2816	raceEnd=2816	gates=518	ramps=	zones=	92ms
+amazon-canopy	open	n*ds=4332	start=36	finish=3840	raceEnd=3870	gates=1962	ramps=kicker@626,kicker@886,kicker@2680	zones=Buttress Alley:262-612 | Turnstile Tree:1040-1140 | The Lianas:3120-3440	80ms
+amazon-varzea	closed	n*ds=1829	start=0	finish=1829	raceEnd=1829	gates=1301	ramps=kicker@740	zones=Buttress Alley:170-520 | Caiman Corner:1050-1160	25ms
+rome-anello	closed	n*ds=3155	start=0	finish=3155	raceEnd=3155	gates=414	ramps=kicker@180,kicker@1323,kicker@2263	zones=Giro dell'Arena:690-1070 | Porta Capena:1525-1630 | Piazza Venezia:2850-3000	36ms
+rome-trionfi	open	n*ds=3312	start=36	finish=3030	raceEnd=3060	gates=1968	ramps=kicker@286,kicker@660	zones=Piazza Venezia:1247-1397 | Giro dell'Arena:2243-2623	44ms
+everest-windhorse	open	n*ds=4610	start=36	finish=4278	raceEnd=4308	gates=1904,3656	ramps=kicker@1316,kicker@1484	zones=The Yak Bends:627-936 | The Stairs:2480-3060 | The Cathedral S:3324-3610	100ms
+everest-basecamp	closed	n*ds=2117	start=0	finish=2117	raceEnd=2117	gates=874	ramps=kicker@596	zones=The Snout Hairpin:342-520 | Tarn Sweep and the Yak Bends:1457-1931	16ms
+newyork-rainlight	open	n*ds=4388	start=36	finish=3846	raceEnd=3876	gates=686,3328	ramps=kicker@236,kicker@1680	zones=Belgian Block Bends:1276-1604 | Anchorage Curve:1926-2180	48ms
+newyork-lumen	closed	n*ds=2795	start=0	finish=2795	raceEnd=2795	gates=2277	ramps=kicker@490,kicker@1176	zones=Clock Corner:350-460 | Iron Corner:690-802 | The Flyover:1689-2199 | Cannon Street:2290-2651	18ms
+baycity-fogline	open	n*ds=4398	start=36	finish=3726	raceEnd=3756	gates=112,2212	ramps=kicker@2890	zones=Fogline Bend:544.7-744.7 | Anchorage Corner:1937.4-2137.4	48ms
+baycity-lantern	closed	n*ds=3205	start=0	finish=3205	raceEnd=3205	gates=1484	ramps=kicker@200,kicker@2680	zones=Lagoon Sweep:970.6-1347.6 | Hydrangea Bends:2192.3-2600.4	37ms
+wildwest-sundown	open	n*ds=4628	start=36	finish=3976	raceEnd=4006	gates=2080	ramps=kicker@316,kicker@922,kicker@2960	zones=Prospector's Bends:1114-1634	68ms
+wildwest-goldspur	closed	n*ds=1635	start=0	finish=1635	raceEnd=1635	gates=955	ramps=kicker@280,kicker@610	zones=Hillside Bends:1247-1457	16ms
+madrid-paseo	open	n*ds=4454	start=36	finish=4092	raceEnd=4122	gates=858	ramps=kicker@270,kicker@2980	zones=Glorieta del Globo:490-690 | Ronda de La Caldera:865-1210 | Plaza de la Diosa:2000-2115	60ms
+madrid-anillo	closed	n*ds=2494	start=0	finish=2494	raceEnd=2494	gates=1564	ramps=kicker@1040	zones=Glorieta del Globo:1195-1390 | Ronda de La Caldera:1565-1910 | Las Esquinas del Coso:1945-2265	26ms
+greece-helios	open	n*ds=3542	start=36	finish=3250	raceEnd=3280	gates=2664	ramps=kicker@470,kicker@2410	zones=Agora corner:290-370 | The Skala:1100-1500 | Round the cove:2680-3040	52ms
+greece-akropolis	closed	n*ds=2239	start=0	finish=2239	raceEnd=2239	gates=946	ramps=kicker@1982	zones=Agora corner:220-330 | Propylaia bends:560-700 | Lion Arches:960-1110 | Lykeion sweep:1420-1760	29ms
+venice-laguna	closed	n*ds=2647	start=0	finish=2647	raceEnd=2647	gates=2025	ramps=crest@1261	zones=Campo dei Remi and the Zattere turn:1500-1830	20ms
+venice-ponte	open	n*ds=3894	start=36	finish=3442	raceEnd=3472	gates=2952	ramps=kicker@430,crest@2420	zones=Porta di Terra:1040-1300	39ms

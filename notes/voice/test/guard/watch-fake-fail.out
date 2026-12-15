@@ -1,0 +1,13 @@
+  line_1  made
+  line_2  made
+  line_3  made
+/tmp/claude-0/s/739445758018/scratchpad/voice/test/guard/fake-fail.mts:2
+const t = setInterval(() => { n++; console.log(`  line_${n}  made`); if (n >= 3) { clearInterval(t); throw new Error('ElevenLabs said 401: quota_exceeded'); } }, 100);
+                                                                                                     ^
+
+Error: ElevenLabs said 401: quota_exceeded
+    at Timeout.<anonymous> (/tmp/claude-0/s/739445758018/scratchpad/voice/test/guard/fake-fail.mts:2:108)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+
+Node.js v22.23.5

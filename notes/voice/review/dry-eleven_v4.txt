@@ -1,0 +1,239 @@
+
+Driftwing GP team radio: 227 lines from 5 speakers (model eleven_v4).
+
+  Tess Marlow            188 lines  11368 characters  0 made  voice: Lily - Velvety Actress (chosen)
+      + tess_start_1             Sun is dropping fast. Drift to fill your nitro, then spend it on the straights.
+      + tess_start_2             Clean start, no heroics in the first corner. The wing does the heavy lifting.
+      + tess_start_3             Lights are out soon. Keep it tidy and chase that sun.
+      + tess_wing_1              [excited] Nitro is full. Spend it on a straight.
+      + tess_wing_2              [excited] Full nitro. Save a little for the last straight.
+      + tess_gate_slow           [sighs] Too slow for the gate. Carry more speed onto the ramp.
+      + tess_gate_angle          [sighs] Square up to the ramp, or the gate stays shut.
+      + tess_glide_1             [excited] Beautiful landing! That is time in the bank.
+      + tess_glide_2             [excited] Textbook. Nobody even saw you go.
+      + tess_glide_3             [excited] Clean! Use that burst.
+      + tess_rough_1             Bit heavy on the landing. Nose straight next time.
+      + tess_zone_1              Drift zone. Every slide counts double in here.
+      + tess_lead_1              [excited] You are leading! Eyes forward.
+      + tess_lead_2              [excited] P1. Now make it stick.
+      + tess_lost_1              [calm] Lost the lead. Plenty of road left.
+      + tess_final_1             [excited] Final lap. Everything you have got.
+      + tess_reset_1             [calm] Reset. Shake it off.
+      + tess_win_1               [excited] Yes! Winner! What a drive!
+      + tess_win_2               [excited] P1 at sunset. The whole world saw that.
+      + tess_podium_1            [happy] Podium. Close, but only the win moves us on.
+      + tess_finish_1            [calm] Over the line. We will find the time, run it again.
+      + tess_gate_ahead_1        [excited] Wing gate ahead. Fast and straight, and it's yours.
+      + tess_ramp_1              [calm] Ramp ahead. Stay flat, the wing opens itself.
+      + tess_launch_1            [excited] Wing out! Throttle dives, brake climbs.
+      + tess_land_perfect_1      [excited] Perfect landing! Full burst, go!
+      + tess_ring_1              [happy] Through the ring!
+      + tess_career_win_1        [excited] That's the win. The next race is open.
+      + tess_career_retry_1      [calm] Only the win moves us on. Again, cleaner.
+      + tess_demo_1              [calm] This one's a puzzle. Want to watch a perfect run?
+      + tess_unlock_1            [happy] New car in the garage. Different strengths, have a look.
+      + tess_tt_start_1          [calm] Just you, the starter car and the clock.
+      + tess_tt_best_1           [happy] New best. The ghost will remember that one.
+      + tess_jp_gates_start_1    Golden hour at Lake Kagami. Slide the Bamboo Esses, then fly the Koi Garden before the sun goes down.
+      + tess_jp_gates_start_2    Climb through the gates and keep your eyes up at the top. You'll see why.
+      + tess_jp_dawn_start_1     Mist on the lake and the mountain going pink. Two laps, and keep it neat on the causeway.
+      + tess_jp_rain_start_1     It's pouring on the hill, but it's clearing from the north. Hang on until the lake.
+      + tess_jp_diamond_start_1  The sun sets right into the crater tonight. Two laps before it touches the summit. Go.
+      + tess_jp_lanterns_start_1 Three laps under the lanterns. There's a shower coming over the lake on lap two.
+      + tess_jp_wing_gates_1     [excited] The gate is on the shrine terrace, straight on past the great gate.
+      + tess_jp_wing_lake_1      [excited] Heron Inlet is next: line up on the shore and fly straight across.
+      + tess_jp_gate_refused_1   [sighs] The gate stayed shut. Square up through the precinct and carry more speed.
+      + tess_jp_glide_gates_1    [excited] Over the Koi Garden, and not a pebble moved.
+      + tess_jp_glide_lake_1     [excited] Straight across the inlet. The herons didn't even look up.
+      + tess_jp_rough_gates_1    Heavy landing, and the drop to the lake starts right there. Settle it first.
+      + tess_jp_zone_1           Bamboo Esses! Every slide counts double up to the gates.
+      + tess_jp_lead_1           [excited] You're leading. The causeway is long and straight, so watch your mirrors.
+      + tess_jp_lost_1           [calm] They got you. Plenty of lake left.
+      + tess_jp_reset_1          [calm] Reset. Breathe. The mountain isn't going anywhere.
+      + tess_jp_diamond_win_1    [excited] Home before the sun touched the summit! Look at that sky.
+      + tess_jp_lanterns_win_1   [excited] First under the lanterns! What a night.
+      + tess_amz_canopy_start_1  See the falls? That's the road. Slide the roots to fill your nitro and save it for the plateau.
+      + tess_amz_storm_start_1   Storm's coming over the escarpment. It'll be pouring on the Canopy Stair, and there's no rail up there.
+      + tess_amz_crown_start_1   See the big tree at the end of the straight? Beat the sun into its crown.
+      + tess_amz_night_start_1   Five laps into the dark. The lanterns mark the boardwalk. Past them it's water.
+      + tess_amz_glide_1         [excited] Right past the falls. Tell me you saw that rainbow.
+      + tess_amz_glide_2         [excited] Over the lilies and down clean. The platform's on its feet.
+      + tess_amz_respawn_1       [calm] No rails out here. Back on the road, go!
+      + tess_amz_crown_win_1     [excited] You beat the sun to the crown. Look at that light.
+      + tess_amz_night_win_1     [excited] Five laps in the dark and not one swim. The Sumaúma Cup is ours!
+      + tess_amz_gate_1          [excited] The Leap's ahead. Carry your speed to the lip, or it won't let you fly.
+      + tess_amz_ramp_1          [calm] Ramp ahead. Land it straight: half these roads have no edges.
+      + tess_rm_oro_start_1      Golden hour on the Fori. Jump the avenue, fly the arena, then drift right round it.
+      + tess_rm_samp_start_1     The cobbles are still wet. Land it straight and the run is yours.
+      + tess_rm_trionfo_start_1  The whole field flies the chariot straight in ten seconds. Pick your gap now.
+      + tess_rm_giostra_start_1  Rome by night. Three drift zones, two laps, all of it lit up.
+      + tess_rm_cupola_start_1   Two laps before the sun sets behind the dome. Go.
+      + tess_rm_zone_1           Drift zone! Every slide counts double. Keep it sideways.
+      + tess_rm_gate_refused_1   [sighs] The gate stayed shut. Take the avenue flat out and dead straight.
+      + tess_rm_gate_refused_2   [sighs] The gate stayed shut. Take the avenue flat out and dead straight.
+      + tess_rm_glide_clean_1    [excited] Right along the arena wall, and not a stone touched.
+      + tess_rm_glide_clean_2    [excited] Right along the arena wall, and not a stone touched.
+      + tess_rm_rough_1          Heavy landing. Settle it before the long right.
+      + tess_rm_final_1          [excited] Last lap. Once more along the arena.
+      + tess_rm_cupola_win_1     [excited] Home before the sun went down behind the dome. Look at that sky.
+      + tess_rm_reset_1          [calm] Back on the cobbles. Rome has waited longer than this.
+      + tess_ev_dawn_start_1     Sun's still behind the wall. Drift the hairpin, then fly the tarn.
+      + tess_ev_ascent_start_1   Four kilometres of climbing. Save some nitro for the ledge.
+      + tess_ev_wing_windhorse_1 [excited] The gates are straight onto the kickers, so let the wing take it.
+      + tess_ev_gate_refused_1   [sighs] The gate stayed shut. Carry more speed up the ramp, the thin air won't help you.
+      + tess_ev_zone_basecamp_1  Drift zone. The snow forgives a wide line, so hang it out.
+      + tess_ev_glide_windhorse_1 [excited] Clean flight. Thin air suits you.
+      + tess_ev_glide_basecamp_1 [excited] Over the water and dry. Nice.
+      + tess_ev_reset_1          [calm] Back on the road. Plenty of mountain left.
+      + tess_ev_win_1            [excited] Top of the world. Take a breath, the air's thin up here.
+      + tess_ny_rainlight_start_1 Streets are glass tonight. There's a plate down the canyon: hit it straight, then fly the slip.
+      + tess_ny_sunrise_start_1  Morning after the rain. Steam's up on Pier Street, and the sun comes up right down it on lap two.
+      + tess_ny_sunset_start_1   The sun's racing you to the cliffs. Take both gates or it wins.
+      + tess_ny_iron_start_1     Night under the El. Four corners a lap, and Cannon Street pays if you skip the Leap.
+      + tess_ny_nights_start_1   Three laps, and the rain's easing. The Leap comes round every lap: don't leave it on the table.
+      + tess_ny_gate_refused_1   [sighs] Gate stayed shut. Square up early and carry your speed into it.
+      + tess_ny_gate_refused_2   [sighs] The Leap stayed shut. Carry more speed up the approach.
+      + tess_ny_glide_rainlight_1 [excited] Wheels down, nice and clean. The city's watching.
+      + tess_ny_glide_lumen_1    [excited] Over the El and through the gate. The whole square saw that.
+      + tess_ny_wing_lumen_1     [excited] The Leap is next: up the ramp beside the El and fly it straight.
+      + tess_ny_zone_rainlight_1 Drift zone. Wet stone all the way: every slide counts double in here.
+      + tess_ny_zone_lumen_1     Drift zone. Slide it like the streets are glass: every slide counts double.
+      + tess_ny_final_nights_1   [excited] Last lap. The rain's stopped, but the road's still wet.
+      + tess_ny_lead_1           [excited] You're leading. The streets are slick, so brake early.
+      + tess_ny_reset_1          [calm] Reset. Shake it off: the city's still out there.
+      + tess_ny_win_1            [excited] Winner in New York. They'll put that on the big screen.
+      + tess_bay_fog_start_1     Gate on the left lane, right off the line. Then slide Fogline Bend to fill your nitro and spend it on the deck.
+      + tess_bay_dawn_start_1    No rivals, no clock, just the fog. Every slide in Lagoon Sweep and down the three hairpins counts double.
+      + tess_bay_squall_start_1  Squall's coming through the strait. Wet on the deck, slick at Anchorage Corner, clear by the waterfront.
+      + tess_bay_towers_start_1  See the two towers out past the marina? The sun's going down between them. Two laps, and beat it there.
+      + tess_bay_lamp_start_1    Three laps into the night. Sun's dead ahead, then the lamps come on. Brake before the second crossing on the Drop.
+      + tess_bay_glide_1         [excited] Clean. Did you see the fog pouring in under the towers?
+      + tess_bay_glide_2         [excited] Straight over the old reservoir. The lawn crowd loved that.
+      + tess_bay_zone_1          Drift zone. Link every slide down the hill.
+      + tess_bay_lead_1          [excited] You're in front. Keep it off the walls on the way down.
+      + tess_bay_reset_1         [calm] Back on the road. These hills bite. Go!
+      + tess_bay_lamp_last_1     [excited] Last lap, and every lamp's on. Easy into the plaza.
+      + tess_bay_towers_win_1    [excited] You beat the sun to the bridge. Keep watching, here it goes.
+      + tess_bay_lamp_win_1      [excited] First through the lamplight! That is how you open a cup.
+      + tess_bay_boost_1         [excited] Full nitro. Save it for the deck: it's a long way across.
+      + tess_bay_gate_1          [excited] Wing gate on the left lane. Line up straight and it's yours.
+      + tess_bay_ramp_1          [calm] Jump ahead. Land it straight and keep your speed.
+      + tess_ww_sundown_start_1  The mail train leaves at GO. Race it to the gorge, then beat the sun to the lake.
+      + tess_ww_dawn_start_1     First light in Goldspur. Three laps, and keep your eyes east on the last one.
+      + tess_ww_drift_start_1    No rivals, no clock. Slide the wash and the Bends, and land the leap clean to keep the chain.
+      + tess_ww_sundown3_start_1 Three laps before the sun touches the hills. It won't wait.
+      + tess_ww_night_start_1    Four laps by lamplight. The gully gate's lanterns show you the way in.
+      + tess_ww_wing_sundown_1   [excited] The gate is past the tunnel: out into the sun and straight off the rim, aim for the arch.
+      + tess_ww_wing_goldspur_1  [excited] Gully gate after the corner: square up and fly it.
+      + tess_ww_refused_1        [sighs] The gate stayed shut. Ledge, bridge, rim road: brake early for the bridge.
+      + tess_ww_refused_goldspur_1 [sighs] Gate stayed shut. Round the head of the gully, and carry more speed next lap.
+      + tess_ww_glide_sundown_1  [excited] Over the gorge, neck and neck with the Mail! Now leave it in the dust.
+      + tess_ww_glide_goldspur_1 [excited] Clean over the gully. The rattlesnakes didn't even wake up.
+      + tess_ww_rough_sundown_1  Heavy landing. Straighten it up before the arch.
+      + tess_ww_zone_1           Prospector's Bends! Every slide counts double up to the mine.
+      + tess_ww_zone_goldspur_1  Hillside Bends! Every slide counts double, all the way round to Church Corner.
+      + tess_ww_lead_1           [excited] You're out front. Keep it tidy on the rim: one slip and they're through.
+      + tess_ww_lost_1           [calm] They got by. Plenty of desert left.
+      + tess_ww_reset_1          [calm] Reset. Dust yourself off and go.
+      + tess_ww_sundown3_win_1   [excited] Home before the sun touched the hills. Look at that sky.
+      + tess_ww_night_win_1      [excited] First home under the lamps! Goldspur will talk about that one.
+      + tess_md_dorada_start_1   Golden hour in Madrid. Fly under the twin towers, then the stadium: the gate's in the right lane before the Ronda.
+      + tess_md_calima_start_1   Dust from the south and a copper sun. Three drift zones a lap, and the Ronda pays best.
+      + tess_md_tormenta_start_1 Storm coming over the Sierra. It'll be pouring by the stadium and drying out by the river.
+      + tess_md_ultimo_start_1   The sun's on the hills across the river. When it's gone, so is the run. Go.
+      + tess_md_noche_start_1    Three laps under the floodlights. The streets have just been hosed, so mind the paint.
+      + tess_md_gateahead_paseo_1 [excited] The gate's in the right lane before the Ronda. Fast and straight, and the stadium's yours.
+      + tess_md_gateahead_anillo_1 [excited] The gate's in the right lane before the Ronda. Fast and straight, and the stadium's yours.
+      + tess_md_ramp_anillo_1    [calm] Bridge ahead. Keep it flat, fly the cutting.
+      + tess_md_refused_paseo_1  [sighs] The gate stayed shut. Square up in the right lane and carry more speed.
+      + tess_md_refused_anillo_1 [sighs] The gate stayed shut. Square up in the right lane and carry more speed.
+      + tess_md_glide_paseo_1    [excited] In one end and out the other. They'll be singing about that.
+      + tess_md_glide_anillo_1   [excited] Over the pitch again. The whole stand stood up.
+      + tess_md_rough_paseo_1    Heavy landing, and the underpass is coming. Settle it first.
+      + tess_md_rough_anillo_1   Heavy landing. Settle it before the Coso hairpin.
+      + tess_md_lastlap_1        [excited] Last lap. One more time through the cauldron.
+      + tess_md_ultimo_win_1     [excited] Home before the sun touched the hills. Look at that sky.
+      + tess_md_noche_win_1      [excited] First under the floodlights! Listen to that stadium.
+      + tess_md_lead_1           [excited] You're leading. Long avenues here, so watch your mirrors.
+      + tess_md_lost_1           [calm] They got you. Plenty of city left.
+      + tess_md_reset_1          [calm] Reset. Breathe. The stadium isn't going anywhere.
+      + tess_gr_dawn_start_1     Sun's about to come up. Round the first hairpin on the Skala and it's right in front of you.
+      + tess_gr_ring_start_1     Two laps round the Rock. Drift the Agora corner, climb through the gate, then fly the Lion Leap.
+      + tess_gr_noon_start_1     No rivals today. Four drift zones a lap: every slide fills the bar.
+      + tess_gr_sunset_start_1   The sun goes behind the Parthenon at the end of lap two. Be on the Dig Ramp before it does.
+      + tess_gr_helios_start_1   See that speck on the cape? That's the finish. The quickest way there is through the air.
+      + tess_gr_glide_helios_1   [excited] Straight across the cove. The temple's right there, bring it home.
+      + tess_gr_glide_ring_1     [excited] Over the lions and down into the Lykeion. Lovely.
+      + tess_gr_gate_refused_1   [sighs] The gate stayed shut. Come off the rim straight and fast next time.
+      + tess_gr_glide_rough_1    Heavy landing, and the Lykeion bends come quick. Settle it first.
+      + tess_gr_drift_helios_1   Drift zone, and plenty of road to slide. Fill that bar.
+      + tess_gr_lead_1           [excited] You're leading. The island's big, and they're all behind you.
+      + tess_gr_lost_lead_1      [calm] They got you. There's a whole island left.
+      + tess_gr_respawn_1        [calm] Back on the road. The sea can wait.
+      + tess_gr_drift_ring_1     Drift zone. The Propylaia bends are the long one: hold it all the way up.
+      + tess_gr_dawn_win_1       [excited] First to the cape, and the sun barely up. Nicely done.
+      + tess_gr_helios_win_1     [excited] First across the cove and first to the cape. What an evening.
+      + tess_gr_sunset_win_1     [excited] Home before the sun went behind the Parthenon. Look at that light.
+      + tess_gr_gate_ahead_helios_1 [excited] The gate's at the cove: square up after the village and fly at the temple.
+      + tess_gr_gate_ahead_ring_1 [excited] The Lion Leap is at the end of the Sacred Way: keep it straight past the lions.
+      + tess_ve_start_arrivo_1   Golden hour over the lagoon. Fly the Passerella, then the Volo brings you home.
+      + tess_ve_start_raggio_1   Three Volos before the sun goes. Every one is a medal.
+      + tess_ve_start_fuochi_1   Last race of the tour. They've saved the fireworks for you.
+      + tess_ve_gateRefused_1    [sighs] Too slow for the Volo. The Punta's next: brake now!
+      + tess_ve_glideClean_laguna_1 [excited] Under the globe and onto the Molo. The whole Bacino saw that.
+      + tess_ve_glideClean_ponte_1 [excited] That's how you arrive in Venice.
+      + tess_ve_glideRough_1     Lean right as you cross the quay: the Molo runs east.
+      + tess_ve_driftZone_laguna_1 Campo dei Remi. Slide it: points count double.
+      + tess_ve_driftZone_ponte_1 Porta di Terra. Drift the gate!
+      + tess_ve_win_fuochi_1     [excited] Ten cities. And you finished it on the Molo.
+      + tess_ve_gateAhead_1      [excited] Kicker's up on the Zattere. Stay off the brakes till the lip!
+      + tess_ve_rampAhead_laguna_1 [calm] Ponte Grande, the big one. Keep it straight.
+      + tess_ve_rampAhead_ponte_1 [calm] Ramp ahead. Stay flat out, the wing does the rest.
+      + tess_ve_landPerfect_1    [excited] Straight down the Molo. That's the Volo.
+  Marisol "Mags" Ferro    8 lines   291 characters  0 made  voice: Sarah - Mature, Reassuring, Confident (chosen)
+      + mags_flight_1            [excited] Wings are for show-offs. Watch this.
+      + mags_pass_1              [sarcastic] Stay in my mirrors, rookie.
+      + mags_bump_1              [annoyed] Hands off the paint.
+      + mags_jp_pass_1           [sarcastic] Long way from home, rookie. Stay behind me.
+      + mags_ny_pass_1           [sarcastic] Big city, rookie. Stay in my mirrors.
+      + mags_ww_pass_1           [sarcastic] Eat my dust, rookie. There's plenty of it.
+      + mags_md_pass_1           [sarcastic] Nice city. Enjoy the view of my exhaust.
+      + mags_gr_passed_1         [sarcastic] Nice island. Shame you'll only see my exhaust.
+  Nyx Calder             11 lines   400 characters  0 made  voice: Laura - Enthusiast, Quirky Attitude (chosen)
+      + nyx_flight_1             [mischievously] See you on the other side.
+      + nyx_pass_1               [mischievously] Too slow. Sun is going down on you.
+      + nyx_bump_1               [mischievously] Oh, you want to play?
+      + nyx_jp_pass_1            [mischievously] Lanterns suit me. You, not so much.
+      + nyx_amz_flight_1         [mischievously] Mind the edge. Oh, wait, there isn't one.
+      + nyx_ev_pass_1            [mischievously] Night's my time. Enjoy it while it lasts.
+      + nyx_ny_pass_1            [mischievously] Neon suits me. You're just a reflection.
+      + nyx_bay_flight_1         [mischievously] Steepest street in town, and I'm not even touching it.
+      + nyx_ww_pass_1            [mischievously] Sun in your eyes? Mine are fine.
+      + nyx_md_pass_1            [mischievously] Bright lights, and I'm ahead of all of them.
+      + nyx_gr_passed_1          [mischievously] Nice view back there? Enjoy it.
+  Dario Venn             11 lines   390 characters  0 made  voice: Chris - Charming, Down-to-Earth (chosen)
+      + dario_flight_1           [laughs] Magnifico! Did you see that?
+      + dario_pass_1             [laughs] Ciao! See you at the finish.
+      + dario_bump_1             [annoyed] Hey! Watch the bodywork!
+      + dario_jp_pass_1          [laughs] Did you see that slide? Even the koi applauded!
+      + dario_amz_flight_1       [laughs] Past the waterfall! Bellissimo!
+      + dario_rm_pass_1          [laughs] Ciao! My city, my line.
+      + dario_ny_pass_1          [laughs] Did you see that slide? Even the cabs honked!
+      + dario_bay_flight_1       [laughs] Flying over the fog! Fantastico!
+      + dario_ww_pass_1          [laughs] A slide like that deserves a whole saloon of applause!
+      + dario_md_pass_1          [laughs] Ciao! Madrid looks better from the front.
+      + dario_gr_passed_1        [laughs] Magnifico! The whole island saw that!
+  Celeste Arden           9 lines   348 characters  0 made  voice: Bella - Professional, Bright, Warm (chosen)
+      + celeste_flight_1         [calm] Textbook flight. Your move.
+      + celeste_pass_1           [calm] Smooth is fast. Try it sometime.
+      + celeste_bump_1           [sighs] Really? Was that necessary?
+      + celeste_jp_pass_1        [calm] Quiet hands, like raking gravel. Smooth is fast.
+      + celeste_ny_pass_1        [calm] Smooth on wet stone. That's the whole trick.
+      + celeste_bay_pass_1       [calm] Steep hills, soft hands. Smooth is fast.
+      + celeste_ww_pass_1        [calm] Patience, like water in a wash. Smooth is fast.
+      + celeste_md_pass_1        [calm] Patience. Even the sun takes its time here.
+      + celeste_gr_passed_1      [calm] Measured, like a column. Smooth is fast.
+
+Would make 227 voice files, about 12797 characters of text to speech (ElevenLabs bills by the character; check your plan's rate).
+Nothing was sent: this was a dry run.
+

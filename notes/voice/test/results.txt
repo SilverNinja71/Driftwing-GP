@@ -1,0 +1,114 @@
+=== clean pack, texts from sponsor-log/voice.json, --model eleven_v4_turbo: exit 0 (want 0)
+  --- checker output ---
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, texts from sponsor-log/voice.json (gen-voice not read: the repo has no scripts/gen-voice.ts); made with eleven_v4_turbo (7); 0 problems, all good
+  => PASS
+=== bad pack (every kind of problem): exit 1 (want 1)
+  caught  tess_missing_1: missing: listed in index.json
+  caught  tess_empty_1: empty file (0 bytes)
+  caught  tess_garbage_1: unreadable
+  caught  tess_orphan_1: not in index.json
+  caught  tess_short_1: too short for its text
+  caught  tess_long_1: too long for its text
+  caught  tess_over10_1: longer than 10 s
+  caught  tess_lead_1: leading silence 1.
+  caught  tess_tail_1: trailing silence 1.
+  caught  tess_silent_1: no sound in it
+  caught  tess_wav_1: not MP3 audio
+  caught  tess_notext_1: no text known
+  caught  tess_corrupt_1: decode errors
+  caught  tess_cut_1: cut short
+  caught  tess_dupe_1: listed twice in index.json
+  caught  ../evil: not a plain file name
+  caught  tess_resized_1: but the bake log recorded
+  caught  tess_cutnoxing_1: but the bake log recorded
+  --- checker output ---
+  | ../evil: in index.json but not a plain file name (letters, digits, _ and - only)
+  | tess_corrupt_1: decode errors: Header missing (+1 more)
+  | tess_cut_1: cut short: its MP3 header promises more audio than the file holds
+  | tess_cutnoxing_1: 33063 bytes, but the bake log recorded 66082: cut short or replaced since gen-voice made it
+  | tess_dupe_1: listed twice in index.json
+  | tess_empty_1: empty file (0 bytes)
+  | tess_garbage_1: unreadable: Invalid argument
+  | tess_lead_1: leading silence 1.50 s (over 0.8 s)
+  | tess_long_1: too long for its text: 2.60 s of speech for 17 characters (expected about 1.13 s at 15 per second; ratio 2.29; allowed 1.93 s)
+  | tess_missing_1: missing: listed in index.json but public/voice/tess_missing_1.mp3 does not exist
+  | tess_notext_1: no text known for this line, so its length can't be checked (the repo has no scripts/gen-voice.ts)
+  | tess_orphan_1: not in index.json, so the game never plays it
+  | tess_over10_1: longer than 10 s (11.50 s)
+  | tess_resized_1: 23031 bytes, but the bake log recorded 27127: cut short or replaced since gen-voice made it
+  | tess_short_1: too short for its text: 0.95 s of speech for 79 characters (expected about 5.27 s at 15 per second; ratio 0.18, limit 0.6): words may be missing
+  | tess_silent_1: no sound in it: all 2.00 s are quieter than -50 dB
+  | tess_tail_1: trailing silence 1.40 s (over 0.8 s)
+  | tess_wav_1: not MP3 audio: ffprobe finds pcm_s16le in a wav file (the game fetches .mp3)
+  | check-voice: 16 mp3 files (0.58 MB, 0.8 min, 97 kb/s on average), 16 ids in index.json, texts from sponsor-log/voice.json (gen-voice not read: the repo has no scripts/gen-voice.ts); made with eleven_v4_turbo (15); 18 problems found
+  => PASS
+=== clean pack without a log, texts from --lines JSON: exit 0 (want 0)
+  --- checker output ---
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, 7 radio lines known, texts from --lines; 0 problems, all good
+  => PASS
+=== same pack, --lines TSV giving tess_ring_1 a much longer text: exit 1 (want 1)
+  caught  tess_ring_1: too short for its text
+  --- checker output ---
+  | tess_ring_1: too short for its text: 1.19 s of speech for 141 characters (expected about 9.40 s at 15 per second; ratio 0.13, limit 0.6): words may be missing
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, 7 radio lines known, texts from --lines; 1 problem found
+  => PASS
+=== texts from gen-voice via tsx, with --all: exit 1 (want 1)
+  caught  tess_b_1: text changed since this file was made
+  caught  tess_x_1: not one of the radio lines
+  caught  tess_c_1: no voice file
+  --- checker output ---
+  | tess_b_1: text changed since this file was made: it says "Last lap now. Give it everything you have got.", the radio now has "Final lap. Everything you have got."
+  | tess_c_1: no voice file (the game shows the subtitle only)
+  | tess_x_1: not one of the radio lines, so the game never plays it
+  | check-voice: 3 mp3 files (0.07 MB, 0.1 min, 66 kb/s on average), 3 ids in index.json, 3 radio lines known, texts from sponsor-log/voice.json and gen-voice; made with eleven_v4_turbo (2); 3 problems found
+  => PASS
+=== no public/voice/index.json at all: exit 1 (want 1)
+  caught  index.json: public/voice/index.json is missing
+  --- checker output ---
+  | index.json: public/voice/index.json is missing, so the game plays no voice files
+  | check-voice: 0 mp3 files (0.00 MB, 0.0 min, 0 kb/s on average), 0 ids in index.json, texts from none; 1 problem found
+  => PASS
+=== clean pack, --all --no-tsx: the radio list is unknown, so --all must say so: exit 1 (want 1)
+  caught  gen-voice: can't list the radio lines
+  caught  celeste_pass_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  dario_flight_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  mags_pass_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  nyx_bump_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  tess_long_ok_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  tess_ring_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  caught  tess_start_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  --- checker output ---
+  | gen-voice: can't list the radio lines, so --all can't look for lines with no file (--no-tsx was given)
+  | celeste_pass_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | dario_flight_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | mags_pass_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | nyx_bump_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | tess_long_ok_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | tess_ring_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | tess_start_1: no text known for this line, so its length can't be checked (--no-tsx was given)
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, texts from none; 8 problems found
+  => PASS
+=== clean files, but the log says mags_pass_1 fell back; --model eleven_v4_turbo: exit 1 (want 1)
+  caught  mags_pass_1: made with eleven_multilingual_v2
+  --- checker output ---
+  | mags_pass_1: made with eleven_multilingual_v2 (gen-voice's fallback when ElevenLabs refuses a model), not eleven_v4_turbo
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, texts from sponsor-log/voice.json (gen-voice not read: the repo has no scripts/gen-voice.ts); made with eleven_multilingual_v2 (1), eleven_v4_turbo (6); 1 problem found
+  => PASS
+=== same pack, --model eleven_v4_turbo,eleven_multilingual_v2 allows both: exit 0 (want 0)
+  --- checker output ---
+  | check-voice: 7 mp3 files (0.21 MB, 0.4 min, 65 kb/s on average), 7 ids in index.json, texts from sponsor-log/voice.json (gen-voice not read: the repo has no scripts/gen-voice.ts); made with eleven_multilingual_v2 (1), eleven_v4_turbo (6); 0 problems, all good
+  => PASS
+(the real gen-voice.ts lists 227 radio lines from 5 speakers)
+=== real line list from gen-voice.ts via tsx, --all (227 lines, files for 5): exit 1 (want 1)
+  caught all 223 of 223 expected problems
+  --- checker output (first 4 and last 2 lines) ---
+  | celeste_bay_pass_1: no voice file (the game shows the subtitle only)
+  | celeste_bump_1: no voice file (the game shows the subtitle only)
+  | celeste_flight_1: no voice file (the game shows the subtitle only)
+  | celeste_gr_passed_1: no voice file (the game shows the subtitle only)
+  | ... 218 more ...
+  | tess_zone_1: no voice file (the game shows the subtitle only)
+  | check-voice: 5 mp3 files (0.13 MB, 0.3 min, 65 kb/s on average), 5 ids in index.json, 227 radio lines known, texts from gen-voice; 223 problems found
+  => PASS
+
+10 of 10 scenarios passed

@@ -1,0 +1,6 @@
+  line_1  made
+  line_2  made
+  line_3  made
+  line_4  made
+  ElevenLabs won't take model eleven_v4_turbo here; switching to eleven_multilingual_v2 for the rest of this run.
+bake-watch: gen-voice fell back to another model, so the bake was stopped
