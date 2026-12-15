@@ -1,7 +1,7 @@
 // Team radio: short lines from Tess, your crew chief, and the odd jab from a rival.
 // Every line has a stable id; scripts/gen-voice.ts bakes public/voice/<id>.mp3 from
-// this list ahead of time, and the game plays the file when it exists. Subtitles
-// always show, so the game reads the same with or without the voice files.
+// this list ahead of time, and the game plays the file when it exists. Subtitles show
+// with or without the voice files (Settings → Audio → Radio subtitles, on at first).
 
 import type { RadioLine } from '../cities/types';
 import { CITY_RADIO } from '../cities';

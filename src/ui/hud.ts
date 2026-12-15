@@ -25,6 +25,8 @@ function arcPath(cx: number, cy: number, r: number, a0: number, a1: number) {
 }
 
 export class Hud {
+  /** the respawn key's label, or the controller's button (refreshKeys in main.ts); '' if unbound */
+  respawnKey = 'R';
   root: HTMLDivElement;
   private pos: HTMLDivElement;
   private posChip: HTMLSpanElement;
@@ -292,7 +294,7 @@ export class Hud {
         if (e.points >= 200) this.toast('Chain lost', undefined, '');
         break;
       case 'wrongWay':
-        this.showBanner('Wrong way', 'red', 'Press R to respawn', 1.5);
+        this.showBanner('Wrong way', 'red', this.respawnKey ? `Press ${this.respawnKey} to respawn` : '', 1.5);
         break;
       case 'sunset':
         this.showBanner('The sun has set', 'red');

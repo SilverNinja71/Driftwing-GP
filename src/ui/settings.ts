@@ -15,6 +15,8 @@ export interface SettingsContext {
   /** the preset Auto chose, for the label */
   autoName: () => string;
   input: Input;
+  /** whether the build has any music: no Music slider without it (missing: shown) */
+  hasMusic?: () => boolean;
   exportSave: () => string;
   importSave: (raw: string) => boolean;
   resetProgress: () => void;
@@ -102,7 +104,10 @@ export class SettingsPage {
     const s = this.ctx.settings();
     this.panel.append(
       slider({ label: 'Master volume', min: 0, max: 1, step: 0.05, value: s.master, format: pct, onInput: (v) => this.set('master', v) }),
-      slider({ label: 'Music', min: 0, max: 1, step: 0.05, value: s.music, format: pct, onInput: (v) => this.set('music', v) }),
+      // a Music slider only when the build has music to turn up
+      ...(this.ctx.hasMusic?.() === false ? [] : [
+        slider({ label: 'Music', min: 0, max: 1, step: 0.05, value: s.music, format: pct, onInput: (v) => this.set('music', v) }),
+      ]),
       slider({ label: 'Effects', min: 0, max: 1, step: 0.05, value: s.sfx, format: pct, onInput: (v) => this.set('sfx', v) }),
       slider({ label: 'Voices', min: 0, max: 1, step: 0.05, value: s.voice, format: pct, onInput: (v) => this.set('voice', v) }),
       toggle('Radio subtitles', s.subtitles, (v) => this.set('subtitles', v), 'Shows what your crew chief and rivals say.'),
@@ -149,7 +154,7 @@ export class SettingsPage {
       table.append(row);
     }
     const pad = el('div', 'pad-help');
-    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · LB, RB or B: Nitro · X (hold): rewind · Y: camera · D-pad up: respawn · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
+    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · LB, RB or B: Nitro · X (hold): rewind · Y: camera · D-pad up: respawn · D-pad down: photo mode · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
     const reset = button('Reset to defaults', 'btn btn-small', () => {
       s.keys = structuredClone(DEFAULT_KEYS);
       this.ctx.changed('keys');

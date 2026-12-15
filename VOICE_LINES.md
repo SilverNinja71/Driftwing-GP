@@ -1,8 +1,8 @@
 # Voice lines: nitro, flights, career and time trials
 
-The team radio lines added or rewritten for the Nitro bar, ramp and gate flights, the career's win-to-advance rule, the perfect run and time trials. They live in `src/game/radio.ts`; the game always shows them as subtitles, and plays `public/voice/<id>.mp3` when a build has it.
+The team radio lines added or rewritten for the Nitro bar, ramp and gate flights, the career's win-to-advance rule, the perfect run and time trials. They live in `src/game/radio.ts`; the game shows them as subtitles while Settings → Audio → Radio subtitles is on (it starts on), and plays `public/voice/<id>.mp3` when a build has it.
 
-Check the free plan's current character allowance before generating. Generate with the existing `npm run gen:voice` (no keys in the build). `npm run gen:voice -- --dry-run` lists what would be made and sends nothing; `--only tess_ring_1,mags_flight_1` makes just those lines.
+Check the free plan's current character allowance before generating. Generate with the existing `npm run gen:voice` (no keys in the build). `npm run gen:voice -- --dry-run` lists what would be made and sends nothing; `--only tess_ring_1,mags_flight_1` makes just those lines. `docs/VOICE_BAKE.md` has the full steps, with the credit cap every real run needs.
 
 Only Tess, Mags, Nyx, Dario and Celeste speak: `scripts/gen-voice.ts` has a casting brief for each of them, and Rook and Pia stay unvoiced.
 

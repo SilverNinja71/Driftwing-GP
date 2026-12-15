@@ -46,7 +46,7 @@ export const RIVALS: Rival[] = [
   },
   {
     id: 'pia', name: 'Pia Okafor', short: 'Pia', colour: '#1f6b52', car: 'puffin', voiced: false,
-    bio: 'Rally kid with a hatchback older than she is.',
+    bio: 'Rally kid in a Puffin F4 older than she is.',
     style: { id: 'pia', name: 'Pia', skill: 0.76, aggression: 0.55, line: 0.8, consistency: 0.78, drift: 0.85 },
   },
 ];
@@ -68,7 +68,7 @@ const CLASS_ORDER = ['A', 'B', 'C', 'D'];
 
 /**
  * A rival's car for an event. The grid races in one class: the player's (`cls`) when the
- * event allows it, so nobody brings a hypercar to a hatchback fight. Each rival takes their
+ * event allows it, so nobody brings a grand prix car to a junior race. Each rival takes their
  * own car if it is in that class, else their favourite that is, else any car that is.
  * Without a class to match, their own car if the event allows it, else their next choice.
  */

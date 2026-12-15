@@ -242,6 +242,6 @@ export const CARS: CarDef[] = [
 
 export const CAR_BY_ID: Record<string, CarDef> = Object.fromEntries(CARS.map((c) => [c.id, c]));
 
-export const CLASS_LABEL: Record<CarClass, string> = { D: 'Street', C: 'Grand Touring', B: 'Sport', A: 'Hyper', X: 'Joke' };
+export const CLASS_LABEL: Record<CarClass, string> = { D: 'Junior', C: 'National', B: 'Continental', A: 'Grand Prix', X: 'Joke' };
 
 export const PAINTS = ['#d9342b', '#1d5fd1', '#e8a020', '#1f6b52', '#f2f0ea', '#15171b', '#7a3cc2', '#33a6d6', '#ff6f3c', '#9aa3ad', '#c2185b', '#2e7d32'];

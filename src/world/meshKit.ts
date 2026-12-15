@@ -66,7 +66,8 @@ export interface PropsBuild {
   /** Per frame: animation, and how lit the night is (0 day .. 1 night). */
   update(time: number, lights: number): void;
   setShadows(on: boolean): void;
-  /** Swap in the baked Meshy models and fal pictures that exist. Safe to call once, any time. */
+  /** Swap in any baked models and pictures this build has (public/models, public/art). Safe to
+   *  call once, any time. */
   loadBaked(): Promise<void>;
   dispose(): void;
 }

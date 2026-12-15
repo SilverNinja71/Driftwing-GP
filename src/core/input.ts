@@ -11,13 +11,13 @@ export type Action =
 
 export const ACTION_LABELS: Record<Action, string> = {
   throttle: 'Accelerate', brake: 'Brake / reverse', left: 'Steer left', right: 'Steer right',
-  handbrake: 'Handbrake (drift)', nitro: 'Nitro', camera: 'Change camera', respawn: 'Respawn at checkpoint',
+  handbrake: 'Handbrake (drift)', nitro: 'Nitro', camera: 'Change camera', respawn: 'Respawn on the road',
   restart: 'Restart event', rewind: 'Rewind (hold)', pause: 'Pause', photo: 'Photo mode', hud: 'Hide HUD',
 };
 
 /** The controller's buttons for the same actions (standard mapping), for tips and help. */
 export const PAD_LABELS: Record<Action, string> = {
-  throttle: 'RT', brake: 'LT', left: 'Left stick', right: 'Left stick', handbrake: 'A', nitro: 'LB',
+  throttle: 'RT', brake: 'LT', left: 'Left stick', right: 'Left stick', handbrake: 'A', nitro: 'LB/RB',
   camera: 'Y', respawn: 'D-pad ↑', restart: 'Back', rewind: 'X', pause: 'Start', photo: 'D-pad ↓', hud: '—',
 };
 

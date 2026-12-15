@@ -16,7 +16,7 @@ import { CameraRig, CAMERA_NAMES, HERO_LOOK_UP, aroundCar } from './game/camera'
 import { CarView } from './game/carView';
 import { GhostCar, packGhost, unpackGhost, type GhostData } from './game/ghost';
 import { Radio, cityVoiceIds } from './game/radio';
-import { AudioEngine } from './audio/audio';
+import { AudioEngine, hasBakedMusic } from './audio/audio';
 import { Crowd } from './audio/crowd';
 import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
@@ -316,6 +316,7 @@ class Game {
       changed: (k) => this.settingChanged(k),
       autoName: () => { const n = this.save.data.settings.autoPreset ?? this.gpuGuess; return n[0].toUpperCase() + n.slice(1); },
       input: this.input,
+      hasMusic: hasBakedMusic,
       exportSave: () => this.save.exportJson(),
       importSave: (raw) => {
         const ok = this.save.importJson(raw);
@@ -600,13 +601,14 @@ class Game {
     this.refreshKeys();
   }
 
-  /** The HUD's key labels (the nitro bar, the flight strip): the controls in use, keyboard or
-   *  controller. Called at the start, on a key change in Settings, and when the player switches
-   *  between keyboard and controller (checked every frame). */
+  /** The HUD's key labels (the nitro bar, the flight strip, the wrong-way banner): the controls
+   *  in use, keyboard or controller. Called at the start, on a key change in Settings, and when
+   *  the player switches between keyboard and controller (checked every frame). */
   private refreshKeys() {
     const keys = this.save.data.settings.keys, pad = this.input.usingPad;
     const label = (a: Action) => (pad ? PAD_LABELS[a] : keyName(keys[a][0] ?? ''));
     this.hud.keys = { nitro: label('nitro'), left: label('left'), right: pad ? '' : label('right'), dive: label('throttle'), climb: label('brake') };
+    this.hud.respawnKey = label('respawn');
     this.keysPad = pad;
   }
 

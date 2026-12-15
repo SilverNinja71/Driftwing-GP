@@ -50,6 +50,12 @@ const STREAMS = [...PLACES.map((p) => `amb_${p}`), 'amb_night', 'amb_rain', 'amb
 const RACE_MUSIC = ['music_race_day', 'music_race_dusk', 'music_race_night'];
 const SHOTS = ['sfx_wing_deploy', 'sfx_glide_land', 'sfx_gate_ready', 'sfx_crowd_win', 'sfx_shutter', 'sfx_crowd_start', 'sfx_crowd_gate', 'sfx_crowd_flight'];
 
+/** Whether this build has any baked music (after loadAssetIndexes): Settings shows the Music
+ *  slider only then. */
+export function hasBakedMusic(): boolean {
+  return STREAMS.some((id) => id.startsWith('music_') && assetUrl('audio', id) !== null);
+}
+
 interface Stream { el: HTMLAudioElement; gain: GainNode; target: number; playing: boolean; quietAt: number }
 
 const SOUND_SPEED = 343;
