@@ -49,6 +49,10 @@ export function markRival(car: Vehicle, aggression: number, line: number, held: 
 const AHEAD_F = 22, AHEAD_R = 2.8;
 /** close behind and not yet clear to the side: even a rival going round matches the player's speed (m) */
 const TIGHT_F = 12, TIGHT_R = 3.0;
+/** how hard (m/s²) a rival coming up behind the player is ready to brake: further back than TIGHT_F it
+ *  closes in no faster than it could shed by then, so the player braking hard in front of it (for a
+ *  bend, or the line) never has it arrive alongside still closing fast */
+const CLOSE_BRAKE = 6;
 /** the passing lane (m from the player); a pass is given up when the player is this far ahead or
  *  across (m); it crosses behind the player to the other side only from this far back (m) */
 const PASS_LANE = 4.0, PASS_DROP = 30, PASS_WIDE = 8, CROSS_F = 8;
@@ -137,8 +141,8 @@ export function fairTraffic(me: Vehicle, player: Vehicle | null, others: Vehicle
     if (mark.shut && f > 0) out.vt = Math.min(out.vt, f < CROSS_F + 2 ? player.speed - 1 : player.speed + 0.5);
     else if (mark.pass !== away && f > 0 && f < PASS_PULL) out.vt = Math.min(out.vt, player.speed + 0.5);
   } else if (f > 0 && f < AHEAD_F && Math.abs(r) < AHEAD_R) out.vt = Math.min(out.vt, player.speed + 0.5);
-  // close behind and not yet clear to the side: no closing in faster than 0.5 m/s, going round or not
-  if (f > 0 && f < TIGHT_F && Math.abs(r) < TIGHT_R) out.vt = Math.min(out.vt, player.speed + 0.5);
+  // not yet clear to the side: no closing in faster than 0.5 m/s by TIGHT_F, going round or not
+  if (f > 0 && Math.abs(r) < TIGHT_R) out.vt = Math.min(out.vt, player.speed + 0.5 + Math.sqrt(2 * CLOSE_BRAKE * Math.max(0, f - TIGHT_F)));
   if (Math.abs(f) < SIDE_F && Math.abs(r) < SIDE_R) {
     // alongside: keep SIDE_GAP of road between the cars, aimed further out the closer they are (the
     // car follows its lane with a lag, and the road bends under both)
