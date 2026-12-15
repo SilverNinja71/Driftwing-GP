@@ -253,3 +253,13 @@ export function finishRadio(o: Outcome, opened: boolean): string {
   if (isRace(o.type) && o.position <= 3) return 'podium';
   return o.career ? 'careerRetry' : 'finish';
 }
+
+/** The hour the sun sets: render/tod.ts's sun rises at 6.2 h and is up for 12.9 h. */
+export const SUNSET_HOUR = 19.1;
+
+/** Whether the finish line may say "P1 at sunset" (the radio's 'sunset' scope): a race that ends
+ *  within a quarter hour of sunset, with the sun within about 3 degrees of the horizon. Never a
+ *  solo run: there's no P1 in one. */
+export function sunsetFinish(type: EventType, hour: number): boolean {
+  return isRace(type) && Math.abs(hour - SUNSET_HOUR) <= 0.25;
+}

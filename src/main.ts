@@ -43,7 +43,7 @@ import { CreditsPage } from './ui/credits';
 import { playerAssists } from './core/input';
 import {
   addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, startingBar, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
-  finishRadio, passEvent, skipOffered, verdict, DEMO_AFTER, type Outcome,
+  finishRadio, passEvent, skipOffered, sunsetFinish, verdict, DEMO_AFTER, type Outcome,
 } from './game/careerRules';
 import { rivalsFor } from './game/roster';
 import { addGrid, demoRunner, demoSeed, DEMO_LINGER, type DemoRunner } from './game/demo';
@@ -1090,10 +1090,9 @@ class Game {
         break;
       case 'finish': {
         this.recordResult();
-        // "P1 at sunset" only from golden hour to dusk (the sun sets at 19.1 h)
+        // "P1 at sunset" only for a race that ends with the sun on the horizon
         const scope = this.radio.scope;
-        const hour = this.race.hour;
-        if (hour > 17.5 && hour < 20.5) this.radio.scope = [...scope, 'sunset'];
+        if (sunsetFinish(race.def.type, race.hour)) this.radio.scope = [...scope, 'sunset'];
         this.radio.say(this.finishLine(e.position), now, { force: true });
         this.radio.scope = scope;
         // and then quiet through the cool-down lap: no reset, rival or bump lines over the results

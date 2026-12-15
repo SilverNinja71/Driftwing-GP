@@ -3,10 +3,11 @@ import {
   RELAX_HINT,
   careerEvents, careerRaces, careerRaceIndex, wonEvent, careerOpen, careerDrive, careerNext, careerLockNote,
   carsEarned, grantEarnedCars, demoOffered, addLoss, isWin, careerWins, UNLOCK_ORDER, unlockEventFor, DEMO_AFTER,
-  skipOffered, passEvent, passedEvent, verdict, finishRadio, unlockPlan, type Outcome,
+  skipOffered, passEvent, passedEvent, verdict, finishRadio, unlockPlan, sunsetFinish, SUNSET_HOUR, type Outcome,
 } from '../src/game/careerRules';
 import { CAR_BY_ID } from '../src/car/carDefs';
-import { CHAMPIONSHIPS, EVENT_BY_ID, isRace } from '../src/game/events';
+import { CHAMPIONSHIPS, EVENTS, EVENT_BY_ID, isRace } from '../src/game/events';
+import { sunDirection } from '../src/render/tod';
 import { rivalsFor, RIVAL_BY_ID } from '../src/game/roster';
 import { defaultProgress, defaultSave, mergeSaves, type EventRecord, type Progress } from '../src/core/save';
 import { STARTER_CAR } from '../src/game/gameplay';
@@ -242,6 +243,22 @@ describe('the verdict after a run', () => {
     // stuck on it (main.ts: three losses, the rivals not already on Relaxed): where to ease them off
     expect(verdict({ ...o, stuck: true }).need).toBe(`Only a win opens the next event\n${RELAX_HINT}`);
     expect(RELAX_HINT).toContain('Settings → Driving → Rivals: Relaxed');
+  });
+
+  it('says "P1 at sunset" only for a race that ends with the sun on the horizon', () => {
+    // the sky's own sun: on the horizon at SUNSET_HOUR, up a quarter hour before, down a quarter after
+    expect(sunDirection(SUNSET_HOUR).y).toBeCloseTo(0, 9);
+    expect(sunDirection(SUNSET_HOUR - 0.25).y).toBeGreaterThan(0);
+    expect(sunDirection(SUNSET_HOUR + 0.25).y).toBeLessThan(0);
+    // (a race's hour at the finish is the end of its sweep)
+    expect(EVENTS.filter((e) => sunsetFinish(e.type, e.sweep.to)).map((e) => e.id).sort()).toEqual([
+      'baycity-above-the-fog', 'greece-helios-run', 'japan-golden-gates', 'rome-oro', 'wildwest-sundown-run',
+    ]);
+    // a sunset run or a time attack has no P1, whatever the hour
+    expect(sunsetFinish('sunset', SUNSET_HOUR)).toBe(false);
+    expect(sunsetFinish('timeattack', SUNSET_HOUR)).toBe(false);
+    // golden hour isn't sunset
+    expect(sunsetFinish('sprint', 18.7)).toBe(false);
   });
 });
 

@@ -53,7 +53,8 @@ const SHARED: Record<string, RadioLine[]> = {
   win: [
     L('tess_win_1', 'tess', 'Yes! Winner! What a drive!'),
   ],
-  // main.ts adds the 'sunset' scope when the sun is going down as the player wins
+  // main.ts adds the 'sunset' scope when a race ends within a quarter hour of sunset
+  // (careerRules.sunsetFinish)
   win_sunset: [
     L('tess_win_2', 'tess', 'P1 at sunset. The whole world saw that.'),
   ],
@@ -105,8 +106,8 @@ export class Radio {
   private recent = new Set<string>();
   enabled = true;
   /** Groups tried before the plain one, in order: main.ts sets [event id, route id, city id] (and
-   *  'sunset' when the sun is going down as the player wins), so an event, a route or a city can
-   *  have its own lines. */
+   *  'sunset' for a race that ends within a quarter hour of sunset, careerRules.sunsetFinish, or
+   *  'angle' for a gate refused on angle), so an event, a route or a city can have its own lines. */
   scope: string[] = [];
   /** Groups this race says instead of others, set per race: a time trial's start is 'ttStart'. */
   swap: Record<string, string> = {};
