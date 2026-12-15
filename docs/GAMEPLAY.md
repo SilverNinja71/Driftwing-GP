@@ -670,7 +670,7 @@ A test that leans on the real `tuneRival` changes meaning when B merges. The tar
 - The DRIFTWING panel becomes **BOOST**: the bar is `race.meter`, with the boost key shown. It lights up at 0.1 or more, pulses when full, and drains with a bright streak while boosting.
 - Banners:
   - 'Wing out!' (cyan, 1 s) on the player's launch;
-  - 'Clean landing +BOOST' or 'Perfect landing +BOOST' on landing;
+  - 'Clean landing · burst' or 'Perfect landing · full burst' on landing (the burst is its own push: it never adds to the bar);
   - 'Ring +300' on a ring.
 - While flying, a small strip under the speedometer shows "← → steer · S dive", using the bound keys.
 - The mini-map shows kickers as short orange bars across the road, rings as cyan dots, and the predicted landing as a dot while flying.

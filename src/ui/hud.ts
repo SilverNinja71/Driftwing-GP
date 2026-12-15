@@ -265,7 +265,8 @@ export class Hud {
         break;
       case 'land':
         if (e.racer !== race.player.id) break;
-        if (e.clean) this.showBanner(e.perfect ? 'Perfect landing +NITRO' : 'Clean landing +NITRO', e.perfect ? 'amber' : 'cyan', '', 1.6);
+        // a clean landing gives its own burst; it never adds to the drift-filled bar
+        if (e.clean) this.showBanner(e.perfect ? 'Perfect landing · full burst' : 'Clean landing · burst', e.perfect ? 'amber' : 'cyan', '', 1.6);
         else if (e.rescued) this.toast('Wing rescue', undefined, 'cyan');
         break;
       case 'ring':
