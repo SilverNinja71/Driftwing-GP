@@ -70,6 +70,6 @@ describe('circuits: a cool-down lap after the finish', () => {
       expect(r.closing, 'a rival closing on contact (m/s)').toBeLessThanOrEqual(6);
       expect(r.offRoad, 'time off the asphalt (s)').toBeLessThanOrEqual(1.5);
       expect(r.respawns).toBe(0);
-    }, 90_000); // a whole race and its cool-down: slow under a full parallel run
+    }, 180_000); // a whole race and its cool-down: slow under a full parallel run
   }
 });

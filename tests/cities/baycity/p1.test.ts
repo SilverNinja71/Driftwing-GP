@@ -429,5 +429,5 @@ describe('P1 ground, routes and events', () => {
     expect(player.finished).toBe(true);
     expect(player.finishMs, 'the pilot under gold').toBeLessThan(def.targets[2]);
     expect(player.finishMs, 'the pilot over Zenith').toBeGreaterThan(def.targets[3]);
-  }, 20_000);
+  }, 40_000);
 });

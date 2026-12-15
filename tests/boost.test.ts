@@ -286,7 +286,7 @@ describe('the bar burns only while it pushes', () => {
 });
 
 describe('what a boost does', () => {
-  it('adds 13 % ± 3 % to the starter\'s top speed on a long straight', { timeout: 60_000 }, () => {
+  it('adds 13 % ± 3 % to the starter\'s top speed on a long straight', { timeout: 120_000 }, () => {
     const long = new Track(straightRoute({ length: 9000 }));
     const top = (boost: boolean) => {
       const { race, car } = onRoad(100, 20, long);

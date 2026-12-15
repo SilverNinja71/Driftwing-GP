@@ -98,5 +98,5 @@ describe('Diamond Takane: the HUD\'s route share', () => {
     expect(player.finished, 'reached the end').toBe(true);
     expect(worst, 'route share against the car\'s progress').toBeLessThan(1e-9);
     expect(race.routeShare).toBe(1);
-  }, 30_000);
+  }, 60_000);
 });

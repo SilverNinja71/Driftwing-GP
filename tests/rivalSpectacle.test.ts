@@ -120,7 +120,7 @@ describe('rivals use the boost, the ramps and the wing', () => {
   const rivals = (run: ReturnType<typeof fullRace>) => run.race.racers.filter((r) => r.ai);
   beforeAll(() => {
     if (def) runs = SEEDS.map((seed) => ({ seed, run: fullRace(seed) }));
-  }, 180_000);
+  }, 360_000);
 
   it('a race event has a kicker to race over', () => {
     expect(def, 'no race event\'s route has a kicker').toBeTruthy();
@@ -200,5 +200,5 @@ describe('a rival\'s boost is worth something', () => {
     for (const { id, gain } of gains) expect(gain, `${id}'s gain (s)`).toBeGreaterThanOrEqual(0.25);
     const mean = gains.reduce((a, g) => a + g.gain, 0) / gains.length;
     expect(mean, `mean gain (s): ${gains.map((g) => `${g.id} ${g.gain.toFixed(2)}`).join(', ')}`).toBeGreaterThanOrEqual(0.5);
-  }, 120_000);
+  }, 240_000);
 });

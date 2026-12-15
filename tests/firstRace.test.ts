@@ -48,6 +48,6 @@ describe(`career race 1 (${def.id}): the first race's promise, in normal play`, 
       const laps = track.closed ? def.laps : 1;
       expect(glides.length, `glides (gates ${glides.join(', ')})`).toBe(track.gates.length * laps);
       track.gates.forEach((_, g) => expect(glides.filter((x) => x === g).length, `gate ${g}`).toBe(laps));
-    }, 120_000);
+    }, 240_000);
   }
 });

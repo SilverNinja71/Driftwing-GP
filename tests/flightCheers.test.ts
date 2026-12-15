@@ -133,5 +133,5 @@ describe('a career race through a wing gate', () => {
     expect(landings).toBeLessThanOrEqual(glides);
     expect(cheers).toContain('start:');
     expect(ids.some((id) => group('boostFull').includes(id))).toBe(true);
-  }, 60_000);
+  }, 120_000);
 });

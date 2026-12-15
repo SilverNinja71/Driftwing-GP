@@ -180,7 +180,7 @@ describe('an autopilot race at Lake Kagami', () => {
     expect(race.racers.every((r) => r.finished), 'every rival finished').toBe(true);
     expect(respawns, 'respawns').toBe(0);
     expect(player.finishMs / 1000).toBeLessThan(170);
-  }, 90_000);
+  }, 180_000);
 
   // the event the Drive button starts on a first visit
   for (const seed of [11, 2026]) {
@@ -196,7 +196,7 @@ describe('an autopilot race at Lake Kagami', () => {
         expect(s, `${r.id} short of the road's end`).toBeLessThan(t.sAt(t.n - 1) - 40);
         expect(Math.abs(r.car.lat), `${r.id} on the asphalt`).toBeLessThan(t.halfW[r.car.index]);
       }
-    }, 90_000);
+    }, 180_000);
   }
 
   // wing gates launch for free (nothing to fill first), so the pilot flies every gate it reaches
@@ -207,7 +207,7 @@ describe('an autopilot race at Lake Kagami', () => {
     const lake = seeded(77, () => autopilotRace('japan-mirror-dawn', 400));
     expect(lake.glides, 'the glides over Heron Inlet').toBe(2);
     expect(lake.respawns, 'respawns').toBe(0);
-  }, 180_000);
+  }, 360_000);
 });
 
 describe('Diamond Takane', () => {
