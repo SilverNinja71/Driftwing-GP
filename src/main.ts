@@ -1067,7 +1067,9 @@ class Game {
       }
       case 'position': {
         if (e.to === 1) this.radio.say('lead', now, { cooldown: 20 });
-        else if (e.from === 1) this.radio.say('lostLead', now, { cooldown: 20 });
+        // the cities' "Plenty of lake left" lines only with 1500 m or more to go: about 36 s at these
+        // races' 40-42 m/s. Closer to the line, the plain line
+        else if (e.from === 1) this.radio.say('lostLead', now, { cooldown: 20, plain: race.totalLength - race.player.progress < 1500 });
         else if (e.to > e.from) {
           const by = race.racers.find((r) => r.position === e.from && r !== race.player);
           if (by) this.radio.say(`passed_${by.id}`, now, { cooldown: 30 });

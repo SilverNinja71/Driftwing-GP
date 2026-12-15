@@ -70,6 +70,15 @@ describe('team radio', () => {
     expect(koi.ids).toEqual(['tess_jp_gate_refused_1']);
   });
 
+  it('a lost lead near the line says the plain line: a city\'s "Plenty of lake left" needs road left', () => {
+    // main.ts asks for the plain line inside the last 1500 m
+    const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
+    expect(r.say('lostLead', 0)).toBe(true);
+    expect(ids[0]).toBe('tess_jp_lost_1');
+    expect(r.say('lostLead', 30, { plain: true })).toBe(true);
+    expect(ids[1]).toBe('tess_lost_1');
+  });
+
   it('after the finish only forced lines play, until the next race', () => {
     const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
     r.finished = true;
