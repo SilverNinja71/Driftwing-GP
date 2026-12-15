@@ -10,10 +10,10 @@ Only Tess, Mags, Nyx, Dario and Celeste speak: `scripts/gen-voice.ts` has a cast
 
 | id | Speaker | Line | Delivery | Characters |
 |---|---|---|---|---|
-| `tess_start_1` | Tess | Sun is dropping fast. Drift to fill your nitro, then spend it on the straights. | steady, a little urgency | 79 |
+| `tess_start_1` | Tess | Here we go. Drift to fill your nitro, then spend it on the straights. | steady, upbeat | 69 |
 | `tess_wing_1` | Tess | Nitro is full. Spend it on a straight. | brisk, upbeat | 38 |
-| `tess_wing_2` | Tess | Full nitro. Save a little for the last straight. | brisk, knowing | 48 |
-| `tess_podium_1` | Tess | Podium. Close, but only the win moves us on. | warm but firm | 44 |
+| `tess_wing_2` | Tess | Full nitro. Make it count. | brisk, knowing | 26 |
+| `tess_podium_1` | Tess | Podium. Close, but we came for the win. | warm but firm | 39 |
 
 ## New
 
@@ -27,12 +27,12 @@ Only Tess, Mags, Nyx, Dario and Celeste speak: `scripts/gen-voice.ts` has a cast
 | `mags_flight_1` | Mags | Wings are for show-offs. Watch this. | dry, sarcastic | 36 |
 | `nyx_flight_1` | Nyx | See you on the other side. | teasing, mischievous | 26 |
 | `dario_flight_1` | Dario | Magnifico! Did you see that? | theatrical, laughing | 28 |
-| `celeste_flight_1` | Celeste | Textbook flight. Your move. | calm, precise | 27 |
-| `tess_career_win_1` | Tess | That's the win. The next race is open. | proud, happy | 38 |
-| `tess_career_retry_1` | Tess | Only the win moves us on. Again, cleaner. | calm, firm | 41 |
+| `celeste_flight_1` | Celeste | Textbook launch. Your move. | calm, precise | 27 |
+| `tess_career_win_1` | Tess | That's the win. The next one's open. | proud, happy | 36 |
+| `tess_career_retry_1` | Tess | Not the win yet. Again, cleaner. | calm, firm | 32 |
 | `tess_demo_1` | Tess | This one's a puzzle. Want to watch a perfect run? | gentle, encouraging | 49 |
 | `tess_unlock_1` | Tess | New car in the garage. Different strengths, have a look. | pleased | 56 |
 | `tess_tt_start_1` | Tess | Just you, the starter car and the clock. | calm, focused | 40 |
 | `tess_tt_best_1` | Tess | New best. The ghost will remember that one. | pleased, warm | 43 |
 
-**Total: 19 lines, 777 characters.**
+**Total: 19 lines, 729 characters.**

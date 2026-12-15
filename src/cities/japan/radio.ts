@@ -29,8 +29,8 @@ export const RADIO: Record<string, RadioLine[]> = {
   'gateRefused_japan-gates': [L('tess_jp_gate_refused_1', 'tess', 'The gate stayed shut. Square up through the precinct and carry more speed.')],
   'glideClean_japan-gates': [L('tess_jp_glide_gates_1', 'tess', 'Over the Koi Garden, and not a pebble moved.')],
   'glideClean_japan-lake': [L('tess_jp_glide_lake_1', 'tess', 'Straight across the inlet. The herons didn\'t even look up.')],
-  'glideRough_japan-gates': [L('tess_jp_rough_gates_1', 'tess', 'Heavy landing, and the drop to the lake starts right there. Settle it first.')],
-  'driftZone_japan-gates': [L('tess_jp_zone_1', 'tess', 'Bamboo Esses! Every slide counts double up to the gates.')],
+  'glideRough_japan-gates': [L('tess_jp_rough_gates_1', 'tess', 'Rough landing, and the drop to the lake starts right there. Settle it first.')],
+  'driftZone_japan-gates': [L('tess_jp_zone_1', 'tess', 'Bamboo Esses! Every slide counts double in here.')],
   lead_japan: [L('tess_jp_lead_1', 'tess', 'You\'re leading. The causeway is long and straight, so watch your mirrors.')],
   lostLead_japan: [L('tess_jp_lost_1', 'tess', 'They got you. Plenty of lake left.')],
   respawn_japan: [L('tess_jp_reset_1', 'tess', 'Reset. Breathe. The mountain isn\'t going anywhere.')],
@@ -38,6 +38,6 @@ export const RADIO: Record<string, RadioLine[]> = {
   'win_japan-lanterns': [L('tess_jp_lanterns_win_1', 'tess', 'First under the lanterns! What a night.')],
   passed_mags_japan: [L('mags_jp_pass_1', 'mags', 'Long way from home, rookie. Stay behind me.')],
   passed_nyx_japan: [L('nyx_jp_pass_1', 'nyx', 'Lanterns suit me. You, not so much.')],
-  passed_dario_japan: [L('dario_jp_pass_1', 'dario', 'Did you see that slide? Even the koi applauded!')],
+  passed_dario_japan: [L('dario_jp_pass_1', 'dario', 'Did you see that? Even the koi applauded!')],
   passed_celeste_japan: [L('celeste_jp_pass_1', 'celeste', 'Quiet hands, like raking gravel. Smooth is fast.')],
 };

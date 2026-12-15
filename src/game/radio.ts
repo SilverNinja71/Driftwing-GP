@@ -14,25 +14,25 @@ const L = (id: string, who: string, text: string): RadioLine => ({ id, who, text
  *  Radio tries `${group}_${event id}`, then `${group}_${route id}`, then `${group}_${city id}`. */
 const SHARED: Record<string, RadioLine[]> = {
   start: [
-    L('tess_start_1', 'tess', 'Sun is dropping fast. Drift to fill your nitro, then spend it on the straights.'),
+    L('tess_start_1', 'tess', 'Here we go. Drift to fill your nitro, then spend it on the straights.'),
     L('tess_start_2', 'tess', 'Clean start, no heroics in the first corner. The wing does the heavy lifting.'),
-    L('tess_start_3', 'tess', 'Lights are out soon. Keep it tidy and chase that sun.'),
+    L('tess_start_3', 'tess', 'Lights are out soon. Keep it tidy and bring it home.'),
   ],
   boostFull: [
     L('tess_wing_1', 'tess', 'Nitro is full. Spend it on a straight.'),
-    L('tess_wing_2', 'tess', 'Full nitro. Save a little for the last straight.'),
+    L('tess_wing_2', 'tess', 'Full nitro. Make it count.'),
   ],
   gateRefused: [
     L('tess_gate_slow', 'tess', 'Too slow for the gate. Carry more speed onto the ramp.'),
     L('tess_gate_angle', 'tess', 'Square up to the ramp, or the gate stays shut.'),
   ],
   glideClean: [
-    L('tess_glide_1', 'tess', 'Beautiful landing! That is time in the bank.'),
+    L('tess_glide_1', 'tess', "Beautiful landing! That's how it's done."),
     L('tess_glide_2', 'tess', 'Textbook. Nobody even saw you go.'),
     L('tess_glide_3', 'tess', 'Clean! Use that burst.'),
   ],
   glideRough: [
-    L('tess_rough_1', 'tess', 'Bit heavy on the landing. Nose straight next time.'),
+    L('tess_rough_1', 'tess', 'Messy one. Wings level, nose straight next time.'),
   ],
   driftZone: [L('tess_zone_1', 'tess', 'Drift zone. Every slide counts double in here.')],
   lead: [
@@ -40,7 +40,7 @@ const SHARED: Record<string, RadioLine[]> = {
     L('tess_lead_2', 'tess', 'P1. Now make it stick.'),
   ],
   lostLead: [
-    L('tess_lost_1', 'tess', 'Lost the lead. Plenty of road left.'),
+    L('tess_lost_1', 'tess', 'Lost the lead. Stay on them.'),
   ],
   finalLap: [
     L('tess_final_1', 'tess', 'Final lap. Everything you have got.'),
@@ -56,10 +56,10 @@ const SHARED: Record<string, RadioLine[]> = {
     L('tess_win_2', 'tess', 'P1 at sunset. The whole world saw that.'),
   ],
   podium: [
-    L('tess_podium_1', 'tess', 'Podium. Close, but only the win moves us on.'),
+    L('tess_podium_1', 'tess', 'Podium. Close, but we came for the win.'),
   ],
   finish: [
-    L('tess_finish_1', 'tess', 'Over the line. We will find the time, run it again.'),
+    L('tess_finish_1', 'tess', "Not this time. There's more in it, run it again."),
   ],
   // flights: gates, ramps, landings and rings
   gateAhead: [L('tess_gate_ahead_1', 'tess', "Wing gate ahead. Fast and straight, and it's yours.")],
@@ -71,17 +71,17 @@ const SHARED: Record<string, RadioLine[]> = {
   flight_mags: [L('mags_flight_1', 'mags', 'Wings are for show-offs. Watch this.')],
   flight_nyx: [L('nyx_flight_1', 'nyx', 'See you on the other side.')],
   flight_dario: [L('dario_flight_1', 'dario', 'Magnifico! Did you see that?')],
-  flight_celeste: [L('celeste_flight_1', 'celeste', 'Textbook flight. Your move.')],
+  flight_celeste: [L('celeste_flight_1', 'celeste', 'Textbook launch. Your move.')],
   // the career and time trials
-  careerWin: [L('tess_career_win_1', 'tess', "That's the win. The next race is open.")],
-  careerRetry: [L('tess_career_retry_1', 'tess', 'Only the win moves us on. Again, cleaner.')],
+  careerWin: [L('tess_career_win_1', 'tess', "That's the win. The next one's open.")],
+  careerRetry: [L('tess_career_retry_1', 'tess', 'Not the win yet. Again, cleaner.')],
   demoOffer: [L('tess_demo_1', 'tess', "This one's a puzzle. Want to watch a perfect run?")],
   unlockCar: [L('tess_unlock_1', 'tess', 'New car in the garage. Different strengths, have a look.')],
   ttStart: [L('tess_tt_start_1', 'tess', 'Just you, the starter car and the clock.')],
   ttBest: [L('tess_tt_best_1', 'tess', 'New best. The ghost will remember that one.')],
   // rivals, keyed by id
   passed_mags: [L('mags_pass_1', 'mags', 'Stay in my mirrors, rookie.')],
-  passed_nyx: [L('nyx_pass_1', 'nyx', 'Too slow. Sun is going down on you.')],
+  passed_nyx: [L('nyx_pass_1', 'nyx', 'Too slow, sweetheart. Keep up.')],
   passed_dario: [L('dario_pass_1', 'dario', 'Ciao! See you at the finish.')],
   passed_celeste: [L('celeste_pass_1', 'celeste', 'Smooth is fast. Try it sometime.')],
   bump_mags: [L('mags_bump_1', 'mags', 'Hands off the paint.')],
