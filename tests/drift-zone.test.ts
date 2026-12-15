@@ -1,6 +1,8 @@
 // Thousand Gates' drift zone, the Bamboo Esses (450–960 m): drift points scored there count
-// exactly DRIFT_ZONE_MULT times over, in the same chunks as without the zone, with the same meter,
-// and the zone is announced once on the way in and once on the way out (DESIGN.md 1.5, 2.5 and 5.6).
+// exactly DRIFT_ZONE_MULT times over, in the same chunks as without the zone, and the Nitro bar
+// fills BOOST.zoneBonus times as fast there (the owner's nitro rule,
+// docs/HANDLING_AND_NITRO_NOTES.md), and the zone is announced once on the way in and once on the
+// way out (DESIGN.md 1.5, 2.5 and 5.6).
 
 import { describe, it, expect, vi } from 'vitest';
 import { Track } from '../src/world/track';
@@ -14,6 +16,7 @@ import { AIDriver, PILOT } from '../src/game/ai';
 import { RIVAL_BY_ID, rivalCar } from '../src/game/roster';
 import { defaultCarSetup } from '../src/core/save';
 import { mulberry32 } from '../src/core/rng';
+import { BOOST } from '../src/game/boost';
 
 type ZoneEvent = Extract<RaceEvent, { type: 'driftZone' }>;
 type AddSkill = { addSkill(kind: SkillKind, points: number, label: string): void };
@@ -31,10 +34,10 @@ const FROM = 450, TO = 960;
 
 /** One step of a run: where the player was, whether the drift block gathered points, and the
  *  exact points of each drift chunk banked (the skill event's are rounded), with the chain
- *  multiplier each was banked at. */
-interface Step { s: number; gathering: boolean; inZone: boolean; banked: { points: number; mult: number }[]; meter: number; events: RaceEvent[] }
+ *  multiplier each was banked at; and the Nitro bar after it, with what the step added to it. */
+interface Step { s: number; gathering: boolean; inZone: boolean; banked: { points: number; mult: number }[]; meter: number; gain: number; events: RaceEvent[] }
 
-/** Watches `race` step by step: call `step()` after each race step. */
+/** Watches `race` step by step: call `begin()` before each race step and `step()` after it. */
 function recorder(race: Race) {
   const proto = Race.prototype as unknown as AddSkill;
   const original = proto.addSkill;
@@ -44,9 +47,10 @@ function recorder(race: Race) {
     return original.apply(this, args);
   });
   const steps: Step[] = [];
-  let seen = 0;
+  let seen = 0, before = race.meter;
   return {
     steps,
+    begin() { before = race.meter; },
     step() {
       const car = race.player.car;
       const banked: Step['banked'] = [];
@@ -61,6 +65,7 @@ function recorder(race: Race) {
         inZone: gates.zoneAt[car.index] >= 0, // the same yardstick for a run on noZones
         banked,
         meter: race.meter,
+        gain: race.meter - before,
         events: [...race.events],
       });
     },
@@ -102,6 +107,7 @@ function scripted(track: Track, from: number, to: number, angle: (s: number) => 
       car.driftAngle = angle(s);
       car.drifting = car.driftAngle > 0;
       race.events.length = 0;
+      rec.begin();
       skills(DT);
       rec.step();
     }
@@ -122,6 +128,7 @@ function pilot(track: Track, until: number, then?: (race: Race, s: number, k: nu
   const rec = recorder(race);
   try {
     for (let n = 0; n < 120 / DT && track.sAt(player.car.index) < until; n++) {
+      rec.begin();
       race.step(IDLE);
       rec.step();
       race.meter = 0;
@@ -132,10 +139,13 @@ function pilot(track: Track, until: number, then?: (race: Race, s: number, k: nu
 }
 
 /** The same run with and without the zone: the same chunks at the same places, each worth exactly
- *  DRIFT_ZONE_MULT times as much when it was all gathered inside, and the same meter. */
+ *  DRIFT_ZONE_MULT times as much when it was all gathered inside, and the Nitro bar filling
+ *  BOOST.zoneBonus times as fast inside (until it is full) and exactly as fast outside. */
 function expectZoneDoubles(zoned: Step[], plain: Step[]) {
   expect(zoned.map((st) => st.s)).toEqual(plain.map((st) => st.s)); // the same drive
-  expect(zoned.map((st) => st.meter)).toEqual(plain.map((st) => st.meter));
+  zoned.forEach((st, k) => {
+    if (st.meter < 1) expect(st.gain, `${st.s} m`).toBeCloseTo(plain[k].gain * (st.inZone ? BOOST.zoneBonus : 1), 12);
+  });
   const a = chunks(zoned), b = chunks(plain);
   expect(a.length).toBe(b.length);
   a.forEach((c, k) => {
@@ -212,7 +222,7 @@ describe('scripted drifts', () => {
     expect(zoneEvents(zoned.steps)).toEqual([]);
   });
 
-  it('inside it the same drift banks the same chunks, each worth twice as much, and the meter gains the same', () => {
+  it('inside it the same drift banks the same chunks, each worth twice as much, and the Nitro bar fills faster', () => {
     expect(DRIFT_ZONE_MULT).toBe(2);
     const zoned = scripted(gates, 460, 950, slides), plain = scripted(noZones, 460, 950, slides);
     const c = expectZoneDoubles(zoned.steps, plain.steps);
@@ -222,8 +232,9 @@ describe('scripted drifts', () => {
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT > 120)).toBe(true);
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT < 120)).toBe(true);
     expect(zoned.race.mult).toBe(plain.race.mult);
-    // (these slides fill about 0.55 of the Nitro bar through the Bamboo Esses at BOOST's drift
-    // rates; this only checks that they fill it)
+    // every slide is inside the zone, so the whole fill is BOOST.zoneBonus times as much (these
+    // slides fill about 0.42 of the Nitro bar through the Bamboo Esses, and 0.31 without the zone)
+    expect(zoned.steps.at(-1)!.meter).toBeCloseTo(plain.steps.at(-1)!.meter * BOOST.zoneBonus, 9);
     expect(zoned.steps.at(-1)!.meter).toBeGreaterThan(0.3);
   });
 
