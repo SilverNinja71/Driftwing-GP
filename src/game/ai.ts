@@ -62,6 +62,11 @@ export interface AIStyle {
 const AI_BOOST_REST = 0.6;
 /** Metres of road ahead an AI driver needs clear of braking before it boosts. */
 const AI_BOOST_CLEAR = 80;
+/** The least drift keenness of a driver that boosts. Drifting is the only way to fill the bar,
+ *  and on the F1 handling a car slides only when flicked into a corner: at 0.5 most rivals made no
+ *  flick in a whole race on Thousand Lanterns. At 0.85 they flick into corners up to about 63 m
+ *  round, as the keenest drifters do. */
+const BOOST_DRIFT = 0.85;
 
 /** The test pilot that drives the player's car in automated runs. */
 export const PILOT: AIStyle = { id: 'pilot', name: 'Pilot', skill: 1, aggression: 0.6, line: 1, consistency: 1, drift: 0.6 };
@@ -338,9 +343,9 @@ export class AIDriver {
       vt = adv.vt;
     }
     this.laneOffset += (this.laneTarget - this.laneOffset) * Math.min(1, dt * 0.9);
-    // drifters flick the handbrake into tight corners: the slide fills their boost (every rival
-    // that boosts drifts at least this keenly)
-    const drift = this.boostWill > 0 ? Math.max(this.style.drift, 0.5) : this.style.drift;
+    // drifters flick the handbrake into tight corners: the slide fills their boost (every driver
+    // that boosts drifts at least BOOST_DRIFT keenly)
+    const drift = this.boostWill > 0 ? Math.max(this.style.drift, BOOST_DRIFT) : this.style.drift;
     this.flickWait = Math.max(0, this.flickWait - dt);
     if (this.flick > 0) {
       // hold it until the tail steps out

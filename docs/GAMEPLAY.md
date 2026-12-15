@@ -636,7 +636,7 @@ Each ring counts once per car per flight (per lap on circuits).
 **Their bar.** Each rival's `r.wing` becomes its boost bar. Keep the field name to limit churn, and comment it.
 - `rivalWings()` fills it with the player's formula × the rival car's `boostFill`.
 - Delete `RIVAL_TRICKLE` and the airtime gain.
-- Every rival must drift: when `tune.boostWill > 0`, the AI uses `max(style.drift, 0.5)` for its flick decisions, and `car.driftEnabled` is true for all rivals.
+- Every rival must drift: when `tune.boostWill > 0`, the AI uses `max(style.drift, 0.5)` for its flick decisions, and `car.driftEnabled` is true for all rivals. (After the merge with main: `max(style.drift, 0.85)`, ai.ts's `BOOST_DRIFT`. On the F1 handling a car slides only when flicked, and at 0.5 most rivals made no flick in a whole race on Thousand Lanterns.)
 
 **When it boosts.** In `AIDriver`, the AI sets `input.wing = true`, and the race burns `r.wing` like the player's bar. All of these must hold:
 - the bar is at least 0.25, and `boostWill > 0`. A `boostWill` below 1 uses a deterministic roll per straight;
@@ -661,6 +661,8 @@ A test that leans on the real `tuneRival` changes meaning when B merges. The tar
 - every rival flies the kicker on every pass;
 - with `airWill` 1, at least one rival glides a gate, if the route has one;
 - no flight causes a respawn.
+
+(After the merge with main.) That first race starts the whole field with career race 1's 0.6 bar, so its two boosts don't show that rivals drift. The test also races each city's career circuit with the most laps from an empty bar: every rival boosts at least twice. Some sprints (Golden Gates and Plum Rain on Thousand Gates, Skala Dawn and Helios Run in Greece, Venice's Arrivo) have no corner a car slides through between 17 and 45 m/s, so nobody fills the bar there, the test pilot included.
 
 ### A7. HUD, camera, sound and effects
 

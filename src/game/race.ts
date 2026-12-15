@@ -394,8 +394,8 @@ export class Race {
         // gates are free: the test pilot takes every one it can line up for, and boosts as a rival
         // does, except that in the first PILOT_PACK_BOOST s it boosts in the pack too (as the first
         // race's hint tells a player to at the green light). A pilot told never to drift (drift 0)
-        // never boosts either: a driver that boosts drifts at least half as keenly as the keenest
-        // (ai.ts), which would overrule it.
+        // never boosts either: a driver that boosts drifts at least as keenly as ai.ts's
+        // BOOST_DRIFT, which would overrule it.
         this.autopilot.wingReady = true;
         this.autopilot.boostWill = this.autopilot.style.drift > 0 ? 1 : 0;
         this.autopilot.boostBar = this.meter;

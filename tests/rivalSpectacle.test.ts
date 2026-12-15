@@ -4,13 +4,13 @@ import { Track } from '../src/world/track';
 import { DT } from '../src/car/physics';
 import { CAR_BY_ID, CARS } from '../src/car/carDefs';
 import { AIDriver, PILOT } from '../src/game/ai';
-import { Race, type Racer } from '../src/game/race';
+import { Race, type EventDef, type Racer } from '../src/game/race';
 import { EVENTS, isRace } from '../src/game/events';
 import { RIVAL_BY_ID, rivalCar, playerCar } from '../src/game/roster';
 import { routePlacements } from '../src/world/placements';
 import { defaultCarSetup } from '../src/core/save';
 import { mulberry32 } from '../src/core/rng';
-import { careerRaceIndex, startingBar } from '../src/game/careerRules';
+import { careerRaceIndex, careerRaces, startingBar } from '../src/game/careerRules';
 import type { DriveInput } from '../src/core/input';
 
 // Rivals use all of it (A6). In full races (three seeds) on the first race event whose route has a
@@ -51,18 +51,18 @@ interface Log {
   flightRespawns: number;
 }
 
-/** A full race, every car to the line, on the route the autopilot drives for the player. */
-function fullRace(seed: number) {
+/** A full race, every car to the line, on the route the autopilot drives for the player: `d`
+ *  (the first race event with a kicker), from the bar the game starts it with (or `bar`). */
+function fullRace(seed: number, d = def!, bar = startingBar(careerRaceIndex(d.id))) {
   const realRandom = Math.random;
   Math.random = mulberry32(seed);
   try {
-    const d = def!;
     const track = new Track(ROUTES[d.route]());
     const ramps = routePlacements(track.def).ramps;
     const lips = ramps.filter((r) => r.kind === 'kicker').map((r) => r.s);
     const race = new Race(d, track);
     race.difficulty = 'normal';
-    race.meter = startingBar(careerRaceIndex(d.id));
+    race.meter = bar;
     const car = playerCar(CARS.map((c) => c.id), 'albatross', d.classes).id;
     d.rivals.forEach((id, k) => {
       const r = RIVAL_BY_ID[id];
@@ -157,6 +157,30 @@ describe('rivals use the boost, the ramps and the wing', () => {
       }
     }
   });
+});
+
+// Every boost from a drift (A6, against the merge's finding that most rivals hardly slid on the
+// F1 handling): in each city, its career circuit with the most laps (where there are corners to
+// drift), from an empty bar, every rival boosts at least twice. Some sprints have no corner a car
+// slides through between 17 and 45 m/s, so nobody (the test pilot included) fills the bar there.
+const drifty = (() => {
+  const best = new Map<string, EventDef>();
+  for (const e of careerRaces()) {
+    if (e.type !== 'circuit' || e.rivals.length === 0) continue;
+    const city = ROUTES[e.route]().city ?? e.route;
+    const b = best.get(city);
+    if (!b || e.laps > b.laps) best.set(city, e);
+  }
+  return [...best.values()];
+})();
+
+describe('rivals fill the bar by drifting, and boost from it', () => {
+  it.each(drifty.map((e) => [e.id, e] as const))('%s: from an empty bar, every rival boosts at least twice', (_id, e) => {
+    const { race, log } = fullRace(7, e, 0);
+    expect(race.racers.every((r) => r.finished), 'every car finished').toBe(true);
+    const boosts = race.racers.filter((r) => r.ai).map((r) => `${r.id} ${log.get(r.id)!.boosts}`).join(', ');
+    for (const r of race.racers.filter((q) => q.ai)) expect(log.get(r.id)!.boosts, `${r.id} (${boosts})`).toBeGreaterThanOrEqual(2);
+  }, 120_000);
 });
 
 /** One rival alone on the route (the player parked on the grid as a ghost), at a fixed pace and
