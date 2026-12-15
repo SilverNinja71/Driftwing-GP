@@ -51,6 +51,10 @@ export const CAR_TRAITS: Record<string, CarTraits> = {
     boostFill: 0.85, boostThrust: 0.45, wingLift: 1.2, wingSteer: 1,
     pros: ['Floats far off ramps'], cons: ['Slow to fill nitro'],
   },
+  frigate: {
+    boostFill: 0.85, boostThrust: 0.45, wingLift: 0.9, wingSteer: 1.15,
+    pros: ['Agile in the air'], cons: ['Slow to fill nitro', 'Short flights'],
+  },
   puffin: {
     boostFill: 1.45, boostThrust: 0.4, wingLift: 0.95, wingSteer: 1.1,
     pros: ['Fills nitro fastest', 'Nimble wing'], cons: ['Weak nitro'],

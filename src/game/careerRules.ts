@@ -12,7 +12,7 @@ import { fmtDelta, fmtPoints, fmtTime } from '../ui/dom';
 
 /** The cars career wins give, up through the classes (the starter is owned from the start).
  *  unlockPlan() decides which win gives which. */
-export const UNLOCK_ORDER = ['puffin', 'kittiwake', 'cormorant', 'shearwater', 'gannet', 'skua', 'petrel'];
+export const UNLOCK_ORDER = ['puffin', 'kittiwake', 'cormorant', 'shearwater', 'gannet', 'skua', 'frigate', 'petrel'];
 
 /** Losses on one unwon event before the perfect run is offered. */
 export const DEMO_AFTER = 3;
