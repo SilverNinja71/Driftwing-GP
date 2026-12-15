@@ -262,7 +262,7 @@ try {
   await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 120000 });
   let s = await state(page);
   await page.screenshot({ path: path.join(out, '2-driving.png') });
-  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed), raceS: +(s.time - t0).toFixed(1) });
+  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed), raceS: +(s.time - tDrive0).toFixed(1) });
   const fx = await page.evaluate(() => ({ markPieces: window.__dw.tyreFx.marks.mesh.geometry.drawRange.count / 6, mostPuffs: window.__fxMax }));
   check('the launch leaves skid marks and tyre smoke', fx.markPieces > 0 && fx.mostPuffs > 0, fx);
 
