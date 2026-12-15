@@ -1,6 +1,7 @@
 // A travel-poster postcard drawn in code: the event's sky at its start hour, the sun or moon,
 // the water and the city's silhouette of the route (each city's art module draws its own). Shown
-// until fal.ai's postcards are baked, and behind them while they load.
+// on its own until a build has a baked postcard (public/art, postcard_<route>), and behind it
+// while it loads.
 
 import type { PostcardScene } from '../cities/artTypes';
 

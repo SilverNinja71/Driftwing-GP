@@ -195,7 +195,8 @@ export class CareerPage {
   private renderDetail(def: EventDef, open: boolean, p: Progress) {
     const d = this.detail;
     d.innerHTML = '';
-    // the route at the event's hour, drawn in code; fal.ai's postcard goes on top when baked
+    // the route at the event's hour, drawn in code; a baked postcard (public/art) goes on top
+    // when the build has one
     const card = el('div', 'postcard');
     const route = this.ctx.route(def.route);
     const cv = el('canvas');

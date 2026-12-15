@@ -1,7 +1,7 @@
-// The winner's trophy on the results sheet: the Meshy model when the build has one (see
-// scripts/gen-models.ts), else a cup made here. It's drawn once into a picture by a small
-// renderer of its own, so nothing in the race's pipeline changes, and the picture is kept for
-// the session.
+// The winner's trophy on the results sheet: the Blender model (public/models/trophy.glb, built
+// by scripts/blender/build_models.py) when the build has one, else a cup made here. It's drawn
+// once into a picture by a small renderer of its own, so nothing in the race's pipeline changes,
+// and the picture is kept for the session.
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -50,7 +50,7 @@ function drawnTrophy(): THREE.Group {
   return g;
 }
 
-async function meshyTrophy(): Promise<THREE.Object3D | null> {
+async function modelTrophy(): Promise<THREE.Object3D | null> {
   const url = assetUrl('models', 'trophy');
   if (!url) return null;
   try {
@@ -126,6 +126,6 @@ function picture(model: THREE.Object3D, size: number): HTMLCanvasElement | null 
 
 /** The trophy picture (made the first time it's asked for), or null if it can't be drawn. */
 export function trophyPicture(size = 320): Promise<HTMLCanvasElement | null> {
-  pending ??= meshyTrophy().then((m) => picture(m ?? drawnTrophy(), size), () => null);
+  pending ??= modelTrophy().then((m) => picture(m ?? drawnTrophy(), size), () => null);
   return pending;
 }

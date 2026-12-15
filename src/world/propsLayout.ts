@@ -2,7 +2,7 @@
 // on a headland, a lantern by a shrine...) and the placer here finds legal ground for it. The same
 // rule as the trees holds: nothing within SCENERY_CLEARANCE of the drivable corridor or a glide
 // line (scripts/check-world.ts proves it), and every model is scaled to fit inside its footprint,
-// whatever shape Meshy gives it.
+// whatever shape the model has.
 // Pure TS (no three.js) so the check runs in Node.
 
 import type { Track } from './track';

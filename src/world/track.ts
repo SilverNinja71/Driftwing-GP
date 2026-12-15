@@ -289,7 +289,9 @@ export function glideShape(t: number) {
 }
 
 export const GLIDE = {
-  minSpeed: 24, // m/s (86 km/h) to open a gate, unless the gate asks less (WingGateDef.minSpeed)
+  // m/s (86 km/h): an open gate stays open down to this, and opening one takes 2 m/s more
+  // (94 km/h, Race.gateReason). A gate can ask less (WingGateDef.minSpeed)
+  minSpeed: 24,
   maxApex: 16, // m above the lip-to-target line
   kickLen: 18, // m
   kickH: 1.15, // m

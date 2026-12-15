@@ -1,7 +1,7 @@
 // Team radio: short lines from Tess, your crew chief, and the odd jab from a rival.
 // Every line has a stable id; scripts/gen-voice.ts bakes public/voice/<id>.mp3 from
-// this list ahead of time, and the game plays the file when it exists. Subtitles
-// always show, so the game reads the same with or without the voice files.
+// this list ahead of time, and the game plays the file when it exists. Subtitles show
+// with or without the voice files (Settings → Audio → Radio subtitles, on at first).
 
 import type { RadioLine } from '../cities/types';
 import { CITY_RADIO } from '../cities';
@@ -95,6 +95,13 @@ const SHARED: Record<string, RadioLine[]> = {
 
 export const RADIO: Record<string, RadioLine[]> = { ...SHARED, ...CITY_RADIO };
 
+/** The voice ids a race in this city can say: every shared line and the city's own. A city's
+ *  groups are only picked through its own scopes (its event, route and city ids), so a race never
+ *  needs another city's files (tests/radioWait.test.ts checks it). */
+export function cityVoiceIds(city: { radio: Record<string, RadioLine[]> }): string[] {
+  return [...Object.values(SHARED), ...Object.values(city.radio)].flat().map((l) => l.id);
+}
+
 export const SPEAKERS: Record<string, string> = {
   tess: 'Tess', mags: 'Mags', nyx: 'Nyx', dario: 'Dario', celeste: 'Celeste',
 };
@@ -104,6 +111,8 @@ export class Radio {
   private busyUntil = 0;
   private lastUse: Record<string, number> = {};
   private recent = new Set<string>();
+  /** a line said with `wait` whose voice is still loading: update() starts it */
+  private held: { line: RadioLine; until: number } | null = null;
   enabled = true;
   /** Groups tried before the plain one, in order: main.ts sets [event id, route id, city id] (and
    *  'sunset' for a race that ends within a quarter hour of sunset, careerRules.sunsetFinish, or
@@ -119,12 +128,15 @@ export class Radio {
     private show: (who: string, text: string, seconds: number, speaker: string) => void,
     /** plays the baked voice line if it exists; returns its length in seconds or 0 */
     private play: (id: string) => number = () => 0,
+    /** whether a line's voice can start now ('loading': still decoding, or audio still starting) */
+    private voice: (id: string) => 'ready' | 'loading' | 'none' = () => 'none',
   ) {}
 
   reset() {
     this.finished = false;
     this.busyUntil = 0;
     this.lastUse = {};
+    this.held = null;
   }
 
   private pick(key: string, plain = false): RadioLine[] | undefined {
@@ -139,10 +151,17 @@ export class Radio {
     return undefined;
   }
 
+  /** The lines `key` would pick from now (scope and swap applied): main.ts loads their voices first. */
+  lines(key: string): RadioLine[] {
+    return this.pick(key) ?? [];
+  }
+
   /** key: a RADIO group (the scope may swap in its own lines). cooldown: seconds before this
    *  group can speak again, scoped lines or not. plain: the plain group's lines only, none of the
-   *  scope's (a ramp flight's landing: a city's landing lines name its wing gate). */
-  say(key: string, now: number, opts: { cooldown?: number; force?: boolean; plain?: boolean } = {}) {
+   *  scope's (a ramp flight's landing: a city's landing lines name its wing gate). wait: seconds
+   *  the line may wait for its voice, so the subtitle and the voice start together (the race's
+   *  start line); update() starts it. */
+  say(key: string, now: number, opts: { cooldown?: number; force?: boolean; plain?: boolean; wait?: number } = {}) {
     if (!this.enabled) return false;
     const lines = this.pick(key, opts.plain);
     if (!lines?.length) return false;
@@ -153,11 +172,29 @@ export class Radio {
     const line = pool[Math.floor(Math.random() * pool.length)];
     this.recent.add(line.id);
     if (this.recent.size > 12) this.recent.delete(this.recent.values().next().value!);
+    this.lastUse[key] = now;
+    if (opts.wait && this.voice(line.id) === 'loading') {
+      this.held = { line, until: now + opts.wait };
+      this.busyUntil = now + opts.wait + 2.6;
+      return true;
+    }
+    this.held = null; // a forced line replaces a held one
+    this.speak(line, now);
+    return true;
+  }
+
+  /** Each frame of a race: a held line starts once its voice can, or at its deadline as a subtitle. */
+  update(now: number) {
+    const h = this.held;
+    if (!h || (this.voice(h.line.id) === 'loading' && now < h.until)) return;
+    this.held = null;
+    this.speak(h.line, now);
+  }
+
+  private speak(line: RadioLine, now: number) {
     const voiced = this.play(line.id);
     const seconds = Math.max(2.6, voiced || 1.2 + line.text.length * 0.055);
     this.show(SPEAKERS[line.who] ?? line.who, line.text, seconds + 0.4, line.who);
     this.busyUntil = now + seconds;
-    this.lastUse[key] = now;
-    return true;
   }
 }
