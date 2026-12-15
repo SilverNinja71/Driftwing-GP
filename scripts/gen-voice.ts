@@ -103,7 +103,7 @@ export const DELIVERY: Record<string, string> = {
   passed_rook: 'annoyed', passed_pia: 'happy',
   bump_mags: 'annoyed', bump_nyx: 'mischievously', bump_dario: 'annoyed', bump_celeste: 'sighs',
   bump_rook: 'annoyed', bump_pia: 'excited',
-  flight_mags: 'excited', flight_nyx: 'mischievously', flight_dario: 'laughs', flight_celeste: 'calm',
+  flight_mags: 'sarcastic', flight_nyx: 'mischievously', flight_dario: 'laughs', flight_celeste: 'calm',
   flight_rook: 'excited', flight_pia: 'happy',
 };
 

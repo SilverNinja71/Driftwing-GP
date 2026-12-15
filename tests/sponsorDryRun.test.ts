@@ -154,6 +154,8 @@ describe('sponsor dry-run planners across all World Tour cities', () => {
     expect(byId.tess_amz_glide_1.tag).toBe('[excited] ');
     expect(byId.tess_amz_respawn_1.tag).toBe('[calm] ');
     expect(byId.tess_amz_night_win_1.tag).toBe('[excited] ');
+    // Mags's flight line is a dry jab, not a cheer
+    expect(byId.mags_flight_1.tag).toBe('[sarcastic] ');
   });
 
   it('plans ElevenLabs SFX beds for every place in CITIES plus all shared beds and one-shots', () => {
