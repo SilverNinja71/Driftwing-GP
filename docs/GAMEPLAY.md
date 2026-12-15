@@ -444,6 +444,11 @@ export const FLIGHT = {
 };
 ```
 
+(After the merge with main, December 2026.) `src/game/boost.ts` now holds the owner's numbers (`docs/HANDLING_AND_NITRO_NOTES.md`), and the code wins where they differ from the block above:
+- The bar fills at 0.28 a second of full drift, over 0.12–0.48 rad and 10–38 m/s. That rate is ×1.15 once the car has gone 2 s without a knock, and ×1.35 in a drift zone.
+- It burns at 0.3 a second, so a full bar lasts 3.3 s. It starts at 0.08.
+- `FLIGHT` has no `diveBrake`: in the air the throttle dives and the brake climbs (A4).
+
 ### A1. The boost bar (replaces the wing charge)
 
 **The bar.** `Race.meter` stays the name of the player's bar (0..1).
@@ -469,6 +474,14 @@ meter += BOOST.fill · dt · smoothstep(0.15, 0.40, driftAngle) · smoothstep(12
 - On the ground, when `boosting || boost > 0`: `drive += power · boostPower / max(10, |u|)`.
 - `boostPower = traitsFor(def.id).boostThrust`, set in `addRacer`. The starter's 0.45 is about +13 % top speed (1.45^(1/3)).
 - (critic) Let boost push through gear changes. Today the burst's drive sits inside the shift check (`physics.ts` lines 369–375), so it drops out for 0.13 s at every upshift.
+
+(After the merge with main.) The key is the `nitro` action: N or Left Shift, or LB, RB or B on a pad. An old save's wing keys fold into it, at most two keys. While the bar burns, the car gets the owner's push. With k = boostThrust / 0.45, so that the starter's push is exactly the owner's:
+- the throttle is held full;
+- the drive gains `power · 0.58 · k / max(8, |u|)`;
+- a direct push of 8.5 · k m/s² acts along the nose, past the tyres, easing off above 55 m/s;
+- drag is ×0.82.
+
+A landing's automatic burst keeps `power · boostThrust / max(15, |u|)`.
 
 **Snapshots.** Add `boosting` to the vehicle snapshot, or clear it on restore. The race snapshot already has `meter` and the rivals' `wing`.
 
@@ -561,6 +574,14 @@ The HUD shows the predicted landing on the mini-map while the car flies.
 
 ### A4. Steering and diving in the air
 
+**After the merge with main, the owner's flight law replaces this section's controls** (`Vehicle.glideStep`; `docs/HANDLING_AND_NITRO_NOTES.md`). The corridors, the safety net, the landing rules and the rings below still hold.
+- **The throttle dives.** The nose goes down and the dive trades height for speed, up to 78 m/s. A dive starts from t 0.10 of the line and 0.18 s into the flight, and never sinks faster than 15 m/s.
+- **The brake climbs.** The nose goes up, bleeding speed towards a stall at 16 m/s. A climb goes at most 16 m above the line. On a gate, a stalled climb sinks towards the landing.
+- **Steering banks the wing to turn.** With no bank, the car tracks the line. Past 60° of bank the wing folds and the car falls, levelling, to the road. From 40° a gate glide's wing lets go of the corridor.
+- **Gates:** a dive goes at most 22 m below the line. It stays 2.85 m above the ground under the car and 20 m ahead, and above the landing's own height, and 3 m above the ground or water across the corridor. Over the landing road's last 60 m (from t 0.6) it comes down onto the road from t 0.84. Anywhere else it climbs back to the line from t 0.8.
+- **Ramps:** a dive sinks fast while high and flares to a gentle touchdown, and once diving the flight never climbs back. A ramp flight never goes more than 12 m above the road, and after 3 s it lands or is rescued.
+- **Rivals** steer 0 and never brake in the air. On gates they dive from t 0.35, up to the fastest landing whose road they can keep to. On ramps they dive only as below.
+
 **Steering**, in the glide step. Today the desired heading is `bearing + clamp(lateral · 0.06, ±0.35) − steer · 0.12`. The new one is:
 
 ```ts
@@ -573,7 +594,7 @@ desired = bearing + clamp(lateral · FLIGHT.correct, ±FLIGHT.correctMax) − st
 - **Ramp corridor:** |car.lat| ≤ max(1.5, halfW − 2.6) at every point.
 - At an edge, zero the steer term that pushes outwards. A car with `wingSteer` above 1 reaches the edge sooner, but never passes it. Scenery clearance assumes the 6 m.
 
-**Diving** (hold brake ≥ 0.3). The dive amount eases in over 0.35 s, and out over 0.5 s when released. While diving, forward speed grows by 3 m/s², up to the flight's starting speed + 8, never past max(75, the lift-off speed) (critic). Gates and ramps dive differently:
+**Diving** (the design: hold brake ≥ 0.3; since the merge, the throttle, above). The dive amount eases in over 0.35 s, and out over 0.5 s when released. While diving, forward speed grows by 3 m/s², up to the flight's starting speed + 8, never past max(75, the lift-off speed) (critic). Gates and ramps dive differently:
 
 - **Gates: a speed dive that never lands early.** Under a gate's line is a gorge, a pond or water: Japan's garden bowl and inlet, and the coast's coves.
   - It starts at t ≥ 0.35.
@@ -672,7 +693,7 @@ A test that leans on the real `tuneRival` changes meaning when B merges. The tar
   - 'Wing out!' (cyan, 1 s) on the player's launch;
   - 'Clean landing · burst' or 'Perfect landing · full burst' on landing (the burst is its own push: it never adds to the bar);
   - 'Ring +300' on a ring.
-- While flying, a small strip under the speedometer shows "← → steer · S dive", using the bound keys.
+- While flying, a small strip under the speedometer shows the flight law with the bound keys: "W dive · S climb · A/D bank" (the design's "← → steer · S dive" was brake-to-dive, A4).
 - The mini-map shows kickers as short orange bars across the road, rings as cyan dots, and the predicted landing as a dot while flying.
 
 **Camera** (`camera.ts`, field of view only):
@@ -709,14 +730,15 @@ These are tips through `this.tip(key, html, seconds)`, shown once per save. They
 
 | Key | When | Text |
 |---|---|---|
-| `boost1` | green light + 0.5 s, if `meter ≥ 0.1` | "Hold {wing key} to <b>boost</b>" (3.5 s) |
+| `boost1` | green light + 0.5 s, if `meter ≥ 0.08` | "Hold {nitro key} for <b>nitro</b>" (3.5 s) |
 | `ramp1` | 150 m before the race's first ramp | "Ramp ahead: hit it fast and straight, the wing opens itself. Ease off W in the air: it dives" (3.5 s) |
-| `fly1` | the player's first launch | "{left}/{right} steer · hold {brake} to <b>dive</b>" (2.5 s) |
-| `drift2` | the bar first runs empty after a boost, after 2 s on the ground | "Hold {handbrake} through corners to <b>drift</b>: drifting fills your boost" (5 s) |
+| `fly1` | the player's first launch | "{throttle} <b>dive</b> · {brake} climb · {left}/{right} bank" (2.5 s; the flight law, A4) |
+| `drift2` | the bar first runs empty after a boost, after 2 s on the ground | "Hold {handbrake} through corners to <b>drift</b>: drifting fills your nitro" (5 s) |
 | `gate2` | 250 m before the first wing gate | "Wing gate ahead: fast and straight to fly the shortcut" (3 s) |
 
 - Delete the old `drift` tip in `beginRace`, the half-wing `boost` tip in `stepRace`, and the `gate` tip in `case 'wingFull'`.
 - B sets `race.meter = 0.6` for career race 1, so the boost works at the green light.
+  - (After the merge with main.) This bar is the one nitro not filled by drifting, and the whole field gets it at the green. The owner's own bar always started at 0. It stays as the first race's exception until the owner confirms it or drops it (14.10 #6). Dropping it means starting at 0 and showing `boost1` after the first drift.
 - **The flight** comes from a kicker 150–600 race m into career race 1, which the city places. On Golden Gates it is at race m 220 (section 11.5). A judge then flies at about 10–15 s.
 - `ramp1` also calls `radio.say('rampAhead', …)`. The first launch calls `radio.say('launch', …)`.
 
@@ -1057,7 +1079,7 @@ Each cheer's level is multiplied by the listener's proximity to where it happens
 |---|---|---|---|
 | `gateAhead` | A, 250 m before a gate | `tess_gate_ahead_1` | Wing gate ahead. Fast and straight, and it's yours. |
 | `rampAhead` | A, 150 m before a ramp | `tess_ramp_1` | Ramp ahead. Hit it straight, then ease off: throttle dives. |
-| `launch` | A, the player's first launch in a race | `tess_launch_1` | Wing out! Steer to lean, brake to dive. |
+| `launch` | A, the player's first launch in a race | `tess_launch_1` | Wing out! Throttle dives, brake climbs. |
 | `landPerfect` | A | `tess_land_perfect_1` | Perfect landing! Full burst, go! |
 | `ring` | A | `tess_ring_1` | Through the ring! |
 | `flight_mags` | A, a rival flies within 120 m of the player | `mags_flight_1` | Wings are for show-offs. Watch this. |
@@ -1566,8 +1588,10 @@ Do these in the recipe's steps (DESIGN.md 1.11):
    - If the owner wants gate dives to come down sooner as well, the safe version is this. From t 0.6, once the ground under the car is the road within 60 m before the gate's landing sample, a gate dive sinks like a ramp dive and may land there.
    - It must not land on any other stretch of road, which can be the loop the gate skips.
    - It never lands over water or off the road; the safety net in A4 stays.
+   - (After the merge with main.) The owner's flight law does this. Over the landing road's last 60 m, from t 0.6, a gate dive comes down onto the road from t 0.84. Anywhere else it climbs back to the line (A4).
 6. **The career's shape** (`careerEvents()`) follows the championships in order. With Japan alone, 5 of the 7 unlockable cars unlock; later cities unlock the rest.
 7. **The hump bridge's height is the Japan team's call.** 5.5 m makes it a real flight; at 4.2 m it stays a bump with no wing.
+   - (After the merge with main.) It is 5.5 m, and it is listed as a crest on both routes, each with a ring halfway along its flight, as 11.6 suggests.
 8. **Time trials** run 2 laps on circuits and 1 on sprints, in the starter car with the default paint, with the look of the route's first non-sunset event.
 9. **Ramp and ring counts:** at most 3 ramps and 4 rings per route, as the reading of "a few glowing rings".
 10. (critic) **"Only 1st place moves you on" for events with no places.** A sunset event moves you on when you beat the sun (any medal). A drift or time-attack event needs Gold (B1).
@@ -1606,12 +1630,12 @@ The other fixes are smaller (14.4).
 | Decision | Verdict |
 |---|---|
 | Spectacle over realism; handling unchanged | Yes. Nothing changes tyres, grip or engines. The critic also stopped flights from slowing cars as they take off. |
-| Boost from drifting only; it replaces the wing charge | Yes (A1). The landing burst is automatic and leaves the bar alone (13 #1). |
+| Boost from drifting only; it replaces the wing charge | Yes (A1). The landing burst is automatic and leaves the bar alone (13 #1). The one exception is career race 1's starting bar of 0.6, for the owner (A8, 14.10 #6). |
 | Wing gates and ramps launch for free | Yes (A2, A3). |
-| In the air, "left/right and dive to land sooner" | On ramps, yes. On gates, the dive is faster but lands at the same place: for the owner (13 #5). |
+| In the air, "left/right and dive to land sooner" | On ramps, yes. On gates, the dive is faster but lands at the same place: for the owner (13 #5). After the merge, the owner's flight law steers by banking, dives on the throttle and climbs on the brake. A gate dive over the landing road's last 60 m now comes down onto it (A4, 13 #5). |
 | A clean landing pays boost | Yes, as an automatic burst (13 #1). |
-| Ramps "Mix" | Yes: kickers, crests, and up to 4 rings per route. |
-| 5 rivals using boost, ramps and the wing fully; no takedowns | Yes (`rivalsFor`, `airWill` 1, A6, B4). There are no takedowns in the code. In races 1–3, guarded rivals now skip a gate that lands within 500 m of the line (critic): the guarantee needs it. |
+| Ramps "Mix" | Yes: kickers, crests, and up to 4 rings per route. After the merge, Japan's hump bridge is listed as a crest on both routes, with a ring. A contract test finds any road crest that throws cars and isn't listed. It lists three hops for their cities to decide: Bay City's Fogline and Lantern Hill crests, and Venice's first bridge on Laguna. |
+| 5 rivals using boost, ramps and the wing fully; no takedowns | Yes (`rivalsFor`, `airWill` 1, A6, B4). There are no takedowns in the code. In races 1–3, guarded rivals now skip a gate that lands within 500 m of the line (critic): the guarantee needs it. After the merge, the F1 handling slides only when flicked, so rivals flick as keenly as 0.85 (A6). From an empty bar, every rival boosts at least twice on each city's career circuit with the most laps. The sprints with no corner to slide through are the exception: nobody fills the bar there, the player included (A6). |
 | First race: a boost and a flight early, each with a one-line hint | Yes, once A8's queue rules and A3's flight model are in. Japan must place the kicker at road s 256. |
 | Only 1st place advances, in every race | Yes (B1). For events with no places, see 13 #10. |
 | Races 1–3: a guaranteed podium, with rubber-banding | Yes (B2). The keepers and the hold make P3 the worst case while the player isn't AFK, and the player must still win to advance. |
@@ -1729,3 +1753,4 @@ The other fixes are smaller (14.4).
 3. The roadside hold in races 1–3 (13 #3).
 4. What "1st place" means for sunset, drift and time-attack events (13 #10).
 5. Restarts counting as losses (13 #11).
+6. (After the merge with main.) Career race 1's starting bar of 0.6, the one nitro not filled by drifting (A8).
