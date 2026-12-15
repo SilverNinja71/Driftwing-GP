@@ -55,7 +55,7 @@ export class TitleScreen {
     this.padKeys = el('div', 'keys hidden', [
       '<span><kbd>RT</kbd><kbd>LT</kbd> and left stick: drive</span>',
       '<span><kbd>A</kbd> drift</span>',
-      '<span><kbd>LB</kbd><kbd>RB</kbd> nitro</span>',
+      '<span><kbd>LB</kbd><kbd>RB</kbd><kbd>B</kbd> nitro</span>',
       '<span><kbd>D-pad ↑</kbd> respawn</span>',
       '<span><kbd>Back</kbd> restart</span>',
       '<span><kbd>Y</kbd> camera</span>',

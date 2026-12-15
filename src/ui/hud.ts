@@ -125,7 +125,7 @@ export class Hud {
     this.unit = el('div', 'hud-unit', 'KM/H');
     this.gear = el('div', 'hud-gear');
     speedo.append(svg, this.speed, this.unit, this.gear);
-    // the nitro bar (drifting fills it; N, LB or the touch button burns it)
+    // the nitro bar (drifting fills it; N or Left Shift, LB, RB or B, or the touch button burns it)
     this.nitro = el('div', 'panel hud-nitro');
     const nRow = el('div', 'wing-row');
     const nt = el('div', 'nitro-title', 'NITRO');

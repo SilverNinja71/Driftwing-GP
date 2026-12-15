@@ -207,7 +207,7 @@ export class Input {
       const rt = this.padValue(p, 7);
       const lt = this.padValue(p, 6);
       const a = this.padValue(p, 0) > 0.5, b = this.padValue(p, 1) > 0.5, lb = this.padValue(p, 4) > 0.5, rb = this.padValue(p, 5) > 0.5;
-      if (Math.abs(ax) > PAD_DEADZONE || rt > 0.05 || lt > 0.05 || a || lb) this.usingPad = true;
+      if (Math.abs(ax) > PAD_DEADZONE || rt > 0.05 || lt > 0.05 || a || lb || rb || b) this.usingPad = true;
       if (Math.abs(ax) > PAD_DEADZONE) {
         out.steer = padSteer(ax, this.padSensitivity);
         out.analogSteer = true;

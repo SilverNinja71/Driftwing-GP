@@ -20,7 +20,7 @@ Open the built game (`dist/index.html` served by any static web server), click *
 | Brake and reverse | S or ↓ | left trigger |
 | Steer | A / D or ← / → | left stick |
 | Drift (handbrake) | Space | A / cross |
-| Driftwing (at a wing gate) | Left Shift or E | B / circle or right bumper |
+| Nitro (drifting fills it) | N or Left Shift | LB, RB or B / circle |
 | Rewind (hold) | Q or Backspace | X / square |
 | Respawn at the last checkpoint | R | d-pad up |
 | Restart the event | Enter | View / Select |
