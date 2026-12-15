@@ -2,12 +2,24 @@
 // diving and climbing in the air, landing rewards and rings. Pure TypeScript (no three.js).
 
 export const BOOST = {
-  fill: 0.2,              // bar per second of full drift (× the car's boostFill): 5 s fills it
-  driftAngle: [0.15, 0.40] as const, driftSpeed: [12, 26] as const,  // smoothstep ranges (rad, m/s)
-  burn: 0.4,              // bar per second while boosting: a full bar lasts 2.5 s
-  thrustFloor: 15,        // m/s: the boost's push is power × boostThrust / max(15, speed), so a
-                          // standing start or a hairpin exit gets a firm kick, not an endless one
-  minStart: 0.1,          // bar needed to start a boost
+  // filling (the owner's nitro rule, for every car): longer, faster and cleaner drifts fill it
+  // faster. A second of drifting at a full slide and speed fills `fill` (× the car's boostFill), ×
+  // cleanBonus once the car has gone cleanAfter s without a knock, × zoneBonus in a drift zone;
+  // nothing fills it while it burns
+  fill: 0.28,             // bar per second of full drift: about 3.5 s fills it
+  driftAngle: [0.12, 0.48] as const, driftSpeed: [10, 38] as const,  // smoothstep ranges (rad, m/s)
+  cleanAfter: 2, cleanBonus: 1.15, zoneBonus: 1.35,
+  burn: 0.3,              // bar per second while it burns: a full bar lasts 3.3 s
+  // the nitro's push while the bar burns (the owner's): full throttle, extra drive through the
+  // tyres of power × nitroDrive / max(nitroDriveFloor, speed), a direct push of nitroPush m/s²
+  // along the nose past the tyres (easing off above nitroTaperFrom m/s, by nitroTaper a m/s), and
+  // the drag × nitroDrag. A car's boostThrust scales the drive and the push: the starter's
+  // (nitroRef) is the owner's push exactly
+  nitroDrive: 0.58, nitroDriveFloor: 8, nitroPush: 8.5, nitroTaperFrom: 55, nitroTaper: 0.012, nitroDrag: 0.82,
+  nitroRef: 0.45,
+  thrustFloor: 15,        // m/s: a landing's burst pushes power × boostThrust / max(15, speed), so
+                          // a hairpin exit gets a firm kick, not an endless one
+  minStart: 0.08,         // bar needed to start a boost
   landClean: 1.5,         // seconds of automatic burst after a clean landing
   landPerfect: 2.0,       // … after a perfect one
   perRing: 0.25,          // extra burst seconds per ring flown through on that flight

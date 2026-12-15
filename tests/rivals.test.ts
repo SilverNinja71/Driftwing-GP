@@ -215,12 +215,20 @@ describe('rivals and wing gates', () => {
     rival.car.driftAngle = 0;
     for (let n = 0; n < 120; n++) fill(DT);
     expect(rival.wing).toBe(0);
-    // a full slide at speed fills BOOST.fill a second (× the car's boostFill)
+    // a full slide at speed fills BOOST.fill a second (× the car's boostFill), by the player's
+    // rule: × cleanBonus once clean for cleanAfter s, × zoneBonus in a drift zone
     rival.car.drifting = true;
     rival.car.driftAngle = 0.5;
-    rival.car.vx = 0; rival.car.vz = 30;
+    rival.car.vx = 0; rival.car.vz = 40;
+    const clean = race.time - rival.knockAt > BOOST.cleanAfter ? BOOST.cleanBonus : 1;
+    const zone = race.track.zoneAt[rival.car.index] >= 0 ? BOOST.zoneBonus : 1;
     for (let n = 0; n < 120; n++) fill(DT);
-    expect(rival.wing).toBeCloseTo(BOOST.fill * traitsFor(rival.car.def.id).boostFill, 2);
+    expect(rival.wing).toBeCloseTo(BOOST.fill * clean * zone * traitsFor(rival.car.def.id).boostFill, 2);
+    // and nothing while it burns
+    const was = rival.wing;
+    rival.car.boosting = true;
+    for (let n = 0; n < 120; n++) fill(DT);
+    expect(rival.wing).toBe(was);
   });
 
   it('the player\'s glide needs no charge and is reported once, so the banner and the wing sound play', () => {

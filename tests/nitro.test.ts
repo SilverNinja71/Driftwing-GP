@@ -85,6 +85,31 @@ describe('drift-charged nitro boost', () => {
     expect(boosted.player.car.boosting).toBe(false);
   });
 
+  it('pushes as hard as the owner\'s nitro at racing speed, with or without the throttle', () => {
+    // 06a9c5d2's nitro, same road and car: +9.99 m/s over throttle alone in 1 s from 45 m/s, and
+    // N with no throttle reaches 56.8 m/s from 40 where coasting gives 38.8
+    const from = (v0: number, throttle: number, nitro: boolean) => {
+      const { race, track } = setupRace();
+      race.player.car.placeOnRoad(track.startIndex + 5, 0, v0);
+      race.meter = 1;
+      const inp: DriveInput = { throttle, brake: 0, steer: 0, handbrake: false, wing: nitro, analogSteer: false };
+      for (let i = 0; i < Math.round(1 / DT); i++) race.step(inp);
+      return race.player.car.speed;
+    };
+    expect(from(45, 1, true) - from(45, 1, false)).toBeGreaterThan(8);
+    expect(from(40, 0, true) - from(40, 0, false)).toBeGreaterThan(12);
+  });
+
+  it('fills about as much as the owner\'s nitro for the same drift', () => {
+    // the flick and slide above: 06a9c5d2 fills 0.234
+    const { race, track } = setupRace();
+    race.player.car.placeOnRoad(track.startIndex + 5, 0, 34);
+    for (let i = 0; i < 45; i++) race.step({ throttle: 1, brake: 0, steer: 1, handbrake: true, wing: false, analogSteer: false });
+    for (let i = 0; i < 120; i++) race.step({ throttle: 1, brake: 0, steer: 0.45, handbrake: false, wing: false, analogSteer: false });
+    expect(race.meter).toBeGreaterThan(0.234 * 0.95);
+    expect(race.meter).toBeLessThan(0.234 * 1.05);
+  });
+
   it('restores nitro cleanly on rewind', () => {
     const { race } = setupRace();
     race.meter = 0.5;

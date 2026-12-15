@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { Track } from '../src/world/track';
 import { DT } from '../src/car/physics';
-import { Race, type RaceEvent, type Racer } from '../src/game/race';
+import { Race, driftFill, type RaceEvent, type Racer } from '../src/game/race';
 import { BOOST } from '../src/game/boost';
 import { STARTER_CAR, traitsFor } from '../src/game/gameplay';
 import { RIVAL_BY_ID } from '../src/game/roster';
@@ -12,9 +12,10 @@ import type { DriveInput } from '../src/core/input';
 import { wrapAngle } from '../src/core/math';
 import { FLAT_OUT, IDLE, SPRINT, loopRoute, placeAt, soloRace, straightRoute } from './flightFixtures';
 
-// The boost bar (A1): only drifting fills it, the boost key burns it (only while it pushes the
-// car), and it adds about 13 % to the starter's top speed. On fixture roads, so the tests hold for
-// every city.
+// The boost bar (A1, with the owner's nitro: docs/HANDLING_AND_NITRO_NOTES.md): only drifting
+// fills it (longer, faster and cleaner drifts fill it faster), the boost key burns it (only while it
+// pushes the car), and the owner's push adds about 40 % to the starter's top speed. On fixture
+// roads, so the tests hold for every city.
 
 const road = new Track(straightRoute({ length: 3000 }));
 // a round circuit 80 m across the bend, for real drifts
@@ -84,23 +85,114 @@ const count = (events: RaceEvent[], type: RaceEvent['type']) => events.filter((e
 const skills = (events: RaceEvent[]) => events.flatMap((e) => (e.type === 'skill' ? [e.kind] : []));
 
 describe('filling the bar', () => {
-  it('a real handbrake drift round a bend fills BOOST.fill a second × the car\'s boostFill', () => {
-    const { race, car, drive } = onLoop();
-    const want = BOOST.fill * traitsFor(car.def.id).boostFill;
-    // the flick and the slide settling in
-    run(race, drive, 2);
+  const ss = (a: number, b: number, x: number) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+  /** What one step of the player's drift adds by the owner's rule (HANDLING_AND_NITRO_NOTES.md
+   *  2.2), read after the step: BOOST.fill a second at a full slide and speed, × cleanBonus once
+   *  the car has gone cleanAfter s without a knock, × zoneBonus in a drift zone, × boostFill. */
+  const ownerFill = (race: Race, r: Racer) => {
+    const c = r.car;
+    if (!c.drifting || c.airborne || c.boosting) return 0;
+    const clean = race.time - r.knockAt > BOOST.cleanAfter ? BOOST.cleanBonus : 1;
+    const zone = race.track.zoneAt[c.index] >= 0 ? BOOST.zoneBonus : 1;
+    return BOOST.fill * DT * ss(...BOOST.driftAngle, c.driftAngle) * ss(...BOOST.driftSpeed, c.speed) * clean * zone * traitsFor(c.def.id).boostFill;
+  };
+  /** A drift round the loop (after `settle` s to flick and settle): the bar it added over
+   *  `seconds` s, what the owner's rule says it should have, and the slide's smallest angle. */
+  const driftFor = (o: ReturnType<typeof onLoop>, seconds = 2, settle = 2, each?: () => void) => {
+    const { race, player, car, drive } = o;
+    run(race, drive, settle);
     expect(car.drifting).toBe(true);
+    // from empty, so the bar never tops out
+    race.meter = 0;
     const m0 = race.meter;
-    let angle = Infinity;
-    run(race, drive, 2, () => {
+    let want = 0, angle = Infinity;
+    for (let n = 0; n < Math.round(seconds / DT); n++) {
+      each?.();
+      race.step(drive());
       expect(car.drifting).toBe(true);
-      expect(Math.abs(car.lat)).toBeLessThan(loop.halfW[car.index]);
+      expect(Math.abs(car.lat)).toBeLessThan(o.race.track.halfW[car.index]);
       angle = Math.min(angle, car.driftAngle);
-    });
+      want += ownerFill(race, player);
+    }
+    return { got: race.meter - m0, want, angle };
+  };
+
+  it('a real handbrake drift round a bend fills the bar by the owner\'s rule', () => {
+    const o = onLoop();
+    const { got, want, angle } = driftFor(o);
     expect(angle).toBeGreaterThan(BOOST.driftAngle[1]);
-    expect(car.speed).toBeGreaterThan(BOOST.driftSpeed[1]);
-    expect(race.meter - m0).toBeGreaterThan(2 * want * 0.9);
-    expect(race.meter - m0).toBeLessThan(2 * want * 1.1);
+    // a clean slide at 34 m/s: close to the full rate, and past it with the clean bonus
+    expect(o.race.time - o.player.knockAt).toBeGreaterThan(BOOST.cleanAfter);
+    expect(got).toBeGreaterThan(2 * BOOST.fill * traitsFor(o.car.def.id).boostFill);
+    expect(got).toBeGreaterThan(want * 0.98);
+    expect(got).toBeLessThan(want * 1.02);
+  });
+
+  it('longer, faster and cleaner drifts fill it faster, and a drift zone more again', () => {
+    // the rule itself, on a held slide: faster fills faster up to BOOST.driftSpeed[1], and a wider
+    // slide more up to BOOST.driftAngle[1]
+    const { race, player, car } = onRoad(300, 30);
+    car.drifting = true;
+    const rate = (v: number, angle = 0.6) => {
+      car.vx = 0; car.vz = v; car.driftAngle = angle;
+      return driftFill(race, player, 1);
+    };
+    expect(rate(BOOST.driftSpeed[1]) / rate(26)).toBeGreaterThan(1.5);
+    expect(rate(BOOST.driftSpeed[1] + 10)).toBe(rate(BOOST.driftSpeed[1]));
+    expect(rate(BOOST.driftSpeed[0])).toBe(0);
+    expect(rate(40, 0.3)).toBeLessThan(rate(40) * 0.6);
+    // cleaner: × cleanBonus once cleanAfter s have passed since the last knock
+    race.time = 10;
+    player.knockAt = 10 - BOOST.cleanAfter - 0.01;
+    const clean = rate(40);
+    player.knockAt = 10 - BOOST.cleanAfter + 0.01;
+    expect(clean / rate(40)).toBeCloseTo(BOOST.cleanBonus, 9);
+    // longer: a real drift held twice as long fills about twice the bar
+    const short = driftFor(onLoop(), 1), long = driftFor(onLoop(), 2);
+    expect(long.got / short.got).toBeGreaterThan(1.9);
+    // a drift zone round the whole loop: the same real drift fills × zoneBonus
+    const zoned = new Track({ ...loopRoute(80), driftZones: [{ from: 0, to: 1e4, name: 'Loop' }] });
+    const z = soloRace(zoned, STARTER_CAR);
+    placeAt(z.race, z.player, 100, 22);
+    const inZone = driftFor({ ...z, drive: drifter(z.car) });
+    expect(inZone.got / long.got).toBeCloseTo(BOOST.zoneBonus, 1);
+    expect(inZone.got).toBeGreaterThan(inZone.want * 0.98);
+    expect(inZone.got).toBeLessThan(inZone.want * 1.02);
+  });
+
+  it('a wall or a car knocks the clean clock back', () => {
+    // a wall: steer the starter into the fixture road's rail
+    const { race, player, car } = onRoad(300, 30);
+    let hit = false;
+    for (let n = 0; n < 4 / DT && !hit; n++) {
+      race.step({ ...FLAT_OUT, steer: -1 });
+      hit = car.events.impact > 1.5;
+    }
+    expect(hit).toBe(true);
+    expect(player.knockAt).toBe(race.time);
+    // a car: the player runs into a slower car ahead in its lane, and both are knocked
+    const c = soloRace(road, STARTER_CAR);
+    const other = c.race.addRacer('other', 'Other', CAR_BY_ID[STARTER_CAR], defaultCarSetup(), '#000', null, 1);
+    other.car.frozen = false;
+    placeAt(c.race, c.player, 300, 30);
+    placeAt(c.race, other, 312, 10);
+    for (let n = 0; n < 3 / DT && c.player.knockAt === 0; n++) c.race.step(FLAT_OUT);
+    expect(c.player.knockAt).toBeGreaterThan(0);
+    expect(other.knockAt).toBe(c.player.knockAt);
+  });
+
+  it('nothing fills it while it burns', () => {
+    const o = onLoop();
+    run(o.race, o.drive, 2);
+    o.race.meter = 0.8;
+    const m0 = o.race.meter;
+    const events = run(o.race, () => o.drive(true), 1, () => expect(o.car.drifting).toBe(true));
+    expect(count(events, 'boostOn')).toBe(1);
+    expect(o.car.boosting).toBe(true);
+    expect(o.race.meter).toBeCloseTo(m0 - BOOST.burn, 2);
   });
 
   it('the bend on grip, or a slide under 12 m/s, fills nothing, and the bar stops at 1', () => {
@@ -286,7 +378,7 @@ describe('the bar burns only while it pushes', () => {
 });
 
 describe('what a boost does', () => {
-  it('adds 13 % ± 3 % to the starter\'s top speed on a long straight', { timeout: 120_000 }, () => {
+  it('adds the owner\'s 40 % ± 3 % to the starter\'s top speed on a long straight', { timeout: 120_000 }, () => {
     const long = new Track(straightRoute({ length: 9000 }));
     const top = (boost: boolean) => {
       const { race, car } = onRoad(100, 20, long);
@@ -298,9 +390,10 @@ describe('what a boost does', () => {
       }
       return best;
     };
+    // (06a9c5d2's nitro gives 84.4 and 118.8 m/s here: × 1.407)
     const plain = top(false), boosted = top(true);
-    expect(boosted / plain).toBeGreaterThan(1.10);
-    expect(boosted / plain).toBeLessThan(1.16);
+    expect(boosted / plain).toBeGreaterThan(1.37);
+    expect(boosted / plain).toBeLessThan(1.43);
   });
 
   it('pushes the car itself, so a boost out of a slow corner pulls hard too', () => {
@@ -326,7 +419,7 @@ describe('what a boost does', () => {
     const log = () => seen.set(race.time, { meter: race.meter, boosting: car.boosting });
     for (let n = 0; n < 1 / DT; n++) { race.step(FLAT_OUT); log(); }
     for (let n = 0; n < 1.5 / DT; n++) { race.step(BOOSTING); log(); }
-    expect(race.meter).toBeLessThan(0.4);
+    expect(race.meter).toBeCloseTo(0.9 - 1.5 * BOOST.burn, 2);
     // back 1 s: into the boost, the bar fuller
     race.rewindStep(1);
     race.endRewind();
@@ -362,16 +455,15 @@ describe('boost events', () => {
     void car;
 
     // filling with a real drift: boostFull once at 1, and again only after the bar has dropped
-    // below 0.95 (burning while still drifting: the bar falls by BOOST.burn - fill a second)
+    // below 0.95 (a burn fills nothing, so burn a little, then drift it full again)
     const d = onLoop();
     events = run(d.race, d.drive, 9);
     expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(1);
     events = run(d.race, d.drive, 1);
     expect(count(events, 'boostFull')).toBe(0);
-    const net = BOOST.burn - BOOST.fill * traitsFor(d.car.def.id).boostFill;
     const burnTo = (to: number) => {
-      const e = run(d.race, () => d.drive(true), (1 - to) / net);
+      const e = run(d.race, () => d.drive(true), (1 - to) / BOOST.burn);
       expect(d.car.drifting).toBe(true);
       return e;
     };

@@ -448,19 +448,26 @@ export class Vehicle {
     const targetRpm = this.airborne ? lerp(idle, p.redline * 1.02, input.throttle) : Math.min(p.redline * 1.02, engineRpm + spinRpm);
     this.rpm += (targetRpm - this.rpm) * Math.min(1, DT * (this.airborne ? 6 : 18));
     const rpmFrac = this.rpm / p.redline;
+    // the nitro: the bar burning (the race sets boosting, only on the ground and going forwards).
+    // The owner's push: full throttle, extra drive here, a direct push and less drag below; the
+    // car's boostThrust scales it (the starter's is BOOST.nitroRef, the owner's push exactly)
+    const nitro = this.boosting && contactFrac > 0 && !reversing;
+    const nitroK = this.boostPower / BOOST.nitroRef;
     let drive = 0;
     if (this.shiftTimer > 0) this.shiftTimer -= DT;
-    else if (input.throttle > 0 && contactFrac > 0) {
+    else if ((input.throttle > 0 || nitro) && contactFrac > 0) {
+      const thr = nitro ? 1 : input.throttle;
       const torqueE = this.peakTorque * this.torqueShape(rpmFrac) * (rpmFrac > 1.005 ? 0.1 : 1);
-      drive = (torqueE * Math.abs(ratio) * 0.92) / wheelR * input.throttle;
+      drive = (torqueE * Math.abs(ratio) * 0.92) / wheelR * thr;
       // power limit at low speed so first gear is not silly
       drive = Math.min(drive, (this.power * 1.25) / Math.max(4, Math.abs(u)));
+      if (nitro) drive += (this.power * BOOST.nitroDrive * nitroK) / Math.max(BOOST.nitroDriveFloor, Math.abs(u));
       if (reversing) drive = -Math.min(drive, 4500);
     }
-    // nitro (the bar, or a landing's burst on the throttle or the nitro key): the flames push the
-    // car along its nose, but not through the tyres (a hard launch or a corner exit has them at
-    // their limit already, and the push would be lost), and through gear changes too
-    const thrust = (this.boosting || (this.boost > 0 && (input.throttle > 0 || input.wing))) && contactFrac > 0 && !reversing ? (this.power * this.boostPower) / Math.max(BOOST.thrustFloor, Math.abs(u)) : 0;
+    // a landing's burst (on the throttle or the nitro key): the flames push the car along its
+    // nose, but not through the tyres (a corner exit has them at their limit already, and the push
+    // would be lost), and through gear changes too
+    const thrust = this.boost > 0 && (input.throttle > 0 || input.wing) && contactFrac > 0 && !reversing ? (this.power * this.boostPower) / Math.max(BOOST.thrustFloor, Math.abs(u)) : 0;
     // automatic gearbox
     if (!reversing && this.shiftTimer <= 0) {
       if (rpmFrac > 0.94 && this.gear < p.gears.length && !this.airborne) {
@@ -540,8 +547,11 @@ export class Vehicle {
     Fx = FxF * cs - FyF * sn + FxR + roll + thrust;
     Fy = FyF * cs + FxF * sn + FyR;
     torque = this.a * (FyF * cs + FxF * sn) - this.b * FyR;
-    // aero drag
-    const drag = p.drag * speed * speed;
+    // the nitro's direct push: past the tyres, so pressing the key always surges forward cleanly
+    // (a launch or a corner exit has them at their limit already), easing off at very high speed
+    if (nitro) Fx += (m * BOOST.nitroPush * nitroK * contactFrac) / (1 + Math.max(0, speed - BOOST.nitroTaperFrom) * BOOST.nitroTaper);
+    // aero drag (cut while the nitro burns, so the top speed really surges)
+    const drag = p.drag * (nitro ? BOOST.nitroDrag : 1) * speed * speed;
     Fx -= (u / (speed || 1)) * drag;
     Fy -= (w / (speed || 1)) * drag;
 

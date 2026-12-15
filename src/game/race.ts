@@ -72,6 +72,9 @@ export interface Racer {
   /** the boost key is held with a boost under way (Race.burn): it may be paused (in the air,
    *  in reverse, during a landing's burst) and goes on afterwards while the bar lasts */
   boostHeld: boolean;
+  /** race time of this racer's last knock (a wall, or another car): its drifts fill the bar
+   *  faster once it has driven BOOST.cleanAfter s clean */
+  knockAt: number;
 }
 
 export type RaceEvent =
@@ -111,7 +114,7 @@ export interface GhostFrame { t: number; x: number; y: number; z: number; h: num
 interface Snapshot {
   t: number;
   cars: number[][];
-  racers: { progress: number; lap: number; nextCp: number; lastIndex: number; finished: boolean; finishMs: number; wing: number; gate: number; rampSite: number; rampAt: number }[];
+  racers: { progress: number; lap: number; nextCp: number; lastIndex: number; finished: boolean; finishMs: number; wing: number; gate: number; rampSite: number; rampAt: number; knockAt: number }[];
   meter: number;
   raise: number[];
   /** each wing gate's latch and warning (Race.gateLatched, gateWarned) */
@@ -155,12 +158,17 @@ function soft(car: Vehicle) {
   return !!car.glideGate || car.sinceFlight < SOFT_LANDING;
 }
 
-/** What a step of drifting on the ground adds to a boost bar (the player's and the rivals' alike):
- *  BOOST.fill a second at a full slide and speed, × the car's boostFill. */
-function driftFill(car: Vehicle, dt: number) {
-  if (!car.drifting || car.airborne || car.glideGate) return 0;
+/** What a step of drifting on the ground adds to a boost bar (the player's and the rivals' alike,
+ *  by BOOST's rule): BOOST.fill a second at a full slide and speed, × BOOST.cleanBonus once the
+ *  racer has gone BOOST.cleanAfter s without a knock, × BOOST.zoneBonus inside a drift zone, × the
+ *  car's boostFill. Nothing while the bar burns. */
+export function driftFill(race: Race, r: Racer, dt: number) {
+  const car = r.car;
+  if (!car.drifting || car.airborne || car.glideGate || car.boosting) return 0;
   const b = BOOST;
-  return b.fill * dt * smoothstep(b.driftAngle[0], b.driftAngle[1], car.driftAngle) * smoothstep(b.driftSpeed[0], b.driftSpeed[1], car.speed) * traitsFor(car.def.id).boostFill;
+  const clean = race.time - r.knockAt > b.cleanAfter ? b.cleanBonus : 1;
+  const zone = race.track.zoneAt[car.index] >= 0 ? b.zoneBonus : 1;
+  return b.fill * dt * smoothstep(b.driftAngle[0], b.driftAngle[1], car.driftAngle) * smoothstep(b.driftSpeed[0], b.driftSpeed[1], car.speed) * clean * zone * traitsFor(car.def.id).boostFill;
 }
 
 export class Race {
@@ -295,7 +303,7 @@ export class Race {
   addRacer(id: string, name: string, def: CarDef, setup: CarSetup | undefined, colour: string, style: AIStyle | null, grid: number) {
     const car = new Vehicle(def, this.track, setup);
     const ai = style ? new AIDriver(car, this.track, style) : null;
-    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: 0, gate: -1, tune: { ...DEFAULT_TUNE }, rampSite: -1, rampAt: 0, boostHeld: false };
+    const r: Racer = { id, name, car, ai, colour, progress: 0, lap: 0, nextCp: 0, finished: false, finishMs: 0, position: grid + 1, lastIndex: 0, ghostTimer: 0, wing: 0, gate: -1, tune: { ...DEFAULT_TUNE }, rampSite: -1, rampAt: 0, boostHeld: false, knockAt: 0 };
     // the car's boost and wing trade-offs; the race's flight lines and the route's rings
     const traits = traitsFor(def.id);
     car.boostPower = traits.boostThrust;
@@ -398,6 +406,7 @@ export class Race {
       if (r.finished && !r.ai && !this.coolDown) input = { throttle: 0, brake: 0.3, steer: 0, handbrake: false, wing: false, analogSteer: false };
       this.burn(r, input.wing && !r.finished && (!r.ai || r.tune.boostWill > 0), dt);
       r.car.step(input);
+      if (r.car.events.impact > 1.5) r.knockAt = this.time;
     }
     this.collideCars();
     for (const r of this.racers) this.track_(r);
@@ -731,6 +740,7 @@ export class Race {
           if (!fairB) cb.yawRate -= ob * rel * 0.02;
           const s = -rel;
           if (s > 2) {
+            A.knockAt = B.knockAt = this.time;
             const who = A === this.player ? B.id : B === this.player ? A.id : '';
             if (who) {
               this.events.push({ type: 'impact', speed: s, racer: who });
@@ -824,7 +834,7 @@ export class Race {
       this.zoneBonus = 0;
     }
     // the boost bar: only drifting on the ground fills it
-    this.meter = Math.min(1, this.meter + driftFill(car, dt));
+    this.meter = Math.min(1, this.meter + driftFill(this, this.player, dt));
     // airtime (not the glide, which pays on landing)
     if (car.airborne && !car.glideGate && car.airTime > 0.35) {
       this.airAccum += speed * dt * 2;
@@ -882,7 +892,7 @@ export class Race {
       const c = r.car;
       if (c.events.glideEnd) this.dropGate(r);
       if (r.finished || c.glideGate) continue;
-      r.wing = Math.min(1, r.wing + driftFill(c, dt));
+      r.wing = Math.min(1, r.wing + driftFill(this, r, dt));
     }
   }
 
@@ -1094,7 +1104,7 @@ export class Race {
     this.snaps.push({
       t: this.time,
       cars: this.racers.map((r) => r.car.snapshot()),
-      racers: this.racers.map((r) => ({ progress: r.progress, lap: r.lap, nextCp: r.nextCp, lastIndex: r.lastIndex, finished: r.finished, finishMs: r.finishMs, wing: r.wing, gate: r.gate, rampSite: r.rampSite, rampAt: r.rampAt })),
+      racers: this.racers.map((r) => ({ progress: r.progress, lap: r.lap, nextCp: r.nextCp, lastIndex: r.lastIndex, finished: r.finished, finishMs: r.finishMs, wing: r.wing, gate: r.gate, rampSite: r.rampSite, rampAt: r.rampAt, knockAt: r.knockAt })),
       meter: this.meter, raise: [...this.track.kickRaise], latched: [...this.gateLatched], warned: [...this.gateWarned],
       score: this.score, chain: this.chain, mult: this.mult,
       zone: this.zone,
