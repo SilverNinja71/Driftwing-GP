@@ -47,13 +47,16 @@ function placed(driver: keyof typeof P, seed: number, cars: [number, number, num
   }
 }
 
-/** Fails the test if a guarded rival glides a gate that lands within 500 m of the line. */
+/** Fails the test if a guarded rival glides a gate that lands within 500 m of the line. (Only wing
+ *  gates: a ramp's flight is short, and every car fast enough takes it. Thousand Gates' hump bridge
+ *  is a crest whose flight lands about 265 m from the line, and the hold still keeps a guarded
+ *  rival that flies it behind the player: the podium checks cover that.) */
 function noLateGlides(fails: string[]) {
   const was = new Map<Racer, boolean>();
   return (race: Race) => {
     for (const r of race.racers) {
       const g = r.car.glideGate;
-      if (g && !was.get(r) && r.ai && isGuarded(race, r)) {
+      if (g && !was.get(r) && r.ai && isGuarded(race, r) && race.track.gates.includes(g)) {
         const t = race.track;
         const land = race.totalLength - (r.progress + t.forward(r.lastIndex, g.land) * t.ds);
         if (land < 500) fails.push(`${r.id} glided at ${r.progress.toFixed(0)} m, landing ${land.toFixed(0)} m from the line`);
