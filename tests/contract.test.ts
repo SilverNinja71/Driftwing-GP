@@ -83,6 +83,31 @@ describe('the gameplay contract: placements', () => {
     expect(validateRamps(low, [{ s: topOf(low) + 300, kind: 'crest' }]).join()).toMatch(/not the top of a hump/);
   });
 
+  it('a road crest that throws cars at their expected speed is listed as a crest', () => {
+    // a wingless jump has no flight law, no rings and no landing reward: list it (wing out), or
+    // round its top off. Hops left as they are, for their cities to decide (road metres, ±40 m):
+    // Bay City's hill crests, and Venice's first bridge, under 150 m after the line (too near the
+    // start for a ramp)
+    const known: Record<string, number[]> = { 'baycity-fogline': [2732], 'baycity-lantern': [2787], 'venice-laguna': [130] };
+    const unlisted: string[] = [];
+    for (const id of ids) {
+      const t = new Track(ROUTES[id]());
+      const spans = routePlacements(t.def).ramps.map((r) => (r.kind === 'crest' ? [r.s - RAMP.crestBefore - 10, r.s + RAMP.crestAfter + 10] : [r.s - 30, r.s + 100]));
+      for (const g of t.gates) spans.push([t.sAt(g.kickFrom) - 30, t.sAt(g.land) + 30]);
+      const k4 = Math.round(4 / t.ds);
+      for (let i = 0; i < t.n; i++) {
+        // the road's curvature over its top: a car leaves it above sqrt(9.81 / curvature)
+        const k = (t.grade[t.idx(i - k4)] - t.grade[t.idx(i + k4)]) / 8;
+        const s = i * t.ds;
+        if (k <= 0 || Math.sqrt(9.81 / k) >= Math.min(t.speed[i], 75) - 8) continue;
+        if (spans.some(([a, b]) => s >= a && s <= b) || (known[id] ?? []).some((q) => Math.abs(s - q) <= 40)) continue;
+        unlisted.push(`${id} s ${Math.round(s)}`);
+        i += Math.round(30 / t.ds);
+      }
+    }
+    expect(unlisted).toEqual([]);
+  });
+
   it('flight zones and rings follow their ramps', () => {
     // every route that places any (career race 1 needs a kicker, GAMEPLAY.md 11.5, so some do)
     const placed = ids.filter((k) => { const p = routePlacements(ROUTES[k]()); return p.ramps.length + p.rings.length > 0; });

@@ -7,7 +7,8 @@ import type { RouteDef, RoutePoint } from '../../world/track';
 import { axisDetour } from '../../world/routeKit';
 import { AXIS_X, BOWL, CHANNEL, INLET, land } from './land';
 
-/** The hump bridge's crest over the boat channel (m): a bump with a brief float at speed. */
+/** The hump bridge's crest over the boat channel (m): at speed it throws the car, so both routes
+ *  list its top as a crest ramp (wing out, a ring, a landing reward). */
 export const HUMP_CREST = 5.5;
 
 /** Lantern Street, Hanamura, north to south (both routes drive it; the circuit northwards). */
@@ -53,10 +54,10 @@ export function thousandGates(): RouteDef {
     ],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
     // the first race's early flight: festival planks on Lantern Street (race m 220), with a ring
-    // on the flight and two on the Koi Garden glide (GAMEPLAY.md 11.6). The hump bridge (HUMP_CREST
-    // 5.5) stays a bump: no crest ramp is listed there, so a fast car only hops at its top.
-    ramps: [{ s: 256, kind: 'kicker', style: 'planks' }],
-    rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.4 }, { gate: 0, t: 0.6 }],
+    // on the flight and two on the Koi Garden glide (GAMEPLAY.md 11.6). The hump bridge's top
+    // (HUMP_CREST 5.5 m) throws a car at speed, so it is a crest: wing out, with a ring on its flight
+    ramps: [{ s: 256, kind: 'kicker', style: 'planks' }, { s: 2638, kind: 'crest' }],
+    rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.4 }, { gate: 0, t: 0.6 }, { ramp: 1, t: 0.5 }],
     // spectators at the great gate and along the causeway's hump bridge (start, finish, the gate
     // and the kicker have their own)
     crowds: [{ s: 1584, size: 1.5 }, { s: 2638, size: 1 }],
@@ -102,8 +103,10 @@ export function mirrorLake(): RouteDef {
     // no rail down Lantern Street (the house fronts and bollards line it)
     barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }, { from: 2781, to: 2820, kind: 'none' }],
     dressedSpans: [{ from: 1725, to: 1810, dress: 'arches' }],
+    // the hump bridge's top throws a car at speed (HUMP_CREST): a crest, with a ring on its flight
+    ramps: [{ s: 1767, kind: 'crest' }],
     // a ring over Heron Inlet's mouth; spectators at the north shore inns and on the hump bridge
-    rings: [{ gate: 0, t: 0.5 }],
+    rings: [{ gate: 0, t: 0.5 }, { ramp: 0, t: 0.5 }],
     crowds: [{ s: 1250, size: 1.2 }, { s: 1767, size: 1 }],
   };
 }
