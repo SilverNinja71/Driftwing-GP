@@ -110,6 +110,9 @@ export class Radio {
   scope: string[] = [];
   /** Groups this race says instead of others, set per race: a time trial's start is 'ttStart'. */
   swap: Record<string, string> = {};
+  /** Set at the player's finish: from then on only forced lines play (the finish line, the results'
+   *  follow-up). reset() clears it. */
+  finished = false;
 
   constructor(
     private show: (who: string, text: string, seconds: number, speaker: string) => void,
@@ -118,6 +121,7 @@ export class Radio {
   ) {}
 
   reset() {
+    this.finished = false;
     this.busyUntil = 0;
     this.lastUse = {};
   }
@@ -141,7 +145,7 @@ export class Radio {
     if (!this.enabled) return false;
     const lines = this.pick(key, opts.plain);
     if (!lines?.length) return false;
-    if (!opts.force && now < this.busyUntil) return false;
+    if (!opts.force && (this.finished || now < this.busyUntil)) return false;
     if (now < (this.lastUse[key] ?? -Infinity) + (opts.cooldown ?? 12)) return false;
     const fresh = lines.filter((l) => !this.recent.has(l.id));
     const pool = fresh.length ? fresh : lines;

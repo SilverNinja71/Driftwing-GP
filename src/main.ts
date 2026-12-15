@@ -1096,6 +1096,8 @@ class Game {
         if (hour > 17.5 && hour < 20.5) this.radio.scope = [...scope, 'sunset'];
         this.radio.say(this.finishLine(e.position), now, { force: true });
         this.radio.scope = scope;
+        // and then quiet through the cool-down lap: no reset, rival or bump lines over the results
+        this.radio.finished = true;
         this.resultsAt = this.clock + 2.8;
         break;
       }

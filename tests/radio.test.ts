@@ -70,6 +70,20 @@ describe('team radio', () => {
     expect(koi.ids).toEqual(['tess_jp_gate_refused_1']);
   });
 
+  it('after the finish only forced lines play, until the next race', () => {
+    const { r, ids } = radio('japan-golden-gates', 'japan-gates', 'japan');
+    r.finished = true;
+    // the cool-down lap: no reset line, no rival's jab
+    expect(r.say('respawn', 0)).toBe(false);
+    expect(r.say('flight_mags', 5)).toBe(false);
+    // the results' follow-up is forced
+    expect(r.say('unlockCar', 10, { force: true })).toBe(true);
+    expect(ids).toEqual(['tess_unlock_1']);
+    r.reset();
+    expect(r.finished).toBe(false);
+    expect(r.say('respawn', 20)).toBe(true);
+  });
+
   it('prefers the event\'s group to the route\'s, and the route\'s to the city\'s', () => {
     // no shipped key has all three, so lend it three groups for the test
     RADIO['finalLap_japan-lanterns'] = [{ id: 'test_event', who: 'tess', text: 'The event\'s line.' }];
