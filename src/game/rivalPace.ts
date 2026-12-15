@@ -17,8 +17,10 @@ import { HOLD_DECEL } from './gameplay';
 /** Outside the career, on Normal, how far behind the player (m) a rival must be before it may glide. */
 export const RIVAL_CATCHUP = 250;
 
-/** Career races 1–3: the band's centre pace and its width. */
-export const BAND_BASE = [0.86, 0.89, 0.92];
+/** Career races 1–3: the band's centre pace and its width. (Race 3's centre is race 2's: at 0.90
+ *  and over, the leading rival flies Plum Rain's Koi Garden gate beside an average driver and then
+ *  outruns it to the line in a quicker car, so the race an average driver should win was lost.) */
+export const BAND_BASE = [0.86, 0.89, 0.89];
 export const BAND_WIDTH = [0.1, 0.08, 0.07];
 /** the gap (m) at which the band is at full stretch */
 const BAND_GAP = 150;
@@ -36,36 +38,40 @@ export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
  *  fit hangs on the gates and flights: fit again whenever they change. An event not listed races
  *  at the tier: fit it when it joins the career. */
 export const RACE_PACE: Record<string, number> = {
-  // fitted on all ten cities with the owner's flight law, the F1 ground model and the rivals'
-  // landing cap (4 seeds: 7, 18, 29, 40); after each pace, the pilot's smallest winning margin over
-  // those seeds
-  'japan-lanterns': 0.98,          // 8.2 %
-  'amazon-golden-canopy': 0.98,    // 4.4 %
-  'amazon-cloudburst': 0.98,       // 5.0 %
-  'amazon-firefly-night': 0.96,    // 3.0 %
-  'rome-oro': 1.02,                // 1.6 %
-  'rome-trionfo': 0.94,            // 5.0 %
-  'everest-basecamp-dawn': 0.94,   // 13.2 %
-  'everest-ascent': 0.96,          // 4.8 %
-  'everest-starlight': 0.96,       // 4.7 %
-  'newyork-rainlight-run': 0.96,   // 17.9 %
-  'newyork-steam-sunrise': 0.96,   // 3.0 %
-  'newyork-lumen-nights': 0.96,    // 1.8 %
-  'baycity-lamplighter': 0.96,     // 1.7 %
+  // fitted on all ten cities with the owner's flight law and nitro, the F1 ground model and the
+  // rivals' landing cap (4 seeds: 7, 18, 29, 40); after each pace, the pilot's smallest winning
+  // margin over those seeds. Race 4 is half a step quicker than the fit's row, where the average
+  // driver loses every seed (at 0.99 it won three). The average driver still wins some seeds of
+  // four races, where on those seeds the rivals miss a gate the others fly: Rainlight Run (2 of 4),
+  // Skala Dawn (1), Akropolis Ring (2) and Helios Run (2). Neither half a step nor a step quicker
+  // fixes that without the pilot losing.
+  'japan-lanterns': 0.995,         // 7.1 %
+  'amazon-golden-canopy': 0.97,    // 5.8 %
+  'amazon-cloudburst': 0.99,       // 4.2 %
+  'amazon-firefly-night': 0.94,    // 4.0 %
+  'rome-oro': 1.02,                // 2.1 %
+  'rome-trionfo': 0.94,            // 4.8 %
+  'everest-basecamp-dawn': 0.94,   // 12.3 %
+  'everest-ascent': 0.95,          // 4.7 %
+  'everest-starlight': 0.95,       // 5.2 %
+  'newyork-rainlight-run': 0.95,   // 2.9 %
+  'newyork-steam-sunrise': 0.97,   // 9.6 %
+  'newyork-lumen-nights': 0.96,    // 1.9 %
+  'baycity-lamplighter': 0.97,     // 4.2 %
   'baycity-squall': 1.02,          // 8.6 %
-  'baycity-above-the-fog': 0.98,   // 9.2 %
-  'wildwest-sundown-run': 0.96,    // 4.6 %
-  'wildwest-first-light': 1.04,    // 2.2 %
-  'wildwest-lantern-night': 1.04,  // 5.2 %
-  'madrid-hora-dorada': 0.92,      // 2.7 %
-  'madrid-tormenta': 0.94,         // 2.1 %
+  'baycity-above-the-fog': 1,      // 8.1 %
+  'wildwest-sundown-run': 0.96,    // 4.4 %
+  'wildwest-first-light': 1.04,    // 2.0 %
+  'wildwest-lantern-night': 1.04,  // 5.0 %
+  'madrid-hora-dorada': 0.94,      // 1.7 %
+  'madrid-tormenta': 0.95,         // 1.5 %
   'madrid-noche-caldera': 0.98,    // 5.1 %
-  'greece-skala-dawn': 0.94,       // 3.8 %
-  'greece-akropolis-ring': 0.96,   // 9.1 %
-  'greece-helios-run': 0.94,       // 3.4 %
-  'venice-arrivo': 0.98,           // 3.9 %
-  'venice-temporale': 0.98,        // 4.1 %
-  'venice-notte-dei-fuochi': 0.98, // 4.8 %
+  'greece-skala-dawn': 0.95,       // 6.6 %
+  'greece-akropolis-ring': 0.95,   // 9.8 %
+  'greece-helios-run': 0.95,       // 3.5 %
+  'venice-arrivo': 0.95,           // 4.2 %
+  'venice-temporale': 0.96,        // 13.2 %
+  'venice-notte-dei-fuochi': 0.97, // 5.2 %
 };
 /** a finished rival's cool-down pace */
 const COOL_PACE = 0.7;

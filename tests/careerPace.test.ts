@@ -55,6 +55,20 @@ describe('career race 4 on', () => {
     }, SLOW);
   }
 
+  // the step from the banded races to race 4, race by race: an average driver wins each of races
+  // 1–3 and loses race 4 itself
+  it('an average driver wins each of races 1–3', () => {
+    for (const k of [0, 1, 2]) {
+      const def = careerRaces()[k];
+      for (const seed of seeds) expect(careerRun(def, P.avg, { careerIndex: k, seed, gates: true }).position, `race ${k + 1} ${def.id}, seed ${seed}`).toBe(1);
+    }
+  }, 3 * SLOW);
+
+  it('an average driver loses race 4', () => {
+    const def = careerRaces()[3];
+    for (const seed of seeds) expect(careerRun(def, P.avg, { careerIndex: 3, seed, gates: true }).position, `${def.id}, seed ${seed}`).toBeGreaterThan(1);
+  }, SLOW);
+
   it('an average driver loses most of those races', () => {
     let lost = 0;
     for (const k of races) for (const seed of seeds) if (careerRun(careerRaces()[k], P.avg, { careerIndex: k, seed, gates: true }).position > 1) lost++;

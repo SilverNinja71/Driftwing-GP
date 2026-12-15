@@ -868,6 +868,7 @@ tune = { boostWill: 1, airWill: 1, fair: true, hold: false, speedCap: Infinity }
   - at race 4 (0.91), the pilot beats the best rival by about 2.7 %, and an average driver loses by about 3 %;
   - from race 9 (0.935), the pilot's margin is about 1.3 %.
 - Re-check this once A is merged (section 7).
+- (After the merge with main, with the owner's nitro and flight law.) Every race from race 4 is fitted on its own route (`RACE_PACE`, `scripts/career-sim.ts --fit`): the quickest pace at which the pilot wins all four seeds by 1.5 % or more. Where the average driver wins a seed at that pace, the fit tries half a step quicker. Race 4 (Thousand Lanterns) needed it: at 0.99 the average driver won three seeds by about 2 %, at 0.995 it loses all four by 4.9 % while the pilot wins by 7.1 % or more. Race 3's band centre is race 2's, 0.89: at 0.90 and over, Celeste flies Plum Rain's Koi Garden gate beside an average driver and outruns it to the line in her Shearwater, so the average driver lost race 3 by 0.1–0.3 s. At 0.89 nobody flies the gate with it and it wins by about 14 s; the weak and awful drivers still finish P2 or P3. `tests/careerPace.test.ts` checks that an average driver wins each of races 1–3 and loses race 4, on seeds 7 and 18. Four later races stay easier for an average driver, which wins some of their seeds where the rivals miss a gate: Rainlight Run (2 of 4), Skala Dawn (1), Akropolis Ring (2) and Helios Run (2). Neither half a step nor a step quicker fixes them without the pilot losing.
 
 "Not too hard in a way that someone crashes out" is built as fairness (B4 and the contract's fair contact) plus a pace a strong player can beat.
 
@@ -1614,7 +1615,7 @@ The other fixes are smaller (14.4).
 | First race: a boost and a flight early, each with a one-line hint | Yes, once A8's queue rules and A3's flight model are in. Japan must place the kicker at road s 256. |
 | Only 1st place advances, in every race | Yes (B1). For events with no places, see 13 #10. |
 | Races 1–3: a guaranteed podium, with rubber-banding | Yes (B2). The keepers and the hold make P3 the worst case while the player isn't AFK, and the player must still win to advance. |
-| Race 4 on: no rubber band, "significantly harder", nobody crashes out | Yes: no band, a fixed tier, and fair play with fair contact. The tier's jump was overstated (B3, now 3.3–6.0 % per rival). In calibration, an average driver wins races 1–3 and loses race 4. |
+| Race 4 on: no rubber band, "significantly harder", nobody crashes out | Yes: no band, a fixed tier, and fair play with fair contact. The tier's jump was overstated (B3, now 3.3–6.0 % per rival). In calibration, an average driver wins races 1–3 and loses race 4 (after the merge: race 3's band eased and race 4 refitted, B3; it still wins some seeds of four later races). |
 | 3 losses: a skippable perfect run | Yes (B5). Restarts now count as losses. |
 | Cars unlock with trade-offs; paint and decals cosmetic; the balanced starter in time trials | Yes (B1, B7, B8, B6). |
 | Time trial with an own-best ghost and medals | Yes (B6). |

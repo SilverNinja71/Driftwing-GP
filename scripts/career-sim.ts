@@ -3,13 +3,16 @@
 // reports placings and finishing gaps in races 1–3 (the band and the podium guard) and from race 4
 // (no band, the harder fixed pace), and the same route's first race against the race-4 field.
 // Calibration: the pilot's margin in each race from race 4 (best rival's time over the pilot's, less
-// 1) should be about 2–4 %. --fit races the pilot alone from race 4 at a row of paces and prints the
-// RACE_PACE table (src/game/rivalPace.ts) with, for each race, the quickest pace at which the
-// pilot's smallest margin is still 1.5 % (below the row, if no pace in it gives that): it then beats
-// even a rival that glides every gate it does.
+// 1) should be about 2–4 %. --fit races the pilot alone from race 4 at a row of paces (0.01 apart)
+// and prints the RACE_PACE table (src/game/rivalPace.ts) with, for each race, the quickest pace at
+// which the pilot's smallest margin is still 1.5 % (below the row, if no pace in it gives that): it
+// then beats even a rival that glides every gate it does. At that pace it also races the average
+// driver, which should lose: where it wins a seed, half a step quicker is tried, and kept if the
+// pilot still has its margin there and the average driver loses every seed. The races the average
+// driver still wins a seed in are listed at the end.
 // (A rival that glides a gate the others miss gains seconds, so a race's margins can sit far apart
 // and don't move smoothly with the pace: hence the row, not a formula.) Paste the table, then run
-// the full sim to see the other drivers lose most of these races. About 4 minutes for 14 races (two
+// the full sim to see the other drivers lose most of these races. About 8 minutes for 14 races (two
 // ranges at once fit the whole career in that time).
 //
 //   npx tsx scripts/career-sim.ts [--seeds 4] [--races 1-6] [--drivers pilot,avg,weak,awful] [--difficulty normal]
@@ -61,7 +64,10 @@ function run(label: string, k: number, careerIndex: number) {
 
 const t0 = performance.now();
 if (args.includes('--fit')) {
-  const AIM = 0.015, ROW = [0.94, 0.96, 0.98, 1, 1.02, 1.04, 1.06], SLOWEST = 0.86;
+  const AIM = 0.015, SLOWEST = 0.86;
+  const ROW = Array.from({ length: 13 }, (_, i) => +(0.94 + 0.01 * i).toFixed(2));
+  const avgWins: string[] = [];
+  const fmt = (f: number) => (Math.round(f * 1000) % 10 ? f.toFixed(3) : f.toFixed(2));
   const table: Record<string, number> = { ...RACE_PACE };
   console.log(`career-sim --fit: the pilot, ${seeds.length} seeds (${seeds.join(', ')}), ${difficulty}; the quickest pace with every margin at least ${(AIM * 100).toFixed(1)} %\n`);
   for (let k = Math.max(3, from - 1); k < Math.min(to, races.length); k++) {
@@ -71,7 +77,7 @@ if (args.includes('--fit')) {
       RACE_PACE[def.id] = f;
       const m = seeds.map((seed) => sum(careerRun(def, P.pilot, { careerIndex: k, seed, gates: true, difficulty })).margin);
       tried.push({ f, least: Math.min(...m) });
-      console.log(`  race ${k + 1} ${def.id.padEnd(22)} pace ${f.toFixed(2)}: margins ${m.map((x) => (x * 100).toFixed(1)).join(', ')} %`);
+      console.log(`  race ${k + 1} ${def.id.padEnd(22)} pace ${fmt(f)}: margins ${m.map((x) => (x * 100).toFixed(1)).join(', ')} %`);
     };
     for (const f of ROW) {
       race(f);
@@ -80,11 +86,28 @@ if (args.includes('--fit')) {
     }
     // no pace in the row gives every seed the margin: slower, a step at a time, until one does
     for (let f = +(ROW[0] - 0.02).toFixed(2); !tried.some((x) => x.least >= AIM) && f >= SLOWEST; f = +(f - 0.02).toFixed(2)) race(f);
-    if (was === undefined) delete RACE_PACE[def.id]; else RACE_PACE[def.id] = was;
     const ok = tried.filter((x) => x.least >= AIM);
-    table[def.id] = (ok.length ? ok[ok.length - 1] : tried.reduce((a, b) => (b.least > a.least ? b : a))).f;
-    console.log(`  race ${k + 1}: ${table[def.id]}${ok.length ? '' : ' (no pace tried gives every seed the margin: the best of them)'}`);
+    let pick = ok.length ? ok[ok.length - 1] : tried.reduce((a, b) => (b.least > a.least ? b : a));
+    // the average driver at a pace: its place and margin on each seed
+    const avgAt = (f: number) => {
+      RACE_PACE[def.id] = f;
+      return seeds.map((seed) => sum(careerRun(def, P.avg, { careerIndex: k, seed, gates: true, difficulty })));
+    };
+    let avg = avgAt(pick.f);
+    if (ok.length && avg.some((x) => x.position === 1)) {
+      // it wins a seed: half a step quicker, kept if the pilot keeps its margin and it loses them all
+      const half = +(pick.f + 0.005).toFixed(3);
+      race(half);
+      const h = tried[tried.length - 1];
+      const avgHalf = h.least >= AIM ? avgAt(half) : [];
+      if (avgHalf.length && avgHalf.every((x) => x.position > 1)) { pick = h; avg = avgHalf; }
+    }
+    table[def.id] = pick.f;
+    if (avg.some((x) => x.position === 1)) avgWins.push(`race ${k + 1} ${def.id}`);
+    if (was === undefined) delete RACE_PACE[def.id]; else RACE_PACE[def.id] = was;
+    console.log(`  race ${k + 1}: ${table[def.id]}${ok.length ? '' : ' (no pace tried gives every seed the margin: the best of them)'}, pilot's least margin ${(pick.least * 100).toFixed(1)} %; average driver ${avg.map((x) => `P${x.position} ${(x.margin * 100).toFixed(1)} %`).join(', ')}`);
   }
+  console.log(`\nthe average driver wins a seed in: ${avgWins.length ? avgWins.join(', ') : 'none'}`);
   console.log(`\nexport const RACE_PACE: Record<string, number> = {\n${Object.entries(table).map(([id, f]) => `  '${id}': ${f},`).join('\n')}\n};`);
   console.log(`\n${((performance.now() - t0) / 1000).toFixed(0)} s`);
   process.exit(0);
