@@ -3,7 +3,7 @@
 
 import { el, button } from './dom';
 import { Page, tabs, slider, toggle, segmented, type Tabs } from './menu';
-import { ACTION_LABELS, DEFAULT_KEYS, type Action, type Input } from '../core/input';
+import { ACTION_LABELS, DEFAULT_KEYS, KEY_SLOTS, type Action, type Input } from '../core/input';
 import { CAMERA_NAMES } from '../game/camera';
 import type { Settings } from '../core/save';
 import { downloadBlob } from './photo';
@@ -140,7 +140,7 @@ export class SettingsPage {
       const name = el('span');
       name.textContent = ACTION_LABELS[a];
       row.append(name);
-      for (let slot = 0; slot < 2; slot++) {
+      for (let slot = 0; slot < KEY_SLOTS; slot++) {
         const code = s.keys[a][slot];
         const b = button(code ? keyName(code) : '—', `key-btn${code ? '' : ' empty'}`, () => this.capture(a, slot, b));
         b.setAttribute('aria-label', `${ACTION_LABELS[a]}, key ${slot + 1}: ${code ? keyName(code) : 'none'}`);

@@ -2,7 +2,7 @@
 // and merge with what is stored (faster times and better medals win, newer settings win),
 // so opening the game fresh can never overwrite real progress.
 
-import { DEFAULT_KEYS, type Action } from './input';
+import { DEFAULT_KEYS, KEY_SLOTS, type Action } from './input';
 import { EVENT_BY_ID, CHAMPIONSHIPS } from '../cities';
 
 export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
@@ -183,7 +183,9 @@ function normalize(raw: unknown): SaveData | null {
 }
 
 /** Older saves have a 'wing' action (the boost key, Shift and E by default) beside 'nitro': it is
- *  the same key now, so its codes join nitro's (except any that another action uses) and it goes. */
+ *  the same key now, so its codes join nitro's (except any that another action uses) and it goes.
+ *  Settings → Controls shows two keys an action, so nitro keeps its own keys first and at most two
+ *  in all: a third would fire nitro but could be neither seen nor cleared there. */
 function foldWingKeys(keys: Record<string, string[]>): Record<Action, string[]> {
   const wing = keys.wing;
   delete keys.wing;
@@ -194,7 +196,7 @@ function foldWingKeys(keys: Record<string, string[]>): Record<Action, string[]> 
       if (Object.entries(keys).some(([a, codes]) => a !== 'nitro' && Array.isArray(codes) && codes.includes(code))) continue;
       nitro.push(code);
     }
-    keys.nitro = nitro;
+    keys.nitro = nitro.slice(0, KEY_SLOTS);
   }
   return keys as Record<Action, string[]>;
 }

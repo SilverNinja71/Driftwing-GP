@@ -38,6 +38,9 @@ export const DEFAULT_KEYS: Record<Action, string[]> = {
   hud: ['KeyH'],
 };
 
+/** How many keys each action can have: Settings → Controls shows this many for every action. */
+export const KEY_SLOTS = 2;
+
 export interface DriveInput {
   throttle: number; // 0..1
   brake: number; // 0..1

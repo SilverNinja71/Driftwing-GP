@@ -6,6 +6,7 @@ import {
 } from '../src/game/careerRules';
 import { EVENT_BY_ID, FIRST_EVENT } from '../src/cities';
 import { ROUTES } from '../src/world/routes';
+import { DEFAULT_KEYS, KEY_SLOTS } from '../src/core/input';
 
 // A save from before the world tour (route layout 2), written by the game as it was with the
 // gameplay packages on the old season: its events and time trials are gone, and it bought cars
@@ -106,5 +107,58 @@ describe('a save from before the world tour', () => {
     t.load();
     expect(t.data.progress.events[id].bestMs).toBe(61250);
     expect(t.loadGhost(id)).toBe('my best run');
+  });
+});
+
+// Saves from before the merge had a 'wing' action beside nitro (the owner's version: nitro N,
+// wing Left Shift and E) or instead of it (the gameplay branch: wing Left Shift and E). Both fold
+// into the one nitro action, keeping only the two keys Settings → Controls can show and clear.
+describe('a save with the old wing key', () => {
+  const ownerKeys = () => {
+    const keys: Record<string, string[]> = structuredClone(DEFAULT_KEYS);
+    keys.nitro = ['KeyN'];
+    keys.wing = ['ShiftLeft', 'KeyE'];
+    return keys;
+  };
+  const gameplayKeys = () => {
+    const keys: Record<string, string[]> = structuredClone(DEFAULT_KEYS);
+    delete keys.nitro;
+    keys.wing = ['ShiftLeft', 'KeyE'];
+    return keys;
+  };
+  const saveWith = (keys: Record<string, string[]>) => {
+    const old = defaultSave() as unknown as { settings: Record<string, unknown> };
+    old.settings.keys = keys;
+    return old;
+  };
+
+  it.each([['the owner\'s version', ownerKeys], ['the gameplay branch', gameplayKeys]])('from %s loads as nitro N and Left Shift, with no wing', (_name, keys) => {
+    const { mem, store } = memory();
+    mem.set(KEY, write(saveWith(keys())));
+    const s = new SaveStore(store);
+    s.load();
+    const k = s.data.settings.keys as Record<string, string[]>;
+    expect(k.nitro).toEqual(['KeyN', 'ShiftLeft']);
+    expect('wing' in k).toBe(false);
+    // every action fits the slots Settings shows, so no key fires that can't be seen there
+    for (const [a, codes] of Object.entries(k)) expect(codes.length, a).toBeLessThanOrEqual(KEY_SLOTS);
+    // a backup from such a version imports the same way
+    const t = new SaveStore(memory().store);
+    t.load();
+    expect(t.importJson(write(saveWith(keys())))).toBe(true);
+    expect(t.data.settings.keys.nitro).toEqual(['KeyN', 'ShiftLeft']);
+    expect('wing' in t.data.settings.keys).toBe(false);
+  });
+
+  it('keeps a rebound nitro key first, and a wing key another action uses stays with it', () => {
+    const keys = ownerKeys();
+    keys.nitro = ['KeyM'];
+    keys.wing = ['KeyC', 'KeyE'];
+    const { mem, store } = memory();
+    mem.set(KEY, write(saveWith(keys)));
+    const s = new SaveStore(store);
+    s.load();
+    expect(s.data.settings.keys.nitro).toEqual(['KeyM', 'KeyE']);
+    expect(s.data.settings.keys.camera).toEqual(['KeyC']);
   });
 });
