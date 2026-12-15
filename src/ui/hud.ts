@@ -366,7 +366,7 @@ export class Hud {
     // the flight controls while flying
     const flying = !!car.glideGate;
     this.flightStrip.classList.toggle('show', flying);
-    if (flying) setText(this.flightStrip, `${this.keys.dive} dive · ${this.keys.climb} climb · ${this.keys.right ? `${this.keys.left} ${this.keys.right}` : this.keys.left} bank`);
+    if (flying) setText(this.flightStrip, `${this.keys.dive} dive · ${this.keys.climb} climb · ${this.keys.right ? `${this.keys.left}/${this.keys.right}` : this.keys.left} bank`);
     // chain
     const showChain = race.chain > 0;
     this.chain.classList.toggle('show', showChain);
