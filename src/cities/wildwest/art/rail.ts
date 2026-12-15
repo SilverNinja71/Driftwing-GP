@@ -592,15 +592,18 @@ export function idlerSteam(track: Track) {
 
 // ---------------------------------------------------------------- the driver (§9.6, D17, retuned by the critic)
 
-/** focus car's progress p (road s) -> where the locomotive should be (line metres from x +100) */
-export const MAIL_TABLE: [p: number, m: number][] = [[0, 0], [300, 230], [870, 745], [1966, 1700], [2080, 1825], [2484, 1990], [3976, 2800]];
+/** focus car's progress p (road s) -> where the locomotive should be (line metres from x +100). Over the
+ *  gorge (2,080-2,484) a train on its target is ~55 m ahead of a car on the gate's line; at 760 (the corner
+ *  before the Washout) the train eases off, so it doesn't run past its place when the car brakes there. */
+export const MAIL_TABLE: [p: number, m: number][] = [[0, 0], [300, 230], [760, 620], [870, 745], [1966, 1700], [2080, 1800], [2484, 2010], [3976, 2800]];
 export const MAIL_DRIVE = {
   /** top speed (m/s), acceleration and braking (m/s²) */
   cap: 48, acc: 3.5, brake: 2.5,
-  /** over the gorge (progress between the lip and the landing) it may run to `glideCap` m/s and accelerate
-   *  at `glideAcc`: with main's flight model the car dives across in ~4 s at 50-78 m/s, and the loco must hold
-   *  its place ahead of the car through the glide (§9.6) */
-  glideCap: 72, glideAcc: 9, glideFrom: 2060, glideTo: 2484,
+  /** over the gorge (progress between the lip and the landing) it may run to `glideCap` m/s, accelerate at
+   *  `glideAcc` and brake at `glideBrake`: the car may cruise across at its launch speed (~34 m/s, 6.4 s),
+   *  dive at once (to 78 m/s, 4.1 s) or anything between, and the loco must hold its place ahead of the car
+   *  through the glide (§9.6); after it, a train above `cap` brakes at `glideBrake` back down to it */
+  glideCap: 75, glideAcc: 14, glideBrake: 12, glideFrom: 2060, glideTo: 2484,
   /** over the gorge it also follows the target's own pace (feed-forward), smoothed over 1/`rateK` s */
   rateK: 4,
   /** never below `creep` m/s while the target is more than `creepGap` m ahead */
@@ -698,7 +701,8 @@ export class MailDriver {
       if (p > MAIL_TABLE[1][0]) this.v = this.rate = Math.max(0, Math.min(D.cap, (this.target - prev) / dt));
     } else if (dt > 0) this.rate += ((this.target - prev) / dt - this.rate) * Math.min(1, dt * D.rateK);
     const glide = p >= D.glideFrom && p < D.glideTo;
-    const cap = glide ? D.glideCap : D.cap, acc = glide ? D.glideAcc : D.acc;
+    // (and after the glide, a train still running faster than its road cap brakes as hard back down to it)
+    const cap = glide ? D.glideCap : D.cap, acc = glide ? D.glideAcc : D.acc, brake = glide || this.v > D.cap ? D.glideBrake : D.brake;
     let steps = 0;
     while (this.acc >= D.step && steps < 240) {
       this.acc -= D.step;
@@ -706,7 +710,7 @@ export class MailDriver {
       const gap = this.target - this.pos;
       let want = Math.max(-cap, Math.min(cap, (glide ? Math.max(0, this.rate) : 0) + gap * D.gain));
       if (gap > D.creepGap) want = Math.max(want, D.creep);
-      this.v = want > this.v ? Math.min(want, this.v + acc * D.step) : Math.max(want, this.v - D.brake * D.step);
+      this.v = want > this.v ? Math.min(want, this.v + acc * D.step) : Math.max(want, this.v - brake * D.step);
       if (this.v < 0) this.v = 0;
       this.pos += this.v * D.step;
     }

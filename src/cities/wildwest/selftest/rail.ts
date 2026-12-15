@@ -8,6 +8,7 @@ import type { Track } from '../../../world/track';
 import { CARS as CAR_DEFS, CAR_BY_ID } from '../../../car/carDefs';
 import { Race, type EventDef } from '../../../game/race';
 import { AIDriver, PILOT } from '../../../game/ai';
+import { mulberry32 } from '../../../core/rng';
 import { placeProps } from '../../../world/propsLayout';
 import { PROP_SIZE } from '../props';
 import { corridorGap } from '../fixed/util';
@@ -51,10 +52,22 @@ export interface Beats {
   lines: string[];
 }
 
-/** The critic's method: the real race with the player on the AI pilot (gates on, the wing meter held full),
- *  the Mail driven by MailDriver from the focus car, and where the locomotive sits in the chase camera's frame
- *  (camera.ts: fov 60 + 0.15 × min(speed, 90) + 9 while gliding) while the car glides. */
-export function runBeats(track: Track, skill = 1): Beats {
+/** The critic's method: the real race with the player on the AI pilot (gates on: they launch for free, and
+ *  the pilot fires its nitro as its drifts fill the bar), the Mail driven by MailDriver from the focus car, and
+ *  where the locomotive sits in the chase camera's frame (camera.ts: fov 60 + 0.15 × min(speed, 90) + 9 while
+ *  gliding) while the car glides. The drivers draw on Math.random (ai.ts), so it runs on `seed`: the same
+ *  race every time. */
+export function runBeats(track: Track, skill = 1, seed = 1): Beats {
+  const random = Math.random;
+  Math.random = mulberry32(seed);
+  try {
+    return beatsRace(track, skill);
+  } finally {
+    Math.random = random;
+  }
+}
+
+function beatsRace(track: Track, skill: number): Beats {
   const def = { id: 'test', name: 'Test', type: 'sprint', route: track.def.id, laps: 1, sweep: { from: 18.55, to: 19.15 }, classes: ['A'], rivals: [], targets: [0, 0, 0, 0], reward: 0, blurb: '' } as unknown as EventDef;
   const race = new Race(def, track);
   race.addRacer('player', 'You', CAR_BY_ID.albatross, undefined, '#d9342b', null, 5);
@@ -73,12 +86,12 @@ export function runBeats(track: Track, skill = 1): Beats {
   let gliding = false, lastT = 0, wash = false, land = false, glideT0 = 0;
   const loco = { x: 0, y: 0, z: 0, dx: 0, dz: 0, seg: 0 };
   while (race.state !== 'finished' && race.time < 200) {
-    race.meter = 1;
     race.step(noInput);
     const dt = race.time - lastT;
     lastT = race.time;
+    // the gorge gate's glide only: the player's ramp flights send glideStart and glideEnd too
     for (const e of race.events) {
-      if (e.type === 'glideStart') { gliding = true; glideT0 = race.time; }
+      if (e.type === 'launch' && e.racer === 'player' && e.via === 'gate') { gliding = true; glideT0 = race.time; }
       if (e.type === 'glideEnd') gliding = false;
     }
     const c = race.player.car;
@@ -112,7 +125,7 @@ export function runBeats(track: Track, skill = 1): Beats {
       g.aheadMax = Math.max(g.aheadMax, ahead);
       g.angles.push(a);
       if (Math.floor((race.time - glideT0) / 0.5) !== Math.floor((race.time - glideT0 - dt) / 0.5)) {
-        out.lines.push(`  glide +${(race.time - glideT0).toFixed(1)} s: p ${p.toFixed(0)}, loco ${a.toFixed(0)}° (half fov ${h169.toFixed(0)}° / ${h43.toFixed(0)}°), ${ahead.toFixed(0)} m ahead, ${driver.v.toFixed(1)} m/s`);
+        out.lines.push(`  glide +${(race.time - glideT0).toFixed(1)} s: p ${p.toFixed(0)}, loco ${a.toFixed(0)}° (half fov ${h169.toFixed(0)}° / ${h43.toFixed(0)}°), ${ahead.toFixed(0)} m ahead, ${driver.v.toFixed(1)} m/s (car ${c.speed.toFixed(1)} m/s)`);
       }
     }
   }
@@ -217,7 +230,7 @@ export const TESTS: [string, () => void][] = [
   }],
   ['the driver: its table, 48 m/s, +3.5 / -2.5 m/s², no reverse, snaps, and progress along the glide', () => {
     expect(mailTarget(870)).toBe(745);
-    expect(mailTarget(2080)).toBe(1825);
+    expect(mailTarget(2080)).toBe(1800);
     expect(mailTarget(0)).toBe(0);
     expect(mailTarget(5000)).toBe(MAIL_DRIVE.waterStop);
     const d = new MailDriver();
@@ -283,8 +296,9 @@ export const TESTS: [string, () => void][] = [
     expect(b.finish).toBeLessThan(110);
     expect(b.washout.underCoaches, b.lines.join('\n')).toBe(true);
     expect(Math.abs(b.washout.pos - b.washout.target)).toBeLessThan(20);
-    // a clean glide over the gorge: since main's flight model (8 Dec) the pilot dives across in ~3.8 s
-    // (the old 6.8 s glide was at 121 km/h); §9.6's beat is the loco in frame for the whole glide
+    // a clean glide over the gorge: on the merged flight the pilot glides at its launch speed, then dives
+    // from a third of the line, across in ~5.3 s (main's pilot dived at once, 3.8 s; the critic's glide was
+    // 6.8 s at 121 km/h); §9.6's beat is the loco in frame for the whole glide
     expect(b.glide.time).toBeGreaterThan(3);
     expect(b.glide.aheadMin, b.lines.join('\n')).toBeGreaterThanOrEqual(30);
     expect(b.glide.aheadMax, b.lines.join('\n')).toBeLessThanOrEqual(75);
