@@ -1433,7 +1433,7 @@ describe('Review fixes: track', async () => {
   const sprint = new Track(EV_ROUTES['everest-windhorse']());
   const circuit = new Track(EV_ROUTES['everest-basecamp']());
   const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
-  /** the pilot alone on the circuit, two laps, its wing kept full; every race event it saw */
+  /** the pilot alone on the circuit, two laps (gates launch for free); every race event it saw */
   const pilotRun = (drift: number) => {
     const ev = everest.events.find((e) => e.id === 'everest-yak-drift')!;
     const race = new Race({ ...ev, rivals: [] }, circuit);
@@ -1444,7 +1444,6 @@ describe('Review fixes: track', async () => {
     const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
     const seen: { type: string; s: number; open?: boolean; impact?: number }[] = [];
     while (race.time < 300 && race.state !== 'finished') {
-      race.meter = 1;
       race.step(idle);
       const c = race.player.car;
       const s = circuit.sAt(c.index);

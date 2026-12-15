@@ -35,7 +35,7 @@ function seeded<T>(seed: number, body: () => T): T {
 
 /** An event with its five rivals and the player driven as ?autopilot=1 drives it (the pilot drifts
  *  and takes the wing gates), run until everyone has finished and `after` more seconds have passed.
- *  Counts everyone's respawns and the player's glides. */
+ *  Counts everyone's respawns and the player's wing-gate glides (its ramp flights aside). */
 function autopilotRace(eventId: string, seconds: number, after = 0) {
   const def = EVENT_BY_ID[eventId];
   const t = tracks[def.route];
@@ -57,7 +57,7 @@ function autopilotRace(eventId: string, seconds: number, after = 0) {
   const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
   for (let n = 0; n < seconds / DT && (done < 0 || race.time < done + after); n++) {
     race.step(idle);
-    for (const ev of race.events) if (ev.type === 'glideStart') glides++;
+    for (const ev of race.events) if (ev.type === 'launch' && ev.racer === player.id && ev.via === 'gate') glides++;
     if (done < 0 && race.racers.every((r) => r.finished)) done = race.time;
   }
   return { race, player, t, respawns, glides };
@@ -173,8 +173,7 @@ describe('Lake Kagami\'s roads', () => {
 });
 
 describe('an autopilot race at Lake Kagami', () => {
-  // (the pilot reaches Heron Inlet's gate with 0.2 and then 0.6 of a wing, so it drives round both
-  // laps: the glides are checked below, once the gameplay merge opens wing gates for free)
+  // (the glides over Heron Inlet are checked below)
   it('drives two laps of Mirror Lake with five rivals and no respawns', () => {
     const { race, player, respawns } = seeded(77, () => autopilotRace('japan-mirror-dawn', 400));
     expect(player.finished, 'the player finished').toBe(true);
@@ -200,9 +199,8 @@ describe('an autopilot race at Lake Kagami', () => {
     }, 90_000);
   }
 
-  // Skipped until the gameplay merge, which lets a wing gate launch without a full meter: today the
-  // pilot reaches each gate with about half a wing and takes the road round.
-  it.skip('with the gameplay merge: the player glides the Koi Garden in Golden Gates and Heron Inlet on both laps of Mirror at Dawn', () => {
+  // wing gates launch for free (nothing to fill first), so the pilot flies every gate it reaches
+  it('the player glides the Koi Garden in Golden Gates and Heron Inlet on both laps of Mirror at Dawn', () => {
     const gates = seeded(11, () => autopilotRace('japan-golden-gates', 200));
     expect(gates.glides, 'the glide over the Koi Garden').toBe(1);
     expect(gates.respawns, 'respawns').toBe(0);
