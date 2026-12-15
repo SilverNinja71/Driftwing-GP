@@ -874,6 +874,7 @@ tune = { boostWill: 1, airWill: 1, fair: true, hold: false, speedCap: Infinity }
 `fairTraffic(me, player, …)` acts only around the player's car. It uses the traffic loop's frame: `f` is forward and `r` is sideways; `lane` has the same sign as `laneTarget`.
 - **The player ahead in its lane** (`0 < f < 22`, `|r| < 2.8`): change lane to `r > 0 ? −3.2 : 3.2` if that lane is on the road (`|lane| ≤ halfW − 2`) and the rival's aggression is above 0.3. Otherwise `vt = min(vt, player.speed + 0.5)`, so it never closes in faster than 0.5 m/s.
 - **Alongside** (`|f| < 6`, `|r| < 3.6`): move the lane away until they are 3.0 m apart, and leave `vt` alone.
+- **Closing in from further back** (`f > 12`, not yet 3 m clear to the side): `vt = min(vt, player.speed + 0.5 + √(2 · 6 · (f − 12)))`, so it can shed its closing speed by 12 m at 6 m/s². A player braking at up to about 7 m/s² in front of it (for a bend) is left room; one stopping harder right in front of it is brake-testing it. (Added in the merge with main: going round from further back, a rival used to arrive alongside still closing fast.)
 - It never slows below its own line speed because the player is behind it: no brake tests.
 
 With the contract's fair contact (the player's mass ×3 and no yaw kick for the player), a rival can't spin the player out.
@@ -1166,6 +1167,7 @@ All tests are deterministic: they stub `Math.random` with `mulberry32(seed)` and
   - in 30 seeded close-following set-ups, a fair rival behind the player causes no impact above 4 m/s;
   - a rival alongside keeps at least 2.5 m;
   - with `fair` off, nothing changes.
+  - (After the merge with main.) The set-ups are on New York's Rainlight Run, on straights with no flight (ramp, wing gate or crest) and no finish line in the next 500 m. Japan's hump bridge floats a car from 38 m/s, so Thousand Gates has none left. Also: a rival closing fast on a player who brakes for a bend (5.7 or 7 m/s²) causes no impact above 4 m/s and keeps 2.4 m.
 - **`tests/demo.test.ts`:**
   - the demo succeeds with 0 respawns on each of `careerEvents()`' first 4 events that can offer it;
   - the same seed gives the same result;
