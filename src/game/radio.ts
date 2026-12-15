@@ -63,7 +63,7 @@ const SHARED: Record<string, RadioLine[]> = {
   ],
   // flights: gates, ramps, landings and rings
   gateAhead: [L('tess_gate_ahead_1', 'tess', "Wing gate ahead. Fast and straight, and it's yours.")],
-  rampAhead: [L('tess_ramp_1', 'tess', 'Ramp ahead. Stay flat, the wing opens itself.')],
+  rampAhead: [L('tess_ramp_1', 'tess', 'Ramp ahead. Hit it straight, then ease off: throttle dives.')],
   launch: [L('tess_launch_1', 'tess', 'Wing out! Throttle dives, brake climbs.')],
   landPerfect: [L('tess_land_perfect_1', 'tess', 'Perfect landing! Full burst, go!')],
   ring: [L('tess_ring_1', 'tess', 'Through the ring!')],

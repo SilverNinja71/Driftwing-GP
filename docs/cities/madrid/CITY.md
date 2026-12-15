@@ -829,7 +829,7 @@ cauldron.' }`. Madrid is late in the tour, so the contract's race-4+ rules apply
 | `glideClean_madrid-anillo` | "Over the pitch again. The whole stand stood up." |
 | `glideRough_madrid-paseo` | "Heavy landing, and the underpass is coming. Settle it first." |
 | `glideRough_madrid-anillo` | "Heavy landing. Settle it before the Coso hairpin." |
-| `rampAhead_madrid-anillo` | "Bridge ahead. Keep it flat, fly the cutting." |
+| `rampAhead_madrid-anillo` | "Bridge ahead. Keep it straight, fly the cutting." |
 | `finalLap_madrid-anillo` | "Last lap. One more time through the cauldron." |
 | `win_madrid-ultimo-sol` | "Home before the sun touched the hills. Look at that sky." |
 | `win_madrid-noche-caldera` | "First under the floodlights! Listen to that stadium." |

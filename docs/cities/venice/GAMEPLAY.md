@@ -662,7 +662,7 @@ Offered to whoever writes `cities/venice/radio.ts`:
 | `gateAhead_venice` | Tess | "Kicker's up on the Zattere. Stay off the brakes till the lip!" |
 | `gateRefused_venice` | Tess | "Too slow for the Volo. The Punta's next: brake now!" |
 | `rampAhead_venice-laguna` | Tess | "Ponte Grande, the big one. Keep it straight." |
-| `rampAhead_venice-ponte` | Tess | "Ramp ahead. Stay flat out, the wing does the rest." |
+| `rampAhead_venice-ponte` | Tess | "Ramp ahead. Hit it straight, then ease off. The wing does the rest." |
 | `glideClean_venice-laguna` | Tess | "Under the globe and onto the Molo. The whole Bacino saw that." |
 | `glideClean_venice-ponte` | Tess | "That's how you arrive in Venice." |
 | `glideRough_venice` | Tess | "Lean right as you cross the quay: the Molo runs east." |

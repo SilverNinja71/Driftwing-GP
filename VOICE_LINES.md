@@ -20,7 +20,7 @@ Only Tess, Mags, Nyx, Dario and Celeste speak: `scripts/gen-voice.ts` has a cast
 | id | Speaker | Line | Delivery | Characters |
 |---|---|---|---|---|
 | `tess_gate_ahead_1` | Tess | Wing gate ahead. Fast and straight, and it's yours. | urgent, encouraging | 51 |
-| `tess_ramp_1` | Tess | Ramp ahead. Stay flat, the wing opens itself. | quick, reassuring | 45 |
+| `tess_ramp_1` | Tess | Ramp ahead. Hit it straight, then ease off: throttle dives. | quick, reassuring | 59 |
 | `tess_launch_1` | Tess | Wing out! Throttle dives, brake climbs. | excited | 39 |
 | `tess_land_perfect_1` | Tess | Perfect landing! Full burst, go! | excited, punchy | 32 |
 | `tess_ring_1` | Tess | Through the ring! | delighted, quick | 17 |
@@ -35,4 +35,4 @@ Only Tess, Mags, Nyx, Dario and Celeste speak: `scripts/gen-voice.ts` has a cast
 | `tess_tt_start_1` | Tess | Just you, the starter car and the clock. | calm, focused | 40 |
 | `tess_tt_best_1` | Tess | New best. The ghost will remember that one. | pleased, warm | 43 |
 
-**Total: 19 lines, 777 characters.**
+**Total: 19 lines, 791 characters.**

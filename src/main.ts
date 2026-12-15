@@ -863,7 +863,7 @@ class Game {
         this.flightCue.ramp = true;
         this.radio.say('rampAhead', now, { cooldown: 30 });
         const lip = p.progress + d;
-        this.tip('ramp1', 'Ramp ahead: stay flat out, the wing opens itself', 3, { first: true, expired: () => this.race.player.progress >= lip });
+        this.tip('ramp1', `Ramp ahead: hit it fast and straight, the wing opens itself. Ease off ${this.hint('throttle')} in the air: it dives`, 3.5, { first: true, expired: () => this.race.player.progress >= lip });
       }
     }
     const g = race.gateDistance();

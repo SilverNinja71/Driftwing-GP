@@ -505,7 +505,7 @@ opener (`race.ts`), from the green light.
 | Time | s | What happens |
 |---|---|---|
 | −3.2 to 0 | 36 | Countdown on the grid between the tower plazas (40 a side): the sky-bridge 137 m ahead, La Caldera's copper rim at the end of the Gran Paseo, the sun low to the right ahead. |
-| 0–5.8 s | 36–170 | Six cars launch due south down the level Gran Paseo, 0 → 177–188 km/h. The `rampAhead` radio line plays ("Ramp ahead. Stay flat, the wing opens itself."). |
+| 0–5.8 s | 36–170 | Six cars launch due south down the level Gran Paseo, 0 → 177–188 km/h. The `rampAhead` radio line plays ("Ramp ahead. Hit it straight, then ease off: throttle dives."). |
 | 5.8–7.4 s | 170–266 | **R1.** Under the sky-bridge, up the stone kicker on the rail bridge, every wing out at once. The flight crosses 80 m of cutting, the timed train beneath, Ring A for whoever flies straight. |
 | 7.4–9.6 s | 266–344 | The landing and its burst; brake hard. |
 | 9.6–14 s | 340–540 | **The Glorieta:** right-left-right round the bronze globe. The first drift zone, the boost bar filling. |
@@ -582,7 +582,7 @@ unless the voice pass runs (about 20–40 kB each). That keeps the first frame w
 The framework scopes radio lines with `_madrid`. These are offered for whoever writes `cities/madrid/radio.ts`:
 - `glideClean_madrid-paseo`: "In one end and out the other. They'll be singing about that."
 - `glideClean_madrid-anillo`: "Over the pitch again. The whole stand stood up."
-- `rampAhead_madrid-r1`: "Bridge ahead. Keep it flat, fly the cutting."
+- `rampAhead_madrid-r1`: "Bridge ahead. Keep it straight, fly the cutting."
 - `sunset_madrid`: "Sun's on the hills. Go!"
 
 There are no lines for Rook or Pia (contract).

@@ -26,7 +26,7 @@ export const RADIO: Record<string, RadioLine[]> = {
   ],
   'gateAhead_madrid-paseo': [L('tess_md_gateahead_paseo_1', 'tess', GATE)],
   'gateAhead_madrid-anillo': [L('tess_md_gateahead_anillo_1', 'tess', GATE)],
-  'rampAhead_madrid-anillo': [L('tess_md_ramp_anillo_1', 'tess', 'Bridge ahead. Keep it flat, fly the cutting.')],
+  'rampAhead_madrid-anillo': [L('tess_md_ramp_anillo_1', 'tess', 'Bridge ahead. Keep it straight, fly the cutting.')],
   'gateRefused_madrid-paseo': [L('tess_md_refused_paseo_1', 'tess', 'The gate stayed shut. Square up in the right lane and carry more speed.')],
   'gateRefused_madrid-anillo': [L('tess_md_refused_anillo_1', 'tess', 'The gate stayed shut. Square up in the right lane and carry more speed.')],
   'glideClean_madrid-paseo': [L('tess_md_glide_paseo_1', 'tess', 'In one end and out the other. They\'ll be singing about that.')],

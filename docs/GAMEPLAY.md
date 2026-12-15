@@ -710,7 +710,7 @@ These are tips through `this.tip(key, html, seconds)`, shown once per save. They
 | Key | When | Text |
 |---|---|---|
 | `boost1` | green light + 0.5 s, if `meter ≥ 0.1` | "Hold {wing key} to <b>boost</b>" (3.5 s) |
-| `ramp1` | 150 m before the race's first ramp | "Ramp ahead: stay flat out, the wing opens itself" (3 s) |
+| `ramp1` | 150 m before the race's first ramp | "Ramp ahead: hit it fast and straight, the wing opens itself. Ease off W in the air: it dives" (3.5 s) |
 | `fly1` | the player's first launch | "{left}/{right} steer · hold {brake} to <b>dive</b>" (2.5 s) |
 | `drift2` | the bar first runs empty after a boost, after 2 s on the ground | "Hold {handbrake} through corners to <b>drift</b>: drifting fills your boost" (5 s) |
 | `gate2` | 250 m before the first wing gate | "Wing gate ahead: fast and straight to fly the shortcut" (3 s) |
@@ -1055,7 +1055,7 @@ Each cheer's level is multiplied by the listener's proximity to where it happens
 | Key | Who calls it | id | Line |
 |---|---|---|---|
 | `gateAhead` | A, 250 m before a gate | `tess_gate_ahead_1` | Wing gate ahead. Fast and straight, and it's yours. |
-| `rampAhead` | A, 150 m before a ramp | `tess_ramp_1` | Ramp ahead. Stay flat, the wing opens itself. |
+| `rampAhead` | A, 150 m before a ramp | `tess_ramp_1` | Ramp ahead. Hit it straight, then ease off: throttle dives. |
 | `launch` | A, the player's first launch in a race | `tess_launch_1` | Wing out! Steer to lean, brake to dive. |
 | `landPerfect` | A | `tess_land_perfect_1` | Perfect landing! Full burst, go! |
 | `ring` | A | `tess_ring_1` | Through the ring! |

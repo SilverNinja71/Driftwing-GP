@@ -1060,7 +1060,7 @@ Only if the budget allows (§3.4). P7 builds it last, behind a constant `CANAL_O
 | `gateAhead_venice` | "Kicker's up on the Zattere. Stay off the brakes till the lip!" |
 | `gateRefused_venice` | "Too slow for the Volo. The Punta's next: brake now!" |
 | `rampAhead_venice-laguna` | "Ponte Grande, the big one. Keep it straight." |
-| `rampAhead_venice-ponte` | "Ramp ahead. Stay flat out, the wing does the rest." |
+| `rampAhead_venice-ponte` | "Ramp ahead. Hit it straight, then ease off. The wing does the rest." |
 | `glideClean_venice-laguna` | "Under the globe and onto the Molo. The whole Bacino saw that." |
 | `glideClean_venice-ponte` | "That's how you arrive in Venice." |
 | `glideRough_venice` | "Lean right as you cross the quay: the Molo runs east." |

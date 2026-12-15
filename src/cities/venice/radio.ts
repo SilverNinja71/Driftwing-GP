@@ -44,7 +44,7 @@ export const RADIO: Record<string, RadioLine[]> = {
     L('tess_ve_rampAhead_laguna_1', 'tess', 'Ponte Grande, the big one. Keep it straight.'),
   ],
   'rampAhead_venice-ponte': [
-    L('tess_ve_rampAhead_ponte_1', 'tess', 'Ramp ahead. Stay flat out, the wing does the rest.'),
+    L('tess_ve_rampAhead_ponte_1', 'tess', 'Ramp ahead. Hit it straight, then ease off. The wing does the rest.'),
   ],
   landPerfect_venice: [
     L('tess_ve_landPerfect_1', 'tess', 'Straight down the Molo. That\'s the Volo.'),
