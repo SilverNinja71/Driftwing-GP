@@ -9,7 +9,8 @@
 // Props that span the road (a torii, a lantern string) are held to the arch rule instead: posts
 // behind the barrier, at least 2.5 m beyond the wall line and 8.6 m from any glide line, and the
 // lowest beam at least 6.5 m above the highest road under it (4 m above any flight under it, and
-// 16 m above the road over a ramp's flight zone, GAMEPLAY.md 11.4). A prop under a glide line (a garden bridge) may stand in the glide band only with its top 10 m
+// its underside over the asphalt 16 m above the road over a ramp's flight zone, GAMEPLAY.md 11.4).
+// A prop under a glide line (a garden bridge) may stand in the glide band only with its top 10 m
 // below the line. Nothing stands where water covers the ground, except props made to stand in it,
 // and landmarks over 10 m keep 20 m from the glide lines.
 
@@ -127,10 +128,13 @@ function special(track: Track, p: PropItem): string[] {
     }
     if (high > -Infinity && under - high < 6.5) out.push(`beam ${(under - high).toFixed(2)} m above the road (needs 6.5 m)`);
     // over a ramp's flight zone, where a car can be up to 12 m above the road (a circuit's zone may
-    // pass the lap)
+    // pass the lap): the underside over the asphalt (a curved arch's overRoad, higher than its
+    // lowest beam out by the posts), to the millimetre (the road's heights are float32: an
+    // underside exactly 16 m up can read a few micrometres short)
     const s = track.sAt(track.nearestGlobal(p.x, p.z));
     const overFlight = rampFlightZones(track.def).some((z) => [s, s + track.length, s - track.length].some((v, n) => (n === 0 || track.closed) && v >= z.from && v <= z.to));
-    if (overFlight && high > -Infinity && under - high < 16) out.push(`beam ${(under - high).toFixed(2)} m above a ramp's flight zone (needs 16 m)`);
+    const asphalt = p.y + (p.arch.overRoad ?? clear) - high;
+    if (overFlight && high > -Infinity && asphalt < 16 - 1e-3) out.push(`underside ${asphalt.toFixed(2)} m above a ramp's flight zone (needs 16 m)`);
     for (const g of track.gates) {
       for (let k = -1; k <= 1; k += 0.25) {
         const a = alongGlide(g, p.x + ux * half * k, p.z + uz * half * k);

@@ -1433,7 +1433,7 @@ Put `ramps`, `rings` and `crowds` on your `RouteDef`. Positions are road metres 
 ### 11.4 Overhead things near flights (the city's own check)
 
 Arches, lantern strings, banners, bridges over the road and tunnel portals:
-- keep out of every `rampFlightZones` span, or have their underside at least road + 16 m there (the zone's 12 m top, plus 4 m);
+- keep out of every `rampFlightZones` span, or have their underside at least road + 16 m there (the zone's 12 m top, plus 4 m). `check:world` reads an arch's `clear` for its underside; a curved arch whose posts stand well beyond the asphalt (Rome's aqueduct) gives its underside over the asphalt as `arch.overRoad`;
 - for gate glides, keep posts `GLIDE_HALF_WIDTH + SCENERY_CLEARANCE` (12.6 m) from the line, and lintels at least 4 m above it.
 
 Landmarks over 10 m tall keep 20 m from glide lines and from flight zones.

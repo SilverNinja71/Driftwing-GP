@@ -166,8 +166,11 @@ export interface FixedProp {
   water?: boolean;
   /** spans the road (a torii, a lantern string): two posts `half` metres either side of its centre
    *  along its local x, and its lowest beam `clear` metres above its base. Held to the arch rule
-   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. */
-  arch?: { half: number; clear: number; post: number };
+   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. A curved
+   *  arch whose posts stand well beyond the asphalt may add `overRoad`: its underside's lowest
+   *  point over the asphalt, metres above its base (default `clear`), where a ramp's flight zone
+   *  needs 16 m (GAMEPLAY.md 11.4). */
+  arch?: { half: number; clear: number; post: number; overRoad?: number };
   /** stands under a glide line (a garden bridge): only its top must keep well below the flight */
   underGlide?: boolean;
 }
