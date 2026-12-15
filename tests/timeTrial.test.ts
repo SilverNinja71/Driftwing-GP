@@ -91,8 +91,12 @@ describe('time trials', () => {
   it('has generated targets that are fixed shares of one reference time', () => {
     for (const [route, tg] of Object.entries(TT_TARGETS)) {
       expect(ROUTES[route], route).toBeDefined();
-      const ref = tg[2] / TT_FACTORS[2];
-      tg.forEach((ms, k) => expect(Math.abs(ms - ref * TT_FACTORS[k]), `${route} ${k}`).toBeLessThanOrEqual(500));
+      // rounded to half a second, each target pins the reference time to within 250 ms of its
+      // share: one time must fit all four, and it gives back exactly these targets
+      const lo = Math.max(...tg.map((ms, k) => (ms - 250) / TT_FACTORS[k]));
+      const hi = Math.min(...tg.map((ms, k) => (ms + 250) / TT_FACTORS[k]));
+      expect(lo, route).toBeLessThan(hi);
+      expect(targetsFrom((lo + hi) / 2), route).toEqual(tg);
     }
   });
 });

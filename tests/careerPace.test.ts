@@ -40,8 +40,7 @@ describe('career race 4 on', () => {
   // Each race is paced for its own route (RACE_PACE, fitted with scripts/career-sim.ts --fit): a
   // strong driver wins it by a clear margin, and an average one loses most of them. (A rival that
   // glides a gate gains several seconds, and whether one does depends on the race, so the average
-  // driver's results are counted, not each one demanded.) Race 4, race 5 and the last, as far as
-  // the tour goes: with Lake Kagami alone, that is Thousand Lanterns.
+  // driver's results are counted, not each one demanded.) Race 4, race 5 and the last.
   const from4 = careerRaces().map((_, k) => k).filter((k) => k >= 3);
   const races = [...new Set([from4[0], from4[1], from4[from4.length - 1]])].filter((k) => k !== undefined), seeds = [7, 18];
   for (const k of races) {

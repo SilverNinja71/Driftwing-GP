@@ -36,9 +36,36 @@ export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
  *  fit hangs on the gates and flights: fit again whenever they change. An event not listed races
  *  at the tier: fit it when it joins the career. */
 export const RACE_PACE: Record<string, number> = {
-  // the pilot wins every seed by 6.1–7.1 % at 1.04, and loses every seed at 1.06 (Lake Kagami is
-  // the tour's only city so far: fit each city's races as they join the career)
-  'japan-lanterns': 1.04,
+  // fitted on all ten cities with the owner's flight law, the F1 ground model and the rivals'
+  // landing cap (4 seeds: 7, 18, 29, 40); after each pace, the pilot's smallest winning margin over
+  // those seeds
+  'japan-lanterns': 0.98,          // 8.2 %
+  'amazon-golden-canopy': 0.98,    // 4.4 %
+  'amazon-cloudburst': 0.98,       // 5.0 %
+  'amazon-firefly-night': 0.96,    // 3.0 %
+  'rome-oro': 1.02,                // 1.6 %
+  'rome-trionfo': 0.94,            // 5.0 %
+  'everest-basecamp-dawn': 0.94,   // 13.2 %
+  'everest-ascent': 0.96,          // 4.8 %
+  'everest-starlight': 0.96,       // 4.7 %
+  'newyork-rainlight-run': 0.96,   // 17.9 %
+  'newyork-steam-sunrise': 0.96,   // 3.0 %
+  'newyork-lumen-nights': 0.96,    // 1.8 %
+  'baycity-lamplighter': 0.96,     // 1.7 %
+  'baycity-squall': 1.02,          // 8.6 %
+  'baycity-above-the-fog': 0.98,   // 9.2 %
+  'wildwest-sundown-run': 0.96,    // 4.6 %
+  'wildwest-first-light': 1.04,    // 2.2 %
+  'wildwest-lantern-night': 1.04,  // 5.2 %
+  'madrid-hora-dorada': 0.92,      // 2.7 %
+  'madrid-tormenta': 0.94,         // 2.1 %
+  'madrid-noche-caldera': 0.98,    // 5.1 %
+  'greece-skala-dawn': 0.94,       // 3.8 %
+  'greece-akropolis-ring': 0.96,   // 9.1 %
+  'greece-helios-run': 0.94,       // 3.4 %
+  'venice-arrivo': 0.98,           // 3.9 %
+  'venice-temporale': 0.98,        // 4.1 %
+  'venice-notte-dei-fuochi': 0.98, // 4.8 %
 };
 /** a finished rival's cool-down pace */
 const COOL_PACE = 0.7;

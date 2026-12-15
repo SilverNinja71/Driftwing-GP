@@ -3,6 +3,24 @@
 // route or the cars change; a route missing here falls back to its speed profile.
 
 export const TT_TARGETS: Record<string, [number, number, number, number]> = {
-  'japan-gates': [76000, 68500, 63000, 59000],
-  'japan-lake': [161500, 145500, 134500, 125500],
+  'japan-gates': [70500, 63500, 59000, 55000],
+  'japan-lake': [154500, 139000, 128500, 120000],
+  'amazon-canopy': [129500, 116500, 107500, 100500],
+  'amazon-varzea': [126000, 113500, 105000, 98000],
+  'rome-anello': [212000, 190500, 176500, 164500],
+  'rome-trionfi': [101500, 91000, 84500, 78500],
+  'everest-windhorse': [123500, 111000, 103000, 96000],
+  'everest-basecamp': [137500, 123500, 114000, 106500],
+  'newyork-rainlight': [105500, 95000, 88000, 82000],
+  'newyork-lumen': [193500, 174000, 161000, 150000],
+  'baycity-fogline': [89000, 80000, 74000, 69000],
+  'baycity-lantern': [200000, 180000, 166500, 155000],
+  'wildwest-sundown': [106000, 95500, 88000, 82000],
+  'wildwest-goldspur': [113000, 101500, 94000, 87500],
+  'madrid-paseo': [107500, 96500, 89000, 83000],
+  'madrid-anillo': [156500, 140500, 130000, 121500],
+  'greece-helios': [93000, 83500, 77500, 72000],
+  'greece-akropolis': [120500, 108500, 100500, 93500],
+  'venice-laguna': [162000, 146000, 135000, 126000],
+  'venice-ponte': [81500, 73500, 68000, 63500],
 };
