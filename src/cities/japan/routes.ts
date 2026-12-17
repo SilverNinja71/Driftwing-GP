@@ -24,7 +24,7 @@ const CAUSEWAY_PTS: RoutePoint[] = [
 const rev = (a: RoutePoint[]) => [...a].reverse().map((p) => ({ ...p }));
 
 export function thousandGates(): RouteDef {
-  const garden = axisDetour(BOWL.x, BOWL.z, 0, -1, 80, 128, 1, 10);
+  const garden = axisDetour(BOWL.x, BOWL.z, 0, -1, 80, 128, 1, 10, 28);
   // the torii tunnel climbs evenly from 21 m to the great gate at 27.3 m
   const tunnel: [number, number][] = [[-380, 625], [-310, 640], [-235, 632], [-160, 602], [-102, 552], [-64, 484], [-46, 414], [AXIS_X, 362]];
   const points: RoutePoint[] = [
@@ -49,7 +49,7 @@ export function thousandGates(): RouteDef {
     // and its open approach (the gates' posts are the walls)
     barrierZones: [
       { from: 0, to: 390, kind: 'none' }, { from: 990, to: 1512, kind: 'none' }, { from: 1512, to: 1700, kind: 'stone' },
-      { from: 2318, to: 2990, kind: 'stone' },
+      { from: 2292, to: 2964, kind: 'stone' },
     ],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
     // the first race's early flight: festival planks on Lantern Street (race m 220), with a ring
@@ -59,12 +59,13 @@ export function thousandGates(): RouteDef {
     rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.4 }, { gate: 0, t: 0.6 }],
     // spectators at the great gate and along the causeway's hump bridge (start, finish, the gate
     // and the kicker have their own)
-    crowds: [{ s: 1584, size: 1.5 }, { s: 2638, size: 1 }],
+    crowds: [{ s: 1584, size: 1.5 }, { s: 2612, size: 1 }],
     // the hump bridge stands on its own stone arches (art.ts), not the road's pillars
-    dressedSpans: [{ from: 2600, to: 2680, dress: 'arches' }],
+    dressedSpans: [{ from: 2574, to: 2654, dress: 'arches' }],
     // every 300 m, but none at the great gate's reveal (1536 m) or in the frame of the Koi Garden's
-    // landing (2104 and 2136 m)
-    checkpointsAt: [336, 636, 936, 1236, 1600, 2250, 2470, 2740],
+    // landing (2078 and 2110 m). Every mark past the garden is 26 m earlier than before 16 Dec 2026,
+    // when the garden's loop got its 28 m fillets (a shorter road round the bowl)
+    checkpointsAt: [336, 636, 936, 1236, 1600, 2224, 2444, 2714],
     // past the line the shore road climbs gently north towards the mountain: room for a car
     // crossing at full speed off the causeway to stop smoothly
     runoff: { stopAt: 500, legs: [{ len: 220, curv: 0, grade: 0.02 }, { len: 230, curv: -0.4, grade: 0.03 }, { len: 200, curv: -0.9, grade: 0.02 }] },
@@ -74,7 +75,7 @@ export function thousandGates(): RouteDef {
 
 export function mirrorLake(): RouteDef {
   // Heron Inlet on the west shore: the road goes round its landward side, the glide crosses its mouth
-  const inlet = axisDetour(-528, INLET.z, 0, -1, 78, 112, -1, 8);
+  const inlet = axisDetour(-528, INLET.z, 0, -1, 78, 112, -1, 8, 22);
   const street = rev(STREET); // north
   const points: RoutePoint[] = [
     // Lantern Street north from mid-street (the start: the volcano at the end of the street)
@@ -100,11 +101,13 @@ export function mirrorLake(): RouteDef {
     id: 'japan-lake', name: 'Mirror Lake', area: 'Hanamura', city: 'japan', land, theme: 'lake', closed: true,
     points, width: 13, barrier: 'wood', wingGates: [{ ...inlet.gate, minApex: 16 }], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
     // no rail down Lantern Street (the house fronts and bollards line it)
-    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }, { from: 2781, to: 2820, kind: 'none' }],
-    dressedSpans: [{ from: 1725, to: 1810, dress: 'arches' }],
-    // a ring over Heron Inlet's mouth; spectators at the north shore inns and on the hump bridge
+    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1522, to: 2090, kind: 'stone' }, { from: 2762, to: 2800, kind: 'none' }],
+    dressedSpans: [{ from: 1706, to: 1791, dress: 'arches' }],
+    // a ring over Heron Inlet's mouth; spectators at the north shore inns and on the hump bridge.
+    // Marks past the inlet are 18-20 m earlier than before 16 Dec 2026, when its loop got 22 m
+    // fillets (a shorter road round the inlet), as measured on the new lap
     rings: [{ gate: 0, t: 0.5 }],
-    crowds: [{ s: 1250, size: 1.2 }, { s: 1767, size: 1 }],
+    crowds: [{ s: 1232, size: 1.2 }, { s: 1748, size: 1 }],
   };
 }
 

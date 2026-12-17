@@ -284,7 +284,16 @@ export class TvPlanner {
     const t = this.track;
     const lat = c.side * (t.halfW[at] + t.shoulder + c.off);
     const x = t.x[at] + t.rx[at] * lat, z = t.z[at] + t.rz[at] * lat;
-    const ground = t.terrainHeight(x, z, at);
+    // the ground as the road around the spot sees it: the terrain under a camera is carved by the road
+    // sample it is read from, and on a climbing or curling stretch (a run-off) the planning sample
+    // alone can read it a metre or more low, leaving the camera at the grass
+    // (a reading over 6 m higher is a cave's roof or the hill over a tunnel, not the ground: ignored)
+    const ground0 = t.terrainHeight(x, z, at);
+    let ground = ground0;
+    for (const k of [-60, -30, 30, 60]) {
+      const g = t.terrainHeight(x, z, t.idx(at + Math.round(k / t.ds)));
+      if (g <= ground0 + 6) ground = Math.max(ground, g);
+    }
     const y = Math.max(t.y[at] + c.h, ground + 1.5);
     // no camera inside a tree, or towering far above the road on a cut
     if (y - t.y[at] > 22) return null;
