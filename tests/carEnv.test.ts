@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { carEnvIntensity, nightLift, paintEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
+import { carEnvIntensity, injectFill, FILL_ENV, FILL_LIFT_CAP, FILL_MAX, nightFill, nightLift, paintEnv, refreshCarEnv, skyLight, updateCarEnv, DAY_ENV, GARAGE_FLOOR, MAX_LIFT, NIGHT_ENV, NIGHT_FLOOR, PAINT_OWN } from '../src/render/carEnv';
 
 // the cars' own strengths: paint, clear-coat glass, carbon, mirror glass, and the default 1
 const OWN = [PAINT_OWN, 1.8, 0.6, 1.2, 1];
@@ -57,6 +57,33 @@ describe('car reflections by time of day', () => {
     expect(paint.userData.ownEnv).toBe(PAINT_OWN);
   });
 
+  it('takes in parts mounted after the first update once the car asks (the F1 shell loads late)', () => {
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.Texture();
+    scene.environmentIntensity = 0.35;
+    const paint = new THREE.MeshPhysicalMaterial({ envMapIntensity: PAINT_OWN });
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BufferGeometry(), paint));
+    updateCarEnv(root, scene);
+    // the shell's own paint arrives a few frames later, inside the body
+    const shellPaint = new THREE.MeshPhysicalMaterial({ envMapIntensity: 1.45 });
+    const body = new THREE.Group();
+    body.add(new THREE.Mesh(new THREE.BufferGeometry(), shellPaint));
+    root.add(body);
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMap).toBeNull();
+    refreshCarEnv(root);
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMap).toBe(scene.environment);
+    expect(shellPaint.envMapIntensity).toBeCloseTo(NIGHT_FLOOR * 1.45 / PAINT_OWN, 10);
+    expect(shellPaint.customProgramCacheKey()).toContain('dw-fill');
+    // and the day shows the scene's strength, as three gave the shell before
+    scene.environmentIntensity = 0.9;
+    updateCarEnv(root, scene);
+    expect(shellPaint.envMapIntensity).toBeCloseTo(0.9, 10);
+    expect(paint.envMapIntensity).toBeCloseTo(0.9, 10);
+  });
+
   // sky colours as the game had them (luminance as grey), measured in the browser
   const grey = (l: number) => new THREE.Color(l, l, l);
   const sky = (z: number, h: number, a: number, cl: number, cs: number, cover: number, exposure: number) =>
@@ -97,5 +124,55 @@ describe('car reflections by time of day', () => {
     scene.userData.skyLight = japanNight;
     updateCarEnv(root, scene);
     expect(paint.envMapIntensity).toBeCloseTo(NIGHT_FLOOR, 10);
+  });
+
+  it('fills only at night: off from dusk up, full at night, more under darker skies', () => {
+    for (const env of [FILL_ENV, 0.7, 0.8, 0.9]) expect(nightFill(env, MAX_LIFT)).toBe(0);
+    expect(nightFill(0.35)).toBeCloseTo(FILL_MAX, 10);
+    expect(nightFill(0.35, 2)).toBeCloseTo(Math.SQRT2 * FILL_MAX, 10);
+    expect(nightFill(0.35, MAX_LIFT)).toBeCloseTo(FILL_LIFT_CAP * FILL_MAX, 10);
+    // Everest's starlit night: env 0.415, lift 5
+    expect(nightFill(0.415, MAX_LIFT)).toBeCloseTo(0.067, 3);
+    let last = 0;
+    for (let env = FILL_ENV; env >= 0; env -= 0.01) {
+      const v = nightFill(env);
+      expect(v).toBeGreaterThanOrEqual(last - 1e-12);
+      last = v;
+    }
+  });
+
+  it('adds the fill to the car body\'s physical materials only, keeping their own shader hooks', () => {
+    const scene = new THREE.Scene();
+    const paint = new THREE.MeshPhysicalMaterial({ envMapIntensity: PAINT_OWN });
+    let own = 0;
+    paint.onBeforeCompile = () => { own++; };
+    paint.customProgramCacheKey = () => 'paint-own';
+    const trim = new THREE.MeshStandardMaterial();
+    const root = new THREE.Group();
+    root.add(new THREE.Mesh(new THREE.BufferGeometry(), [paint, trim]));
+    updateCarEnv(root, scene); // no reflections yet: the fill still joins before the first draw
+    expect(paint.customProgramCacheKey()).toBe('paint-own|dw-fill');
+    expect(trim.customProgramCacheKey()).not.toContain('dw-fill');
+    // three's own physical shader, as the car's paint, glass and carbon compile it
+    const shader = { uniforms: {} as Record<string, { value: number }>, fragmentShader: THREE.ShaderLib.physical.fragmentShader, vertexShader: '' };
+    paint.onBeforeCompile(shader as never, null as never);
+    expect(own).toBe(1);
+    expect(shader.fragmentShader).toContain('uniform float dwFill;');
+    expect(shader.fragmentShader).toContain('reflectedLight.indirectDiffuse += material.diffuseColor * dwFill');
+    expect(shader.fragmentShader.indexOf('dwFillNV')).toBeGreaterThan(shader.fragmentShader.indexOf('#include <lights_fragment_end>'));
+    // the day sets the shared fill to exactly 0
+    scene.environment = new THREE.Texture();
+    scene.environmentIntensity = 0.9;
+    updateCarEnv(root, scene);
+    expect(shader.uniforms.dwFill.value).toBe(0);
+    scene.environmentIntensity = 0.35;
+    updateCarEnv(root, scene);
+    expect(shader.uniforms.dwFill.value).toBeCloseTo(FILL_MAX, 10);
+  });
+
+  it('fills three\'s standard shader too, and leaves a shader without the lights include as it is', () => {
+    expect(injectFill(THREE.ShaderLib.standard.fragmentShader)).toContain('dwFill * (');
+    const odd = 'void main() { gl_FragColor = vec4(1.0); }';
+    expect(injectFill(odd)).toBe(odd);
   });
 });

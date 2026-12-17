@@ -70,7 +70,7 @@ describe.each(Object.keys(tracks))('route %s', (id) => {
     const r = checkClearance(t, a);
     expect(r.violations).toEqual([]);
     expect(r.worst).toBeGreaterThanOrEqual(SCENERY_CLEARANCE);
-  });
+  }, 30_000); // two whole placements and a clearance check: slow under a full parallel run
 
   it('reports a tree planted beside the road', () => {
     const i = Math.floor(t.n / 2);

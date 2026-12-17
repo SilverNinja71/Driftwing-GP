@@ -2,6 +2,162 @@
 
 What changed in Driftwing GP, newest first. Every entry matches commits on GitHub, so the dates show the game was made during the jam.
 
+## 14 December 2026
+
+The world tour now runs through ten cities. Eight joined it today; each was built on its own branch from 1 to 9 December.
+
+### Sumaúma Falls joins the world tour (the Amazon)
+
+- **A wide brown river, a flooded forest and a lagoon**, an escarpment and a plateau with a waterfall into a
+  round gorge under a giant kapok, the Mother Tree.
+- **Two routes.** The **Sumaúma Canopy Run** sprint (3.8 km) climbs the creek, slides through the buttress roots,
+  jumps out of a fallen giant's hollow trunk, crosses rope bridges up the Canopy Stair and leaps the gorge beside
+  the falls, then runs down a stone causeway past the ruins to the beach. The **Várzea Loop** circuit (1.8 km) runs
+  a boardwalk through the flooded forest and glides over Lily Lagoon.
+- **The Sumaúma Cup:** Golden Canopy (golden hour), Buttress Ballet (a morning drift), Cloudburst (a storm on the
+  Canopy Stair), Sun in the Crown (beat the sun into the Mother Tree's crown) and Firefly Night (five laps into
+  the dark).
+- **The look:** six kinds of rainforest trees, a canopy roof, ruins with fire bowls and stone jaguars, the falls
+  with spray and a rainbow, caimans, macaws, riverboats and canoes, mist, light shafts, rain and fireflies, and two
+  table mountains on the horizon.
+- Engine: an optional camera turn while gliding through a wing gate (the Leap looks toward the falls), and
+  optional per-kind tree detail and shadow settings for a city's forest. Other cities are unchanged.
+
+### The tour climbs Chomolungma (Everest)
+
+- **Base camp under Chomolungma**, an invented corner of the Himalaya with our own peaks, glacier and ice cave:
+  black granite, snow, a deep cobalt sky and a sea of cloud at the foot of the valley instead of a coast.
+- **Windhorse Ascent**, a 4 km sprint up the mountain: through the village and base camp, over the Double Kicker,
+  glide the Crevasse, slide up the Stairs, race through the glowing Blue Cathedral ice cave, then fly out through
+  the Sky Gate into open air and on to the finish at the Roof Col.
+- **Base Camp Circuit**: drift the Snout Hairpin, jump the Snout Kicker as the valley opens up, glide across the
+  turquoise tarn, then back round the Yak Bends between the tents.
+- **The Roof of the World Cup**, five events through one day: Base Camp Dawn, Yak Bends Drift in falling snow,
+  Windhorse Ascent under a cobalt afternoon sky, Last Light on the Roof (reach the col before the sun sets into
+  the cloud sea) and Starlight Ascent, the finale under the Milky Way against the four fastest rivals on the tour.
+- Prayer flags in five colours snap in the wind over the start and the Rift Bridge; the camp's tents, yaks and
+  lodges glow amber after dark, and headlamps climb the icefall at night. Chortens, stone walls and prayer wheels
+  stand beside the road, never on it, and nothing in the city carries lettering or script.
+- Inside the Blue Cathedral the light turns turquoise and the sun goes out; it comes back as your eyes adjust at
+  the Sky Gate, where the whole summit fills the doorway.
+
+### New York in light rain
+
+- **Brooklyn's brick wharves and Manhattan's canyons on a wet evening**, with lit windows, neon pictograms,
+  wet-road reflections, manhole steam and rain.
+- **Two routes.** *Rainlight Run* (3.8 km sprint): a plate kicker down Ropewalk Street's brick canyon, the Ferry
+  Slip glide beside the ferry, under the bridge on the Quay, the Belgian Block Bends, the canal bascule, the
+  Granite Bridge, and the Lumen Leap over the El into Lumen Square. *Lumen Loop* (2.8 km circuit): Lantern
+  Avenue's theatres, the tow-truck plates, Iron Avenue under the El, the steam-main plates and the Steam Ring,
+  River Drive, the Flyover and the Leap every lap.
+- **The Rainlight Cup:** Rainlight Run, Steam at Sunrise, Arch Sunset (the sun sets into the bridge's west arch),
+  Iron & Steam (drift) and Lumen Nights, with radio lines for each.
+- **Landmarks, all invented:** the Granite Bridge (one pointed arch per tower), the Aurelian (Art Deco, amber
+  lantern crown), Vela Tower (glass, sail crown), the Lumen Gate's twin screen towers and lit truss, the
+  green-girder El with a train timed to pass under the Leap, the Clockworks, the Courthouse, a far skyline with
+  the Riveter Bridge, the Northgate Arch, harbour cranes and a lighthouse. No lettering anywhere.
+
+### San Francisco: Lantern Hill & the Strait
+
+- **A hilly bay city** of pastel Victorian rows on very steep streets, a granite waterfront of piers, a drawbridge
+  and a canal bridge, and a red suspension bridge over the strait (an original design, never named) with the marine
+  layer rolling in under its deck.
+- **Two routes.** *Fogline Run* (3.7 km sprint): off the golden headland over Headland Gully's wing gate, Fogline
+  Bend, across the 1 km bridge through both portals above the fog, over the Hollow, down Fort Hill Steps' crests to
+  a plate kicker, past the marina and over the canal bridge and the drawbridge to the waterfront. *Lantern Hill
+  Circuit* (3.2 km): the promenade kicker, the marina, Lagoon Sweep, the Old Reservoir glide, Painted Row, the
+  crooked Hydrangea Bends and the 20 % Cable Drop with its kicker.
+- **The Strait Cup:** Lamplighter (night circuit), Marine Layer (dawn drift in the fog), Squall Line (a squall on
+  the strait), Between the Towers (the sun sets between the bridge's two towers) and Above the Fog (golden-hour
+  sprint), with radio lines for each.
+- **Landmarks, all invented:** the bridge (elliptical portals, X panels, oculus crowns), about 6,100 Victorians in
+  three levels of detail, Painted Row, the Brick Fort, the Rotunda, Pelican Island's lighthouse and its beam, the
+  clock pier's campanile, finger piers, a parked cable tram, Lantern Hill's lantern and the Twin Summits mast.
+- **The marine layer:** a fog sea that rolls into the strait through the golden hour, with drifting sheets, plus
+  the East Bay hills on the horizon, rain for the squall, birds and sea lions.
+- Engine: two optional route fields, `maxGrade`/`heightWindow` (steep streets) and `downhillCut` (the AI's
+  braking on steep downhill corners); the defaults change nothing.
+
+### Sundown Mesas (the Wild West)
+
+- **A gold-rush town in the red-rock desert**, with tumbleweeds.
+- **Two routes.** *Sundown Run*, a 3.9 km sprint: out of Goldspur's Main Street, along the Rail Run beside the
+  Sundown Mail, under the Washout Trestle, through Prospector's Bends and the Last Chance mine's timber gallery,
+  off the rim over Sundown Gorge (a 230 m wing gate) under Sundown Arch, and down to the dry lake. *Goldspur Loop*,
+  a 1.6 km circuit round the town, with Rattlesnake Gully's wing gate.
+- **The Sundown Cup:** Sundown Run (dusk), First Light (dawn), Prospector's Drift, Beat the Sundown and Lantern
+  Night.
+- **The look:** strata of rust, brick and cream sandstone; false fronts on boardwalks, a water tower and depot, a
+  church and Boot Hill beside the loop; a steam train that races the field on timber trestles; saguaros, scrub and
+  cottonwoods; tumbleweeds rolling across the road, steam, dust devils and lamp halos at night; ranch gates over
+  the wing gates.
+- Engine (optional fields, defaults unchanged): a city can set its terrain's rock mix and bare colour, a dirt road
+  without lines or kerbs, hide the wing gate's steel frame, and have its extras follow the focus car.
+
+### The world tour reaches Madrid
+
+- **An invented take on a warm stone city on a high plateau:** ochre, terracotta and cream blocks with zinc roofs
+  and slate church spires, grand avenues and plazas with fountains and monuments, four copper-and-glass towers in
+  the north with the snowy Sierra behind, and a steep drop down to a walled river with a city beach.
+- **La Caldera**, a steel-and-glass football stadium under a pale membrane roof, sunk into the Gran Paseo. The
+  wing gate flies you straight through it: in at the north end, high over the pitch and the crowd, and out the
+  south end.
+- **Paseo Dorado**, a sprint of about 4 km: jump off the plaza under the twin towers' sky-bridge, fly La Caldera,
+  run the Avenida de las Luces, then launch off the brow of the Cuesta into the sunset and race down to the line
+  beside the river beach. **Anillo de La Caldera**, a circuit of about 2.5 km round the towers and through the
+  stadium every lap, with three drift zones.
+- **The Copa del Ocaso**, five events from a dusty golden hour to a floodlit night: Hora Dorada, Calima (drift two
+  laps in Saharan dust under a copper sun), Tormenta de Mayo (a May storm over the stadium that clears by the
+  river), Último Sol (reach the beach before the sun sets onto the hills) and Noche de La Caldera, three laps under
+  the floodlights on freshly hosed streets.
+- **The river beach**, the Playa de los Surtidores, has fountain jets, parasols and loungers beside the canal, with
+  a nine-arch granite bridge and a cable car climbing into the wooded hills across the water.
+
+### Helionisos (Greece)
+
+- **A drowned volcano in the Aegean:** a harbour town (Kato Poli) under its own Akropolis, a white village
+  (Asprochori) on the striped caldera rim, windmills on Mill Ridge, and a ruined Temple of Helios on the western
+  cape, all with the sea to the horizon and far islands.
+- **Two routes.** *Helios Run* (3.2 km sprint) from the theatre along the quay, up the Skala's hairpins and through
+  the village, with the Icarus Leap across a sea cove straight at the temple. *Akropolis Ring* (2.2 km circuit)
+  through the Propylaia, past the Parthenon on the Sacred Way, over the Lion Leap and down the Lion Arches viaduct.
+- **The Helionisos Cup:** Skala at Dawn, Akropolis Ring, White Noon Drift, Parthenon Sunset (beat the sun as it
+  sets behind the Parthenon) and Helios Run (the whole island at sunset).
+- **Landmarks built in code in our own stylised way:** the Parthenon, the Propylaia, a maiden-porch temple, a
+  theatre, a stoa, the Agora dig, four marble lions, the Temple of Helios, whitewashed churches with blue domes,
+  windmills, the kamara arch and a lighthouse; about 540 houses, fishing boats that bob at the quays, tavernas,
+  crowds in the theatre and on the temple platform, olive groves and cypress avenues, and floodlit monuments at
+  night.
+
+### Venice joins the world tour
+
+- **An original Venice:** race the quays, campi and hump-backed bridges, with the lagoon all round, gondolas and
+  vaporetti on the canals below, and the Alps low on the horizon.
+- **Two routes.** *Laguna d'Oro*, a 2.6 km circuit round San Marco and Dorsoduro, under the Arco della Sera, over
+  the Ponte Grande and through Campo dei Remi. *Ponte Lungo*, a 3.4 km sprint from a mainland villa across the
+  lagoon causeway (with a timber kicker, La Passerella) and in through the Porta di Terra.
+- **Il Volo della Dogana.** Both routes end with a 208 m wing-gate flight from the Zattere, past a gilded globe on
+  its tower, across the canal mouth and down onto the Molo in front of the crowd.
+- **The Coppa della Laguna**, five events over one day: Arrivo (a golden-hour sprint), Acqua Alta (a drift event in
+  a flooded Piazza), Temporale (a storm that clears to a rainbow), L'Ultimo Raggio (a race against the sunset) and
+  Notte dei Fuochi (a night race under fireworks).
+- Every building, bridge, event and venue has an invented name; there is no lettering anywhere.
+
+### Every city
+
+- **All ten cities are drawn in code** (geometry, canvas textures and shaders): no downloaded models or images,
+  and nothing real is copied. The only model files are our own Blender ones: the cars' F1 shell, the trophy and
+  the showroom turntable.
+- **Trees are drawn tree by tree in every city**, refilled over two frames as you drive.
+- **Cars after dark:** a soft fill from the camera's side keeps each car's shape and colour readable at chase
+  distance at night, capped so white and silver paint still look like paint under Everest's stars. The F1 shell,
+  which loads a moment after the car, now gets the night fill and the city's reflections too.
+
+### Fixes
+
+- The playtest that runs before each release waits up to three minutes for a frame, so GitHub's slow software
+  renderer no longer fails it.
+
 ## 8–9 December 2026
 
 ### Rome joins the world tour
@@ -16,6 +172,32 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
   - Events: Ponentino (golden hour), Sampietrini Bagnati (a wet dawn, time attack), Il Trionfo
     (morning sprint), Giostra di Notte (night drift) and Tramonto sulla Cupola (beat the sun
     before it sets behind the great dome).
+
+### Lake Kagami, closer to life
+- **Lantern Street is walled by its houses**: the townhouse fronts stand right at the road's edge, with wooden bollards along it and no rail.
+- **The torii tunnel closes in**: the gates stand 2.4 to 3 metres apart, and their posts are the tunnel's walls.
+- **The shrine precinct** is paved in warm grey stone with moss at its edges, inside a vermilion fence, with sacred cedars girdled in straw rope and paper streamers, a water pavilion, a bell tower and racks of prayer plaques.
+- **The pagoda** is dark timber with vermilion posts, wide upturned eaves with lanterns hanging under them, and a tall bronze spire.
+- **The Koi Garden's pond** has coves and a planted island, moss lawns and gravel in patches, and koi circling under its surface.
+- **The trees**: shrine cedars in drooping tiers, leaning red pines with flat pads of needles, cherry blossom in three pinks, and bamboo groves of tall, thin, leaning stems. Inside the grove the light turns a faint green-gold.
+- **The lake shore**: reed beds along the water, boathouses and jetties, and farms with rice paddies and rows of tea.
+- **Mirror Lake lives up to its name**: the water lies deep and still, and the floating torii is reflected in it.
+- **The hump bridge** stands on twin stone arches instead of square pillars, with a vermilion rail and lanterns at its crest, and it rises higher, for a brief float at speed.
+- **The Heron Inlet glide** flies higher and aims at a lit torii over the road just past the landing, with Mount Takane behind it.
+- **Rain falls**: Plum Rain and the Thousand Lanterns shower now show falling rain, not only grey skies (not on Low).
+- **On the title screen, Mount Takane** stands beside the logo instead of behind it.
+- **Golden Gates finishes as the sun touches the horizon**, so the finish is still lit.
+- Paper windows glow a warm amber after dark instead of flat white.
+
+### Driving
+- **Mirror Lake's last bend** is one long curve round the end of Lantern Street, so you can carry your speed into the finish straight without running wide.
+
+### Fixes
+- Glides stay sharp: the colour fringe is faint and only at the edges of the screen.
+- No more shadow stripes across the gates when the sun or the moon is low.
+- Changing route no longer leaves textures behind on the graphics card, so going back and forth between events doesn't slowly fill its memory.
+- Lake Kagami loads faster: its ground and trees are worked out in less time.
+- No pale slab floats in the water under the hump bridge any more.
 
 ### Blender 5.3.0 hero 3D models & showroom upgrade
 - **Headless Blender 5.3.0 GLB pipeline (`npm run gen:blender`, `scripts/blender/build_models.py`)** generates and optimizes three original PBR `.glb` models joined by material for minimal runtime draw calls (`680 KB` combined):
@@ -32,15 +214,50 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **SaveStore reliability & JSON backups (`src/core/save.ts`, `src/ui/settings.ts`):** Fixed `SaveStore.resetAll()` to purge `driftwing-gp:ghost:*` keys through the injected `Storage` instance instead of bypassing to `globalThis.localStorage`; added **Export save** / **Import save** JSON backup buttons in Settings → Save and **Nitro** key rebinding in Settings → Controls.
 - **`9:16` vertical framing in Photo Mode (`src/game/photoCam.ts`):** Added a `9:16` portrait crop frame for clean vertical clips and screenshots.
 
+## 8 December 2026
+
+### Flights and boosts at Lake Kagami
+- **Golden Gates opens with a flight.** Festival planks on Lantern Street throw you into the air about 220 m after the green light (the lantern strings stop short of the flight), with a glowing ring on the flight and two more over the Koi Garden's pond. On Mirror Lake a ring hangs over the mouth of Heron Inlet.
+- **The whole field starts Golden Gates with boost.** The five rivals start with the bar you start with, so they boost early on too: Thousand Gates has few corners tight enough to drift outside the Koi Garden, and their bars used to stay empty.
+- **In the first three career races the rivals take a wing gate together.** The rivals that wait for a slow first try used to queue at the Koi Garden's gate, only one of them flying, so your own glide passed the rest and they finished far behind. Now the whole bunch flies, and the race for the podium stays close to the line.
+- **Tess names each gate as you come up to it**: the shrine terrace on Thousand Gates, Heron Inlet on Mirror Lake. Golden Gates' card and her start line no longer tell you to drift to charge the wing: drifting fills your boost, and the gates are free.
+- **More crowds**: spectators cheer at Thousand Gates' great gate and hump bridge, and at Mirror Lake's north shore inns and hump bridge.
+- **Medal times for the time trials** on Thousand Gates and Mirror Lake, measured with the flights: Gold is 1:03.00 on Thousand Gates and 2:14.50 on Mirror Lake.
+- **Thousand Lanterns' rivals are paced for its road**, the flights included, like every race from the fourth.
+
+### Fixes
+- The time trial's ghost car is lit like the other cars at dusk and at night.
+
 ## 7 December 2026
 
 ### Flying and boosting
 
-- (Package A: replace this line with your entries.)
+- **Boost.** Hold Left Shift (B or RB on a controller) to boost: about 14 % more top speed, a wider view, flames from the exhausts and a roar from the engine. A full bar lasts about 2.5 s. The flames push the car itself, so a boost off the line or out of a hairpin pulls hard too, not only on the straights.
+- **The bar burns only while the boost pushes.** Holding the key in the air, in reverse or through a landing's free burst leaves the bar alone.
+- **Drifting fills the bar, and only drifting.** About 5 s of a full drift fills it from empty. The bar sits bottom left with your boost key on it and says Ready, Boosting, Flying or Drift to fill.
+- **Ramps.** Hit a kicker flat out and the wing opens by itself: the car flies up to about 90 m. In the air, steer left or right to pick your landing spot (about 4 m either way), and hold the brake to dive and land sooner. A car crossing a ramp slowly makes a short, low hop instead of a floaty flight, and a ramp only throws cars driving down the road, never one going the wrong way.
+- **Wing gates no longer need a charged wing.** Come in fast and straight and the wing opens. Diving in a glide drops you up to 6 m below the line, never closer than 3 m to the ground or the water, and saves up to about half a second. Over the last 60 m of the road the gate lands on, a dive comes right down and lands up to about 40 m sooner. Rewinding to before a gate keeps it open.
+- **No knocks in the air.** Cars that meet in flight, or in the moment after landing, slide apart sideways instead of bouncing off each other, so nobody loses speed or a clean landing to a car beside them.
+- **Landings pay.** A clean landing fires a 1.5 s burst of boost and a perfect one 2 s, plus a quarter of a second for every glowing ring you flew through. Each ring also gives you a kick of speed.
+- **The rivals use all of it.** They boost out of corners and down the straights, fly every ramp and glide the wing gates, and replays show every car's flames and flights. Their boost now really counts: it gains each of them about half a second a race.
+- **The first race teaches it in one-line hints:** boost at the green light, the first ramp, each wing gate, and drifting once a boost has emptied the bar. A ramp or a gate's hint always shows first and goes away at its lip, the flight's hint goes when you land, and a long hint never pops up just before a ramp or a gate.
+- **The boost bar and the flight controls show the keys you set**, and switch to the controller's buttons (and back) the moment you pick one up mid-race.
 
 ### Career, cars and modes
 
-- (Package B: replace this line with your entries.)
+- **Only a win moves the career on.** Finish first (or beat the sun, or take Gold in a time attack) to open the next event; anything else and you race it again. The career page says which win opens each locked event, and the title screen counts your wins.
+- **The first three career races always end on the podium.** Their rivals race close to you: any that pull ahead ease off soon and wait for you, so even a slow first try keeps the leaders in sight, and any that fall behind push on. Towards the end the ones that would knock you off the podium ease off and cross the line a second or two apart just after you, still racing; one too far ahead to manage that waits at the roadside before the last bend, out of sight of the finish. You still have to win to move on.
+- **From the fourth race the rivals stop holding back** and get faster race by race, but never so fast that a clean, quick drive can't win: each race's field is paced for its own road and wing gates. Every race has five of them, in cars of your class.
+- **Rivals race you fairly.** A faster rival coming up behind pulls out where there's room and goes round, keeps to its side until it's past, and drops back rather than squeeze you. They take a wing gate whenever its ramp will be down again before you get there, so a slow lap no longer stops the whole field flying.
+- **Stuck? Watch a perfect run.** After three losses on one event (a restart or a quit after 30 seconds of racing counts as one), the results offer a perfect run: your own car, driven at its best against the same rivals, played in the replay player. It's always a clean win that never needed a respawn, on every event that offers one. It takes a few seconds to prepare, Esc skips it, and nothing is saved.
+- **Drifts never block the career.** There's no perfect run of a drift to watch, so after three losses on one the results offer to open the next event anyway. The drift stays on the career page, marked as passed, until you come back for its Gold.
+- **The results say what a win needs.** A time attack or drift short of Gold says "Gold needed" with the target and your gap ("Gold 1:44.00 · you +10.45 s"), a sunset run the sun beat says how far you were from the line, and a race short of first says only a win opens the next event (after three losses on one, it also says where to ease the rivals off: Settings → Driving → Rivals: Relaxed). When the main button runs the event again it reads "Try again", and there's no second restart button beside it.
+- **Cars unlock as you win.** Seven wins spread through the career each put a new car in the garage, from the first win to the one before the final, climbing from the small cars to the hypercar, and every car you win is one the next event lets you drive. Nothing is bought any more, so credits and upgrades are gone. The garage shows every car's speed, grip, braking, drift, boost and wing with its strengths and weaknesses, and which win unlocks each locked car. Paint, finish, wheels and decals stay free and are for looks only.
+- **Time trials on every route.** A new Time Trial page on the title screen: just you and the clock in the Albatross, the most balanced car, whatever you own and however it's painted. Two laps on a circuit, one run on a sprint, Bronze, Silver, Gold and Zenith times to beat, and a ghost of your best run to race.
+- **Steering sensitivity** for the keyboard and the gamepad, set separately in Settings → Driving. In the middle the steering feels exactly as before; higher turns the wheels further and sooner.
+- The wing key is now called **Boost** in the controls and the help.
+- **The crowds cheer.** People at the start and finish, at every wing gate and ramp murmur as you pass, and cheer the green light with applause, your launches from the wing gates, your clean landings and your finish, with whistles and an air horn for the biggest moments. The closer you are, the louder. With the flights above, they cheer every car launching from a gate and every big flight too.
+- **New radio lines.** Tess tells you when your boost is full, reminds you that only the win moves you on, offers the perfect run, welcomes a new car, and starts and ends a time trial. For the flights above she warns of wing gates and ramps ahead and cheers your launches, perfect landings and rings, and Mags, Nyx, Dario and Celeste each have a line for flying past you. They show as subtitles until they're voiced.
 
 ### The world tour begins at Lake Kagami
 - **Driftwing GP is now a world tour of cinematic roads, and its first stop is Lake Kagami** in an invented corner of Japan, under Mount Takane, a snow-capped volcano that is in view from almost everywhere.
@@ -49,9 +266,16 @@ What changed in Driftwing GP, newest first. Every entry matches commits on GitHu
 - **The Kagami Cup**, five events over one long day: Golden Gates at golden hour, Mirror at Dawn as the mist lifts off the lake, Plum Rain (rain on the shrine hill that clears to show the mountain at the lake), Diamond Takane (finish two laps before the sun sets straight into the volcano's crater) and Thousand Lanterns, three laps from dusk into a lantern-lit night with a shower on lap two.
 - The title screen opens on Mount Takane, and the event cards show the gates under the volcano and the volcano mirrored in the lake.
 
+### Lake Kagami, polished
+- **The Koi Garden is a stroll garden**: raked gravel and granite set in groups at the water, open moss with clipped shrubs, pines and blossom trees leaning over the pond, and a ring of trees up the slopes.
+- **The red bridge shows its arch.** The pond now runs along the shrine's line, so as you fly over the garden the drum bridge stands side-on across your path, with Mount Takane straight behind it.
+- **Mount Takane stands out crisp** from across the lake and from the road: a bright snowcap and a dark slope against the sky, turning pink as the sun gets low.
+- The gates are a warmer vermilion, and the maples a deep orange-red that keeps its shape in the low sun.
+- Diamond Takane's card shows the sun coming down onto the crater.
+
 ### The Solmara Coast is retired
 - The coast's five routes (Corniche Alta, Porto Lume, Gull Point, Greywater Pines and Halvard Pass) and its 18 events have left the game.
-- **Your money, cars, upgrades and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
+- **Your cars and liveries are kept.** Medals, best times, championship results and titles from the coast are cleared, and so are its ghosts (their space in your browser is freed).
 
 ### Fixes
 - Cars are easier to see at night: their paint keeps its shine after dark instead of turning almost black.

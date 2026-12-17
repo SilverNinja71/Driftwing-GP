@@ -10,9 +10,11 @@
 //     go makes, later bakes land on show too, and scene.environment stays the same texture (the
 //     spare cube trades WebGLRenderer's own fields with it, as three r187 keeps them: a three
 //     update must keep this passing);
-//   - one click on Drive reaches racing, and the car drives;
+//   - one click on Drive reaches racing within a budget (less the countdown), and the car drives;
 //   - R puts the car back on the road and Enter restarts, each in one frame and well under 0.5 s
 //     of work, and ten restarts don't grow GPU memory;
+//   - going to an event on another route and back never uploads a texture again once it was
+//     disposed, which nothing would ever free (skipped with --quick);
 //   - pausing stops the race and blocks driving input;
 //   - F opens photo mode (the race stands still), Save photo downloads a PNG at least 1920 px
 //     wide, and Escape goes back to the race;
@@ -37,6 +39,8 @@ const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : def; };
 const quick = args.includes('--quick');
 const shots = args.includes('--shots');
+// an event on another route, for each route the playtest may start on
+const OTHER_ROUTE_EVENT = { 'japan-gates': 'japan-mirror-dawn', 'japan-lake': 'japan-golden-gates' };
 const dist = path.resolve(opt('--dist', 'dist'));
 const out = path.resolve(opt('--out', shots ? 'store' : 'playtest-output'));
 fs.mkdirSync(out, { recursive: true });
@@ -127,6 +131,9 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
     }
   }, { seed: opts.seed, shotHooks: !!opts.shotHooks });
   const page = await context.newPage();
+  // A screenshot or a click waits for a drawn frame. On a busy machine (GitHub's runners draw with
+  // software rendering) one frame can take over 30 s, Playwright's default.
+  page.setDefaultTimeout(180000);
   page.on('request', (req) => {
     const u = new URL(req.url());
     if (u.origin !== origin && u.protocol !== 'data:' && u.protocol !== 'blob:') {
@@ -143,7 +150,7 @@ async function openPage(query, size = { width: 1280, height: 720 }, opts = {}) {
   page.on('pageerror', (e) => report.errors.push(`[pageerror ${query}] ${e.message}`));
   page.on('popup', () => report.errors.push(`[popup ${query}] a pop-up window opened`));
   const t0 = Date.now();
-  await page.goto(`${origin}/?test&maxdt=1&${query}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.goto(`${origin}/?test&maxdt=1&${query}`, { waitUntil: 'domcontentloaded', timeout: 180000 });
   await page.waitForFunction(() => window.__dw && window.__dw.frames >= 0, null, { timeout: 120000 });
   await page.waitForSelector('.btn-drive', { state: 'visible', timeout: 120000 });
   return { page, context, bootMs: Date.now() - t0 };
@@ -243,22 +250,27 @@ try {
   check('the spread reflection bake puts on show what one bake in one go makes', !bake.timeout && bake.frames > 1 && bake.sameEnv
     && bake.maxDiff === 0 && bake.lit > bake.values / 2 && bake.landed > bake.values / 2 && bake.glError === 0, bake);
 
+  // the jam's 15 s from the title to racing, less the countdown: a slow first race frame fails it
+  const DRIVE_BUDGET_MS = 12000;
+  const countdownMs = await page.evaluate(() => window.__dw.race.countdown * 1000);
   const tClick = Date.now();
-  await page.click('.btn-drive');
+  // a click waits for drawn frames: on a busy machine it can take over 30 s
+  await page.click('.btn-drive', { timeout: 180000 });
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   const toRacing = Date.now() - tClick;
   // the most smoke in the air at once from here on
   await page.evaluate(() => { window.__fxMax = 0; const tick = () => { window.__fxMax = Math.max(window.__fxMax, window.__dw.tyreFx.puffs); requestAnimationFrame(tick); }; tick(); });
-  check('one click on Drive reaches racing', true, { wallMs: toRacing, note: 'software rendering; includes the 3 s countdown' });
+  check('one click on Drive reaches racing, within the budget less the countdown', toRacing - countdownMs <= DRIVE_BUDGET_MS,
+    { wallMs: toRacing, countdownMs: Math.round(countdownMs), budgetMs: DRIVE_BUDGET_MS, note: 'software rendering' });
   const pt = await page.evaluate(() => window.__pt);
   check('audio starts only after the click', !pt.audioBeforeInput, pt);
 
   const tDrive0 = await page.evaluate(() => window.__dw.race.time);
   await page.keyboard.down('KeyW');
-  await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 60000 });
+  await page.waitForFunction((t0) => window.__dw.race.time - t0 >= 4, tDrive0, { timeout: 120000 });
   let s = await state(page);
   await page.screenshot({ path: path.join(out, '2-driving.png') });
-  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed) });
+  check('the car drives', s.speed > 40, { kmh: Math.round(s.speed), raceS: +(s.time - tDrive0).toFixed(1) });
   const fx = await page.evaluate(() => ({ markPieces: window.__dw.tyreFx.marks.mesh.geometry.drawRange.count / 6, mostPuffs: window.__fxMax }));
   check('the launch leaves skid marks and tyre smoke', fx.markPieces > 0 && fx.mostPuffs > 0, fx);
 
@@ -314,6 +326,41 @@ try {
   check('restart work under 0.5 s', leak.worstMs < 500, `worst ${leak.worstMs.toFixed(1)} ms, mean ${leak.meanMs.toFixed(1)} ms`);
   check('ten restarts leak no GPU memory', leak.m1.geometries <= leak.m0.geometries && leak.m1.textures <= leak.m0.textures, leak);
 
+  // ---------- 3b. another route and back ----------
+  // every texture disposed meanwhile (the old worlds', the cars that left) must stay off the GPU:
+  // one drawn again after its dispose() is uploaded anew, and nothing frees it a second time
+  if (!quick) {
+    const swap = await page.evaluate((other) => {
+      const g = window.__dw;
+      const to = other[g.routeId];
+      if (!to) return null;
+      // EventDispatcher.prototype, from any three object
+      let proto = g.world.scene;
+      while (proto && !Object.prototype.hasOwnProperty.call(proto, 'dispatchEvent')) proto = Object.getPrototypeOf(proto);
+      const gone = new Set();
+      const dispatch = proto.dispatchEvent;
+      proto.dispatchEvent = function (ev) { if (ev.type === 'dispose' && this.isTexture) gone.add(this); return dispatch.call(this, ev); };
+      window.__swap = { gone, proto, dispatch, from: g.eventId };
+      g.prepareRace(to);
+      return { from: window.__swap.from, to };
+    }, OTHER_ROUTE_EVENT);
+    if (swap) {
+      await waitFrames(page, 4);
+      await page.evaluate(() => window.__dw.prepareRace(window.__swap.from));
+      await waitFrames(page, 4);
+      const back = await page.evaluate(() => {
+        const g = window.__dw, w = window.__swap;
+        w.proto.dispatchEvent = w.dispatch;
+        const again = [...w.gone].filter((t) => g.renderer.properties.get(t).__webglInit === true);
+        const res = { disposed: w.gone.size, uploadedAgain: again.length, sizes: again.slice(0, 5).map((t) => `${t.image?.width}x${t.image?.height}`), route: g.routeId };
+        window.__swap = null;
+        g.restart();
+        return res;
+      });
+      check('another route and back uploads no disposed texture again', back.disposed > 0 && back.uploadedAgain === 0, { ...swap, ...back });
+    } else check('another route and back uploads no disposed texture again', false, 'no event on another route for this one');
+  }
+
   // ---------- 4. pause blocks input ----------
   await page.waitForFunction(() => window.__dw.race.state === 'racing', null, { timeout: 120000 });
   await page.keyboard.press('Escape');
@@ -349,8 +396,9 @@ try {
   await page.screenshot({ path: path.join(out, '3b-photo.png') });
   check('F opens photo mode; the race stands still and the camera moves', ph0.mode === 'photo' && ph0.panel && ph1.time === ph0.time && ph1.yaw !== ph0.yaw && ph1.dist < ph0.dist,
     { mode: ph0.mode, panel: ph0.panel, time: [ph0.time, ph1.time], yaw: [ph0.yaw.toFixed(2), ph1.yaw.toFixed(2)], dist: [ph0.dist.toFixed(1), ph1.dist.toFixed(1)] });
-  const download = page.waitForEvent('download', { timeout: 120000 });
-  await page.click('.btn-save');
+  const download = page.waitForEvent('download', { timeout: 180000 });
+  // (a click waits for drawn frames, and photo mode draws heavy ones: on a busy machine over 30 s)
+  await page.click('.btn-save', { timeout: 180000 });
   const saved = await download;
   const photoFile = path.join(out, 'photo.png');
   await saved.saveAs(photoFile);
@@ -417,7 +465,7 @@ try {
   // ---------- 6. the autopilot finishes a race ----------
   if (!quick) {
     const { page: ap } = await openPage('quality=low&autopilot=1');
-    await ap.click('.btn-drive');
+    await ap.click('.btn-drive', { timeout: 180000 });
     const t0 = Date.now();
     let last = null;
     while (Date.now() - t0 < 12 * 60 * 1000) {

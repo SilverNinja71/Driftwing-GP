@@ -1,19 +1,23 @@
 // Keyboard, mouse and gamepad. Driving values are zeroed whenever a menu is open
 // (lesson from the last prototype: keys must never drive the car while paused).
 
+import type { Settings } from './save';
+import type { VehicleAssists } from '../car/physics';
+import { clamp, lerp } from './math';
+
 export type Action =
-  | 'throttle' | 'brake' | 'left' | 'right' | 'handbrake' | 'nitro' | 'wing'
+  | 'throttle' | 'brake' | 'left' | 'right' | 'handbrake' | 'nitro'
   | 'camera' | 'respawn' | 'restart' | 'rewind' | 'pause' | 'photo' | 'hud';
 
 export const ACTION_LABELS: Record<Action, string> = {
   throttle: 'Accelerate', brake: 'Brake / reverse', left: 'Steer left', right: 'Steer right',
-  handbrake: 'Handbrake (drift)', nitro: 'Nitro boost', wing: 'Driftwing', camera: 'Change camera', respawn: 'Respawn at checkpoint',
+  handbrake: 'Handbrake (drift)', nitro: 'Nitro', camera: 'Change camera', respawn: 'Respawn at checkpoint',
   restart: 'Restart event', rewind: 'Rewind (hold)', pause: 'Pause', photo: 'Photo mode', hud: 'Hide HUD',
 };
 
 /** The controller's buttons for the same actions (standard mapping), for tips and help. */
 export const PAD_LABELS: Record<Action, string> = {
-  throttle: 'RT', brake: 'LT', left: 'Left stick', right: 'Left stick', handbrake: 'A', nitro: 'LB', wing: 'B',
+  throttle: 'RT', brake: 'LT', left: 'Left stick', right: 'Left stick', handbrake: 'A', nitro: 'LB',
   camera: 'Y', respawn: 'D-pad ↑', restart: 'Back', rewind: 'X', pause: 'Start', photo: 'D-pad ↓', hud: '—',
 };
 
@@ -23,8 +27,8 @@ export const DEFAULT_KEYS: Record<Action, string[]> = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   handbrake: ['Space'],
-  nitro: ['KeyN'],
-  wing: ['ShiftLeft', 'KeyE'],
+  // (not Space: that's the handbrake, so every drift would burn the bar the drift fills)
+  nitro: ['KeyN', 'ShiftLeft'],
   camera: ['KeyC'],
   respawn: ['KeyR'],
   restart: ['Enter'],
@@ -39,12 +43,34 @@ export interface DriveInput {
   brake: number; // 0..1
   steer: number; // -1..1 (raw, left negative)
   handbrake: boolean;
+  /** nitro held (the action is 'nitro'; the race, the AI, replays and tests know it as wing) */
   wing: boolean;
-  nitro?: boolean;
   analogSteer: boolean; // true when steer came from a stick
 }
 
 const PAD_DEADZONE = 0.12;
+
+/** The stick's steering for an axis value: past the dead zone, a blend of s² (fine control near
+ *  the centre) and s. Sensitivity 1 is the curve the game always had (60 % s²); more sensitivity
+ *  makes it straighter, so the car turns sooner. Full lock stays full lock. */
+export function padSteer(ax: number, sens = 1): number {
+  if (Math.abs(ax) <= PAD_DEADZONE) return 0;
+  const s = (Math.abs(ax) - PAD_DEADZONE) / (1 - PAD_DEADZONE);
+  const w = clamp(0.6 - 0.5 * (sens - 1), 0.35, 0.85);
+  return Math.sign(ax) * s * s * w + Math.sign(ax) * s * (1 - w);
+}
+
+/** The player's driving aids from the settings. Keyboard sensitivity turns the wheels further and
+ *  winds them on faster (1 is the game's old feel); the stick has its own sensitivity. */
+export function playerAssists(s: Pick<Settings, 'tcs' | 'stability' | 'steerSensitivity' | 'padSteerSensitivity'>): VehicleAssists {
+  return {
+    tcs: s.tcs,
+    stability: s.stability,
+    steerSensitivity: s.steerSensitivity,
+    steerRate: lerp(0.7, 1.3, s.steerSensitivity - 0.5),
+    padSteerSensitivity: s.padSteerSensitivity,
+  };
+}
 
 export class Input {
   keys: Record<Action, string[]> = structuredClone(DEFAULT_KEYS);
@@ -53,9 +79,11 @@ export class Input {
   private padPrev: boolean[] = [];
   blocked = false;
   usingPad = false;
+  /** Settings → Driving → the gamepad's steering sensitivity (shapes the stick's curve) */
+  padSensitivity = 1;
   /** a menu is up and the controller is moving round it: only Start keeps its race meaning */
   menuPad = false;
-  /** on-screen touch button state for nitro boost */
+  /** the on-screen Nitro button is held (touch screens) */
   touchNitro = false;
   /** pad buttons held when the race took over (the A that pressed Drive): ignored until let go */
   private padIgnore = new Set<number>();
@@ -163,14 +191,13 @@ export class Input {
   }
 
   drive(): DriveInput {
-    const out: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, nitro: false, analogSteer: false };
+    const out: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
     if (this.blocked) return out;
     out.throttle = this.held('throttle') ? 1 : 0;
     out.brake = this.held('brake') ? 1 : 0;
     out.steer = (this.held('right') ? 1 : 0) - (this.held('left') ? 1 : 0);
     out.handbrake = this.held('handbrake');
-    out.wing = this.held('wing');
-    out.nitro = this.held('nitro') || this.touchNitro;
+    out.wing = this.held('nitro') || this.touchNitro;
     const p = this.pad();
     if (p) {
       const ax = p.axes[0] ?? 0;
@@ -179,15 +206,13 @@ export class Input {
       const a = this.padValue(p, 0) > 0.5, b = this.padValue(p, 1) > 0.5, lb = this.padValue(p, 4) > 0.5, rb = this.padValue(p, 5) > 0.5;
       if (Math.abs(ax) > PAD_DEADZONE || rt > 0.05 || lt > 0.05 || a || lb) this.usingPad = true;
       if (Math.abs(ax) > PAD_DEADZONE) {
-        const s = (Math.abs(ax) - PAD_DEADZONE) / (1 - PAD_DEADZONE);
-        out.steer = Math.sign(ax) * s * s * 0.6 + Math.sign(ax) * s * 0.4;
+        out.steer = padSteer(ax, this.padSensitivity);
         out.analogSteer = true;
       }
       out.throttle = Math.max(out.throttle, rt);
       out.brake = Math.max(out.brake, lt);
       out.handbrake ||= a;
-      out.wing ||= b || rb;
-      out.nitro ||= lb;
+      out.wing ||= lb || rb || b;
     }
     return out;
   }

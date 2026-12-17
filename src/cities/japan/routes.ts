@@ -8,7 +8,7 @@ import { axisDetour } from '../../world/routeKit';
 import { AXIS_X, BOWL, CHANNEL, INLET, land } from './land';
 
 /** The hump bridge's crest over the boat channel (m): a bump with a brief float at speed. */
-export const HUMP_CREST = 4.2;
+export const HUMP_CREST = 5.5;
 
 /** Lantern Street, Hanamura, north to south (both routes drive it; the circuit northwards). */
 const STREET: RoutePoint[] = [
@@ -45,8 +45,26 @@ export function thousandGates(): RouteDef {
   return {
     id: 'japan-gates', name: 'Thousand Gates', area: 'Akari Shrine', city: 'japan', land, theme: 'shrine', closed: false,
     points, width: 12.5, barrier: 'wood', wingGates: [garden.gate], checkpointSpacing: 300, minY: 2.5, bridgeAbove: 9,
-    barrierZones: [{ from: 1512, to: 1700, kind: 'stone' }, { from: 2318, to: 2990, kind: 'stone' }],
+    // no rail down Lantern Street (the house fronts and bollards line it) or in the torii tunnel
+    // and its open approach (the gates' posts are the walls)
+    barrierZones: [
+      { from: 0, to: 390, kind: 'none' }, { from: 990, to: 1512, kind: 'none' }, { from: 1512, to: 1700, kind: 'stone' },
+      { from: 2318, to: 2990, kind: 'stone' },
+    ],
     driftZones: [{ from: 450, to: 960, name: 'Bamboo Esses' }],
+    // the first race's early flight: festival planks on Lantern Street (race m 220), with a ring
+    // on the flight and two on the Koi Garden glide (GAMEPLAY.md 11.6). The hump bridge (HUMP_CREST
+    // 5.5) stays a bump: no crest ramp is listed there, so a fast car only hops at its top.
+    ramps: [{ s: 256, kind: 'kicker', style: 'planks' }],
+    rings: [{ ramp: 0, t: 0.5 }, { gate: 0, t: 0.4 }, { gate: 0, t: 0.6 }],
+    // spectators at the great gate and along the causeway's hump bridge (start, finish, the gate
+    // and the kicker have their own)
+    crowds: [{ s: 1584, size: 1.5 }, { s: 2638, size: 1 }],
+    // the hump bridge stands on its own stone arches (art.ts), not the road's pillars
+    dressedSpans: [{ from: 2600, to: 2680, dress: 'arches' }],
+    // every 300 m, but none at the great gate's reveal (1536 m) or in the frame of the Koi Garden's
+    // landing (2104 and 2136 m)
+    checkpointsAt: [336, 636, 936, 1236, 1600, 2250, 2470, 2740],
     // past the line the shore road climbs gently north towards the mountain: room for a car
     // crossing at full speed off the causeway to stop smoothly
     runoff: { stopAt: 500, legs: [{ len: 220, curv: 0, grade: 0.02 }, { len: 230, curv: -0.4, grade: 0.03 }, { len: 200, curv: -0.9, grade: 0.02 }] },
@@ -70,14 +88,23 @@ export function mirrorLake(): RouteDef {
     // the Mirror Causeway south (the pagoda ahead on the shrine hill)
     ...rev(CAUSEWAY_PTS),
     // the back road west along the shrine hill's foot, under the Koi Garden
-    { x: -62, z: -200 }, { x: -130, z: -165 }, { x: -225, z: -140 }, { x: -320, z: -105 }, { x: -365, z: -40 }, { x: -403, z: -8 },
-    // a long right-hander (a 35 m arc) round the street's south end into the finish straight
-    { x: -441, z: 25 }, { x: -471, z: 51 }, { x: -489, z: 60 }, { x: -509, z: 57 }, { x: -523, z: 44 }, { x: -529, z: 25 },
+    { x: -62, z: -200 }, { x: -130, z: -165 }, { x: -225, z: -140 }, { x: -320, z: -105 }, { x: -354, z: -47.5 },
+    { x: -388, z: 10 }, { x: -397.1, z: 25.5 }, { x: -406.3, z: 41 },
+    // a long right-hander round the street's south end into the finish straight: one 60 m arc
+    // (centre -467, 26), open enough that even a drifting car holds the asphalt through it
+    { x: -415.4, z: 56.5 }, { x: -426.2, z: 69.9 }, { x: -440.3, z: 79.7 }, { x: -456.6, z: 85.1 }, { x: -473.7, z: 85.6 },
+    { x: -490.3, z: 81.3 }, { x: -505.1, z: 72.5 }, { x: -516.7, z: 59.8 }, { x: -524.2, z: 44.4 }, { x: -527.1, z: 27.5 },
+    { x: -527.5, z: 5.5 },
   ];
   return {
     id: 'japan-lake', name: 'Mirror Lake', area: 'Hanamura', city: 'japan', land, theme: 'lake', closed: true,
-    points, width: 13, barrier: 'wood', wingGates: [inlet.gate], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
-    barrierZones: [{ from: 1540, to: 2110, kind: 'stone' }],
+    points, width: 13, barrier: 'wood', wingGates: [{ ...inlet.gate, minApex: 16 }], checkpointSpacing: 280, minY: 2.5, bridgeAbove: 9,
+    // no rail down Lantern Street (the house fronts and bollards line it)
+    barrierZones: [{ from: 0, to: 318, kind: 'none' }, { from: 1540, to: 2110, kind: 'stone' }, { from: 2781, to: 2820, kind: 'none' }],
+    dressedSpans: [{ from: 1725, to: 1810, dress: 'arches' }],
+    // a ring over Heron Inlet's mouth; spectators at the north shore inns and on the hump bridge
+    rings: [{ gate: 0, t: 0.5 }],
+    crowds: [{ s: 1250, size: 1.2 }, { s: 1767, size: 1 }],
   };
 }
 

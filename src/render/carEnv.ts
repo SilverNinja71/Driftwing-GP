@@ -70,7 +70,64 @@ export function carEnvIntensity(own: number, env: number, floor = NIGHT_FLOOR, l
   return ratio * paintEnv(env, floor * lift);
 }
 
-type EnvMaterial = THREE.MeshStandardMaterial & { userData: { ownEnv?: number } };
+/** The night fill's strength at its fullest: light added along the camera's view onto the
+ *  car's own surfaces (its diffuse colour, brightest where a surface faces the camera), so
+ *  its shape and colour read at chase distance under any night sky. */
+export const FILL_MAX = 0.05;
+/** At and above this scene strength (dusk and brighter) the fill is off. */
+export const FILL_ENV = 0.6;
+
+/** The most the lift may raise the fill: past about 0.08 white and silver paint turn into flat,
+ *  pale panels brighter than lit snow, so Everest's starlit night (lift 5) gets 0.067. */
+export const FILL_LIFT_CAP = 1.6;
+
+/** The fill for a scene strength: 0 from dusk up, rising smoothly to FILL_MAX at night, more
+ *  under a night sky darker than Japan's (the lift, see nightLift), as its square root, capped. */
+export function nightFill(env: number, lift = 1) {
+  return FILL_MAX * Math.min(Math.sqrt(lift), FILL_LIFT_CAP) * (1 - THREE.MathUtils.smoothstep(env, NIGHT_ENV, FILL_ENV));
+}
+
+/** One uniform for every car material: all cars share the scene, so they share the fill. */
+const fill = { value: 0 };
+const FILL_GLSL = `
+  float dwFillNV = saturate( dot( normal, geometryViewDir ) );
+  reflectedLight.indirectDiffuse += material.diffuseColor * dwFill * ( 0.1 + 0.9 * dwFillNV * dwFillNV );`;
+
+const LIGHTS_END = '#include <lights_fragment_end>';
+let warned = false;
+
+/** The fill's lines, added to a standard or physical fragment shader after its lights. If a
+ *  three.js update renames the include, the shader is left as it is (in dev, with a warning). */
+export function injectFill(fragmentShader: string) {
+  if (!fragmentShader.includes(LIGHTS_END)) {
+    if (import.meta.env.DEV && !warned) {
+      warned = true;
+      console.warn('carEnv: no ' + LIGHTS_END + ' in a car shader, so the cars get no night fill');
+    }
+    return fragmentShader;
+  }
+  return 'uniform float dwFill;\n' + fragmentShader.replace(LIGHTS_END, LIGHTS_END + FILL_GLSL);
+}
+
+/** Add the night fill to a material's own shader (its key gains '|dw-fill'). Only the car's
+ *  physical materials (its paint, glass and carbon: the body) take it. Their programs are the
+ *  cars' own, so few new ones are made; the plain standard ones share theirs with the world. */
+function addFill(m: THREE.MeshStandardMaterial) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = function (shader, renderer) {
+    before.call(this, shader, renderer);
+    shader.uniforms.dwFill = fill;
+    shader.fragmentShader = injectFill(shader.fragmentShader);
+  };
+  // `key` is the material's own key, read when it is called: for a material that kept three's
+  // default (this.onBeforeCompile.toString()) that is now the wrapper's source, the same for
+  // every wrapped material, so it no longer tells the chained hooks apart. Every car material
+  // with a hook of its own sets its own key (the paint does), so none rely on that today.
+  m.customProgramCacheKey = function () { return key.call(this) + '|dw-fill'; };
+  m.needsUpdate = true;
+}
+
+type EnvMaterial = THREE.MeshStandardMaterial & { userData: { ownEnv?: number; fill?: boolean } };
 interface CarEnvState { materials: EnvMaterial[]; env: number; floor: number; lift: number; map: THREE.Texture | null }
 const states = new WeakMap<THREE.Object3D, CarEnvState>();
 
@@ -85,10 +142,20 @@ function collect(root: THREE.Object3D): CarEnvState {
       // a map of its own (none on the cars today) is left as it is
       if (s.envMap && s.userData.ownEnv === undefined) continue;
       if (s.userData.ownEnv === undefined) s.userData.ownEnv = s.envMapIntensity;
+      // Material.copy (and clone) keeps userData.fill but not the hook, so a copy of a filled
+      // material would be skipped here. Nothing copies car materials after this today.
+      if (!s.userData.fill && (s as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial) { addFill(s); s.userData.fill = true; }
       materials.push(s);
     }
   });
   return { materials, env: NaN, floor: NaN, lift: NaN, map: null };
+}
+
+/** A car whose parts change after its first update calls this, and the next update collects its
+ *  materials again. The Blender F1 shell mounts once its model has loaded, after the car's first
+ *  frame: without this its paint would never get the night floor or the fill. */
+export function refreshCarEnv(root: THREE.Object3D) {
+  states.delete(root);
 }
 
 /** Call each frame for each car in the race scene, after the sky has set the scene's
@@ -96,12 +163,14 @@ function collect(root: THREE.Object3D): CarEnvState {
  *  the higher GARAGE_FLOOR at night. A night sky darker than Japan's lifts either floor.
  *  Allocates nothing after the first call for a car. */
 export function updateCarEnv(root: THREE.Object3D, scene: THREE.Scene, garage = false) {
-  const map = scene.environment;
-  if (!map) return;
+  // the fill joins each material's shader before its first draw, so no program is made twice
   let st = states.get(root);
   if (!st) states.set(root, (st = collect(root)));
+  const map = scene.environment;
+  if (!map) return;
   const env = scene.environmentIntensity, floor = garage ? GARAGE_FLOOR : NIGHT_FLOOR;
   const lift = nightLift(scene.userData.skyLight as number | undefined);
+  fill.value = nightFill(env, lift);
   if (st.env === env && st.floor === floor && st.lift === lift && st.map === map) return;
   st.env = env;
   st.floor = floor;

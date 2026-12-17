@@ -49,7 +49,7 @@ const BRIEFS: Record<string, Brief> = {
     name: 'Tess Marlow', gender: 'female', age: ['middle'], accent: ['british', 'irish', 'scottish', 'english'],
     words: ['warm', 'calm', 'confident', 'mature', 'professional', 'clear'], speed: 1.04,
     describe: 'Tess Marlow, a motor racing crew chief in her mid forties. Warm, dry and unflappable, with a light British accent. She speaks quickly and clearly over team radio, encouraging but never gushing, with a hint of a smile in her voice.',
-    sample: 'Radio check, this is Tess. Sun is dropping fast, so drift to charge the wing and line up the next gate. Keep it tidy through the first corner. Beautiful landing, that is time in the bank. Now bring it home.',
+    sample: 'Radio check, this is Tess. Sun is dropping fast, so drift to fill your nitro and line up the next gate. Keep it tidy through the first corner. Beautiful landing, that is time in the bank. Now bring it home.',
   },
   mags: {
     name: 'Marisol "Mags" Ferro', gender: 'female', age: ['middle', 'young'], accent: ['spanish', 'american', 'transatlantic'],
@@ -96,7 +96,9 @@ export const TAG_MODELS = /^eleven_v(3|4)/;
 export const DELIVERY: Record<string, string> = {
   glideClean: 'excited', lead: 'excited', win: 'excited', win_sunset: 'excited', finalLap: 'excited',
   podium: 'happy', respawn: 'calm', lostLead: 'calm', finish: 'calm', gateRefused: 'sighs',
-  gateAhead: 'excited', rampAhead: 'calm',
+  gateAhead: 'excited', rampAhead: 'calm', boostFull: 'excited', launch: 'excited', landPerfect: 'excited',
+  ring: 'happy', careerWin: 'excited', careerRetry: 'calm', demoOffer: 'calm', unlockCar: 'happy',
+  ttStart: 'calm', ttBest: 'happy',
   passed_mags: 'sarcastic', passed_nyx: 'mischievously', passed_dario: 'laughs', passed_celeste: 'calm',
   passed_rook: 'annoyed', passed_pia: 'happy',
   bump_mags: 'annoyed', bump_nyx: 'mischievously', bump_dario: 'annoyed', bump_celeste: 'sighs',

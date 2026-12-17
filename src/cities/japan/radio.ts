@@ -7,7 +7,7 @@ const L = (id: string, who: string, text: string): RadioLine => ({ id, who, text
 
 export const RADIO: Record<string, RadioLine[]> = {
   'start_japan-golden-gates': [
-    L('tess_jp_gates_start_1', 'tess', 'Golden hour at Lake Kagami. Slide the Bamboo Esses to charge the wing, then fly the Koi Garden.'),
+    L('tess_jp_gates_start_1', 'tess', 'Golden hour at Lake Kagami. Slide the Bamboo Esses, then fly the Koi Garden before the sun goes down.'),
     L('tess_jp_gates_start_2', 'tess', 'Climb through the gates and keep your eyes up at the top. You\'ll see why.'),
   ],
   'start_japan-mirror-dawn': [
@@ -22,8 +22,9 @@ export const RADIO: Record<string, RadioLine[]> = {
   'start_japan-lanterns': [
     L('tess_jp_lanterns_start_1', 'tess', 'Three laps under the lanterns. There\'s a shower coming over the lake on lap two.'),
   ],
-  'wingFull_japan-gates': [L('tess_jp_wing_gates_1', 'tess', 'Wing is full. The gate is on the shrine terrace, straight on past the great gate.')],
-  'wingFull_japan-lake': [L('tess_jp_wing_lake_1', 'tess', 'Wing is full. Heron Inlet is next: line up on the shore and fly straight across.')],
+  // said 250 m before each wing gate's lip (gates are free: there is no wing to fill)
+  'gateAhead_japan-gates': [L('tess_jp_wing_gates_1', 'tess', 'The gate is on the shrine terrace, straight on past the great gate.')],
+  'gateAhead_japan-lake': [L('tess_jp_wing_lake_1', 'tess', 'Heron Inlet is next: line up on the shore and fly straight across.')],
   // fires for "Too slow" and "Bad angle" alike, so it names neither
   'gateRefused_japan-gates': [L('tess_jp_gate_refused_1', 'tess', 'The gate stayed shut. Square up through the precinct and carry more speed.')],
   'glideClean_japan-gates': [L('tess_jp_glide_gates_1', 'tess', 'Over the Koi Garden, and not a pebble moved.')],

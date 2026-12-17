@@ -9,7 +9,8 @@
 
 import type { Track } from '../../world/track';
 import type { FixedProp, PropWant } from '../types';
-import { GATE_LINES, LAGOON, SANDBARS, CAIMAN_CROSSING, PLANNED, SUN_TERRACE, FLOODED, type GateLine } from './places';
+import { GATE_LINES, LAGOON, SANDBARS, CAIMAN_CROSSING, SUN_TERRACE, FLOODED, type GateLine } from './places';
+import { AMZ_LAMPS } from './sky';
 import { land } from './land';
 import { GATE_DRESS } from './checks';
 
@@ -352,7 +353,7 @@ export const FLOCKS: Flock[] = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// Lamps (PLANNED.lampZones): the beach torches (sprint) and the boardwalk lanterns (circuit)
+// Lamps (the RouteDefs' lampZones): the beach torches (sprint) and the boardwalk lanterns (circuit)
 
 export interface Lamp { x: number; y: number; z: number; post: number; kind: 'torch' | 'lantern' }
 
@@ -361,10 +362,10 @@ export interface Lamp { x: number; y: number; z: number; post: number; kind: 'to
  *  within 12.6 m of the Lily glide's line. */
 export function lamps(t: Track): Lamp[] {
   const out: Lamp[] = [];
-  const zones = PLANNED[t.def.id as keyof typeof PLANNED]?.lampZones ?? [];
+  const zones = t.def.lampZones ?? [];
   for (const zn of zones) {
-    if (zn.colour === '#ff8a3a') continue; // the causeway's fire bowls (P3)
-    const torch = zn.colour === '#ff9a48';
+    if (zn.colour === AMZ_LAMPS.fireBowl) continue; // the causeway's fire bowls (P3)
+    const torch = zn.colour === AMZ_LAMPS.torch;
     for (let s = zn.from; s <= zn.to + 0.01; s += zn.spacing) {
       const i = Math.min(t.n - 1, Math.round(s / t.ds));
       for (const side of zn.side === 0 ? [-1, 1] : [zn.side]) {

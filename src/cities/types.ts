@@ -75,8 +75,9 @@ export interface CitySky {
 }
 
 /** The big water plane's look: its colour (sRGB hex) and the strength of its ripples (water normal
- *  scale) in a breeze and on still mornings and nights. */
-export interface CityWater { colour: string; wind: number; calm: number }
+ *  scale) in a breeze and on still mornings and nights; `near`: how opaque it is right by the
+ *  camera (default 0.72; deep, mirror-like water is nearer 0.9). */
+export interface CityWater { colour: string; wind: number; calm: number; near?: number }
 
 /** A far landmark drawn behind everything at its true bearing. */
 export interface BackdropDef {
@@ -100,8 +101,9 @@ export interface SceneryKit {
   shadowless: string[];
   /** TV-camera blockers: rings [radius, y0, y1] at scale 1 */
   bands: Record<string, [number, number, number][]>;
-  /** what grows here: `r` is a 0..1 pick */
-  pick(biome: string, x: number, z: number, h: number, slope: number, r: number): string | null;
+  /** what grows here: `r` is a 0..1 pick; `roadDist` is the scatter's banding distance to the
+   *  route's centre line (m; the far band starts at 150), which a kit may ignore */
+  pick(biome: string, x: number, z: number, h: number, slope: number, r: number, roadDist?: number): string | null;
   /** an item's scale from a 0..1 variation (`far`: the far band) */
   scale(kind: string, v: number, far: boolean): number;
   /** how far the base sits below the ground (m) */
@@ -165,8 +167,16 @@ export interface FixedProp {
   water?: boolean;
   /** spans the road (a torii, a lantern string): two posts `half` metres either side of its centre
    *  along its local x, and its lowest beam `clear` metres above its base. Held to the arch rule
-   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. */
-  arch?: { half: number; clear: number; post: number };
+   *  (posts behind the barrier, beams high over the road) instead of the corridor rule. With
+   *  `wall`, the posts are the road's wall (a torii tunnel): they may stand from 0.5 m beyond the
+   *  wall line, with no barrier in front (the invisible wall still stops cars). A curved arch whose
+   *  posts stand well beyond the asphalt may add `overRoad`: its underside's lowest point over the
+   *  asphalt, metres above its base (default `clear`), where a ramp's flight zone needs 16 m
+   *  (GAMEPLAY.md 11.4). */
+  arch?: { half: number; clear: number; post: number; wall?: boolean; overRoad?: number };
+  /** lines the road (a street front, a row of bamboo): its footprint keeps this many metres beyond
+   *  the wall line (at least 0.5) instead of the corridor rule's 4 m, and 4 m from glide lines */
+  lining?: number;
   /** stands under a glide line (a garden bridge): only its top must keep well below the flight */
   underGlide?: boolean;
 }
@@ -188,6 +198,14 @@ export interface CityKit {
   barriers?: Partial<Record<BarrierKind, { colour: string; cap?: string }>>;
   /** red and white snow poles beside the road on these themes */
   snowPoles?: string[];
+  /** the start and finish gantries: `clear` is the beam's underside over the road (m, default 5.8) */
+  gantry?: { clear?: number };
+  /** the road surface (sRGB hex): its base colour, edge and centre paint and corner kerbs (default
+   *  on), and darker wheel ruts and a shoulder colour; absent, asphalt with lines and kerbs */
+  road?: { colour: string; lines?: boolean; kerbs?: boolean; ruts?: string; verge?: string };
+  /** the wing gates' frame: the steel cantilever with its lettered sign (default), or none (the
+   *  city builds its own; the kicker and the holographic barrier stay) */
+  gateFrame?: 'cantilever' | 'none';
 }
 
 /** The race's ambience on a route. */
@@ -234,6 +252,9 @@ export interface CityDef {
   sky: CitySky;
   water: CityWater;
   backdrop?: BackdropDef;
+  /** the terrain shader's look: how much of its own colour steep rock keeps (default 0.45) and the
+   *  bare patches' colour (sRGB hex; default today's grey-brown) */
+  terrain?: { rockMix?: number; bare?: string };
   kit: CityKit;
   audio: CityAudio;
   /** the credits screen's line for this place */

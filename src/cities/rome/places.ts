@@ -150,9 +150,12 @@ export function outline(lm: Landmark, step = 2): [number, number][] {
 }
 
 /** Arch props over the road (CITY.md 6.1 and 6.5): rot is three.js's yaw; local +x spans the road. */
-export interface ArchAt { kind: string; x: number; z: number; y: number; rot: number; arch: { half: number; clear: number; post: number }; height: number; radius: number }
+export interface ArchAt { kind: string; x: number; z: number; y: number; rot: number; arch: { half: number; clear: number; post: number; overRoad?: number }; height: number; radius: number }
 export const APPARATO: ArchAt = { kind: 'rome-lm-apparato', x: 516.4, z: 281.5, y: 15.13, rot: 1.1345, arch: { half: 16.6, clear: 9, post: 1.6 }, height: 24, radius: 18 };
-export const AQUEDUCT_ARCH: ArchAt = { kind: 'rome-lm-aqueduct-arch', x: 440, z: 660, y: 14.5, rot: 0.18, arch: { half: 14.5, clear: 14.2, post: 1.5 }, height: 30, radius: 16 };
+/** R1 flies through the aqueduct's road arch: its semicircular soffit (radius 12.8, springing 5.2 m
+ *  up) is 16.2 m over the asphalt edges (6.5 m out), the 16 m a ramp's flight zone needs; `clear` is
+ *  its lowest beam out by the jambs. verify/g4dress.ts holds the built soffit to 16 m there. */
+export const AQUEDUCT_ARCH: ArchAt = { kind: 'rome-lm-aqueduct-arch', x: 440, z: 660, y: 14.5, rot: 0.18, arch: { half: 14.5, clear: 14.2, post: 1.5, overRoad: 16.2 }, height: 30, radius: 16 };
 export const FABRICIO_UNDERPASS: ArchAt = { kind: 'rome-lm-fabricio-underpass', x: -169, z: 380, y: 6.0, rot: 0, arch: { half: 14.0, clear: 7.3, post: 1.5 }, height: 9.3, radius: 15.5 };
 /** The festival cloths across the Fori: circuit s 60, 100, 140, 300, 340 and 380 (none in R0's
  *  flight zone, s 165-285). Their y is the road's there (set per track). */

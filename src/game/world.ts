@@ -8,11 +8,11 @@ import { createAtmosphere, evaluate, cityKeys, type Atmosphere, type Key, type S
 import { Backdrop } from '../render/backdrop';
 import { buildTerrain, createTerrainMaterial, worldUniforms, type TerrainBuild } from '../world/terrainMesh';
 import { buildRoad, type RoadBuild } from '../world/roadMesh';
-import { buildScenery, sceneryBatched, sceneryForced, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
+import { buildScenery, sceneryPath, createSceneryMaterial, SCENERY_SHADOW_LAYER, type SceneryBuild } from '../world/scenery';
 import { placeScenery, type SceneryItem } from '../world/sceneryLayout';
 import { placeProps, type PropItem } from '../world/propsLayout';
 import type { PropsBuild } from '../world/meshKit';
-import { cityArt, type CityExtra } from '../cities/art';
+import { cityArt, type CityArt, type CityExtra } from '../cities/art';
 import { cityOf } from '../cities';
 import type { CityDef } from '../cities/types';
 import type { BandLike } from './tvCams';
@@ -56,6 +56,10 @@ export class World {
   private frame = new THREE.Vector2();
   private city: CityDef;
   private keys: Key[];
+  /** the city's light for where the camera is (CityArt.light), and whether setTime has evaluated
+   *  the atmosphere since it last ran */
+  private light: CityArt['light'];
+  private fresh = false;
 
   constructor(private renderer: THREE.WebGLRenderer, public track: Track, preset: QualityPreset) {
     const scene = this.scene;
@@ -67,7 +71,7 @@ export class World {
     // the trees cast their shadows through copies only the sun's shadow camera sees (scenery.ts)
     this.sky.sun.shadow.camera.layers.enable(SCENERY_SHADOW_LAYER);
     this.applyPreset(preset);
-    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind });
+    this.water = new Water({ colour: this.city.water.colour, ripple: this.city.water.wind, near: this.city.water.near });
     const sea = track.def.land.seaLevel;
     this.water.mesh.position.y = sea ?? 0;
     this.water.mesh.visible = sea !== null;
@@ -78,12 +82,13 @@ export class World {
       const b = this.backdrop;
       this.sky.addToEnv(b.envCopy, () => b.refreshEnv());
     }
-    this.terrainMaterial = createTerrainMaterial();
+    this.terrainMaterial = createTerrainMaterial(this.city.terrain);
     this.terrain = buildTerrain(track, this.terrainMaterial, preset.terrainDetail);
     scene.add(this.terrain.group);
     this.road = buildRoad(track);
     scene.add(this.road.group);
     const art = cityArt(track.def.city);
+    this.light = art.light;
     this.extras = art.extras(track, { shadows: preset.shadowMap > 0, preset, renderer });
     for (const x of this.extras) scene.add(x.object);
     this.props = placeProps(track);
@@ -97,10 +102,9 @@ export class World {
   private makeScenery(p: QualityPreset) {
     this.sceneryDensity = p.scenery;
     this.sceneryItems = placeScenery(this.track, Math.min(1, p.scenery), this.props);
-    // a kit's perTree, else one instanced draw per cell and kind; ?scenery=cells|batched overrides
-    // (batched draws a few multi-draw batches)
-    const batched = sceneryBatched(this.renderer.extensions.has('WEBGL_multi_draw'));
-    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched, forced: sceneryForced() });
+    // tree by tree by default; ?scenery=cells or ?scenery=batched picks another way (scenery.ts)
+    const path = sceneryPath(this.renderer.extensions.has('WEBGL_multi_draw'));
+    const s = buildScenery(this.sceneryItems, this.sceneryMaterial, p.shadowMap > 0, this.track.def.city, { batched: path === 'batched', perTree: path === 'pertree' });
     this.scene.add(s.group);
     return s;
   }
@@ -128,11 +132,17 @@ export class World {
   setTime(hour: number, weather: WeatherKey, sweep?: SkySweep) {
     evaluate(this.atm, hour, weather, sweep?.sunYaw ?? 0, sweep?.baseCloud ?? 0.3, this.keys);
     this.atm.fogDensity *= this.city.sky.fogScale ?? 1;
+    this.fresh = true;
   }
 
   /** Per frame, after the atmosphere is set. */
   update(time: number, camera: THREE.Camera, focus: THREE.Vector3, forceBake = false) {
     const a = this.atm;
+    // a city's own light (a cave) changes the atmosphere first, once per fresh evaluation
+    if (this.fresh) {
+      this.fresh = false;
+      this.light?.(a, camera, this.track);
+    }
     // before the sky: its reflection bake draws the backdrop too
     this.backdrop?.update(a, camera);
     this.sky.update(a, time, camera, focus, forceBake);
@@ -147,7 +157,7 @@ export class World {
     this.terrain.update?.(camera, this.frame.y);
     this.road.update?.(camera);
     this.propsBuild.update(time, a.lights);
-    for (const x of this.extras) x.update?.(time, a, camera);
+    for (const x of this.extras) x.update?.(time, a, camera, focus);
     this.fog.color.copy(a.fogColor);
     this.fog.density = a.fogDensity;
     // matches the sky's horizon haze (sky.ts) so land melts into the horizon

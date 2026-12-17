@@ -60,6 +60,8 @@ export interface SceneryBuild {
   group: THREE.Group;
   /** whether the trees are drawn as batches (SceneryOptions.batched, and the city's shapes allow it) */
   batched?: boolean;
+  /** the way it draws: tree by tree, cells or batches (set by buildScenery) */
+  path?: SceneryPath;
   /** show cells within `maxDist` of the camera (fog hides the rest), draw far-off near cells with the
    *  simple trees, and give the sun's shadow map only the trees inside its box. `frameHeight` is the
    *  height in pixels the frame is drawn at. */
@@ -67,14 +69,25 @@ export interface SceneryBuild {
   dispose(): void;
 }
 
-/** Whether to draw the scenery batched, given whether the GPU has multi-draw. Cells are the default:
- *  where the browser runs a multi-draw as a loop (ANGLE does on most backends), a batch is one real
- *  draw per visible tree, thousands, against the cells' ~110 instanced draws, although
- *  renderer.info counts each multi-draw as one call. `?scenery=batched` in the address turns the
- *  batches on, to compare the two on a real GPU (docs/engine-budget/AB-REAL-GPU.md). */
-export function sceneryBatched(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search) {
+/** The ways the scenery can be drawn. */
+export type SceneryPath = 'pertree' | 'cells' | 'batched';
+
+/** How to draw the scenery. Tree by tree (sceneryTrees.ts) is the default for every city: true
+ *  instancing, each tree culled and at its own level of detail. `?scenery=cells` (a mesh per cell
+ *  and kind) or `?scenery=batched` in the address picks another, to compare them; batched also needs
+ *  multi-draw (else cells). Batches are not the default: where the browser runs a multi-draw as a
+ *  loop (ANGLE does on most backends) a batch is one real draw per visible tree, although
+ *  renderer.info counts each multi-draw as one call (docs/engine-budget/AB-REAL-GPU.md). */
+export function sceneryPath(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search): SceneryPath {
   const mode = new URLSearchParams(search).get('scenery');
-  return multiDraw && mode === 'batched';
+  if (mode === 'cells') return 'cells';
+  if (mode === 'batched') return multiDraw ? 'batched' : 'cells';
+  return 'pertree';
+}
+
+/** Whether to draw the scenery batched (sceneryPath is 'batched'). */
+export function sceneryBatched(multiDraw: boolean, search = typeof location === 'undefined' ? '' : location.search) {
+  return sceneryPath(multiDraw, search) === 'batched';
 }
 
 /** The layer of the shadow-casting copies: only the sun's shadow camera draws it (world.ts). */
@@ -145,15 +158,9 @@ export interface SceneryOptions {
   /** draw the trees as a few THREE.BatchedMesh (needs WEBGL_multi_draw) instead of an instanced mesh
    *  per cell and kind; falls back to instanced meshes if the city's shapes can't share a batch */
   batched?: boolean;
-  /** an explicit `?scenery=cells|batched` from the address: it wins over a kit's `perTree` */
-  forced?: boolean;
-}
-
-/** Whether the address names a scenery path (`?scenery=cells` or `?scenery=batched`), which then wins
- *  over a kit's own `perTree`. */
-export function sceneryForced(search = typeof location === 'undefined' ? '' : location.search) {
-  const mode = new URLSearchParams(search).get('scenery');
-  return mode === 'cells' || mode === 'batched';
+  /** draw tree by tree (sceneryTrees.ts): true or false overrides the kit's own `perTree` (default:
+   *  the kit's, which defaults to cells) */
+  perTree?: boolean;
 }
 
 /** Whether every geometry can go in one BatchedMesh: the same attributes (size, type, normalized)
@@ -192,8 +199,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   const casters: SceneryKind[] = shadows ? casterKinds(kit) : [];
   const casterCount = casters.map(() => 0);
   // a kit may draw its scenery tree by tree instead (sceneryTrees.ts)
-  // order: an explicit ?scenery= path, else the kit's perTree, else cells (batched only when asked)
-  if (kit.perTree && !opts.forced) return buildTreeScenery(items, material, shadows, kit, art, geos, SCENERY_SHADOW_LAYER);
+  if (opts.perTree ?? kit.perTree) return { ...buildTreeScenery(items, material, shadows, kit, art, geos, SCENERY_SHADOW_LAYER), path: 'pertree' };
   // bucket into cells: small near the road (good culling), large further out
   const buckets = new Map<string, SceneryItem[]>();
   for (const it of items) {
@@ -568,6 +574,7 @@ export function buildScenery(items: SceneryItem[], material: THREE.MeshStandardM
   return {
     group,
     batched,
+    path: batched ? 'batched' : 'cells',
     update(camera: THREE.Camera, maxDist: number, sun?: THREE.DirectionalLight, frameHeight = RACE_FRAME) {
       const cp = camera.position;
       // A longer lens or a taller frame than the race camera's (photo mode, replay cameras, big

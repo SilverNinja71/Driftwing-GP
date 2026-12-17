@@ -1,0 +1,18 @@
+[
+  { "name": "grid-notte-medium", "quality": "medium", "event": "venice-notte-dei-fuochi", "at": "race", "s": 0 },
+  { "name": "grid-notte-low", "quality": "low", "event": "venice-notte-dei-fuochi", "at": "race", "s": 0 },
+  { "name": "grid-notte-high", "quality": "high", "event": "venice-notte-dei-fuochi", "at": "race", "s": 0 },
+  { "name": "volo-medium", "quality": "medium", "event": "venice-ultimo-raggio", "at": "race", "s": 2000,
+    "cam": { "pos": [-321.1, 13, 158.3], "look": [-224.1, 2.5, 121.1], "fov": 60 } },
+  { "name": "r2-medium", "quality": "medium", "event": "venice-ultimo-raggio", "at": "race", "s": 1261 },
+  { "name": "passerella-medium", "quality": "medium", "event": "venice-arrivo", "at": "race", "s": 430 },
+  { "name": "causeway-medium", "quality": "medium", "event": "venice-arrivo", "at": "race", "s": 800 },
+  { "name": "acqua-alta-medium", "quality": "medium", "event": "venice-acqua-alta", "at": "race", "s": 1050 },
+  { "name": "piazza-dusk-medium", "quality": "medium", "event": "venice-ultimo-raggio", "at": "race", "s": 1050, "hour": 19.6 },
+  { "name": "riva-notte-medium", "quality": "medium", "event": "venice-notte-dei-fuochi", "at": "race", "s": 250 },
+  { "name": "postcard-medium", "quality": "medium", "event": "venice-ultimo-raggio", "at": "race", "s": 0,
+    "cam": { "pos": [140, 32, 395], "look": [0, 20, 80], "fov": 50 } },
+  { "name": "title-arrivo-low", "quality": "low", "event": "venice-arrivo", "at": "title" },
+  { "name": "title-arrivo-medium", "quality": "medium", "event": "venice-arrivo", "at": "title" },
+  { "name": "title-arrivo-high", "quality": "high", "event": "venice-arrivo", "at": "title" }
+]

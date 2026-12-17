@@ -1,7 +1,7 @@
 // Terrain meshes around the active route: carved near chunks plus a coarse far ring.
 
 import * as THREE from 'three';
-import type { GroundSample } from '../cities/types';
+import type { CityDef, GroundSample } from '../cities/types';
 import type { Track } from './track';
 import { worldNormalGLSL } from '../render/shaderChunks';
 import { getTextures } from '../render/textures';
@@ -25,19 +25,27 @@ export interface TerrainBuild {
   update?(camera: THREE.Camera, frameHeight: number): void;
 }
 
-export function createTerrainMaterial() {
+/** A city's rock mix and bare-patch colour (CityDef.terrain) as the shader's uniforms; absent, today's constants. */
+export function terrainLook(t?: CityDef['terrain']) {
+  const bare = t?.bare ? new THREE.Color(t.bare) : new THREE.Color().setRGB(0.3, 0.235, 0.16);
+  return { uRockMix: { value: t?.rockMix ?? 0.45 }, uBare: { value: bare } };
+}
+
+export function createTerrainMaterial(terrain?: CityDef['terrain']) {
+  const look = terrainLook(terrain);
   const tex = getTextures();
   worldUniforms.uNoise.value = tex.noise;
   worldUniforms.uDetail.value = tex.detailNormal;
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, worldUniforms);
+    Object.assign(sh.uniforms, worldUniforms, look);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 aKind;\nvarying vec3 vWPos;\nvarying vec3 vWNor;\nvarying vec3 vKind;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNor = objectNormal;\nvKind = aKind;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 uniform sampler2D uNoise; uniform sampler2D uDetail; uniform float uWet; uniform float uTime;
+uniform float uRockMix; uniform vec3 uBare;
 varying vec3 vWPos; varying vec3 vWNor; varying vec3 vKind;
 float dwRock;
 ${worldNormalGLSL}`)
@@ -55,7 +63,7 @@ ${worldNormalGLSL}`)
   c = mix(c, c * vec3(1.28, 1.14, 0.86), dryK);
   c *= mix(1.0, 0.8 + nD.a * 0.4, veg);
   float bare = smoothstep(0.72, 0.86, nC.a * 0.7 + (1.0 - nB.b) * 0.3) * veg * 0.55;
-  c = mix(c, vec3(0.3, 0.235, 0.16) * (0.85 + nD.r * 0.3), bare);
+  c = mix(c, uBare * (0.85 + nD.r * 0.3), bare);
   // rock: steep faces get layered stone with a ragged edge
   vec3 wn = normalize(vWNor);
   float steep = 1.0 - wn.y;
@@ -70,7 +78,7 @@ ${worldNormalGLSL}`)
   tri /= ax.x + ax.y + ax.z;
   vec3 stone = mix(vec3(0.36, 0.33, 0.29), vec3(0.62, 0.58, 0.52), smoothstep(0.25, 0.75, strata * 0.6 + tri * 0.4));
   stone *= mix(vec3(1.0), vec3(0.44, 0.46, 0.5), vKind.z); // granite inland: greyer and darker
-  stone = mix(stone, diffuseColor.rgb, vKind.y * 0.45);
+  stone = mix(stone, diffuseColor.rgb, vKind.y * uRockMix);
   c = mix(c, stone, dwRock);
   diffuseColor.rgb = c;
   float shoreK = (1.0 - smoothstep(0.1, 1.4, vWPos.y)) * smoothstep(-1.4, -0.1, vWPos.y);
@@ -190,7 +198,8 @@ type Chunk = ReturnType<typeof buildChunk>;
 
 /** Coarsening factors tried for a chunk; each keeps at least two cells across. */
 const LOD_FACTORS = [2, 4, 8];
-/** Largest projected error (pixels) a coarse level may show. */
+/** Largest projected error (pixels) a coarse level may show: under half a pixel for level views; up
+ *  to about 0.58 px in steep shots (tests/suites/terrainLod.ts checks it from the chase camera). */
 export const LOD_MAX_PX = 0.5;
 /** Going coarser needs this much margin below LOD_MAX_PX, so a chunk at the limit doesn't flip-flop. */
 const LOD_HYSTERESIS = 0.8;
@@ -504,8 +513,9 @@ export function buildTerrain(track: Track, material: THREE.MeshStandardMaterial,
         const ch = g.chunks[c], cur = g.level[c];
         let l = CULLED;
         if (frustum.intersectsBox(ch.bounds)) {
-          // the box's nearest depth along the view: an error shows as big as at that depth anywhere
-          // across the frame (straight-line distance would understate it towards the frame's edges)
+          // the box's nearest depth along the view: a vertical error shows no bigger than at that depth
+          // anywhere across the frame (straight-line distance would understate it towards the frame's
+          // edges): under half a pixel for level views; up to about 0.58 px in steep shots
           const b = ch.box;
           const depth = (b[0] + b[3]) * 0.5 * fwd.x + (b[1] + b[4]) * 0.5 * fwd.y + (b[2] + b[5]) * 0.5 * fwd.z - fwdAt
             - ((b[3] - b[0]) * Math.abs(fwd.x) + (b[4] - b[1]) * Math.abs(fwd.y) + (b[5] - b[2]) * Math.abs(fwd.z)) * 0.5;

@@ -38,7 +38,7 @@ export function keyName(code: string) {
   return code.replace(/([a-z])([A-Z])/g, '$1 $2');
 }
 
-const ORDER: Action[] = ['throttle', 'brake', 'left', 'right', 'handbrake', 'nitro', 'wing', 'rewind', 'respawn', 'restart', 'camera', 'pause', 'photo', 'hud'];
+const ORDER: Action[] = ['throttle', 'brake', 'left', 'right', 'handbrake', 'nitro', 'rewind', 'respawn', 'restart', 'camera', 'pause', 'photo', 'hud'];
 
 export class SettingsPage {
   readonly page: Page;
@@ -116,10 +116,17 @@ export class SettingsPage {
         s.difficulty, (v) => this.set('difficulty', v), 'How hard the other drivers push. Applies from the next start.'),
       toggle('Traction control', s.tcs, (v) => this.set('tcs', v), 'Stops the wheels spinning when you accelerate hard.'),
       toggle('Stability assist', s.stability, (v) => this.set('stability', v), 'Catches slides you did not mean. Drifts still work.'),
-      slider({ label: 'Steering sensitivity', min: 0.5, max: 1.5, step: 0.05, value: s.steerSensitivity, format: pct, onInput: (v) => this.set('steerSensitivity', v) }),
+      slider({
+        label: 'Steering sensitivity (keyboard)', min: 0.5, max: 1.5, step: 0.05, value: s.steerSensitivity, format: pct,
+        hint: 'Higher turns the wheels further and faster when you press a key.', onInput: (v) => this.set('steerSensitivity', v),
+      }),
+      slider({
+        label: 'Steering sensitivity (gamepad)', min: 0.5, max: 1.5, step: 0.05, value: s.padSteerSensitivity, format: pct,
+        hint: 'Higher makes the stick turn sooner and further.', onInput: (v) => this.set('padSteerSensitivity', v),
+      }),
       segmented('Speed in', [['kmh', 'km/h'], ['mph', 'mph']] as [Settings['units'], string][], s.units, (v) => this.set('units', v)),
       segmented('Camera', CAMERA_NAMES.map((n, i) => [i, n] as [number, string]), s.camera, (v) => this.set('camera', v), 'C changes it while driving.'),
-      toggle('Open all events', s.unlockAll, (v) => this.set('unlockAll', v), 'Every championship is open without earning medals first.'),
+      toggle('Open all events', s.unlockAll, (v) => this.set('unlockAll', v), 'Every career event is open without winning the one before.'),
     );
   }
 
@@ -142,7 +149,7 @@ export class SettingsPage {
       table.append(row);
     }
     const pad = el('div', 'pad-help');
-    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · LB: nitro boost · B or RB: Driftwing · X (hold): rewind · Y: camera · D-pad up: respawn · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
+    pad.innerHTML = '<b>Controller</b> Right trigger: accelerate · Left trigger: brake · Left stick: steer · A: drift · LB, RB or B: Nitro · X (hold): rewind · Y: camera · D-pad up: respawn · Start: pause · Back: restart<br><b>Menus</b> D-pad or left stick: move · A: choose · B: back · LB/RB: change tab · Right stick: scroll';
     const reset = button('Reset to defaults', 'btn btn-small', () => {
       s.keys = structuredClone(DEFAULT_KEYS);
       this.ctx.changed('keys');

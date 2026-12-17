@@ -111,8 +111,9 @@ function scripted(track: Track, from: number, to: number, angle: (s: number) => 
 
 /** The pilot in the shearwater from the grid to `until` m, keener to slide than any rival (the
  *  esses are fast bends that the rivals take on grip), with Math.random seeded so a run on either
- *  track drives exactly the same line. `then` may act on the race after any step
- *  (`k`: the step's index in the steps returned). */
+ *  track drives exactly the same line. It never boosts (its bar is emptied after every step), so it
+ *  slides the esses end to end, as the zone was built for. `then` may act on the race after any
+ *  step (`k`: the step's index in the steps returned). */
 function pilot(track: Track, until: number, then?: (race: Race, s: number, k: number) => void) {
   const random = vi.spyOn(Math, 'random').mockImplementation(mulberry32(7));
   const race = new Race(DRIFT, track);
@@ -123,6 +124,7 @@ function pilot(track: Track, until: number, then?: (race: Race, s: number, k: nu
     for (let n = 0; n < 120 / DT && track.sAt(player.car.index) < until; n++) {
       race.step(IDLE);
       rec.step();
+      race.meter = 0;
       then?.(race, track.sAt(player.car.index), rec.steps.length - 1);
     }
   } finally { rec.done(); random.mockRestore(); }
@@ -220,6 +222,8 @@ describe('scripted drifts', () => {
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT > 120)).toBe(true);
     expect(c.some((k) => k.points / DRIFT_ZONE_MULT < 120)).toBe(true);
     expect(zoned.race.mult).toBe(plain.race.mult);
+    // (these slides fill about 0.55 of the Nitro bar through the Bamboo Esses at BOOST's drift
+    // rates; this only checks that they fill it)
     expect(zoned.steps.at(-1)!.meter).toBeGreaterThan(0.3);
   });
 

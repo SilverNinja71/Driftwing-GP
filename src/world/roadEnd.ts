@@ -46,6 +46,8 @@ export interface ClosurePlan {
   lastSpot: number;
 }
 
+/** The closure each theme gets when its route names none (RouteDef.closure): kept for the themes
+ *  other cities' routes may use. */
 const STYLE: Record<string, { style: ClosureStyle; extras: ClosureExtra[] }> = {
   cliff: { style: 'trestle', extras: ['blocks'] },
   headland: { style: 'trestle', extras: ['blocks'] },

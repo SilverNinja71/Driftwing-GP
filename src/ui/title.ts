@@ -7,6 +7,7 @@ import { el, button, LOGO_SVG } from './dom';
 export interface TitleActions {
   drive: () => void;
   career?: () => void;
+  timeTrial?: () => void;
   garage?: () => void;
   settings?: () => void;
   credits?: () => void;
@@ -36,6 +37,7 @@ export class TitleScreen {
     this.menu = el('div', 'title-menu');
     const add = (label: string, fn?: () => void) => { if (fn) this.menu.append(button(label, 'btn', fn)); };
     add('Career', actions.career);
+    add('Time Trial', actions.timeTrial);
     add('Garage', actions.garage);
     add('Settings', actions.settings);
     add('Credits', actions.credits);
@@ -44,8 +46,7 @@ export class TitleScreen {
     const keys = this.keys = el('div', 'keys', [
       '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: drive</span>',
       '<span><kbd>Space</kbd> drift</span>',
-      '<span><kbd>N</kbd> nitro</span>',
-      '<span><kbd>Shift</kbd> wing boost</span>',
+      '<span><kbd>N</kbd><kbd>Shift</kbd> nitro</span>',
       '<span><kbd>R</kbd> respawn</span>',
       '<span><kbd>Enter</kbd> restart</span>',
       '<span><kbd>C</kbd> camera</span>',
@@ -54,8 +55,7 @@ export class TitleScreen {
     this.padKeys = el('div', 'keys hidden', [
       '<span><kbd>RT</kbd><kbd>LT</kbd> and left stick: drive</span>',
       '<span><kbd>A</kbd> drift</span>',
-      '<span><kbd>LB</kbd> nitro</span>',
-      '<span><kbd>B</kbd> wing boost</span>',
+      '<span><kbd>LB</kbd><kbd>RB</kbd> nitro</span>',
       '<span><kbd>D-pad ↑</kbd> respawn</span>',
       '<span><kbd>Back</kbd> restart</span>',
       '<span><kbd>Y</kbd> camera</span>',

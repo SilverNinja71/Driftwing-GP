@@ -8,7 +8,7 @@ import { rampAt, type CrowdSite, type RampHit, type RampSite, type RingSite } fr
 import { humpParts, humpProfile, type HumpDef } from './humps';
 
 export type BarrierKind = 'guardrail' | 'stone' | 'concrete' | 'wood' | 'none';
-/** A city's tag for the look of a route ('shrine', 'lake', 'cliff'...); the city's kit reads it. */
+/** A city's tag for the look of a route ('shrine', 'lake'...); the city's kit reads it. */
 export type Theme = string;
 
 export interface RoutePoint {
@@ -146,15 +146,18 @@ export interface RouteDef {
   rings?: RingSite[];
   crowds?: CrowdSite[];
   checkpointSpacing?: number;
-  /** minimum road height above the sea */
+  /** open routes: where the checkpoints stand (m along the road) instead of every checkpointSpacing,
+   *  to keep them out of a set piece's frame (one in a glide shortcut moves past its landing) */
+  checkpointsAt?: number[];
+  /** minimum road height above the land's sea level (and its lakes) */
   minY?: number;
   /** zones, in metres along the road, that use a different barrier */
   barrierZones?: BarrierZoneDef[];
   /** how high (m) the road may stand above the ground on an earth bank before it becomes a
    *  bridge (default 7) */
   bridgeAbove?: number;
-  /** wing charge (0..1) every car starts with: for a sprint whose one gate comes early, before
-   *  there's been time to earn a full wing */
+  /** wing charge (0..1) every car started with, when gates needed a charge. Unread: gates and
+   *  ramps launch for free, so no route sets it */
   startWing?: number;
   /** stretches where drift points count double */
   driftZones?: DriftZoneDef[];
@@ -172,12 +175,38 @@ export interface RouteDef {
   runoff?: RunoffDef;
   /** how the run-off's far end is closed (default: by the theme, else trestles and blocks) */
   closure?: { style: 'trestle' | 'gate'; extras: ('blocks' | 'logs' | 'heap')[] };
+  /** stretches where the terrain carve is shaped by the route (absent: the carve is unchanged) */
+  carveZones?: CarveZoneDef[];
   /** humped bridges laid on the road after its heights are smoothed and grade-limited (src/world/
    *  humps.ts; default none: the heights are unchanged) */
   humps?: HumpDef[];
   /** stretches (m along the road) whose bridge the city dresses itself (an arch, an arcade): the
    *  road mesh draws no pillars inside them (default none) */
   dressedSpans?: { from: number; to: number; dress: string }[];
+  /** steepest grade the height limiter allows (rise/run; default 0.13) */
+  maxGrade?: number;
+  /** half-width of the height smoothing window (m; default 24) */
+  heightWindow?: number;
+  /** the AI's planned speed cut (m/s) on downhill corners (radius under 70 m, grade under -4 %) and
+   *  the 40 m before them, floored at 6 m/s (default 0: no cut) */
+  downhillCut?: number;
+  /** the grade under which a corner gets downhillCut (default -0.04: downhill only; 1: every corner) */
+  cutGrade?: number;
+}
+
+/**
+ * A stretch, in metres along the road, where the terrain carve is shaped by the route: a trench for
+ * a cave, a sheer rock wall beside a ledge. Inside it the carve's flat half-width is at least `floor`
+ * (the ground stays level with the road's edge out to there) and cuts rise to the land over `cutFade`
+ * metres instead of the usual min(5 + 0.9 x height, 45). Both blend back to the usual carve over 10 m
+ * past each end. `side` limits it to one side of the road (default both).
+ */
+export interface CarveZoneDef {
+  from: number;
+  to: number;
+  floor?: number;
+  cutFade?: number;
+  side?: 'left' | 'right' | 'both';
 }
 
 /**
@@ -318,6 +347,12 @@ export class Track {
   /** the route's drift zones, and the one each sample lies in (-1 for none) */
   zones: DriftZoneDef[] = [];
   zoneAt = new Int8Array(0);
+  /** carve zones per sample and side (index 2i left, 2i + 1 right): how far the level ground
+   *  reaches past the usual edge, and the cut fade with its weight (0: the usual fade). Empty
+   *  without RouteDef.carveZones. */
+  private carveEdge = new Float32Array(0);
+  private carveFade = new Float32Array(0);
+  private carveW = new Float32Array(0);
   private grid = new Map<number, number[]>();
   private wallGrid = new Map<number, number[]>();
   private gridCell = 40;
@@ -392,6 +427,7 @@ export class Track {
     this.computeHeights();
     this.computeFrames();
     this.computeWidthAndBank();
+    this.computeCarve();
     this.computeGates();
     this.computeWalls();
     this.computeCheckpoints();
@@ -399,7 +435,30 @@ export class Track {
     this.computeRacingLine();
     this.raceEnd = this.n - 1;
     this.appendRunoff();
+    this.computeCarve();
     this.buildGrid();
+  }
+
+  /** Precomputes RouteDef.carveZones per sample (nothing without them). */
+  private computeCarve() {
+    const zones = this.def.carveZones;
+    if (!zones || zones.length === 0) return;
+    const n = this.n, BLEND = 10;
+    this.carveEdge = new Float32Array(2 * n); this.carveFade = new Float32Array(2 * n); this.carveW = new Float32Array(2 * n);
+    for (let i = 0; i < n; i++) {
+      const s = i * this.ds, edge = this.halfW[i] + this.shoulder + 1.2;
+      for (let k = 0; k < 2; k++) {
+        let e = edge, w = 0, fade = 0;
+        for (const z of zones) {
+          if ((z.side === 'left' && k === 1) || (z.side === 'right' && k === 0)) continue;
+          const zw = 1 - smoothstep(0, BLEND, Math.max(z.from - s, s - z.to, 0));
+          if (zw <= 0) continue;
+          if (z.floor !== undefined) e = Math.max(e, lerp(edge, Math.max(edge, z.floor), zw));
+          if (z.cutFade !== undefined && zw > w) { w = zw; fade = z.cutFade; }
+        }
+        this.carveEdge[2 * i + k] = e - edge; this.carveW[2 * i + k] = w; this.carveFade[2 * i + k] = fade;
+      }
+    }
   }
 
   idx(i: number) {
@@ -468,7 +527,7 @@ export class Track {
     const minY = this.def.minY ?? 2.5;
     // moving-average smoothing (±24 m) then grade limiting
     const src = Float32Array.from(this.y);
-    const w = Math.round(24 / this.ds);
+    const w = Math.round((this.def.heightWindow ?? 24) / this.ds);
     for (let i = 0; i < n; i++) {
       let sum = 0, cnt = 0;
       for (let k = -w; k <= w; k++) {
@@ -479,7 +538,7 @@ export class Track {
       }
       this.y[i] = Math.max(minY, sum / cnt);
     }
-    const maxStep = 0.13 * this.ds;
+    const maxStep = (this.def.maxGrade ?? 0.13) * this.ds;
     for (let pass = 0; pass < 2; pass++) {
       for (let i = 1; i < n; i++) this.y[i] = clamp(this.y[i], this.y[i - 1] - maxStep, this.y[i - 1] + maxStep);
       for (let i = n - 2; i >= 0; i--) this.y[i] = clamp(this.y[i], this.y[i + 1] - maxStep, this.y[i + 1] + maxStep);
@@ -696,12 +755,18 @@ export class Track {
 
   /** Is sample i inside a glide shortcut (no checkpoints allowed there)? */
   inShortcut(i: number) {
+    return this.shortcutAt(i) !== null;
+  }
+
+  /** The wing gate whose shortcut (from 6 samples before its lip to 6 past its landing) holds
+   *  sample i, or null. */
+  shortcutAt(i: number): WingGate | null {
     for (const g of this.gates) {
       const from = g.launch - 6, to = g.land + 6;
-      if (this.closed && to < from) { if (i >= from || i <= to) return true; }
-      else if (i >= from && i <= to) return true;
+      if (this.closed && to < from) { if (i >= from || i <= to) return g; }
+      else if (i >= from && i <= to) return g;
     }
-    return false;
+    return null;
   }
 
   private computeCheckpoints() {
@@ -720,6 +785,13 @@ export class Track {
     } else {
       this.startIndex = Math.round(36 / this.ds);
       this.finishIndex = this.n - 1 - Math.round(30 / this.ds);
+      const at = this.def.checkpointsAt?.map((s) => Math.round(s / this.ds));
+      for (const i of at ?? []) {
+        let k = i;
+        while (this.inShortcut(k) && k < this.finishIndex - 1) k++;
+        if (k > this.startIndex && k < this.finishIndex) this.checkpoints.push(k);
+      }
+      if (at) { this.checkpoints.push(this.finishIndex); return; }
       for (let i = this.startIndex + step; i < this.finishIndex - step / 2; i += step) {
         let k = i;
         while (this.inShortcut(k) && k < this.finishIndex - 1) k++;
@@ -778,6 +850,16 @@ export class Track {
         const cur = this.idx(i), prv = this.idx(i - 1);
         v[cur] = Math.min(v[cur], Math.sqrt(v[prv] * v[prv] + 2 * accel * this.ds));
       }
+    }
+    const cut = this.def.downhillCut ?? 0;
+    if (cut > 0) {
+      const mark = new Uint8Array(n), pre = Math.round(40 / this.ds);
+      for (let i = 0; i < n; i++) {
+        if (Math.abs(this.curv[i]) > 1 / 70 && this.grade[i] < (this.def.cutGrade ?? -0.04)) {
+          for (let j = -pre; j <= 0; j++) if (this.closed || i + j >= 0) mark[this.idx(i + j)] = 1;
+        }
+      }
+      for (let i = 0; i < n; i++) if (mark[i]) v[i] = Math.max(6, v[i] - cut);
     }
     this.speed = v;
     this.lineCurv = k;
@@ -973,16 +1055,20 @@ export class Track {
     }
     const along = Math.hypot(x - lerp(this.x[p.a], this.x[p.b], p.f), z - lerp(this.z[p.a], this.z[p.b], p.f));
     if (along > Math.abs(p.lat) + 6) return nat; // beyond the end of an open route
-    const edge = this.halfW[p.a] + this.shoulder + 1.2;
-    const roadY = this.roadY(p.a, p.b, p.f, clamp(p.lat, -edge, edge)) - 0.25;
+    const road = this.halfW[p.a] + this.shoulder + 1.2;
+    const roadY = this.roadY(p.a, p.b, p.f, clamp(p.lat, -road, road)) - 0.25;
+    // a carve zone widens the level ground and steepens the cut beside it
+    const c = this.carveEdge.length > 2 * p.a + 1 ? 2 * p.a + (p.lat > 0 ? 1 : 0) : -1;
+    const edge = c >= 0 ? road + this.carveEdge[c] : road;
     const isBridge = this.bridge[p.a] || this.bridge[p.b];
     if (dist <= edge) {
       if (isBridge && nat < roadY - 1.5) return nat; // leave the valley under bridges
       return roadY;
     }
     const diff = Math.abs(nat - roadY);
-    // fills drop away steeply (cliff roads keep their cliffs); cuts lean back further
-    const fade = nat < roadY ? Math.min(3 + diff * 0.3, 16) : Math.min(5 + diff * 0.9, 45);
+    // fills drop away steeply (a road along a steep face keeps it); cuts lean back further
+    let fade = nat < roadY ? Math.min(3 + diff * 0.3, 16) : Math.min(5 + diff * 0.9, 45);
+    if (c >= 0 && nat >= roadY && this.carveW[c] > 0) fade = lerp(fade, this.carveFade[c], this.carveW[c]);
     const t = smoothstep(edge, edge + fade, dist);
     if (isBridge && nat < roadY) return nat;
     return lerp(roadY, nat, t);
@@ -1001,7 +1087,7 @@ export class Track {
     if (dist <= 0) return roadY;
     const diff = Math.abs(nat - roadY);
     // ahead of the end, an embankment of about 1:1.5 down to the land; beside it the road's own
-    // sides, which fall steeper (keeping the cliffs on cliff roads); round the corners, between the two
+    // sides, which fall steeper (keeping steep faces steep); round the corners, between the two
     const fill = lerp(Math.min(3 + diff * 0.3, 16), Math.min(4 + diff * 2.3, 50), smoothstep(0, 1, ahead / (side + ahead)));
     const fade = nat < roadY ? fill : Math.min(5 + diff * 0.9, 45);
     return lerp(roadY, nat, smoothstep(0, fade, dist));

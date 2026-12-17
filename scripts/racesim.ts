@@ -1,5 +1,7 @@
 // Dev tool: run a full event headless with the autopilot driving the player car.
 // npx tsx scripts/racesim.ts [route] [laps] [gates:0|1]
+// gates 1 lets the autopilot fly the wing gates (they launch for free); its Nitro bar fills only by
+// drifting, as in a race.
 import { ROUTES } from '../src/world/routes';
 import { Track } from '../src/world/track';
 import { CARS, CAR_BY_ID } from '../src/car/carDefs';
@@ -23,7 +25,6 @@ const t0 = Date.now();
 let steps = 0;
 const noInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
 while (race.state !== 'finished' && race.time < 600) {
-  if (gates) race.meter = 1;
   race.step(noInput);
   steps++;
   for (const e of race.events) {

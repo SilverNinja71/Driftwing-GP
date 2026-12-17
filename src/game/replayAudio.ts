@@ -18,6 +18,10 @@ export class ReplayAudioCar implements AudibleCar {
   wetness = 0;
   surface: Surface = 'asphalt';
   glideGate: unknown = null;
+  /** the boost and the dive, from the tape's flags (the dive eased in and out as it was flown) */
+  boosting = false;
+  boost = 0;
+  dive = 0;
   events = { shift: 0, backfire: false, scrape: 0 };
   wheels: { contact: boolean; surface: Surface; slip: number }[] = [];
   private lastRpm = -1;
@@ -45,6 +49,10 @@ export class ReplayAudioCar implements AudibleCar {
       w.slip = s.slip;
     }
     this.glideGate = (s.flags & FLAG.GLIDE) !== 0 ? true : null;
+    this.boosting = (s.flags & FLAG.BOOST) !== 0;
+    this.boost = 0;
+    const dive = (s.flags & FLAG.DIVE) !== 0 ? 1 : 0;
+    this.dive = Math.abs(t - this.lastT - playDt) > 0.1 ? dive : this.dive + (dive - this.dive) * Math.min(1, playDt / 0.35);
     // a seek is not a gear change
     if (Math.abs(t - this.lastT - playDt) > 0.1) this.lastRpm = -1;
     this.lastT = t;

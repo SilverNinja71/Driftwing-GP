@@ -13,8 +13,8 @@ import type { BandLike } from '../game/tvCams';
 /** One extra piece of a city's world for a route. */
 export interface CityExtra {
   object: THREE.Object3D;
-  /** per frame, after the atmosphere is set */
-  update?(time: number, atm: Atmosphere, camera: THREE.Camera): void;
+  /** per frame, after the atmosphere is set; `focus` is the focus car's position */
+  update?(time: number, atm: Atmosphere, camera: THREE.Camera, focus?: THREE.Vector3): void;
   setShadows?(on: boolean): void;
   dispose(): void;
   /** shapes replay cameras can't see through */
@@ -55,4 +55,8 @@ export interface CityArt {
   extras(track: Track, ctx: ExtrasContext): CityExtra[];
   /** a route's land on its postcard, over the sky and the water (by the route's theme) */
   postcard?(theme: string, scene: PostcardScene): void;
+  /** changes the atmosphere for where the camera is (a cave's own light), before the sky, the
+   *  backdrop and the extras read it. Called only on frames where the world's setTime evaluated the
+   *  atmosphere afresh, so it never applies twice; it changes `atm` in place. Absent: never called. */
+  light?(atm: Atmosphere, camera: THREE.Camera, track: Track): void;
 }

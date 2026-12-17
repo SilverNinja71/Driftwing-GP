@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import * as THREE from 'three';
 import { DIAMOND } from '../../src/cities/japan/events';
-import { SUMMIT } from '../../src/cities/japan/land';
+import { SUMMIT, AXIS_X, CHANNEL, POND, pondD } from '../../src/cities/japan/land';
+import { humpArches, koi, lakeMirror } from '../../src/cities/japan/lakeArt';
 import { japan } from '../../src/cities/japan';
-import { sunDirection } from '../../src/render/tod';
+import { createAtmosphere, sunDirection } from '../../src/render/tod';
 import { Track } from '../../src/world/track';
 import { ROUTES } from '../../src/world/routes';
 import { EVENT_BY_ID, isRace } from '../../src/game/events';
@@ -12,6 +14,54 @@ import { defaultCarSetup } from '../../src/core/save';
 import { AIDriver, PILOT } from '../../src/game/ai';
 import { DT } from '../../src/car/physics';
 import { Race } from '../../src/game/race';
+import { alongS } from '../../src/game/finishStop';
+
+/** Runs `body` with a seeded Math.random (the rivals' starts and the AI's wobble draw from it). */
+function seeded<T>(seed: number, body: () => T): T {
+  const random = Math.random;
+  let s = seed | 0;
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  try {
+    return body();
+  } finally {
+    Math.random = random;
+  }
+}
+
+/** An event with its five rivals and the player driven as ?autopilot=1 drives it (the pilot drifts
+ *  and takes the wing gates), run until everyone has finished and `after` more seconds have passed.
+ *  Counts everyone's respawns and the player's wing-gate glides (its ramp flights aside). */
+function autopilotRace(eventId: string, seconds: number, after = 0) {
+  const def = EVENT_BY_ID[eventId];
+  const t = tracks[def.route];
+  const race = new Race(def, t);
+  race.difficulty = 'normal';
+  const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
+  def.rivals.forEach((id, k) => {
+    const r = RIVAL_BY_ID[id];
+    race.addRacer(r.id, r.short, CAR_BY_ID[rivalCar(r, def.classes, CAR_BY_ID[car].cls)], defaultCarSetup(r.colour), r.colour, r.style, k);
+  });
+  const player = race.addRacer('player', 'You', CAR_BY_ID[car], defaultCarSetup(), '#fff', null, def.rivals.length);
+  race.autopilot = new AIDriver(player.car, t, PILOT);
+  race.autopilot.useGates = true;
+  player.car.holoSolid = false;
+  player.car.driftEnabled = true;
+  let respawns = 0, glides = 0, done = -1;
+  const respawn = race.respawn.bind(race);
+  race.respawn = (r) => { respawns++; respawn(r); };
+  const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
+  for (let n = 0; n < seconds / DT && (done < 0 || race.time < done + after); n++) {
+    race.step(idle);
+    for (const ev of race.events) if (ev.type === 'launch' && ev.racer === player.id && ev.via === 'gate') glides++;
+    if (done < 0 && race.racers.every((r) => r.finished)) done = race.time;
+  }
+  return { race, player, t, respawns, glides };
+}
 
 const tracks = Object.fromEntries(Object.keys(japan.routes).map((id) => [id, new Track(ROUTES[id]())]));
 
@@ -105,36 +155,59 @@ describe('Lake Kagami\'s roads', () => {
       }
       expect(worst, `closest approach between ${at}`).toBeGreaterThan(0);
     });
+
+    it(`${id}: the hump bridge stands on its arches, with no road pillars under it`, () => {
+      const dressed = t.def.dressedSpans ?? [];
+      let spans = 0;
+      for (let i = 0; i < t.n; i++) {
+        if (!t.bridge[i] || Math.abs(t.x[i] - AXIS_X) > 20 || t.z[i] < CHANNEL.z0 - 10 || t.z[i] > CHANNEL.z1 + 10) continue;
+        spans++;
+        expect(dressed.some((d) => d.dress === 'arches' && i * t.ds >= d.from && i * t.ds <= d.to), `${id} bridge sample ${i} undressed`).toBe(true);
+      }
+      expect(spans).toBeGreaterThan(5);
+      const arches = humpArches(t);
+      expect(arches).not.toBeNull();
+      arches!.dispose();
+    });
   }
 });
 
 describe('an autopilot race at Lake Kagami', () => {
+  // (the glides over Heron Inlet are checked below)
   it('drives two laps of Mirror Lake with five rivals and no respawns', () => {
-    const def = EVENT_BY_ID['japan-mirror-dawn'];
-    const t = tracks[def.route];
-    const race = new Race(def, t);
-    const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
-    def.rivals.forEach((id, k) => {
-      const r = RIVAL_BY_ID[id];
-      race.addRacer(r.id, r.short, CAR_BY_ID[rivalCar(r, def.classes, CAR_BY_ID[car].cls)], defaultCarSetup(r.colour), r.colour, r.style, k);
-    });
-    const player = race.addRacer('player', 'You', CAR_BY_ID[car], defaultCarSetup(), '#fff', null, def.rivals.length);
-    // as ?autopilot=1 drives: the pilot drifts and takes the wing gates
-    race.autopilot = new AIDriver(player.car, t, PILOT);
-    race.autopilot.useGates = true;
-    player.car.holoSolid = false;
-    player.car.driftEnabled = true;
-    const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
-    let respawns = 0;
-    for (let n = 0; n < 400 / DT && !(player.finished && race.racers.every((r) => r.finished)); n++) {
-      race.step(idle);
-      for (const ev of race.events) if (ev.type === 'respawn') respawns++;
-    }
+    const { race, player, respawns } = seeded(77, () => autopilotRace('japan-mirror-dawn', 400));
     expect(player.finished, 'the player finished').toBe(true);
     expect(race.racers.every((r) => r.finished), 'every rival finished').toBe(true);
     expect(respawns, 'respawns').toBe(0);
     expect(player.finishMs / 1000).toBeLessThan(170);
-  }, 60_000);
+  }, 180_000);
+
+  // the event the Drive button starts on a first visit
+  for (const seed of [11, 2026]) {
+    it(`Golden Gates, seed ${seed}: everyone finishes with no respawns, and all six stop in the run-off`, () => {
+      const { race, t, respawns } = seeded(seed, () => autopilotRace('japan-golden-gates', 200, 25));
+      expect(race.racers.every((r) => r.finished), 'everyone finished').toBe(true);
+      expect(respawns, 'respawns').toBe(0);
+      const line = t.sAt(t.finishIndex);
+      for (const r of race.racers) {
+        expect(r.car.speed, `${r.id} at rest`).toBeLessThan(0.5);
+        const s = alongS(t, r.car);
+        expect(s, `${r.id} past the line`).toBeGreaterThan(line + 20);
+        expect(s, `${r.id} short of the road's end`).toBeLessThan(t.sAt(t.n - 1) - 40);
+        expect(Math.abs(r.car.lat), `${r.id} on the asphalt`).toBeLessThan(t.halfW[r.car.index]);
+      }
+    }, 180_000);
+  }
+
+  // wing gates launch for free (nothing to fill first), so the pilot flies every gate it reaches
+  it('the player glides the Koi Garden in Golden Gates and Heron Inlet on both laps of Mirror at Dawn', () => {
+    const gates = seeded(11, () => autopilotRace('japan-golden-gates', 200));
+    expect(gates.glides, 'the glide over the Koi Garden').toBe(1);
+    expect(gates.respawns, 'respawns').toBe(0);
+    const lake = seeded(77, () => autopilotRace('japan-mirror-dawn', 400));
+    expect(lake.glides, 'the glides over Heron Inlet').toBe(2);
+    expect(lake.respawns, 'respawns').toBe(0);
+  }, 360_000);
 });
 
 describe('Diamond Takane', () => {
@@ -149,5 +222,36 @@ describe('Diamond Takane', () => {
     expect(e.sweep.to).toBe(DIAMOND.hour);
     expect(e.deadline).toBe(DIAMOND.hour);
     expect(e.sweep.sunYaw).toBe(DIAMOND.yaw);
+  });
+});
+
+describe("Lake Kagami's extras", () => {
+  it('the koi stay in the pond, under its surface and wide of the island', () => {
+    const k = koi();
+    const mesh = k.object as THREE.InstancedMesh;
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(-40, 20, 72);
+    const atm = createAtmosphere();
+    const m = new THREE.Matrix4(), p = new THREE.Vector3();
+    for (let t = 0; t < 600; t += 1.5) {
+      k.update!(t, atm, cam);
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m);
+        p.setFromMatrixPosition(m);
+        expect(pondD(p.x, p.z), `koi ${i} at ${t} s`).toBeLessThan(0.9);
+        expect(p.y).toBeLessThan(POND.water - 0.2);
+        expect(Math.hypot(p.x - POND.island.x, p.z - POND.island.z), `koi ${i} at ${t} s`).toBeGreaterThan(POND.island.r + 1);
+      }
+    }
+    k.dispose();
+  });
+
+  it('the lake mirror is culled with the gate it reflects and drawn after the water', () => {
+    const mirror = lakeMirror();
+    const mesh = mirror.object as THREE.Mesh;
+    expect(mesh.frustumCulled).toBe(true);
+    expect(mesh.geometry.boundingSphere).not.toBeNull();
+    expect(mesh.renderOrder).toBeGreaterThan(1);
+    mirror.dispose();
   });
 });

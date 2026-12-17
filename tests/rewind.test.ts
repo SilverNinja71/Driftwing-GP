@@ -62,5 +62,5 @@ describe('rewinding past a rival\'s finish', () => {
     expect(after.id).toBe(before.id);
     expect(after.ms, `${after.id}'s finishing time (ms)`).toBeCloseTo(before.ms, 3);
     expect(after.stopWhileRacing, 'a racer stopping for a finish it hasn\'t made').toBe(false);
-  }, 30_000); // two whole races: slow under a full parallel run
+  }, 120_000); // two whole races: slow under a full parallel run
 });

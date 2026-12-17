@@ -170,6 +170,32 @@ describe('P1 ground, routes and events', () => {
     expect(p1Places.BRINK_OPEN).toBe(false);
   });
 
+  it('builds no open or one-sided zone while OPEN_EDGES and BRINK_OPEN are false', ({ expect }) => {
+    for (const t of tracks) {
+      for (const z of t.def.barrierZones ?? []) {
+        expect(z.open, `${t.def.id} ${z.from}`).toBeUndefined();
+        expect(z.side, `${t.def.id} ${z.from}`).toBeUndefined();
+      }
+    }
+    // the zones as before Stage 0: kinds and stretches unchanged
+    expect(sprint.def.barrierZones!.map((z) => [z.from, z.to, z.kind])).toEqual([
+      [765, 840, 'none'], [1150, 1585, 'none'], [2064, 2124, 'wood'], [2236, 2612, 'stone'], [2612, 3058, 'none'],
+    ]);
+    expect(circuit.def.barrierZones!.map((z) => [z.from, z.to, z.kind])).toEqual([[1195, 1318, 'none'], [1543, 1592, 'none']]);
+    // with the flag set, a stretch becomes one open zone per side
+    expect(p1Routes.edgeZone(765, 840, 'none', true)).toEqual([
+      { from: 765, to: 840, kind: 'none', side: -1, open: true }, { from: 765, to: 840, kind: 'none', side: 1, open: true },
+    ]);
+    expect(p1Routes.edgeZone(765, 840, 'none', false)).toEqual([{ from: 765, to: 840, kind: 'none' }]);
+  });
+
+  it('falls 3 m below the road on both routes, and nobody cheers at the Causeway Step\'s open lip', ({ expect }) => {
+    for (const t of tracks) expect(t.def.fall).toEqual({ depth: 3 });
+    const step = sprint.def.ramps!.find((r) => r.s === 2680)!;
+    expect(step.crowd).toBe(false);
+    for (const r of [...sprint.def.ramps!, ...circuit.def.ramps!]) if (r !== step) expect(r.crowd).toBeUndefined();
+  });
+
   it('flies the two wing gates as pinned, and GATE_LINES match Track\'s glides (±0.05 m)', ({ expect }) => {
     const want = [
       { t: sprint, lip: 1962, land: 2234, span: 198, round: 272, apex: 7.8, lat: 4.9 },
@@ -400,9 +426,9 @@ describe('P1 ground, routes and events', () => {
 
   it('files the radio lines by the rules (CITY.md 12.3)', ({ expect }) => {
     const scopes = new Set(['amazon', ...Object.keys(p1Routes.ROUTES), ...p1Events.EVENTS.map((e) => e.id)]);
-    const all = { ...p1Radio.RADIO, ...p1Radio.RADIO_B11 };
-    expect(Object.keys(p1Radio.RADIO).length).toBe(9);
-    expect(Object.keys(p1Radio.RADIO_B11).length).toBe(4);
+    const all = p1Radio.RADIO;
+    // nine groups the base fired, and four the gameplay contract's radio (B11) added
+    expect(Object.keys(p1Radio.RADIO).length).toBe(13);
     const ids: string[] = [];
     for (const [key, lines] of Object.entries(all)) {
       const scope = key.slice(key.lastIndexOf('_') + 1);
@@ -415,7 +441,6 @@ describe('P1 ground, routes and events', () => {
     }
     expect(new Set(ids).size).toBe(ids.length);
     expect(p1Radio.RADIO['win_amazon-sun-in-the-crown']).toBeDefined();
-    // the city carries RADIO only until the radio test knows B11's groups
     expect(p1Amazon.radio).toBe(p1Radio.RADIO);
   });
 
@@ -954,17 +979,22 @@ describe('P4 spans, deck and arches', () => {
   let M: Awaited<ReturnType<typeof load>>;
   const T: Record<string, TrackT> = {};
   const roadOf = new Map<string, import('../../src/world/roadMesh').RoadBuild>();
-  const road = (id: string) => {
-    if (!roadOf.has(id)) {
+  /** A route's road build; `undressed` builds it as if the route had no dressed spans. */
+  const road = (id: string, undressed = false) => {
+    const key = undressed ? `${id}:undressed` : id;
+    if (!roadOf.has(key)) {
       M.vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) });
-      try { roadOf.set(id, M.buildRoad(T[id] ?? new M.Track(M.ROUTES[id]()))); } finally { M.vi.unstubAllGlobals(); }
+      try {
+        const t = undressed ? new M.Track({ ...M.ROUTES[id](), dressedSpans: undefined }) : T[id] ?? new M.Track(M.ROUTES[id]());
+        roadOf.set(key, M.buildRoad(t));
+      } finally { M.vi.unstubAllGlobals(); }
     }
-    return roadOf.get(id)!;
+    return roadOf.get(key)!;
   };
   /** The engine's pillar boxes in a road build: [x, top, foot, z]. */
-  const pillarsOf = (id: string) => {
+  const pillarsOf = (id: string, undressed = false) => {
     const out: [number, number, number, number][] = [];
-    road(id).group.traverse((o) => {
+    road(id, undressed).group.traverse((o) => {
       const im = o as import('three').InstancedMesh;
       if (!im.isInstancedMesh || im.geometry.type !== 'BoxGeometry') return;
       if ((im.material as import('three').MeshStandardMaterial).color?.getHex() !== 0xbfb6a6) return;
@@ -980,15 +1010,26 @@ describe('P4 spans, deck and arches', () => {
     for (const id of [SPRINT, CIRCUIT]) T[id] = new M.Track(M.ROUTES[id]());
   }, 30000);
 
-  it('the rope span and Brink Bridge hang free (dressedSpans), and Japan keeps its pillars', ({ expect }) => {
+  it('the rope span and Brink Bridge hang free (dressedSpans), and a dressed span takes only the pillars inside it', ({ expect }) => {
     const free = T[SPRINT].def.dressedSpans!.map((d) => [d.from, d.to]);
     expect(free).toEqual([[1385, 1450], [2076, 2112]]);
     for (const [x, , , z] of pillarsOf(SPRINT)) {
       const s = T[SPRINT].nearestGlobal(x, z) * T[SPRINT].ds;
       for (const [a, b] of free) expect(s < a - 2 || s > b + 2).toBe(true);
     }
-    expect(pillarsOf('japan-gates').length).toBe(2);
-    expect(pillarsOf('japan-lake').length).toBe(4);
+    // Japan dresses its own hump bridge in stone arches (14 Dec): undressed, the road stands it on 2 and 4
+    // pillars, and the dressed spans take away exactly the pillars inside them
+    for (const [id, n] of [['japan-gates', 2], ['japan-lake', 4]] as const) {
+      const t = T[id] ?? new M.Track(M.ROUTES[id]());
+      const spans = (t.def.dressedSpans ?? []).map((d) => [d.from, d.to]);
+      const inside = ([x, , , z]: [number, number, number, number]) => {
+        const s = t.nearestGlobal(x, z) * t.ds;
+        return spans.some(([a, b]) => s >= a - 2 && s <= b + 2);
+      };
+      const all = pillarsOf(id, true);
+      expect(all.length, id).toBe(n);
+      expect(pillarsOf(id).length, id).toBe(all.filter((p) => !inside(p)).length);
+    }
   });
 
   it('the casings match the engine\'s pillars to 0.05 m', ({ expect }) => {
@@ -1456,7 +1497,7 @@ describe('P6 nature', async () => {
     b.dispose();
   }, 60000);
 
-  it('E5: the cell walk draws every tree a full walk would, at the same LOD; every 2nd frame keeps them, a cut refills', () => {
+  it('E5: the cell walk draws every tree a full walk would, at the same LOD; each frame refills half the kinds, a cut refills all', () => {
     const t = tracks['amazon-canopy'];
     const items = placeScenery(t, 0.75, placeProps(t));
     const lodAt = cityOf('amazon').kit.scenery.lodAt!;
@@ -1508,18 +1549,24 @@ describe('P6 nature', async () => {
     }
     expect(compared).toBeGreaterThan(1000);
 
-    // frame 1 fills, frame 2 (the camera 1 m on) keeps its trees, frame 3 refills
+    // frame 1 fills every kind; from then on each frame refills half the kinds and keeps the other
+    // half (filled the frame before): the camera 1 m on still sees every tree it should
     const b = buildScenery(items, createSceneryMaterial(), false, 'amazon');
     const meshes = b.group.children as InstanceType<typeof THREE.InstancedMesh>[];
+    const versions = () => meshes.map((m) => m.instanceMatrix.version);
     place(400);
     b.update(cam, 650);
-    const v1 = meshes.map((m) => m.instanceMatrix.version), first = drawn(b);
+    const v1 = versions();
     place(400, 6);
     b.update(cam, 650);
-    expect(meshes.map((m) => m.instanceMatrix.version)).toEqual(v1);
-    for (const key of expected().keys()) expect(first.has(key), `kept tree at ${key}`).toBe(true);
+    const v2 = versions(), second = drawn(b);
+    for (const key of expected().keys()) expect(second.has(key), `kept tree at ${key}`).toBe(true);
     b.update(cam, 650);
-    expect(meshes.map((m) => m.instanceMatrix.version)).not.toEqual(v1);
+    const v3 = versions();
+    // no mesh is refilled on two frames in a row, and each frame refills some
+    meshes.forEach((m, k) => expect(v2[k] !== v1[k] && v3[k] !== v2[k], m.name).toBe(false));
+    expect(v2.some((v, k) => v !== v1[k])).toBe(true);
+    expect(v3.some((v, k) => v !== v2[k])).toBe(true);
     // a cut (a respawn 500 points on) refills that same frame, even right after a refill
     place(900);
     b.update(cam, 650);
@@ -1773,6 +1820,7 @@ import * as p8Routes from '../../src/cities/amazon/routes';
 import * as p8Events from '../../src/cities/amazon/events';
 import * as p8Radio from '../../src/cities/amazon/radio';
 import * as p8Checks from '../../src/cities/amazon/checks';
+import * as p8Sky from '../../src/cities/amazon/sky';
 import * as p8Props from '../../src/world/propsLayout';
 
 describe('P8 assembly', () => {
@@ -1803,9 +1851,11 @@ describe('P8 assembly', () => {
     for (const e of p8Events.EVENTS) expect(e.rivals.length).toBe(e.type === 'drift' || e.type === 'sunset' ? 0 : 5);
   });
 
-  it('holds RADIO_B11 back while the base fires none of its groups (CITY.md 12.3)', ({ expect }) => {
+  it('wires the B11 groups (gate and ramp calls, the rivals\' flights) into the city\'s radio (CITY.md 12.3)', ({ expect }) => {
     expect(city.radio).toBe(p8Radio.RADIO);
-    for (const k of Object.keys(p8Radio.RADIO_B11)) expect(city.radio[k], k).toBeUndefined();
+    for (const k of ['gateAhead_amazon-canopy', 'rampAhead_amazon', 'flight_nyx_amazon-canopy', 'flight_dario_amazon-canopy']) {
+      expect(city.radio[k]?.length, k).toBe(1);
+    }
   });
 
   it('stands Brink Bridge\'s anchors at least 4 m beyond the corridor, from BRINK_ANCHORS alone', ({ expect }) => {
@@ -1843,14 +1893,38 @@ describe('P8 assembly', () => {
     expect(circuit.gates[0].minSpeed).toBe(p8Track.GLIDE.minSpeed);
   });
 
-  it('moves into the RouteDefs only the planned fields the base has (CITY.md 5.3)', ({ expect }) => {
-    // the base has dressedSpans (the free-hanging spans); setPieces, arches, lampZones and title wait in PLANNED
+  it('moves into the RouteDefs and the CityDef the planned fields the base has (CITY.md 5.3)', ({ expect }) => {
+    // dressedSpans: the free-hanging spans, named by `dress` as the base's type
     expect(sprint.def.dressedSpans).toEqual(p8Places.ROUTE_EXTRAS.canopy.dressedSpans);
+    expect(sprint.def.dressedSpans!.map((d) => d.dress)).toEqual(['rope-span', 'brink']);
     expect(circuit.def.dressedSpans).toBeUndefined();
+    for (const r of Object.values(p8Places.PLANNED)) for (const d of r.dressedSpans) expect(typeof d.dress).toBe('string');
+    // setPieces: each kind once per route
+    expect(sprint.def.setPieces).toEqual([
+      { s: 692, kind: 'tunnel' }, { s: 801, kind: 'low' }, { s: 1416, kind: 'crane' }, { s: 1962, kind: 'glide', side: 1 },
+    ]);
+    expect(circuit.def.setPieces).toEqual([
+      { s: 600, kind: 'tunnel' }, { s: 1110, kind: 'low' }, { s: 1301, kind: 'glide', side: 1 }, { s: 1590, kind: 'crane' },
+    ]);
+    // lampZones: fire bowls, beach torches, boardwalk lanterns in the sky's lamp colours
+    const L = p8Sky.AMZ_LAMPS;
+    expect(sprint.def.lampZones).toEqual([
+      { from: 2600, to: 3058, spacing: 30, side: 0, colour: L.fireBowl }, { from: 3640, to: 3870, spacing: 25, side: -1, colour: L.torch },
+    ]);
+    expect(circuit.def.lampZones).toEqual([{ from: 1195, to: 1592, spacing: 20, side: 0, colour: L.lantern }]);
     for (const t of [sprint, circuit]) {
+      expect(t.def.lampZones!.length).toBeLessThanOrEqual(4);
       const keys = Object.keys(t.def);
-      for (const k of ['setPieces', 'arches', 'lampZones', 'title', 'pillarGaps']) expect(keys, k).not.toContain(k);
+      for (const k of ['arches', 'pillarGaps']) expect(keys, k).not.toContain(k);
       expect(t.def.humps).toBeUndefined();
+    }
+    // the title shot (E8's title?)
+    expect(city.title).toEqual({ side: 1, lookUp: 1.3 });
+    // what moved left PLANNED; arches, the spans' looks and the Leap's look stay
+    for (const r of Object.values(p8Places.PLANNED)) {
+      const keys = Object.keys(r);
+      for (const k of ['setPieces', 'lampZones', 'title']) expect(keys, k).not.toContain(k);
+      for (const k of ['dressedSpans', 'arches', 'look']) expect(keys, k).toContain(k);
     }
     expect(p8Places.OPEN_EDGES).toBe(false);
     expect(p8Places.BRINK_OPEN).toBe(false);

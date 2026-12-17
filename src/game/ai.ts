@@ -3,10 +3,49 @@
 // The same driver also powers the scripted test pilot.
 
 import type { DriveInput } from '../core/input';
-import type { Vehicle } from '../car/physics';
+import { DIVE_MAX_SPEED, type Vehicle } from '../car/physics';
 import type { Track, WingGate } from '../world/track';
 import { clamp, lerp, smoothstep, wrapAngle } from '../core/math';
 import { fairTraffic, type TrafficAdvice } from './fairPlay';
+import { FLIGHT_LINE, roll } from './boost';
+import { RAMP, kickersOf, routePlacements } from '../world/placements';
+
+/** Where along a flight's line a rival starts its dive: a gate glide's (only as fast as its landing
+ *  can take, landingCap), and a ramp flight's (only before a slow stretch). */
+const GATE_DIVE_FROM = 0.35;
+const RAMP_DIVE_FROM = 0.25;
+/** How hard a driver brakes once down (m/s²): the track's speed profile brakes at this too. */
+const LAND_BRAKE = 9.5;
+
+const landCaps = new WeakMap<Track, Map<number, number>>();
+/**
+ * The fastest a gate glide may land at sample `land` and still brake (at LAND_BRAKE) to keep its
+ * wheels down over every crest within a dive's braking reach. A crest whose road curves over by k
+ * (1/m) throws a car faster than sqrt(9.81 / k) into a plain hop (RAMP.crestSpeed's rule), and in
+ * the air the car can neither steer nor brake while the road bends away under it. A listed crest
+ * launches a ramp flight instead, which flies itself down the road, so it doesn't count. Infinity:
+ * no crest limits the landing. Kept per track and landing.
+ */
+export function landingCap(t: Track, land: number): number {
+  let caps = landCaps.get(t);
+  if (!caps) landCaps.set(t, (caps = new Map()));
+  let cap = caps.get(land);
+  if (cap !== undefined) return cap;
+  cap = Infinity;
+  const listed = routePlacements(t.def).ramps.filter((r) => r.kind === 'crest');
+  const reach = Math.ceil((DIVE_MAX_SPEED * DIVE_MAX_SPEED) / (2 * LAND_BRAKE) / t.ds);
+  for (let j = 0; j <= reach; j++) {
+    const k = t.raceIdx(land + j);
+    // the grade's fall over 4 samples: the road's curvature over the top
+    const over = (t.grade[t.raceIdx(k - 2)] - t.grade[t.raceIdx(k + 2)]) / (4 * t.ds);
+    if (over <= 1e-4) continue;
+    const s = t.sAt(k);
+    if (listed.some((r) => s >= r.s - RAMP.crestBefore && s <= r.s + RAMP.crestAfter)) continue;
+    cap = Math.min(cap, Math.sqrt(9.81 / over + 2 * LAND_BRAKE * j * t.ds));
+  }
+  caps.set(land, cap);
+  return cap;
+}
 
 export interface AIStyle {
   id: string;
@@ -17,6 +56,12 @@ export interface AIStyle {
   consistency: number; // 0..1: lower means it wanders and misjudges corners
   drift: number; // 0..1: how keenly it flicks the car sideways into tight corners
 }
+
+/** Seconds an AI driver waits after a boost before it starts another (so the flames don't
+ *  flicker). */
+const AI_BOOST_REST = 0.6;
+/** Metres of road ahead an AI driver needs clear of braking before it boosts. */
+const AI_BOOST_CLEAR = 80;
 
 /** The test pilot that drives the player's car in automated runs. */
 export const PILOT: AIStyle = { id: 'pilot', name: 'Pilot', skill: 1, aggression: 0.6, line: 1, consistency: 1, drift: 0.6 };
@@ -36,7 +81,7 @@ export class AIDriver {
   respawnRequest = false;
   /** test pilot only: drive through open wing gates */
   useGates = false;
-  /** test pilot only: set by the race when the wing meter is full */
+  /** test pilot only: set by the race when it may take a wing gate (gates are free: always) */
   wingReady = false;
   /** rivals: the gate the race has cleared this driver to glide from, or -1 */
   gateTarget = -1;
@@ -48,6 +93,18 @@ export class AIDriver {
   fair = false;
   /** set by the race: the player's car (for fair play) */
   player: Vehicle | null = null;
+  /** set by the race each step: how keenly this driver spends its boost (0 never; the rival's
+   *  tune, or 1 for the test pilot) and how full its bar is */
+  boostWill = 0;
+  boostBar = 0;
+  /** test pilot only, set by the race: boost with cars close in front too (at the green light,
+   *  as the first race's hint tells a player to) */
+  boostInPack = false;
+  /** seconds before this driver starts another boost, and its bar when the one under way began */
+  private boostRest = 0;
+  private boostFrom = 0;
+  /** a repeatable number for this driver's own rolls */
+  private seed = 7;
   private advice: TrafficAdvice = { lane: 0, vt: 0 };
   private flick = 0;
   private flickWait = 0;
@@ -68,6 +125,38 @@ export class AIDriver {
     this.style = style;
     car.driftEnabled = style.drift > 0;
     car.holoSolid = true;
+    for (const ch of style.id) this.seed = (Math.imul(this.seed, 31) + ch.charCodeAt(0)) | 0;
+  }
+
+  /** Spend the boost here? All of these hold (a boost runs on until the bar is empty or one fails):
+   *  the bar has at least 0.25 (to start one); the car is on the ground and not lining up for a
+   *  gate; over the next AI_BOOST_CLEAR m (from its own look-ahead point) the speeds it aims for
+   *  never fall below its speed now (no braking point: a corner exit or a straight); it isn't
+   *  slowing for traffic, fair play or its cap (vt, its target now); and nobody is close in front.
+   *  A boost under way has some slack on the speeds, and from a bar of half or more it spends
+   *  half (so a good drift pays for two); a new one waits AI_BOOST_REST seconds after the last. A
+   *  boostWill below 1 takes a repeatable share of the straights. */
+  private wantsBoost(i: number, speed: number, scale: number, vt: number, others: Vehicle[]) {
+    const car = this.car, t = this.track, on = car.boosting;
+    if (this.boostWill <= 0 || car.airborne || this.committed >= 0) return false;
+    if (on && this.boostFrom >= 0.5 && this.boostBar <= this.boostFrom / 2) return false;
+    if (this.boostBar <= 0 || (!on && (this.boostBar < 0.25 || this.boostRest > 0))) return false;
+    if (this.boostWill < 1 && roll(this.seed, Math.floor((i * t.ds) / 150)) >= this.boostWill) return false;
+    const slack = on ? 2 : 1;
+    if (vt < speed - slack) return false;
+    const from = Math.round((6 + speed * 0.25) / t.ds), n = Math.round(AI_BOOST_CLEAR / t.ds);
+    let lo = Infinity;
+    for (let d = from; d <= n; d += 2) lo = Math.min(lo, t.speed[t.raceIdx(i + d)]);
+    if (Math.min(lo * scale, this.speedCap) < speed - slack) return false;
+    if (this.boostInPack) return true;
+    const sinH = Math.sin(car.heading), cosH = Math.cos(car.heading);
+    for (const o of others) {
+      if (o === car) continue;
+      const ox = o.x - car.x, oz = o.z - car.z;
+      const f = ox * sinH + oz * cosH, side = -ox * cosH + oz * sinH;
+      if (f > 0 && f < 30 && Math.abs(side) < 3) return false;
+    }
+    return true;
   }
 
   /** How strongly a gate shapes the path at sample k: 0 far away, 1 on its kicker,
@@ -100,6 +189,13 @@ export class AIDriver {
           if (off * g.side > lim) off = lim * g.side;
         }
       }
+    }
+    // a kicker narrower than the road: line up on it over the last 90 m (ramps throw everyone)
+    for (const kk of kickersOf(t).kickers) {
+      if (kk.half < 0) continue;
+      const lip = Math.round((kk.from + kk.len) / t.ds);
+      const ahead = t.forward(k, t.closed ? t.idx(lip) : lip) * t.ds;
+      if (ahead >= 0 && ahead <= 90) off = lerp(off, kk.lat, smoothstep(90, 30, ahead));
     }
     if (this.pullOver) off = this.pullOver * (t.halfW[k] - 1.8);
     const lim = t.halfW[k] - 1.6;
@@ -152,8 +248,15 @@ export class AIDriver {
     this.wobble += dt;
     inp.handbrake = false;
     if (car.glideGate) {
-      // the wing flies itself; keep the engine spinning for the landing
-      inp.steer = 0; inp.throttle = 1; inp.brake = 0;
+      // the wing flies itself. A gate glide takes the speed dive (the throttle dives) from
+      // GATE_DIVE_FROM of its line, up to the fastest landing whose road it can keep to after (a
+      // crest just past it would throw a faster car off the road); a ramp flight dives only to land
+      // sooner before a slow stretch
+      const g = car.glideGate;
+      let dive: boolean;
+      if (car.glideGateIndex < FLIGHT_LINE) dive = car.glideT >= GATE_DIVE_FROM && speed < landingCap(t, g.land);
+      else dive = car.glideT >= RAMP_DIVE_FROM && t.speed[t.raceIdx(g.land + Math.round(40 / t.ds))] < speed - 10;
+      inp.steer = 0; inp.throttle = dive ? 1 : 0; inp.brake = 0; inp.wing = false;
       return inp;
     }
     // line up for the gate the race cleared (rivals), or for an open gate or one the
@@ -235,15 +338,17 @@ export class AIDriver {
       vt = adv.vt;
     }
     this.laneOffset += (this.laneTarget - this.laneOffset) * Math.min(1, dt * 0.9);
-    // drifters flick the handbrake into tight corners: the slide charges their wing
+    // drifters flick the handbrake into tight corners: the slide fills their boost (every rival
+    // that boosts drifts at least this keenly)
+    const drift = this.boostWill > 0 ? Math.max(this.style.drift, 0.5) : this.style.drift;
     this.flickWait = Math.max(0, this.flickWait - dt);
     if (this.flick > 0) {
       // hold it until the tail steps out
       this.flick = car.drifting ? 0 : this.flick - dt;
       inp.handbrake = this.flick > 0;
-    } else if (this.style.drift > 0 && this.flickWait <= 0 && this.committed < 0 && !car.drifting && !car.airborne && speed > 17 && speed < 45 && Math.abs(inp.steer) > 0.2) {
+    } else if (drift > 0 && this.flickWait <= 0 && this.committed < 0 && !car.drifting && !car.airborne && speed > 17 && speed < 45 && Math.abs(inp.steer) > 0.2) {
       // at the turn-in of a tight corner (keen drifters slide through medium ones too)
-      if (Math.abs(kappa) > 1 / (22 + 48 * this.style.drift) && Math.random() < dt * 12 * this.style.drift) {
+      if (Math.abs(kappa) > 1 / (22 + 48 * drift) && Math.random() < dt * 12 * drift) {
         this.flick = 0.5;
         this.flickWait = 3;
       }
@@ -270,10 +375,15 @@ export class AIDriver {
     }
     // a drifter keeps the power on into the slide (lifting would end it), then drives out
     this.slideTime = car.drifting ? this.slideTime + dt : 0;
-    if (car.drifting && this.style.drift > 0 && err > -5 && this.slideTime < AIDriver.slideHold) {
-      inp.throttle = Math.max(inp.throttle, 0.45 + 0.3 * this.style.drift);
+    if (car.drifting && drift > 0 && err > -5 && this.slideTime < AIDriver.slideHold) {
+      inp.throttle = Math.max(inp.throttle, 0.45 + 0.3 * drift);
       inp.brake = 0;
     }
+    // the boost (spent flat out)
+    this.boostRest = car.boosting ? AI_BOOST_REST : Math.max(0, this.boostRest - dt);
+    if (!car.boosting) this.boostFrom = this.boostBar;
+    inp.wing = this.wantsBoost(i, speed, skill * Math.sqrt(gripScale) * (car.def.physics.grip / 1.05) ** 0.5, vt, others);
+    if (inp.wing) { inp.throttle = 1; inp.brake = 0; }
     // unstick
     if (speed < 2 && inp.throttle > 0.3 && !car.airborne) this.stuck += dt; else this.stuck = Math.max(0, this.stuck - dt);
     const corridor = t.halfW[car.index] + t.shoulder + 3;

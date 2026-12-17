@@ -1,0 +1,1718 @@
+[
+ {
+  "name": "grid-sunset",
+  "calls": 344,
+  "tris": 730035,
+  "greece": {
+   "calls": 67,
+   "tris": 221354
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    28160
+   ],
+   "S greece-sites": [
+    3,
+    14312
+   ],
+   "S props": [
+    2,
+    29257
+   ],
+   "S scenery": [
+    1,
+    6528
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    43,
+    58478
+   ],
+   "terrain": [
+    27,
+    258260
+   ],
+   "road": [
+    25,
+    71808
+   ],
+   "props": [
+    8,
+    62883
+   ],
+   "greece-sites": [
+    3,
+    42856
+   ],
+   "greece-crowd": [
+    1,
+    2520
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "tyre-fx": [
+    1,
+    302
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "grid-sunset-low",
+  "calls": 306,
+  "tris": 534150,
+  "greece": {
+   "calls": 49,
+   "tris": 133474
+  },
+  "groups": {
+   "Mesh": [
+    22,
+    2328
+   ],
+   "S road": [
+    3,
+    28160
+   ],
+   "S props": [
+    2,
+    29257
+   ],
+   "S scenery": [
+    1,
+    2688
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    28,
+    20978
+   ],
+   "terrain": [
+    25,
+    150432
+   ],
+   "road": [
+    25,
+    71808
+   ],
+   "props": [
+    8,
+    62883
+   ],
+   "greece-sites": [
+    3,
+    10876
+   ],
+   "greece-crowd": [
+    1,
+    2520
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "greece-birds": [
+    1,
+    160
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "tyre-fx": [
+    1,
+    242
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "grid-sunset-high",
+  "calls": 619,
+  "tris": 1682152,
+  "greece": {
+   "calls": 155,
+   "tris": 480877
+  },
+  "groups": {
+   "Mesh": [
+    51,
+    9491
+   ],
+   "S road": [
+    3,
+    28160
+   ],
+   "S greece-sites": [
+    3,
+    14312
+   ],
+   "S greece-crowd": [
+    1,
+    2520
+   ],
+   "S props": [
+    2,
+    29257
+   ],
+   "S scenery": [
+    1,
+    10752
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    2,
+    1440
+   ],
+   "scenery": [
+    112,
+    198110
+   ],
+   "terrain": [
+    54,
+    782720
+   ],
+   "road": [
+    50,
+    143616
+   ],
+   "props": [
+    16,
+    125766
+   ],
+   "greece-sites": [
+    6,
+    85712
+   ],
+   "greece-crowd": [
+    2,
+    5040
+   ],
+   "greece-kaikia": [
+    4,
+    3528
+   ],
+   "greece-mill-wheels": [
+    2,
+    2640
+   ],
+   "greece-birds": [
+    2,
+    1184
+   ],
+   "car-petrel": [
+    80,
+    57856
+   ],
+   "car-albatross": [
+    160,
+    119952
+   ],
+   "tyre-fx": [
+    4,
+    676
+   ],
+   "water": [
+    2,
+    4
+   ],
+   "greece-night": [
+    2,
+    616
+   ]
+  }
+ },
+ {
+  "name": "title",
+  "calls": 190,
+  "tris": 382868,
+  "greece": {
+   "calls": 36,
+   "tris": 115917
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    28160
+   ],
+   "S greece-sites": [
+    3,
+    14312
+   ],
+   "S props": [
+    2,
+    29257
+   ],
+   "S scenery": [
+    1,
+    6528
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    22,
+    27706
+   ],
+   "terrain": [
+    8,
+    84132
+   ],
+   "road": [
+    3,
+    63428
+   ],
+   "greece-sites": [
+    2,
+    18146
+   ],
+   "props": [
+    2,
+    16012
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-crowd": [
+    1,
+    2520
+   ],
+   "car-albatross": [
+    38,
+    29984
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    0
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "quay",
+  "calls": 175,
+  "tris": 531929,
+  "greece": {
+   "calls": 73,
+   "tris": 202374
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    2,
+    28028
+   ],
+   "S greece-sites": [
+    2,
+    11984
+   ],
+   "S props": [
+    4,
+    42718
+   ],
+   "S scenery": [
+    2,
+    3504
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    53,
+    91905
+   ],
+   "terrain": [
+    21,
+    205246
+   ],
+   "road": [
+    7,
+    68768
+   ],
+   "props": [
+    5,
+    46987
+   ],
+   "greece-crowd": [
+    1,
+    756
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "tyre-fx": [
+    1,
+    272
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "skala",
+  "calls": 244,
+  "tris": 544952,
+  "greece": {
+   "calls": 53,
+   "tris": 198201
+  },
+  "groups": {
+   "Mesh": [
+    34,
+    2373
+   ],
+   "S road": [
+    4,
+    32864
+   ],
+   "S greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "S props": [
+    4,
+    32014
+   ],
+   "S scenery": [
+    3,
+    29384
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    35,
+    89256
+   ],
+   "terrain": [
+    16,
+    148690
+   ],
+   "road": [
+    5,
+    63932
+   ],
+   "props": [
+    4,
+    39935
+   ],
+   "greece-sites": [
+    1,
+    2770
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-crowd": [
+    1,
+    630
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "tyre-fx": [
+    1,
+    186
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "balcony",
+  "calls": 158,
+  "tris": 340775,
+  "greece": {
+   "calls": 53,
+   "tris": 104786
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    4,
+    32864
+   ],
+   "S props": [
+    2,
+    24967
+   ],
+   "S scenery": [
+    2,
+    10408
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    41,
+    43645
+   ],
+   "terrain": [
+    14,
+    108940
+   ],
+   "road": [
+    15,
+    66710
+   ],
+   "props": [
+    3,
+    22154
+   ],
+   "greece-sites": [
+    1,
+    1546
+   ],
+   "greece-crowd": [
+    1,
+    630
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    234
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "icarus-lip",
+  "calls": 165,
+  "tris": 380177,
+  "greece": {
+   "calls": 68,
+   "tris": 157464
+  },
+  "groups": {
+   "Mesh": [
+    39,
+    7173
+   ],
+   "S road": [
+    3,
+    28052
+   ],
+   "S props": [
+    2,
+    21946
+   ],
+   "S scenery": [
+    2,
+    8320
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    57,
+    121302
+   ],
+   "terrain": [
+    11,
+    95788
+   ],
+   "road": [
+    12,
+    66674
+   ],
+   "props": [
+    2,
+    1612
+   ],
+   "greece-sites": [
+    1,
+    1546
+   ],
+   "greece-crowd": [
+    1,
+    1302
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    230
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "finish",
+  "calls": 130,
+  "tris": 391277,
+  "greece": {
+   "calls": 37,
+   "tris": 203084
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    28088
+   ],
+   "S greece-sites": [
+    1,
+    1546
+   ],
+   "S props": [
+    1,
+    1404
+   ],
+   "S scenery": [
+    3,
+    46108
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    26,
+    149214
+   ],
+   "terrain": [
+    9,
+    66412
+   ],
+   "road": [
+    9,
+    66130
+   ],
+   "props": [
+    2,
+    1612
+   ],
+   "greece-crowd": [
+    1,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    322
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "sacred-way",
+  "calls": 183,
+  "tris": 482618,
+  "greece": {
+   "calls": 90,
+   "tris": 288163
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    2,
+    22028
+   ],
+   "S greece-sites": [
+    2,
+    11304
+   ],
+   "S props": [
+    3,
+    34003
+   ],
+   "S scenery": [
+    2,
+    4912
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    75,
+    167106
+   ],
+   "terrain": [
+    9,
+    99872
+   ],
+   "road": [
+    10,
+    45068
+   ],
+   "greece-sites": [
+    2,
+    36872
+   ],
+   "props": [
+    3,
+    30150
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-crowd": [
+    1,
+    2688
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    246
+   ]
+  }
+ },
+ {
+  "name": "sacred-way-low",
+  "calls": 124,
+  "tris": 267409,
+  "greece": {
+   "calls": 48,
+   "tris": 111377
+  },
+  "groups": {
+   "Mesh": [
+    22,
+    2328
+   ],
+   "S road": [
+    2,
+    22028
+   ],
+   "S props": [
+    3,
+    34003
+   ],
+   "S scenery": [
+    2,
+    1856
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    35,
+    33450
+   ],
+   "terrain": [
+    9,
+    61520
+   ],
+   "road": [
+    10,
+    45068
+   ],
+   "greece-sites": [
+    2,
+    8350
+   ],
+   "props": [
+    3,
+    30150
+   ],
+   "greece-birds": [
+    1,
+    160
+   ],
+   "greece-crowd": [
+    1,
+    2688
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    2,
+    292
+   ]
+  }
+ },
+ {
+  "name": "lion-lip",
+  "calls": 170,
+  "tris": 488128,
+  "greece": {
+   "calls": 79,
+   "tris": 302235
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    4,
+    22244
+   ],
+   "S greece-sites": [
+    2,
+    11304
+   ],
+   "S props": [
+    3,
+    34003
+   ],
+   "S scenery": [
+    2,
+    4448
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    64,
+    183070
+   ],
+   "terrain": [
+    8,
+    91136
+   ],
+   "road": [
+    7,
+    45032
+   ],
+   "greece-sites": [
+    2,
+    36872
+   ],
+   "props": [
+    3,
+    30150
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-crowd": [
+    1,
+    1260
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    1,
+    240
+   ]
+  }
+ },
+ {
+  "name": "dig",
+  "calls": 190,
+  "tris": 524393,
+  "greece": {
+   "calls": 85,
+   "tris": 250350
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    2,
+    22028
+   ],
+   "S greece-sites": [
+    3,
+    14074
+   ],
+   "S props": [
+    3,
+    43395
+   ],
+   "S scenery": [
+    4,
+    20756
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    56,
+    73672
+   ],
+   "terrain": [
+    18,
+    179712
+   ],
+   "road": [
+    13,
+    45062
+   ],
+   "greece-sites": [
+    4,
+    20034
+   ],
+   "props": [
+    9,
+    73451
+   ],
+   "greece-crowd": [
+    1,
+    756
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "tyre-fx": [
+    1,
+    0
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "night",
+  "calls": 226,
+  "tris": 556373,
+  "greece": {
+   "calls": 90,
+   "tris": 252948
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    22160
+   ],
+   "S greece-sites": [
+    1,
+    2770
+   ],
+   "S props": [
+    2,
+    33667
+   ],
+   "S scenery": [
+    1,
+    8640
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    70,
+    105120
+   ],
+   "terrain": [
+    13,
+    174336
+   ],
+   "road": [
+    18,
+    45330
+   ],
+   "greece-sites": [
+    3,
+    43400
+   ],
+   "props": [
+    6,
+    51927
+   ],
+   "greece-crowd": [
+    1,
+    2940
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "tyre-fx": [
+    1,
+    352
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "greece-night": [
+    1,
+    272
+   ]
+  }
+ },
+ {
+  "name": "start-helios",
+  "calls": 341,
+  "tris": 729731,
+  "greece": {
+   "calls": 66,
+   "tris": 221042
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    28160
+   ],
+   "S greece-sites": [
+    3,
+    14312
+   ],
+   "S props": [
+    2,
+    29257
+   ],
+   "S scenery": [
+    1,
+    6336
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    42,
+    58358
+   ],
+   "terrain": [
+    27,
+    258260
+   ],
+   "road": [
+    22,
+    71688
+   ],
+   "props": [
+    8,
+    62883
+   ],
+   "greece-sites": [
+    3,
+    42856
+   ],
+   "greece-crowd": [
+    1,
+    2520
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "tyre-fx": [
+    2,
+    430
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "start-akropolis",
+  "calls": 314,
+  "tris": 585262,
+  "greece": {
+   "calls": 61,
+   "tris": 225943
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    3,
+    22160
+   ],
+   "S greece-sites": [
+    2,
+    11984
+   ],
+   "S props": [
+    2,
+    33667
+   ],
+   "S scenery": [
+    1,
+    2688
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    39,
+    63537
+   ],
+   "terrain": [
+    14,
+    141472
+   ],
+   "road": [
+    13,
+    45062
+   ],
+   "props": [
+    8,
+    63723
+   ],
+   "greece-sites": [
+    3,
+    42856
+   ],
+   "greece-crowd": [
+    1,
+    3276
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "tyre-fx": [
+    2,
+    474
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "mid-helios",
+  "calls": 320,
+  "tris": 647251,
+  "greece": {
+   "calls": 81,
+   "tris": 207396
+  },
+  "groups": {
+   "Mesh": [
+    39,
+    7173
+   ],
+   "S road": [
+    2,
+    28028
+   ],
+   "S props": [
+    2,
+    10678
+   ],
+   "S scenery": [
+    2,
+    5136
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    63,
+    151554
+   ],
+   "terrain": [
+    22,
+    199770
+   ],
+   "road": [
+    17,
+    71546
+   ],
+   "props": [
+    6,
+    33626
+   ],
+   "greece-sites": [
+    1,
+    1546
+   ],
+   "greece-crowd": [
+    1,
+    336
+   ],
+   "greece-kaikia": [
+    2,
+    1764
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-mill-wheels": [
+    1,
+    1320
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "car-albatross": [
+    56,
+    43242
+   ],
+   "water": [
+    1,
+    2
+   ],
+   "tyre-fx": [
+    2,
+    2366
+   ],
+   "greece-night": [
+    1,
+    308
+   ]
+  }
+ },
+ {
+  "name": "mid-akropolis",
+  "calls": 243,
+  "tris": 567989,
+  "greece": {
+   "calls": 92,
+   "tris": 252014
+  },
+  "groups": {
+   "Mesh": [
+    40,
+    2445
+   ],
+   "S road": [
+    2,
+    22028
+   ],
+   "S greece-sites": [
+    1,
+    9214
+   ],
+   "S props": [
+    3,
+    39248
+   ],
+   "S scenery": [
+    2,
+    4720
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "greece-sea-ring": [
+    1,
+    720
+   ],
+   "scenery": [
+    75,
+    111352
+   ],
+   "terrain": [
+    14,
+    169462
+   ],
+   "road": [
+    12,
+    45202
+   ],
+   "props": [
+    5,
+    50704
+   ],
+   "greece-sites": [
+    3,
+    35228
+   ],
+   "greece-birds": [
+    1,
+    408
+   ],
+   "greece-crowd": [
+    1,
+    420
+   ],
+   "car-albatross": [
+    20,
+    14994
+   ],
+   "tyre-fx": [
+    2,
+    3042
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "ref-japan-start",
+  "calls": 376,
+  "tris": 1003225,
+  "greece": {
+   "calls": 111,
+   "tris": 511206
+  },
+  "groups": {
+   "Mesh": [
+    34,
+    2373
+   ],
+   "S road": [
+    5,
+    42004
+   ],
+   "S props": [
+    2,
+    31648
+   ],
+   "S scenery": [
+    4,
+    43100
+   ],
+   "S car-albatross": [
+    40,
+    39200
+   ],
+   "S car-petrel": [
+    20,
+    19600
+   ],
+   "scenery": [
+    100,
+    374686
+   ],
+   "terrain": [
+    23,
+    215312
+   ],
+   "road": [
+    19,
+    79396
+   ],
+   "props": [
+    5,
+    61772
+   ],
+   "car-albatross": [
+    80,
+    59976
+   ],
+   "car-petrel": [
+    40,
+    28928
+   ],
+   "backdrop": [
+    1,
+    4896
+   ],
+   "tyre-fx": [
+    2,
+    332
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ },
+ {
+  "name": "ref-japan-mid",
+  "calls": 249,
+  "tris": 823251,
+  "greece": {
+   "calls": 87,
+   "tris": 340698
+  },
+  "groups": {
+   "Mesh": [
+    34,
+    2373
+   ],
+   "S road": [
+    5,
+    41896
+   ],
+   "S props": [
+    3,
+    32028
+   ],
+   "S scenery": [
+    4,
+    30238
+   ],
+   "S car-albatross": [
+    10,
+    9800
+   ],
+   "scenery": [
+    73,
+    230948
+   ],
+   "terrain": [
+    31,
+    300250
+   ],
+   "road": [
+    26,
+    82110
+   ],
+   "props": [
+    7,
+    47484
+   ],
+   "car-albatross": [
+    51,
+    40910
+   ],
+   "backdrop": [
+    1,
+    4896
+   ],
+   "tyre-fx": [
+    2,
+    276
+   ],
+   "koi-pond": [
+    1,
+    40
+   ],
+   "water": [
+    1,
+    2
+   ]
+  }
+ }
+]

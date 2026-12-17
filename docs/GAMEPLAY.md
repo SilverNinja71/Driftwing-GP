@@ -237,8 +237,8 @@ STARTER_CAR = 'albatross'
 NEUTRAL_TRAITS = { boostFill: 1, boostThrust: 0.45, wingLift: 1, wingSteer: 1, pros: ['Balanced: no weak spot'], cons: [] }
 CAR_TRAITS: Record<string, CarTraits> = {}                  // B fills it
 traitsFor(carId)                                             // a missing car is neutral
-interface RivalTune { boostWill; airWill; fair: boolean; hold: boolean; speedCap }
-DEFAULT_TUNE = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity }
+interface RivalTune { boostWill; airWill; fair: boolean; hold: boolean; speedCap; flock: boolean }
+DEFAULT_TUNE = { boostWill: 1, airWill: 1, fair: false, hold: false, speedCap: Infinity, flock: false }
 HOLD_GAP = 25   // m short of the line
 HOLD_DECEL = 4  // m/s²
 ```
@@ -482,7 +482,7 @@ meter += BOOST.fill · dt · smoothstep(0.15, 0.40, driftAngle) · smoothstep(12
 - **The test pilot:** in `step()`, set `this.autopilot.wingReady = true`.
 - **Rivals** (`assignRivalGates`): replace `if (r.wing < 1 …) continue` with the `airWill` rule.
   - A rival may glide when `airWill ≥ 1`, or when a deterministic roll `hash(racer index, gate index, lap) < airWill`. Don't use `Math.random`.
-  - Keep `RIVAL_CLEAR`, `RIVAL_YIELD`, `RIVAL_GATE_GAP` and "one at a time".
+  - Keep `RIVAL_CLEAR`, `RIVAL_YIELD`, `RIVAL_GATE_GAP` and "one at a time", except for a rival whose tune says `flock` (B sets it in career races 1–3): it skips `RIVAL_GATE_GAP` and the queue, so the bunch the band gathers glides together (added at integration, B2).
 - **Gate ahead.** 250 m before each wing gate the player can still take:
   - call `radio.say('gateAhead', now, { cooldown: 30 })`. `say()` returns false while B's lines don't exist, which is fine;
   - show the `gate2` tip (A8) once per save.
@@ -845,6 +845,8 @@ tune.boostWill = 1; tune.airWill = 1; tune.fair = true
 
 **A weak player gets a podium but doesn't advance:** only P1 opens the next race. After 3 losses, the perfect run is offered (B5).
 
+**Flocking at the gates (added at integration, 8 December).** The band gathers the whole field just in front of a slow player. With one rival per gate and 8 s between rival glides, only one of that bunch glided Golden Gates' Koi Garden, and the player's own glide passed the other four: a pilot at 72 % finished P2 with the field 8–10 s behind, not P3 with three rivals 1.5, 3 and 4.5 s behind. So in races 1–3 (not the demo) `tuneRival` sets `tune.flock`, and a flocking rival lines up for a gate without waiting for the rival before it. With it the same race ends P3, +1.46, +2.96 and +4.46 s, and every rival glides the garden. From race 4 the gates are unchanged (the race-4 fit depends on them).
+
 ### B3. Career race 4 on: much harder, no band, fair
 
 For career race number n = k + 1 ≥ 4, and for `careerIndex = −1` outside the demo:
@@ -872,6 +874,7 @@ tune = { boostWill: 1, airWill: 1, fair: true, hold: false, speedCap: Infinity }
 `fairTraffic(me, player, …)` acts only around the player's car. It uses the traffic loop's frame: `f` is forward and `r` is sideways; `lane` has the same sign as `laneTarget`.
 - **The player ahead in its lane** (`0 < f < 22`, `|r| < 2.8`): change lane to `r > 0 ? −3.2 : 3.2` if that lane is on the road (`|lane| ≤ halfW − 2`) and the rival's aggression is above 0.3. Otherwise `vt = min(vt, player.speed + 0.5)`, so it never closes in faster than 0.5 m/s.
 - **Alongside** (`|f| < 6`, `|r| < 3.6`): move the lane away until they are 3.0 m apart, and leave `vt` alone.
+- **Closing in from further back** (`f > 12`, not yet 3 m clear to the side): `vt = min(vt, player.speed + 0.5 + √(2 · 6 · (f − 12)))`, so it can shed its closing speed by 12 m at 6 m/s². A player braking at up to about 7 m/s² in front of it (for a bend) is left room; one stopping harder right in front of it is brake-testing it. (Added in the merge with main: going round from further back, a rival used to arrive alongside still closing fast.)
 - It never slows below its own line speed because the player is behind it: no brake tests.
 
 With the contract's fair contact (the player's mass ×3 and no yaw kick for the player), a rival can't spin the player out.
@@ -1164,6 +1167,7 @@ All tests are deterministic: they stub `Math.random` with `mulberry32(seed)` and
   - in 30 seeded close-following set-ups, a fair rival behind the player causes no impact above 4 m/s;
   - a rival alongside keeps at least 2.5 m;
   - with `fair` off, nothing changes.
+  - (After the merge with main.) The set-ups are on New York's Rainlight Run, on straights with no flight (ramp, wing gate or crest) and no finish line in the next 500 m. Japan's hump bridge floats a car from 38 m/s, so Thousand Gates has none left. Also: a rival closing fast on a player who brakes for a bend (5.7 or 7 m/s²) causes no impact above 4 m/s and keeps 2.4 m.
 - **`tests/demo.test.ts`:**
   - the demo succeeds with 0 respawns on each of `careerEvents()`' first 4 events that can offer it;
   - the same seed gives the same result;
@@ -1431,7 +1435,7 @@ Put `ramps`, `rings` and `crowds` on your `RouteDef`. Positions are road metres 
 ### 11.4 Overhead things near flights (the city's own check)
 
 Arches, lantern strings, banners, bridges over the road and tunnel portals:
-- keep out of every `rampFlightZones` span, or have their underside at least road + 16 m there (the zone's 12 m top, plus 4 m);
+- keep out of every `rampFlightZones` span, or have their underside at least road + 16 m there (the zone's 12 m top, plus 4 m). `check:world` reads an arch's `clear` for its underside; a curved arch whose posts stand well beyond the asphalt (Rome's aqueduct) gives its underside over the asphalt as `arch.overRoad`;
 - for gate glides, keep posts `GLIDE_HALF_WIDTH + SCENERY_CLEARANCE` (12.6 m) from the line, and lintels at least 4 m above it.
 
 Landmarks over 10 m tall keep 20 m from glide lines and from flight zones.

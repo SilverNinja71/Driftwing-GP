@@ -216,7 +216,7 @@ export class FinishStop {
     const aSpot = toSpot > 0.6 ? (v * v) / (2 * (toSpot - 0.5)) : v > 0.3 ? 99 : 0;
     if (aSpot >= this.plan * 0.85 || toSpot < 25) this.committed = true;
     // what the bends, a car alongside and a car ahead ask for (these brake while they ask)
-    let aReq = yieldA;
+    let aReq = yieldA, aBend = 0;
     // the road ahead: never into a bend faster than the grip allows with a margin
     {
       const gripLat = STOP.curveGrip * 8 * lerp(1, 0.8, this.wet);
@@ -232,6 +232,7 @@ export class FinishStop {
       this.curveBraking = aCurve >= this.plan * (this.curveBraking ? 0.3 : 0.85);
       if (this.curveBraking) aReq = Math.max(aReq, aCurve);
       this.hardBend = aCurve > this.plan * (this.hardBend ? 1 : STOP.bendHard);
+      aBend = this.curveBraking ? aCurve : 0;
     }
     let lead: Vehicle | null = null, leadGap = Infinity;
     for (const o of others) {
@@ -302,7 +303,9 @@ export class FinishStop {
     const aLat = v * v * Math.abs(kappa);
     const grip = 8 * lerp(1, 0.8, this.wet);
     const aLong = Math.sqrt(Math.max(1, grip * grip - aLat * aLat));
-    if (!emergency) want = Math.min(want, (aLong + Math.max(0, grav)) / perBrake);
+    // (unless a bend ahead asks for more than that: then too fast for it, so slowing comes first,
+    // up to the brake's usual limit; a sunset can hand over a car at full speed just before a bend)
+    if (!emergency && aBend <= aLong) want = Math.min(want, (aLong + Math.max(0, grav)) / perBrake);
     if (car.drifting || Math.abs(car.slip) > 0.15) want = Math.min(want, 0.25); // let a slide straighten first
     const cap = emergency ? STOP.brakeEmergency : STOP.brakeMax;
     want = clamp(want, 0, cap);

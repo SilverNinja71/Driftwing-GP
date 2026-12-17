@@ -137,17 +137,18 @@ const SHARED_SOUNDS: Sound[] = [
     id: 'sfx_shutter', seconds: 0.6, influence: 0.7, use: 'taking a photo in photo mode',
     prompt: 'A single crisp mechanical camera shutter click with a short film advance.',
   },
+  // The crowd's cheers (src/audio/crowd.ts synthesises them when these are missing).
   {
-    id: 'sfx_crowd_start', seconds: 4, use: 'lights out at the race start',
-    prompt: 'An outdoor motorsport grandstand crowd cheering and roaring with excitement as the starting lights go out, claps and distant air horns.',
+    id: 'sfx_crowd_start', seconds: 2.5, use: 'the crowd at the green light',
+    prompt: 'A festive outdoor crowd at a street race bursting into cheers and quick rhythmic applause as the race starts, a few whistles. No music, no announcer.',
   },
   {
-    id: 'sfx_crowd_gate', seconds: 3.5, use: 'spectators cheering at a wing gate',
-    prompt: 'Trackside spectators cheering and clapping excitedly as a race car launches past a gate, upbeat outdoor stadium roar.',
+    id: 'sfx_crowd_gate', seconds: 2, use: 'the crowd as a car launches from a wing gate',
+    prompt: 'A festive outdoor crowd by the roadside gasping then cheering in delight as a car leaps into the air, whistles. No music, no announcer.',
   },
   {
-    id: 'sfx_crowd_flight', seconds: 4.5, use: 'crowd reaction during a big Driftwing flight',
-    prompt: 'An outdoor crowd gasping in awe then erupting into loud cheers and applause as a winged race car soars overhead.',
+    id: 'sfx_crowd_flight', seconds: 3, use: 'the crowd as a big flight lands',
+    prompt: 'A festive outdoor crowd roaring and cheering as a car lands a huge jump, an air horn and whistles. No music, no announcer.',
   },
 ];
 

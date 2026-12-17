@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { CarDef, Station } from './carDefs';
 import type { CarSetup } from '../core/save';
 import { canvasTexture, getTextures } from '../render/textures';
+import { plainShadowDepth } from '../render/shadowDepth';
 
 export interface WheelVisual {
   pivot: THREE.Group; // steers
@@ -32,6 +33,9 @@ export interface CarVisual {
   wingTipL: THREE.Object3D;
   wingTipR: THREE.Object3D;
   exhaustPos: THREE.Vector3[];
+  /** where the nitro flames leave the car (car space): the exhausts, or two spots under the tail
+   *  of a car with none */
+  flamePos: THREE.Vector3[];
   /** the right-hand wing mirror's outer edge (car space; mirror x for the left one), if it has mirrors */
   mirrorPos: THREE.Vector3 | null;
   /** soft dark patch under the car that grounds it (fades as the car leaves the ground) */
@@ -39,7 +43,6 @@ export interface CarVisual {
   setSetup(setup: CarSetup, number?: number): void;
   setDeploy(t: number): void;
   setLights(night: number, braking: boolean): void;
-  setBoost(intensity: number, time?: number): void;
   dispose(): void;
 }
 
@@ -621,6 +624,9 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   bodyMesh.name = 'body';
   bodyMesh.castShadow = true;
   bodyMesh.receiveShadow = true;
+  // keeps the livery out of the shared shadow depth material, which would upload it again after
+  // the car is disposed (shadowDepth.ts)
+  bodyMesh.onBeforeShadow = (_r, _o, _c, _s, _g, depth) => plainShadowDepth(depth);
   body.add(bodyMesh);
 
   const sampleAt = (u: number) => sampleStations(def.stations, u);
@@ -1195,24 +1201,6 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   };
   const wl = makeWing(1), wr = makeWing(-1);
 
-  // dynamic nitro exhaust flames (hidden when not boosting, so idle draw count stays minimal)
-  const flamePositions = exhaustPos.length ? exhaustPos : [new THREE.Vector3(-0.24, tail[1] + 0.11, tailZ - 0.04), new THREE.Vector3(0.24, tail[1] + 0.11, tailZ - 0.04)];
-  const flameGeos: THREE.BufferGeometry[] = [];
-  for (const fp of flamePositions) {
-    const cone = new THREE.ConeGeometry(0.068, 0.82, 10, 1, true);
-    cone.rotateX(-Math.PI / 2);
-    cone.translate(fp.x, fp.y, fp.z - 0.41);
-    flameGeos.push(cone);
-  }
-  const flameMat = new THREE.MeshBasicMaterial({
-    color: 0x33e8ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-  });
-  materials.push(flameMat);
-  const boostFlame = new THREE.Mesh(merge(flameGeos), flameMat);
-  boostFlame.name = 'boost-flame';
-  boostFlame.visible = false;
-  body.add(boostFlame);
-
   const contactMat = new THREE.MeshBasicMaterial({
     map: getContactTexture(), color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
@@ -1230,10 +1218,11 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   void rings; void us;
   const headLightPos = new THREE.Vector3(0, hlY, noseZ + 0.1);
   const tailLightPos = new THREE.Vector3(0, tlY, tailZ - 0.1);
+  const flamePos = exhaustPos.length ? exhaustPos : [new THREE.Vector3(-0.24, tail[1] + 0.11, tailZ - 0.04), new THREE.Vector3(0.24, tail[1] + 0.11, tailZ - 0.04)];
 
   const visual: CarVisual = {
     def, root, body, wheels, wingL: wl.pivot, wingR: wr.pivot, paint, headMat, tailMat, wingGlow,
-    headLightPos, tailLightPos, wingTipL: wl.tip, wingTipR: wr.tip, exhaustPos, mirrorPos, contact,
+    headLightPos, tailLightPos, wingTipL: wl.tip, wingTipR: wr.tip, exhaustPos, flamePos, mirrorPos, contact,
     setSetup(s: CarSetup, num = number) {
       const g = liveryCanvas.getContext('2d')!;
       paintLivery(g, liveryCanvas.width, liveryCanvas.height, s, num, intakeU, !!def.f1);
@@ -1258,15 +1247,6 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
     setLights(night: number, braking: boolean) {
       headMat.emissiveIntensity = 0.65 + night * 5.2;
       tailMat.emissiveIntensity = (0.7 + night * 2.4) * (braking ? 3.5 : 1);
-    },
-    setBoost(intensity: number, time = 0) {
-      const on = intensity > 0.02;
-      boostFlame.visible = on;
-      if (on) {
-        const flicker = 0.86 + 0.24 * Math.sin(time * 58) + 0.12 * Math.sin(time * 97);
-        boostFlame.scale.set(0.85 + 0.25 * intensity, 0.85 + 0.25 * intensity, (0.55 + 0.85 * intensity) * flicker);
-        flameMat.opacity = Math.min(1, 0.45 + 0.55 * intensity);
-      }
     },
     dispose() {
       root.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });

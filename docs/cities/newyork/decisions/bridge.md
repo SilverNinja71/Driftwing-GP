@@ -1,0 +1,25 @@
+# P3 civil structures (agent `bridge`): decisions
+
+One line per decision. Files: `art/granite.ts`, `art/approaches.ts`, `art/bascule.ts`, `audit/p3.ts`, the P3 test block.
+
+- The Granite Bridge (towers, anchorages, cables, hangers, walkways, underside, lamps; on the circuit its road deck) lives in the two hero meshes (`c.heroes.near()/far()`): no draw call of its own. Each piece carries its own hide centre (west side span −258, towers ±215, main span 0, east side span 310), so near/far switch per piece at the hero radius.
+- Measured (Medium): bridge near 12.9 k triangles on the sprint, 17.9 k on the circuit (with the deck slab); far 2.1–2.9 k. Lattice (railings, trusses, the Flyover's X bracing, the leaf's railings) 0.9 k.
+- The approaches, the bastion, the Flyover and the bascule go into the L0 tiles (`c.tiles.nearAt`) with a cheap L1 version (`farAt`, hidden where its tile shows): 14.8–17.8 k L0 triangles (with the 42 market stalls) spread over 8 tiles (all on land P2's lots already fill), 2.5–2.7 k L1.
+- Hangers are thin open steel posts (4 quads, 0.14 m) in the hero near mesh, not the lattice: the lattice shader always cuts a pattern, which would shred a 0.14 m strip. 220 hangers, as LANDMARKS.
+- The bridge's deck height comes from the sprint's own `Track` (it matches `graniteDeckY` within 1 cm).
+- The walkways run from z ±8.4 (under the guardrail line) to ±12, so no gap shows between the road's skirt and the walkway.
+- Arch bays: about 24 m each (a span is divided evenly), extruded between the road's own sample frames (wedges on the Anchorage Curve), half-width = halfW + shoulder + 1.2; open semicircular arches (18 m span, crown 2 m under the deck) where the deck underside is ≥ 12 m over the ground, walled bays below that.
+- Both routes: supports are built from each route's own track; a circuit bay or bastion that the sprint's arches already cover (same place, within 3 m of height) is skipped, so the shared Manhattan approach is built once.
+- Where the circuit's Flyover merges into the sprint's Manhattan approach (x −372…−432) the two decks differ by up to 1.4 m: arch faces are kept 1.3 m under any other route's road there, and a non-driven deck slab drops every strip, kerb, parapet and lamp that would stand in the driven road's corridor.
+- Non-driven decks (the bridge, the Brooklyn approach and the leaf on the circuit; the Flyover on the sprint): asphalt in 4 strips, a 0.13 m kerb, a granite (arches) or steel (bridge, Flyover, leaf) parapet 0.25 m outside the corridor, a fascia to −1.3 m, an underside; twin-globe lamps every 28 m (arches), trestle standards every 30 m (Flyover). Extended over the embankment either side (up to 80 m) while the road stands > 0.4 m off the ground, with walls down to the ground.
+- Road lamps on the driven route's approaches are left to the street/lights packages; the bridge's 44 twin-globes are drawn here on both routes (P2/P6: please put no lamp-zone posts on sprint 2,386–3,130).
+- The bastion is 0.6 m wider than the arch bays (halfW + shoulder + 1.8) so its corner lamps clear the circuit's wider corridor; the start's two lamps stand 6 m back from the Leap's lip.
+- Kickers: the base's `rampAt` adds nothing, so on the sprint the leaf lies flat unless the engine reports a kicker (checked at build time with `rampAt`); on the circuit the leaf is raised by atan(2.5/30) and this package draws its surface. Structures follow the design's linear kicker profile (`kickH`).
+- The bascule's warning lights: (536, 4, 200) read as x 536, 4 m above the road, either side of it (z 200 ± 10.4) on two posts, two amber heads each flashing alternately at 1 Hz (`kind: 'warning'`). Nothing spans the road.
+- The hut's barrier arms stand vertical at x 533, z 200 ± 9.8 (outside the guardrails).
+- Pit and abutment parapet walls sit at |z − 200| 10–11.5, leaving a slot for the leaf's side girders (|z − 200| 9.1–9.8, tops 1.1 m over the leaf, railings to 2.2 m).
+- Aviation lights on the saddles are steady (`kind: 'aviation'`, no blink, noFog), per ATMOSPHERE 9.5; the necklace (`kind: 'necklace'`) is a bulb every 6 m along both cables (12 m on Low).
+- The audit builds the three modules for both routes with a trace of every part (quads and oriented boxes point by point, other parts by their box) and checks clearance over both routes' asphalt (4.8 m; 16 m in a ramp flight zone) and corridors, supports under a deck, nothing in the river under the bridge, the hanger/lamp/aviation/warning counts and the triangle budget.
+- 42 market stalls (counter, posts, a coloured awning, a lantern glow) stand in the open Brooklyn arch bays, three each side of the aisle.
+- Screenshots (measure.mjs places the car then drives on before the shot, so the Quay and crown views use explicit cameras): the bridge from the river, under the bridge from the Quay, the crown at sunset (the sun sits in the west arch), the bascule from the grid side and from the canal, the Manhattan arches from a circuit street.
+- Not done (Tier 2): floodlight A on the towers' river faces, the Flyover's girder stiffeners, the anchorages' batter on the far version.

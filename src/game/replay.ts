@@ -21,6 +21,10 @@ export const CAR_STRIDE = 25;
 
 export const FLAG = {
   BRAKE: 1, BOOST: 2, GLIDE: 4, DRIFT: 8, AIR: 16, OFFROAD: 32, CONTACT: 64, FINISHED: 128,
+  /** diving in a flight; through a ring (on the frame after the pick-up) */
+  DIVE: 256, RING: 512,
+  /** burning the nitro bar (BOOST is that or a landing's burst) */
+  NITRO: 1024,
 } as const;
 
 /** What the tape needs from a car (the physics Vehicle has all of it). */
@@ -28,9 +32,11 @@ export interface TapeCar {
   x: number; y: number; z: number; heading: number; pitch: number; roll: number; steer: number;
   wingDeploy: number; speed: number; rpm: number; throttle: number; brake: number; handbrake: boolean; lamp?: boolean;
   boost: number; glideGate: unknown; drifting: boolean; airborne: boolean; surface: string; index: number;
+  /** holding the boost (the bar), and how far into a dive (0..1) */
+  boosting?: boolean; dive?: number;
   /** metres right of the road's centre line (which wall a scrape is on) */
   lat: number;
-  events: { scrape: number };
+  events: { scrape: number; ring?: number };
   wheels: { compress: number; slip: number; groundY: number; omega: number; contact: boolean }[];
 }
 
@@ -87,6 +93,8 @@ export class ReplayTape {
   private gStride: number;
   private nextT = 0;
   private cap: number;
+  /** per car: went through a ring since the last frame (a pick-up lasts one physics step) */
+  private ringSince: boolean[] = [];
 
   constructor(readonly carCount: number, readonly gateCount: number, cap = REPLAY_MAX_FRAMES) {
     this.cap = cap;
@@ -104,6 +112,7 @@ export class ReplayTape {
 
   /** Call after every physics step: keeps the grid, then a frame every 1/20 s of race time. */
   capture(race: TapeRace) {
+    for (let k = 0; k < race.racers.length; k++) if (race.racers[k].car.events.ring) this.ringSince[k] = true;
     if (this.frames >= this.cap) return;
     if (this.frames > 0) {
       if (race.state === 'countdown' || race.time < this.nextT - 1e-6) return;
@@ -138,9 +147,11 @@ export class ReplayTape {
       arr[o + C.SLIP_R] = slipR;
       arr[o + C.SCRAPE] = c.events.scrape * (c.lat < 0 ? -1 : 1);
       arr[o + C.FLAGS] =
-        (c.brake > 0.1 || c.handbrake || c.lamp ? FLAG.BRAKE : 0) | (c.boost > 0 ? FLAG.BOOST : 0) | (c.glideGate ? FLAG.GLIDE : 0) |
+        (c.brake > 0.1 || c.handbrake || c.lamp ? FLAG.BRAKE : 0) | (c.boosting || c.boost > 0 ? FLAG.BOOST : 0) | (c.glideGate ? FLAG.GLIDE : 0) |
         (c.drifting ? FLAG.DRIFT : 0) | (c.airborne ? FLAG.AIR : 0) | (c.surface === 'grass' || c.surface === 'gravel' ? FLAG.OFFROAD : 0) |
-        (w.some((wh) => wh.contact) ? FLAG.CONTACT : 0) | (r.finished ? FLAG.FINISHED : 0);
+        (w.some((wh) => wh.contact) ? FLAG.CONTACT : 0) | (r.finished ? FLAG.FINISHED : 0) |
+        ((c.dive ?? 0) > 0.3 ? FLAG.DIVE : 0) | (this.ringSince[k] ? FLAG.RING : 0) | (c.boosting ? FLAG.NITRO : 0);
+      this.ringSince[k] = false;
       for (let q = 0; q < 4; q++) arr[o + C.C0 + q] = w[q]?.compress ?? 0;
       arr[o + C.POSITION] = r.position;
       arr[o + C.GROUND] = w.length ? ground / w.length : c.y;
@@ -152,6 +163,7 @@ export class ReplayTape {
 
   /** A rewind took the race back to time t: forget everything after it. */
   truncate(t: number) {
+    this.ringSince.length = 0;
     while (this.frames > 1 && this.times[this.frames - 1] > t + 1e-6) this.frames--;
     this.nextT = (this.frames ? this.times[this.frames - 1] : 0) + 1 / REPLAY_HZ;
   }

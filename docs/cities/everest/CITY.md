@@ -1154,6 +1154,11 @@ Speakers are only the voiced five (`tess`, `mags`, `nyx`, `dario`, `celeste`); n
 start `tess_ev_` or `<rival>_ev_`. No line mentions the gompa, monks or anything religious. P7 may add lines for
 `driftZone_everest-basecamp` and `gateRefused_everest-windhorse` in the same voice.
 
+**After the gameplay merge:** the race no longer says `wingFull` (the Nitro bar fills by drifting, and gates launch
+for free); it says `gateAhead` 250 m before each wing gate. So the windhorse gate line is filed as
+`gateAhead_everest-windhorse`, without its "Wing is full." opener, and "boost" in the lines reads "nitro" (D29).
+`src/cities/everest/radio.ts` is the source; the block above is the plan as it stood.
+
 ### 11.6 Photo spots
 
 **Adopted:** GAMEPLAY 6's fifteen spots (positions, look bearings, best moments), with the heights the re-profile
@@ -1352,7 +1357,7 @@ The rest, restated for every builder:
 | D26 | LANDMARKS: kicker banner poles at ±10.5 m | check-world wants 4 m beyond the corridor edge (9.6 m) | ±14 m | 8.2 |
 | D27 | LANDMARKS: the `'himal'` gate dress, the sign hung from the arch | the engine draws gates | the engine's gate; the dress is E12, Tier 2 | 6.8, 8.2 |
 | D28 | ATMOSPHERE: beds `{ surf, wind }` and places by road s | `{ water, trees }` and one place per route | `ev_wind` and `ev_camp`, `trees` 1, the circuit's `water` 0.06 | 10 |
-| D29 | GAMEPLAY: a `gateAhead` radio line | no such trigger | the line moves to `wingFull`, reworded | 11.5 |
+| D29 | GAMEPLAY: a `gateAhead` radio line | no such trigger | the line moves to `wingFull`, reworded; after the gameplay merge it is `gateAhead_everest-windhorse` again, without "Wing is full." | 11.5 |
 | D30 | GAMEPLAY: race targets from the pilot's time | `scripts/time-events.ts` prints `[0, 0, 0, 0.98 P]` for races and `[1.25, 1.125, 1.04, 0.97] × P` for sunset events | as the script prints | 11.3 |
 
 ### 14.3 Open questions for the lead (defaults used)

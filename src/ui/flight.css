@@ -1,0 +1,3 @@
+/* The flight controls, under the speedometer while flying (imported from hud.ts). */
+.hud-flight { position: absolute; right: calc(36 * var(--u)); bottom: calc(8 * var(--u)); width: calc(260 * var(--u)); text-align: center; font-weight: 600; font-size: calc(14 * var(--u)); letter-spacing: .12em; color: var(--cyan); text-shadow: 0 1px 8px rgba(0,0,0,.6); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.hud-flight.show { opacity: 1; }

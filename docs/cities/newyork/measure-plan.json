@@ -1,0 +1,147 @@
+[
+ {
+  "name": "grid-medium",
+  "quality": "medium",
+  "event": "newyork-rainlight-run",
+  "at": "race",
+  "pause": true,
+  "frames": 4
+ },
+ {
+  "name": "slip-medium",
+  "quality": "medium",
+  "event": "newyork-rainlight-run",
+  "at": "race",
+  "s": 640,
+  "speed": 50,
+  "cam": {
+   "pos": [
+    262,
+    14,
+    -360
+   ],
+   "look": [
+    254,
+    12,
+    -213
+   ],
+   "fov": 70
+  }
+ },
+ {
+  "name": "crown-medium",
+  "quality": "medium",
+  "event": "newyork-rainlight-run",
+  "at": "race",
+  "s": 2808,
+  "speed": 65
+ },
+ {
+  "name": "leap-medium",
+  "quality": "medium",
+  "event": "newyork-lumen-nights",
+  "at": "race",
+  "s": 2240,
+  "speed": 60,
+  "cam": {
+   "pos": [
+    -560,
+    26,
+    4
+   ],
+   "look": [
+    -746,
+    10,
+    0
+   ],
+   "fov": 70
+  }
+ },
+ {
+  "name": "lantern-medium",
+  "quality": "medium",
+  "event": "newyork-lumen-nights",
+  "at": "race",
+  "s": 250,
+  "speed": 40
+ },
+ {
+  "name": "plates-dawn-medium",
+  "quality": "medium",
+  "event": "newyork-steam-sunrise",
+  "at": "race",
+  "s": 1150,
+  "speed": 40,
+  "hour": 6.5
+ },
+ {
+  "name": "arch-sunset-medium",
+  "quality": "medium",
+  "event": "newyork-arch-sunset",
+  "at": "race",
+  "s": 2850,
+  "speed": 65,
+  "hour": 18.8
+ },
+ {
+  "name": "title-medium",
+  "quality": "medium",
+  "event": "newyork-rainlight-run",
+  "at": "title"
+ },
+ {
+  "name": "title-low",
+  "quality": "low",
+  "event": "newyork-rainlight-run",
+  "at": "title"
+ },
+ {
+  "name": "title-high",
+  "quality": "high",
+  "event": "newyork-rainlight-run",
+  "at": "title"
+ },
+ {
+  "name": "marquees-medium",
+  "quality": "medium",
+  "event": "newyork-lumen-nights",
+  "at": "race",
+  "s": 200,
+  "speed": 0,
+  "cam": {
+   "pos": [
+    -996,
+    11,
+    195
+   ],
+   "look": [
+    -1016,
+    13,
+    228
+   ],
+   "fov": 60
+  }
+ },
+ {
+  "name": "plates-side-dawn-medium",
+  "quality": "medium",
+  "event": "newyork-steam-sunrise",
+  "at": "race",
+  "s": 1100,
+  "speed": 0,
+  "hour": 6.5,
+  "cam": {
+   "pos": [
+    -535,
+    9,
+    622
+   ],
+   "look": [
+    -548,
+    7,
+    662
+   ],
+   "fov": 70
+  }
+ }
+]
