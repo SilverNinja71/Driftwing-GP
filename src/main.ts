@@ -27,7 +27,7 @@ import { DT, type Vehicle } from './car/physics';
 import { Race, type RaceEvent } from './game/race';
 import { AIDriver, PILOT } from './game/ai';
 import { EVENTS, EVENT_BY_ID, FIRST_EVENT, isRace } from './game/events';
-import { driveEvent, nextEvent as nextOpenEvent, keepClassification, newTitles, medalCount, clockLabel, CHAMPION_BONUS } from './game/career';
+import { driveEvent, nextEvent as nextOpenEvent, keepClassification, newTitles, medalCount, clockLabel } from './game/career';
 import { PhotoDriver } from './game/photoMode';
 import { localBox, cropRect, photoPixelRatio, photoFileName, type CarBox } from './game/photoCam';
 import { RIVAL_BY_ID, rivalCar, playerCar } from './game/roster';
@@ -62,7 +62,6 @@ import { BoostFx } from './render/boostFx';
 import { BOOST } from './game/boost';
 import { sweepHour, sweepWeather } from './render/tod';
 import { TyreFx, type FxCar, type FxWheel } from './render/tyreFx';
-import { money } from './ui/menu';
 import { el } from './ui/dom';
 import { clamp, easeInOutSine, lerp, smoothstep } from './core/math';
 
@@ -188,7 +187,7 @@ class Game {
   private resultsAt = Infinity;
   private resultsTimer = 0;
   private unfinished = 0;
-  private lastResult: { medal: number; newRecord: boolean; bestMs: number; credits: number; title: string | null; bonus: number } | null = null;
+  private lastResult: { medal: number; newRecord: boolean; bestMs: number; title: string | null } | null = null;
   private blendT = 1;
   /** Photo mode and test hooks: pin the time of day, or place the camera by hand. */
   hourOverride: number | null = null;
@@ -899,8 +898,6 @@ class Game {
     const medal = race.medal();
     const valid = !race.sunsetHit;
     const newRecord = valid && p.finishMs < prev.bestMs;
-    const factor = [0.25, 0.5, 0.7, 1, 1.3][medal];
-    const credits = Math.round(race.def.reward * factor + race.score * 0.05);
     const nextBefore = careerNext(this.eventId, prog, all);
     // a career event not won before this run: only a win moves on
     const fresh = isCareerEvent(this.eventId) && !wonEvent(this.eventId, prog);
@@ -912,19 +909,16 @@ class Game {
       position: prev.position > 0 ? Math.min(prev.position, p.position) : p.position,
       plays: prev.plays + 1,
     };
-    prog.credits += credits;
     prog.firstRaceDone = true;
     // races: the finishing order counts for the championship (the player's best finish)
-    let title: string | null = null, bonus = 0;
+    let title: string | null = null;
     if (isRace(race.def.type)) {
       const order = [...race.racers].sort((a, b) => a.position - b.position).map((r) => r.id);
       if (keepClassification(prog.classification[this.eventId], order)) prog.classification[this.eventId] = order;
       for (const c of newTitles(prog)) {
         prog.champions.push(c.id);
-        bonus += CHAMPION_BONUS[c.id];
         title ??= c.name;
       }
-      prog.credits += bonus;
     }
     // the career: only a win moves you on; anything else is a loss until it's won, and wins bring cars
     const won = wonEvent(this.eventId, prog);
@@ -939,7 +933,7 @@ class Game {
       this.save.saveGhost(this.eventId, packGhost(race.ghost, p.finishMs, carId, p.car.def.paint, race.splits));
     }
     this.save.save();
-    this.lastResult = { medal, newRecord, bestMs: Math.min(prev.bestMs, valid ? p.finishMs : Infinity), credits, title, bonus };
+    this.lastResult = { medal, newRecord, bestMs: Math.min(prev.bestMs, valid ? p.finishMs : Infinity), title };
     // the radio's follow-up once the results are up: a new car, else the perfect run's offer
     this.careerResult = { opened, cars, demo, skip, radio: cars.length ? 'unlockCar' : demo ? 'demoOffer' : '', fresh };
   }
@@ -996,7 +990,6 @@ class Game {
       timeMs: p.finishMs,
       bestMs: r.bestMs,
       score: race.score,
-      credits: 0,
       rows,
       // without a next event the main button runs this one again, so it is the only retry button
       nextLabel: next ? 'Next event' : v.won || race.timeTrial ? 'Race again' : 'Try again',

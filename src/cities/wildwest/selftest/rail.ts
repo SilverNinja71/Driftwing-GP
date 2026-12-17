@@ -68,7 +68,7 @@ export function runBeats(track: Track, skill = 1, seed = 1): Beats {
 }
 
 function beatsRace(track: Track, skill: number): Beats {
-  const def = { id: 'test', name: 'Test', type: 'sprint', route: track.def.id, laps: 1, sweep: { from: 18.55, to: 19.15 }, classes: ['A'], rivals: [], targets: [0, 0, 0, 0], reward: 0, blurb: '' } as unknown as EventDef;
+  const def = { id: 'test', name: 'Test', type: 'sprint', route: track.def.id, laps: 1, sweep: { from: 18.55, to: 19.15 }, classes: ['A'], rivals: [], targets: [0, 0, 0, 0], blurb: '' } as unknown as EventDef;
   const race = new Race(def, track);
   race.addRacer('player', 'You', CAR_BY_ID.albatross, undefined, '#d9342b', null, 5);
   for (let k = 0; k < 5; k++) race.addRacer('r' + k, 'r' + k, CAR_DEFS[k % CAR_DEFS.length], undefined, '#888', { id: 'r' + k, name: 'r' + k, skill: 0.6 + k * 0.08, aggression: 0.5, line: 0.9, consistency: 0.9, drift: 0.5 }, k);

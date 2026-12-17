@@ -298,10 +298,9 @@ describe('P1 ground, routes and events', () => {
       expect(cityOf(e.id).id).toBe('madrid');
     });
     expect(EVENTS[3].deadline).toBe(18.9);
-    expect(EVENTS.map((e) => e.reward)).toEqual([3000, 3500, 4500, 6000, 12000]);
     expect(CHAMPIONSHIPS).toHaveLength(1);
     const cup = CHAMPIONSHIPS[0];
-    expect([cup.id, cup.name, cup.bonus, cup.events]).toEqual(['madrid-cup', 'Copa del Ocaso', 15000, EVENTS.map((e) => e.id)]);
+    expect([cup.id, cup.name, cup.events]).toEqual(['madrid-cup', 'Copa del Ocaso', EVENTS.map((e) => e.id)]);
   });
 
   it('scopes every radio group to a known key and a Madrid id', () => {

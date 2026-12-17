@@ -50,28 +50,28 @@ export const EVENTS: EventDef[] = [
     // the sun reaches the horizon as the leader crosses the line, so the finish is still lit
     sweep: { from: 17.6, to: 19.1, weather: clear(0.25), sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
-    targets: [0, 0, 0, 71000], reward: 3000,
+    targets: [0, 0, 0, 71000],
     blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane as the sun goes down.',
   },
   {
     id: 'japan-mirror-dawn', name: 'Mirror at Dawn', type: 'circuit', route: 'japan-lake', laps: 2,
     sweep: { from: 5.2, to: 6.9, weather: LAKE_MIST, sunYaw: 0, baseCloud: 0.25 },
     classes: ALL, rivals: ['nyx', 'dario', 'celeste', 'rook', 'pia'], pace: 0.93,
-    targets: [0, 0, 0, 150000], reward: 3500,
+    targets: [0, 0, 0, 150000],
     blurb: 'Two laps of the lake as the mist lifts and the mountain turns pink. The water is so still it doubles everything.',
   },
   {
     id: 'japan-plum-rain', name: 'Plum Rain', type: 'sprint', route: 'japan-gates', laps: 1,
     sweep: { from: 12.6, to: 13.8, weather: PLUM_RAIN, sunYaw: 0, baseCloud: 0.4 },
     classes: ALL, rivals: ['dario', 'celeste', 'rook', 'pia', 'mags'], pace: 0.96,
-    targets: [0, 0, 0, 78000], reward: 4500,
+    targets: [0, 0, 0, 78000],
     blurb: 'Rain on the shrine hill and cloud on the mountain. It\'s clearing from the north: hang on, and Takane will be waiting at the lake.',
   },
   {
     id: 'japan-diamond', name: 'Diamond Takane', type: 'sunset', route: 'japan-lake', laps: 2,
     sweep: { from: 17.75, to: DIAMOND.hour, weather: clear(0.15), sunYaw: DIAMOND.yaw, baseCloud: 0.15 },
     classes: ALL, rivals: [],
-    targets: [187500, 169000, 156000, 145500], reward: 6000,
+    targets: [187500, 169000, 156000, 145500],
     deadline: DIAMOND.hour,
     // the card shows the sun coming down onto the crater (the lake card's volcano summit is at
     // 0.62 of the width and 0.2 of the height)
@@ -82,7 +82,7 @@ export const EVENTS: EventDef[] = [
     id: 'japan-lanterns', name: 'Thousand Lanterns', type: 'circuit', route: 'japan-lake', laps: 3,
     sweep: { from: 19.4, to: 22.4, weather: LANTERN_SHOWER, sunYaw: GOLDEN_YAW, baseCloud: 0.3 },
     classes: ALL, rivals: ['mags', 'nyx', 'celeste', 'dario', 'rook'], pace: 1,
-    targets: [0, 0, 0, 217000], reward: 12000,
+    targets: [0, 0, 0, 217000],
     blurb: 'Three laps from dusk into a lantern-lit night, with a shower over the lake on lap two.',
   },
 ];
@@ -95,6 +95,5 @@ export const CHAMPIONSHIPS: Championship[] = [
     id: 'japan-cup', name: 'Kagami Cup', classes: ALL, unlock: 0,
     events: EVENTS.map((e) => e.id),
     blurb: 'Five races round Lake Kagami, from a misty dawn on the water to a night under the lanterns.',
-    bonus: 15000,
   },
 ];

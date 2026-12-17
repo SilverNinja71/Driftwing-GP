@@ -19,8 +19,6 @@ export interface Championship {
   /** medals needed across all events to enter */
   unlock: number;
   events: string[];
-  /** money for winning it */
-  bonus: number;
 }
 
 /** What the ground is made of at a terrain vertex: its colour (linear RGB), vegetation and rock

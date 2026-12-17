@@ -26,7 +26,7 @@ const write = (s: unknown) => JSON.stringify(s, (_k, v) => (v === Infinity ? 'In
 function oldSave() {
   const old = defaultSave() as unknown as { settings: Record<string, unknown>; progress: SaveData['progress'] };
   old.progress.layout = 2;
-  old.progress.credits = 48250;
+  (old.progress as unknown as Record<string, unknown>).credits = 48250;
   old.progress.ownedCars = ['albatross', 'puffin', 'skua'];
   old.progress.currentCar = 'skua';
   old.progress.cars = { skua: { ...defaultCarSetup('#2a6fdb'), upgrades: { engine: 3, tyres: 2, suspension: 1, weight: 3 } } };

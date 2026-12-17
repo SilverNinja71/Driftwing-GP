@@ -82,7 +82,6 @@ describe('Lake Kagami\'s events', () => {
       for (const k of keys) for (const v of [k.wet, k.rain, k.cloud, k.fog]) expect(v >= 0 && v <= 1).toBe(true);
       expect(e.classes.length).toBeGreaterThan(0);
       for (const c of e.classes) expect(CARS.some((car) => car.cls === c), c).toBe(true);
-      expect(e.reward).toBeGreaterThan(0);
       expect(e.blurb.length).toBeGreaterThan(20);
       if (isRace(e.type)) {
         // five rivals, each a real one, each with a car for the event

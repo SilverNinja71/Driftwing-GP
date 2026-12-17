@@ -12,7 +12,7 @@ const route = process.argv[2] ?? 'japan-gates';
 const laps = Number(process.argv[3] ?? 1);
 const gates = (process.argv[4] ?? '1') === '1';
 const track = new Track(ROUTES[route]());
-const def: EventDef = { id: 'test', name: 'Test', type: track.closed ? 'circuit' : 'sprint', route, laps, sweep: { from: 17, to: 20 }, classes: ['A'], rivals: [], targets: [0, 0, 0, 0], reward: 0, blurb: '' };
+const def: EventDef = { id: 'test', name: 'Test', type: track.closed ? 'circuit' : 'sprint', route, laps, sweep: { from: 17, to: 20 }, classes: ['A'], rivals: [], targets: [0, 0, 0, 0], blurb: '' };
 const race = new Race(def, track);
 race.addRacer('player', 'You', CAR_BY_ID.albatross, undefined, '#d9342b', null, 5);
 const names = ['Rook', 'Celeste', 'Dario', 'Nyx', 'Mags'];

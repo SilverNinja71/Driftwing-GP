@@ -18,13 +18,13 @@ export const TESTS: [string, () => void][] = [
   ['the five events, in the cup\'s order, as §7.1', () => {
     const c = CITY_BY_ID.wildwest;
     expect(c.events).toBe(EVENTS);
-    const rows = EVENTS.map((e) => [e.id, e.type, e.route, e.laps, e.sweep.from, e.sweep.to, e.sweep.sunYaw, e.sweep.baseCloud, e.rivals.join(' '), e.pace, e.reward]);
+    const rows = EVENTS.map((e) => [e.id, e.type, e.route, e.laps, e.sweep.from, e.sweep.to, e.sweep.sunYaw, e.sweep.baseCloud, e.rivals.join(' '), e.pace]);
     expect(rows).toEqual([
-      ['wildwest-sundown-run', 'sprint', 'wildwest-sundown', 1, 18.55, 19.15, 0.0816, 0.2, 'mags nyx dario celeste rook', 0.92, 3000],
-      ['wildwest-first-light', 'circuit', 'wildwest-goldspur', 3, 5.6, 6.67, -0.0905, 0.25, 'celeste mags pia dario nyx', 0.95, 3500],
-      ['wildwest-prospectors-drift', 'drift', 'wildwest-sundown', 1, 16.6, 17.4, 0.0816, 0.15, '', undefined, 4000],
-      ['wildwest-beat-the-sundown', 'sunset', 'wildwest-goldspur', 3, 18.6, 18.97, 0.0816, 0.2, '', undefined, 6000],
-      ['wildwest-lantern-night', 'circuit', 'wildwest-goldspur', 4, 20.8, 21.6, 0.0816, 0.1, 'nyx rook mags celeste pia', 1, 12000],
+      ['wildwest-sundown-run', 'sprint', 'wildwest-sundown', 1, 18.55, 19.15, 0.0816, 0.2, 'mags nyx dario celeste rook', 0.92],
+      ['wildwest-first-light', 'circuit', 'wildwest-goldspur', 3, 5.6, 6.67, -0.0905, 0.25, 'celeste mags pia dario nyx', 0.95],
+      ['wildwest-prospectors-drift', 'drift', 'wildwest-sundown', 1, 16.6, 17.4, 0.0816, 0.15, '', undefined],
+      ['wildwest-beat-the-sundown', 'sunset', 'wildwest-goldspur', 3, 18.6, 18.97, 0.0816, 0.2, '', undefined],
+      ['wildwest-lantern-night', 'circuit', 'wildwest-goldspur', 4, 20.8, 21.6, 0.0816, 0.1, 'nyx rook mags celeste pia', 1],
     ]);
     expect(EVENT_BY_ID['wildwest-beat-the-sundown'].deadline).toBe(18.97);
     for (const e of EVENTS) expect(e.classes).toEqual(['A', 'B', 'C', 'D']);
@@ -39,7 +39,7 @@ export const TESTS: [string, () => void][] = [
     }
   }],
   ['the cup runs through the day: evening, dawn, afternoon, evening, night', () => {
-    expect(CHAMPIONSHIPS).toEqual([expect.objectContaining({ id: 'wildwest-cup', name: 'Sundown Cup', unlock: 0, bonus: 15000 })]);
+    expect(CHAMPIONSHIPS).toEqual([expect.objectContaining({ id: 'wildwest-cup', name: 'Sundown Cup', unlock: 0 })]);
     expect(CHAMPIONSHIPS[0].events).toEqual(EVENTS.map((e) => e.id));
     const label = (h: number) => (h < 7 ? 'dawn' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : h < 20 ? 'evening' : 'night');
     expect(EVENTS.map((e) => `${label(e.sweep.from)}-${label(e.sweep.to)}`)).toEqual(['evening-evening', 'dawn-dawn', 'afternoon-afternoon', 'evening-evening', 'night-night']);

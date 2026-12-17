@@ -57,19 +57,18 @@ export interface EventRecord {
 }
 
 /** Bumped whenever a route changes shape: best times and ghosts set on an older layout no longer
- *  count (medals, money and cars are kept). 3: the world tour; the old coast routes retired. */
+ *  count (medals and cars are kept). 3: the world tour; the old coast routes retired. */
 export const LAYOUT = 3;
 
 export interface Progress {
   playerName: string;
-  credits: number;
   ownedCars: string[];
   currentCar: string;
   cars: Record<string, CarSetup>;
   events: Record<string, EventRecord>;
   /** race events: driver ids in finishing order, from the player's best finish there */
   classification: Record<string, string[]>;
-  /** championships won (their bonus is paid once) */
+  /** championships won */
   champions: string[];
   firstRaceDone: boolean;
   tips: Record<string, boolean>;
@@ -107,7 +106,7 @@ export function defaultCarSetup(paint = '#d9342b'): CarSetup {
 
 export function defaultProgress(): Progress {
   return {
-    playerName: 'You', credits: 0, ownedCars: ['albatross'], currentCar: 'albatross',
+    playerName: 'You', ownedCars: ['albatross'], currentCar: 'albatross',
     cars: {}, events: {}, classification: {}, champions: [], firstRaceDone: false, tips: {}, rev: 0,
     layout: LAYOUT,
   };
@@ -167,7 +166,7 @@ function normalize(raw: unknown): SaveData | null {
   // best times from an older track layout were set on a different road
   const sameLayout = (r.progress?.layout ?? 1) >= LAYOUT;
   // events and championships that have left the season are forgotten (they count for nothing):
-  // money, cars and everything else is kept
+  // cars and everything else is kept
   for (const [k, v] of Object.entries(r.progress?.events ?? {})) {
     if (!EVENT_BY_ID[k]) continue;
     const e = v as Partial<EventRecord>;
@@ -175,10 +174,13 @@ function normalize(raw: unknown): SaveData | null {
   }
   const classification = Object.fromEntries(Object.entries(r.progress?.classification ?? {}).filter(([k]) => EVENT_BY_ID[k]));
   const champions = Array.isArray(r.progress?.champions) ? r.progress.champions.filter((c) => KNOWN_CHAMPIONSHIPS.has(c)) : [];
+  // the game has no money any more: an older save's credits are dropped
+  const { credits: _credits, ...kept } = (r.progress ?? {}) as Partial<Progress> & { credits?: unknown };
+  void _credits;
   return {
     version: 1,
     settings: { ...base.settings, ...r.settings, keys: foldWingKeys({ ...base.settings.keys, ...(r.settings?.keys ?? {}) }) },
-    progress: { ...base.progress, ...r.progress, events, classification, champions, layout: LAYOUT },
+    progress: { ...base.progress, ...kept, events, classification, champions, layout: LAYOUT },
   };
 }
 

@@ -139,7 +139,7 @@ describe('the wing line', () => {
     const track = new Track(ROUTES[route]());
     const def: EventDef = {
       id: 'wing-test', name: 'Wing test', type: track.closed ? 'circuit' : 'sprint', route, laps, sweep: { from: 12, to: 12.5 },
-      classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [0, 0, 0, 0], reward: 0, blurb: '',
+      classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [0, 0, 0, 0], blurb: '',
     };
     const race = new Race(def, track);
     const p = race.addRacer('player', 'You', CAR_BY_ID.albatross, defaultCarSetup(), '#fff', null, 0);

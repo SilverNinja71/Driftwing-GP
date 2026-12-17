@@ -85,7 +85,6 @@ export function ttEvent(routeId: string): EventDef | null {
     laps: route.closed ? 2 : 1,
     classes: [CAR_BY_ID[STARTER_CAR].cls],
     rivals: [],
-    reward: 0,
     blurb: 'Just you, the starter car and the clock. Your best run drives with you as a ghost.',
     deadline: undefined,
     pace: undefined,
