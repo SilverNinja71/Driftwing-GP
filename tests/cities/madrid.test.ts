@@ -159,10 +159,11 @@ describe('P1 ground, routes and events', () => {
     const ps = steep(paseo), as = steep(anillo);
     expect(near(ps.g, 0.095, 0.002) && near(ps.s, 3408, 6)).toBe(true);
     expect(near(as.g, 0.021, 0.002)).toBe(true);
-    // minimum radius: 16.1 m on the sprint, 15.5 m on the circuit (±2 m)
+    // minimum radius: 24.5 m on the sprint, 19.7 m on the circuit (±2 m), since the Ronda was re-drawn without its
+    // 16 m corners (16 Dec 2026); the circuit's tightest is now elsewhere on the lap
     const minR = (t: Track) => raceIdx(t).reduce((m, i) => Math.min(m, 1 / Math.max(1e-9, Math.abs(t.curv[i]))), Infinity);
-    expect(near(minR(paseo), 16.1, 2)).toBe(true);
-    expect(near(minR(anillo), 15.5, 2)).toBe(true);
+    expect(near(minR(paseo), 24.5, 2)).toBe(true);
+    expect(near(minR(anillo), 19.7, 2)).toBe(true);
     // checkpoints
     const cps = (t: Track) => t.checkpoints.map((i) => Math.round(t.sAt(i)));
     expect(cps(paseo).every((s, k) => near(s, [396, 756, 1210, 1476, 1836, 2196, 2556, 2916, 3276, 3636, 4092][k], 2))).toBe(true);
@@ -189,7 +190,8 @@ describe('P1 ground, routes and events', () => {
       expect(near(t.sAt(g.kickFrom), w.kick, 2) && near(t.sAt(g.launch), w.launch, 2) && near(t.sAt(g.land), w.land, 2)).toBe(true);
       expect(g.side).toBe(1);
       expect(near(g.apex, w.apex, 0.02)).toBe(true);
-      expect(near(Math.hypot(g.target[0] - g.start[0], g.target[2] - g.start[2]), 222.5, 0.5)).toBe(true);
+      // 222.5 m on the sprint; 221.9 m on the circuit since the re-drawn Ronda moved its landing sample 0.45 m
+      expect(near(Math.hypot(g.target[0] - g.start[0], g.target[2] - g.start[2]), [222.5, 221.9][k], 0.5)).toBe(true);
       // within ±0.5 m in plan and ±0.3 m in height of CALDERA_LINE for z -990..-810
       const line = { start: g.start, target: g.target, apex: g.apex };
       for (let z = -990; z <= -810; z += 5) {
