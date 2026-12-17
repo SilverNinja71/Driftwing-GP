@@ -370,20 +370,35 @@ describe('boost events', () => {
     events = run(d.race, d.drive, 1);
     expect(count(events, 'boostFull')).toBe(0);
     const net = BOOST.burn - BOOST.fill * traitsFor(d.car.def.id).boostFill;
+    // burn until the bar is down to `to` (by the meter, not by a time from the net rate: a slide that
+    // brushes the wall fills a little less, and the wall ride now straightens the car more firmly)
     const burnTo = (to: number) => {
-      const e = run(d.race, () => d.drive(true), (1 - to) / net);
+      const e: RaceEvent[] = [];
+      for (let n = 0; n < Math.round(((1 - to) / net) * 3 / DT) && d.race.meter > to; n++) {
+        d.race.step(d.drive(true));
+        e.push(...d.race.events);
+      }
       expect(d.car.drifting).toBe(true);
+      return e;
+    };
+    // drift on until the bar is full again (at most 3 s)
+    const refill = () => {
+      const e: RaceEvent[] = [];
+      for (let n = 0; n < Math.round(3 / DT) && d.race.meter < 1; n++) {
+        d.race.step(d.drive());
+        e.push(...d.race.events);
+      }
       return e;
     };
     events = burnTo(0.96); // not re-armed
     expect(d.race.meter).toBeGreaterThan(0.95);
     expect(d.race.meter).toBeLessThan(0.97);
-    events.push(...run(d.race, d.drive, 1));
+    events.push(...refill());
     expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(0);
     events = burnTo(0.9); // re-armed
     expect(d.race.meter).toBeLessThan(0.95);
-    events.push(...run(d.race, d.drive, 1));
+    events.push(...refill());
     expect(d.race.meter).toBe(1);
     expect(count(events, 'boostFull')).toBe(1);
   });

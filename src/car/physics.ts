@@ -32,6 +32,9 @@ export interface VehicleAssists {
   steerRate?: number;
   /** steering sensitivity while a stick steers (0.5..1.5; default steerSensitivity) */
   padSteerSensitivity?: number;
+  /** a slide's angle follows the steering: held to hold it, let go (for a moment) to straighten
+   *  (players; the AI steers its own slides and keeps the old fixed angle) */
+  driftFollowsSteer?: boolean;
 }
 
 export interface VehicleEvents {
@@ -170,6 +173,9 @@ export class Vehicle {
   driftDir = 1;
   private driftBlend = 0;
   private driftCalm = 0;
+  /** how much of its drift angle a slide holds (0..1): follows the steering at about 3 per second,
+   *  so a tap between keys doesn't straighten the car but letting go does */
+  private driftHold = 1;
   dbg = { aF: 0, aR: 0, FyF: 0, FyR: 0, Nf: 0, Nr: 0, FxR: 0, sR: 1 };
   events: VehicleEvents = { impact: 0, scrape: 0, landed: 0, glideStart: 0, glideEnd: 0, perfect: false, air: 0, dist: 0, ring: 0, splash: false, backfire: false, shift: 0 };
   assists: VehicleAssists = { tcs: true, stability: true, steerSensitivity: 1 };
@@ -558,21 +564,35 @@ export class Vehicle {
         this.driftCalm = 0;
       }
     } else {
-      const calm = slipAbs < 0.085 || Math.sign(this.slip) !== this.driftDir;
+      const feel = this.assists.driftFollowsSteer === true;
+      const calm = slipAbs < (feel ? 0.1 : 0.085) || Math.sign(this.slip) !== this.driftDir;
       this.driftCalm = calm ? this.driftCalm + DT : 0;
-      if (this.driftCalm > 0.24 || speed < 8 || (this.airborne && this.airTime > 0.6)) this.driftMode = false;
+      if (this.driftCalm > (feel ? 0.18 : 0.24) || speed < 8 || (this.airborne && this.airTime > 0.6)) this.driftMode = false;
     }
     this.drifting = this.driftMode && !this.airborne;
-    this.driftBlend = clamp(this.driftBlend + (this.drifting ? 10 : -8) * DT, 0, 1);
+    // blend in and out over ~0.2 s rather than 0.1 s, so the hand-over between grip and slide is felt, not a snap
+    const smooth = this.assists.driftFollowsSteer === true; // players; the AI keeps its tuned snap
+    this.driftBlend = clamp(this.driftBlend + (this.drifting ? (smooth ? 6 : 10) : smooth ? -5 : -8) * DT, 0, 1);
+    if (this.driftBlend <= 0) this.driftHold = 1;
     this.driftAngle = this.drifting ? slipAbs : 0;
     if (!this.airborne && speed > 6) {
       const I = this.yawInertia * contactFrac;
+      // a handbrake flick with the wheel turned swings the tail out promptly (it used to take ~0.6 s to
+      // become a drift at 28 m/s): a yaw push in the steering's direction while the slide builds
+      if (smooth && input.handbrake && this.driftEnabled && Math.abs(input.steer) > 0.25 && speed > 10 && slipAbs < 0.3) {
+        torque += input.steer * I * 3.2 * (1 - 0.7 * this.driftBlend) * contactFrac;
+      }
       if (this.driftBlend > 0.01) {
         const dir = this.driftDir;
         const into = clamp(-input.steer * dir, -1, 1); // +1 = steering into the corner
-        const target = dir * clamp(0.36 + 0.23 * into + 0.06 * input.throttle - 0.14 * input.brake, 0.06, 0.64);
+        // the slide's angle follows the steering: hold it to hold the angle, ease off to straighten.
+        // (It used to hold ~22 deg with the wheel let go, so a car kept sliding after the player released.)
+        const wantHold = !this.assists.driftFollowsSteer || input.handbrake ? 1 : smoothstep(0.05, 0.55, Math.abs(input.steer));
+        this.driftHold += clamp(wantHold - this.driftHold, -3 * DT, 6 * DT);
+        const target = dir * this.driftHold * clamp(0.36 + 0.23 * into + 0.06 * input.throttle - 0.14 * input.brake, 0.06, 0.64);
         const k = (this.assists.stability ? 1 : 0.6) * this.driftBlend;
-        torque += (-(target - this.slip) * 12.5 + slipRate * 2.5) * I * k;
+        // softer spring, more damping: the angle settles instead of wobbling round the target
+        torque += (smooth ? -(target - this.slip) * 8.5 + slipRate * 3.4 : -(target - this.slip) * 12.5 + slipRate * 2.5) * I * k;
         // soft ceiling above 0.66 rad keeps aggressive slides controllable instead of spinning out
         if (slipAbs > 0.66) torque += (this.slip - Math.sign(this.slip) * 0.66) * 24 * I * this.driftBlend;
         if (input.throttle > 0.2) {
@@ -1095,6 +1115,9 @@ export class Vehicle {
         // velocity of the contact point
         const vn = this.vx * wl.nx + this.vz * wl.nz;
         if (vn < 0) {
+          const speedIn = Math.hypot(this.vx, this.vz);
+          const vtIn = this.vx * -wl.nz + this.vz * wl.nx;
+          const fwdIn = this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading);
           const e = this.recoverTimer > 0 ? 0 : 0.08;
           // inelastic: remove the normal part, scrape the tangent part
           this.vx -= wl.nx * vn * (1 + e);
@@ -1106,13 +1129,31 @@ export class Vehicle {
           const loss = Math.min(Math.abs(vt), -vn * scrub + 0.6 * DT * 9.81 * 0.4);
           this.vx -= tx * Math.sign(vt) * loss;
           this.vz -= tz * Math.sign(vt) * loss;
+          // arcade wall ride: a car that clips a barrier glances off along it instead of stopping dead.
+          // The share of its speed it keeps falls with the angle of the hit: ~97 % at 10 deg, ~85 % at 30,
+          // ~70 % at 45, ~55 % at 60, 40 % head-on. Only forwards, and never while recovering from a fall.
+          if (this.recoverTimer <= 0 && fwdIn > 2 && speedIn > 4) {
+            const angle = Math.atan2(-vn, Math.abs(vtIn));
+            const keep = speedIn * lerp(0.97, 0.4, smoothstep(0.15, 1.35, angle));
+            const vtNow = this.vx * tx + this.vz * tz;
+            if (Math.abs(vtNow) < keep) {
+              // which way along the wall: the way the car was sliding, or the road's way on a square hit
+              const i = this.index;
+              const along = Math.abs(vtIn) > 1 ? Math.sign(vtIn) : Math.sign(tx * this.track.tx[i] + tz * this.track.tz[i]) || 1;
+              const add = keep - Math.abs(vtNow) * Math.sign(vtNow * along || 1);
+              this.vx += tx * along * add;
+              this.vz += tz * along * add;
+            }
+          }
           ev.impact = Math.max(ev.impact, -vn);
           ev.scrape = Math.max(ev.scrape, Math.abs(vt));
-          // align the car with the wall instead of spinning it
-          const wallHeading = Math.atan2(tx * Math.sign(vt || 1), tz * Math.sign(vt || 1));
+          // align the car with the wall instead of spinning it: firmer than before, so the nose follows the
+          // new direction of travel and the car doesn't keep nosing into the barrier and scrubbing
+          const vtOut = this.vx * tx + this.vz * tz;
+          const wallHeading = Math.atan2(tx * Math.sign(vtOut || vt || 1), tz * Math.sign(vtOut || vt || 1));
           const diff = wrapAngle(wallHeading - this.heading);
-          this.heading += clamp(diff, -1, 1) * Math.min(1, -vn * 0.04 + 0.02);
-          this.yawRate *= this.recoverTimer > 0 ? 0.35 : 0.6;
+          this.heading += clamp(diff, -1, 1) * Math.min(1, -vn * 0.06 + 0.12);
+          this.yawRate *= this.recoverTimer > 0 ? 0.35 : 0.5;
           if (o !== 0 && this.recoverTimer <= 0) this.yawRate += Math.sign(o) * vn * 0.01;
         } else {
           ev.scrape = Math.max(ev.scrape, Math.abs(this.vx * -wl.nz + this.vz * wl.nx) * 0.3);

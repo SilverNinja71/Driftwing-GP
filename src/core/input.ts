@@ -69,6 +69,7 @@ export function playerAssists(s: Pick<Settings, 'tcs' | 'stability' | 'steerSens
     steerSensitivity: s.steerSensitivity,
     steerRate: lerp(0.7, 1.3, s.steerSensitivity - 0.5),
     padSteerSensitivity: s.padSteerSensitivity,
+    driftFollowsSteer: true,
   };
 }
 
