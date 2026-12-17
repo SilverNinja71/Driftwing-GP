@@ -1,7 +1,7 @@
 // The in-game credits (the same as CREDITS.md).
 
 import { CITIES } from '../cities';
-import { el, LOGO_SVG } from './dom';
+import { el, button, LOGO_SVG } from './dom';
 import { Page } from './menu';
 
 interface Section { title: string; lines: [string, string][] }
@@ -53,13 +53,14 @@ export class CreditsPage {
   readonly page: Page;
   private art: HTMLDivElement;
 
-  constructor(parent: HTMLElement, back: () => void) {
+  constructor(parent: HTMLElement, back: () => void, trailer?: () => void) {
     this.page = new Page(parent, 'credits', 'Credits', back);
     const wrap = el('div', 'credits-wrap');
     this.art = el('div', 'credits-art', LOGO_SVG);
     const intro = el('p', 'credits-intro');
     intro.textContent = 'An original racing game made from scratch for OpenGame Game Jam #1, 3–18 December 2026. Every car, road, person and brand in it is invented.';
     wrap.append(this.art, intro);
+    if (trailer) wrap.append(button('Watch trailer', 'btn credits-trailer', trailer));
     for (const s of SECTIONS) {
       const h = el('h2');
       h.textContent = s.title;

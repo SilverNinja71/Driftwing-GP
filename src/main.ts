@@ -8,7 +8,7 @@ import { SaveStore, defaultCarSetup, type CarSetup, type EventRecord, type Quali
 import { Input, PAD_LABELS, type Action, type DriveInput } from './core/input';
 import { Track } from './world/track';
 import { ROUTES } from './world/routes';
-import { cityOf } from './cities';
+import { CITIES, cityOf } from './cities';
 import { World } from './game/world';
 import { PostFX } from './render/post';
 import { PRESETS, guessFromGpu, pickFromBenchmark, DynamicResolution, type QualityPreset } from './render/quality';
@@ -22,7 +22,7 @@ import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
 import { loadBlenderTurntable } from './car/blenderShell';
 import { updateCarEnv } from './render/carEnv';
-import { CAR_BY_ID, type CarDef } from './car/carDefs';
+import { CAR_BY_ID, CLASS_LABEL, type CarDef } from './car/carDefs';
 import { DT, type Vehicle } from './car/physics';
 import { Race, type RaceEvent } from './game/race';
 import { AIDriver, PILOT } from './game/ai';
@@ -40,6 +40,7 @@ import { GaragePage } from './ui/garage';
 import { SettingsPage, keyName } from './ui/settings';
 import { PhotoPanel, defaultPhotoSettings, composePhoto, canvasBlob, downloadBlob, type PhotoSettings } from './ui/photo';
 import { CreditsPage } from './ui/credits';
+import { Trailer, trailerSeen } from './ui/trailer';
 import { playerAssists } from './core/input';
 import {
   addLoss, careerDrive, careerEvents, careerNext, careerRaceIndex, careerWins, startingBar, demoOffered, grantEarnedCars, isCareerEvent, wonEvent, QUIT_LOSS_S,
@@ -329,7 +330,10 @@ class Game {
       resetProgress: () => this.resetProgress(),
       back: () => this.closePage(),
     });
-    this.creditsPage = new CreditsPage(this.ui, () => this.closePage());
+    this.creditsPage = new CreditsPage(this.ui, () => this.closePage(), () => {
+      this.closePage();
+      this.playTrailer();
+    });
     this.results = new ResultsScreen(this.ui, {
       next: () => this.nextEvent(),
       restart: () => this.restart(),
@@ -668,6 +672,20 @@ class Game {
     this.showTitle();
   }
 
+  /** The 15 s trailer over the title scene; the title comes back when it ends or is skipped. */
+  private trailer: Trailer | null = null;
+  private playTrailer() {
+    if (this.mode !== 'title' || this.trailer?.playing) return;
+    if (!this.trailer) {
+      const cards = CITIES.flatMap((c) => Object.entries(c.routes).map(([route, mk]) => ({ route, name: mk().name, city: c.id })));
+      this.trailer = new Trailer(this.ui, this.renderer.domElement, cards);
+    }
+    this.title.hide();
+    this.trailer.play(() => {
+      if (this.mode === 'title' && !this.page) this.showTitle();
+    });
+  }
+
   private showTitle() {
     const p = this.save.data.progress;
     const stats: [string, string][] = p.firstRaceDone ? [['Wins', `${careerWins(p)} / ${careerEvents().length}`], ['Medals', `${medalCount(p)} / ${EVENTS.length}`]] : [];
@@ -978,7 +996,8 @@ class Game {
     const c = this.careerResult;
     const notes: string[] = [];
     if (r.title) notes.push(`${r.title} champion`);
-    if (c?.cars.length) notes.push(`New car: ${c.cars.map((id) => CAR_BY_ID[id]?.name ?? id).join(' and ')}`);
+    // a new car is a new series to race (rivals switch to its class), not an upgrade: say which
+    if (c?.cars.length) notes.push(`New car: ${c.cars.map((id) => { const d = CAR_BY_ID[id]; return d ? `${d.name} (${CLASS_LABEL[d.cls]} series)` : id; }).join(' and ')}`);
     else if (c?.opened) notes.push(`${EVENT_BY_ID[next!]?.name ?? 'The next event'} is open`);
     // the radio's follow-up, once, as the sheet comes up
     if (c?.radio) {
@@ -2145,6 +2164,8 @@ class Game {
     this.benchmark();
     this.setMode('title');
     this.showTitle();
+    // the trailer, once, the first time this browser opens the game (not in tests unless asked)
+    if (TEST ? params.has('trailer') : !trailerSeen()) this.playTrailer();
     const boot = document.getElementById('boot');
     if (boot) {
       boot.classList.add('gone');
