@@ -8,8 +8,9 @@ import { mulberry32 } from '../../../core/rng';
 import { C, posHash, blob, trunk, assemble, type Part } from '../../../world/treeShapes';
 import type { Shape } from './props';
 
+// the cypress was #26391f, which read as flat black cut-outs against Greece's dawn and dusk skies
 export const COLOURS = {
-  olive: '#7f8c68', oliveTrunk: '#7a7266', cypress: '#26391f', cypressBark: '#5b4a3a',
+  olive: '#7f8c68', oliveTrunk: '#7a7266', cypress: '#3a5a2e', cypressBark: '#5b4a3a',
   pine: '#56703a', pineBark: '#6e5a48', agave: '#7f9a8f',
 } as const;
 
