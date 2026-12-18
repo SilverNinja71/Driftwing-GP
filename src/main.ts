@@ -207,6 +207,8 @@ class Game {
   private autopilot = params.get('autopilot') === '1';
   private lastCount = 4;
   private halfTipShown = false;
+  /** the first corner's drift-and-nitro tip has been looked for this race */
+  private cornerTipShown = false;
   /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
   private tips: TipQueue;
   /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
@@ -488,6 +490,11 @@ class Game {
     race.difficulty = s.difficulty;
     // which career race this is (the rivals' pace follows it), and the first one starts with boost
     race.careerIndex = careerRaceIndex(eventId);
+    race.enableBoostPads();
+    // a player's first three races: the controls on the grid, through the countdown
+    this.hud.setControls(race.careerIndex >= 0 && race.careerIndex < 3
+      ? `<span>${this.hint('throttle')} <b>drive</b></span><span>${this.steerHint()} <b>steer</b></span><span>${this.hint('handbrake')} <b>drift</b></span><span>${this.hint('nitro')} <b>nitro</b></span><span>${this.hint('respawn')} <b>reset</b></span>`
+      : null);
     // what the rivals have learned of the player's pace over the career (game/aiAdapt.ts)
     race.adapt = cleanAdapt(p.aiAdapt);
     race.meter = startingBar(race.careerIndex);
@@ -541,6 +548,7 @@ class Game {
     this.lastResult = null;
     this.careerResult = null;
     this.halfTipShown = false;
+    this.cornerTipShown = false;
     this.radio.reset();
     this.radio.scope = [eventId, def.route, cityOf(def.route).id];
     this.hud.reset();
@@ -886,6 +894,17 @@ class Game {
       this.halfTipShown = true;
       if (race.meter >= BOOST.minStart) this.tip('boost1', `Hold ${this.hint('nitro')} for <b>nitro</b>`, 3.5, { expired: () => this.race.time > 10.5 });
     }
+    // a player's first race, first lap: as the first real corner comes up, how to drift and boost
+    if (!this.cornerTipShown && p.lap === 0 && race.time > 1.5 && !this.save.data.progress.tips.corner1) {
+      const t = race.track, i = car.index;
+      const dir = (k: number) => { const j = t.idx(i + Math.round(k / t.ds)); return Math.atan2(t.tx[j], t.tz[j]); };
+      let turn = Math.abs(dir(110) - dir(40));
+      if (turn > Math.PI) turn = Math.PI * 2 - turn;
+      if (turn > 0.45) {
+        this.cornerTipShown = true;
+        this.tip('corner1', `Corner! Hold ${this.hint('handbrake')} while turning to <b>drift</b> · Press ${this.hint('nitro')} for <b>nitro</b>`, 5.5, { first: true });
+      }
+    }
     if (!this.flightCue.ramp) {
       const d = race.rampAhead();
       if (d <= 150) {
@@ -1044,6 +1063,9 @@ class Game {
     this.crowd.onEvent(e, race);
     const now = this.clock;
     switch (e.type) {
+      case 'boostPad':
+        if (e.racer === race.player.id) { this.audio.boostPad(); this.rig.bump(0.25); }
+        break;
       case 'gate':
         if (!e.open && e.reason) this.radio.say('gateRefused', now, { cooldown: 25 });
         break;
@@ -1950,6 +1972,8 @@ class Game {
       this.fpsAcc = 0; this.fpsFrames = 0; this.fpsWorst = 0;
     }
     if ((this.mode === 'race' || this.mode === 'replay') && this.dyn.sample(frameMs, dt)) this.resize();
+    // still too slow at the lowest resolution: an automatic preset steps down one (and remembers)
+    if (this.dyn.starved >= 3) this.stepPresetDown();
   };
 
   /** Skid marks and smoke follow every physics step, so they look the same at any frame rate. */
@@ -2130,6 +2154,21 @@ class Game {
     this.rig.camera.far = p.far;
     this.rig.camera.updateProjectionMatrix();
     this.resize();
+  }
+
+  /** On 'auto' quality, the next lighter preset, kept for next time (the frame rate stays up on a
+   *  slow laptop instead of stuttering through a race). */
+  private stepPresetDown() {
+    this.dyn.starved = 0;
+    const s = this.save.data.settings;
+    if (s.quality !== 'auto' || params.get('quality')) return;
+    const order: QualityName[] = ['low', 'medium', 'high', 'ultra'];
+    const k = order.indexOf(this.preset.name as QualityName);
+    if (k <= 0) return;
+    const pick = order[k - 1];
+    s.autoPreset = pick;
+    this.save.touchSettings();
+    this.applyPreset(PRESETS[pick]);
   }
 
   /** Time a few synchronised frames and pick a preset (first visit only). */

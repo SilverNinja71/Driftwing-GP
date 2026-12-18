@@ -12,6 +12,8 @@ import { postcard } from './postcard';
 import { koi, groveHaze, lakeMirror, humpArches } from './lakeArt';
 import { Rain } from '../../render/rain';
 import { neonReflections } from './neonReflections';
+import { petals } from './petals';
+import { ukiyoLandmarks } from './ukiyo';
 
 /** The koi pond: the lake's water on an ellipse round its lobes, wide enough for their coves (the
  *  banks hide the rest). */
@@ -44,6 +46,11 @@ export const art: CityArt = {
     // Lantern Street's neon, mirrored in the wet road
     const neon = neonReflections(track);
     if (neon) out.push(neon);
+    // cherry petals falling round the camera, lying on the road and floating on the water
+    out.push(...petals(track, ctx.preset));
+    // the Ukiyo Sakura diorama, twice beside the road
+    const ukiyo = ukiyoLandmarks(track, ctx.shadows);
+    if (ukiyo) out.push(ukiyo);
     // the plum rain and the lanterns' shower, seen falling (not on Low)
     if (ctx.preset.name !== 'low') {
       const rain = new Rain();

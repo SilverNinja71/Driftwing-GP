@@ -3,7 +3,7 @@
 // touching the synchronous procedural buildCar() path (so Node tests and instant first frames stay intact).
 
 import * as THREE from 'three';
-import { assetUrl, loadAssetIndexes } from '../core/assets';
+import { assetUrl, loadAssetIndexes, loadModelScene } from '../core/assets';
 import type { CarVisual } from './carModel';
 import type { CarSetup } from '../core/save';
 import { refreshCarEnv } from '../render/carEnv';
@@ -22,9 +22,7 @@ async function loadGlb(id: string): Promise<THREE.Group | null> {
   const url = assetUrl('models', id);
   if (!url) return null;
   try {
-    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-    const gltf = await new GLTFLoader().loadAsync(url);
-    return gltf.scene;
+    return await loadModelScene(url);
   } catch (err) {
     console.warn(`Driftwing GP: Blender model "${id}" could not load; using procedural mesh.`, err);
     return null;

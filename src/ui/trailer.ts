@@ -121,7 +121,7 @@ export class Trailer {
     end.append(endLogo, cta);
 
     const skip = el('div', 'tr-skip');
-    skip.textContent = 'Skip ›';
+    skip.textContent = 'Press any key to skip ›';
     root.append(intro, beats, gridScene, end, skip);
     this.parent.append(root);
 

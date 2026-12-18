@@ -5,7 +5,7 @@
 import { NEON_SIZE } from './neonProps';
 import type { Track } from '../../world/track';
 import type { CityKit, FixedProp } from '../types';
-import { regionNoise, treeDensity, pondD, naturalHeight, AXIS_X, PRECINCT, POND, BOWL, LAKE, INLET, CHANNEL } from './land';
+import { regionNoise, treeDensity, pondD, naturalHeight, waterAt, CAUSEWAY, AXIS_X, PRECINCT, POND, BOWL, LAKE, INLET, CHANNEL } from './land';
 import { hash2 } from '../../core/rng';
 import { smoothstep } from '../../core/math';
 import { rampFlightZones } from '../../world/placements';
@@ -42,7 +42,7 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
   let cedar = 0, pine = 0, blossom = 0, bamboo = 0, shrub = 0, rock = 0, none = 1;
   switch (biome) {
     case 'village':
-      blossom = 0.9; pine = 0.25; shrub = 0.3; none = 1.8;
+      blossom = 1.6; pine = 0.2; shrub = 0.3; none = 1.6;
       break;
     case 'garden': {
       // a stroll garden: raked gravel at the water with granite set in groups, then open moss with
@@ -53,10 +53,10 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
       if (pd < 1.6) {
         rock = group > 0.3 ? 0.5 : 0.03;
       } else if (Math.hypot((x - BOWL.x) / BOWL.rx, (z - BOWL.z) / BOWL.rz) > 0.8) {
-        blossom = 0.3; pine = 0.25; shrub = 0.2; rock = 0.04 + rocky * 0.2; none = 0.8;
+        blossom = 0.6; pine = 0.2; shrub = 0.2; rock = 0.04 + rocky * 0.2; none = 0.8;
       } else {
         const water = 1 - smoothstep(1.6, 2.4, pd);
-        blossom = 0.1 + 0.22 * water; pine = 0.08 + 0.2 * water; shrub = 0.3 * (0.5 + grove);
+        blossom = 0.25 + 0.35 * water; pine = 0.08 + 0.2 * water; shrub = 0.3 * (0.5 + grove);
         rock = (group > 0.45 ? 0.3 : 0.03) + rocky * 0.2; none = 1.3;
       }
       break;
@@ -65,7 +65,7 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
       // the shrine's old cedar forest, with the odd blossom tree where the light gets in; round the
       // Koi Garden's rim it opens to pines and blossom, so the garden shows from the loop road
       const rim = 1 - smoothstep(1.2, 1.35, Math.hypot((x - BOWL.x) / BOWL.rx, (z - BOWL.z) / BOWL.rz));
-      cedar = 0.9 * (0.55 + trees) * (1 - 0.8 * rim); blossom = 0.1 * smoothstep(0.55, 0.8, grove) + 0.35 * rim;
+      cedar = 0.9 * (0.55 + trees) * (1 - 0.8 * rim); blossom = 0.25 * smoothstep(0.45, 0.8, grove) + 0.6 * rim;
       pine = 0.3 * rim; rock = 0.04 + rocky * 0.3; none = 0.25 + 0.3 * rim;
       break;
     }
@@ -73,13 +73,13 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
       bamboo = 0.7; cedar = 0.3; none = 0.2;
       break;
     case 'shore':
-      pine = 0.5; blossom = 0.6 * smoothstep(0.25, 0.6, grove); rock = 0.05 + rocky * 0.15; none = 1.3;
+      pine = 0.4; blossom = 0.3 + 0.9 * smoothstep(0.15, 0.5, grove); rock = 0.05 + rocky * 0.15; none = 1.3;
       break;
     case 'fields':
-      blossom = 0.3 * smoothstep(0.5, 0.75, grove); shrub = 0.4; none = 4;
+      blossom = 0.15 + 0.6 * smoothstep(0.35, 0.7, grove); shrub = 0.4; none = 3.5;
       break;
     case 'forest':
-      cedar = 0.6 * (0.4 + trees); pine = 0.4 * (0.3 + trees); shrub = 0.08; rock = 0.04 + rocky * 0.3; none = 0.5;
+      cedar = 0.6 * (0.4 + trees); pine = 0.4 * (0.3 + trees); blossom = 0.2 * smoothstep(0.4, 0.75, grove); shrub = 0.08; rock = 0.04 + rocky * 0.3; none = 0.5;
       break;
     default:
       return null; // the precinct's gravel and the lake
@@ -496,6 +496,71 @@ const PLAZA_BLOCKS: [number, number, number][] = [[-590, -340, 0.12], [-600, -37
 const PLAZA_SAKURA: [number, number, number][] = [[-566, -338, 0.1], [-572, -356, 0.4], [-569, -378, 0.7], [-494, -338, 0.25], [-489, -356, 0.55], [-506, -400, 0.85], [-575, -395, 0.95], [-480, -410, 0.15]];
 const PLAZA_BANNERS: [number, number][] = [[-556, -352], [-551, -366], [-506, -352], [-511, -366]];
 
+/** Roadside scenes all along a route, every ~170 m on alternating sides, away from the start and
+ *  finish, the glides, bridges, Lantern Street and the precinct: a red pagoda with cherry trees
+ *  round it, a night market (stalls, a lantern stand, vending machines and neon poles), or a
+ *  grove of cherry trees. Each is kept only where its ground is level with the road, dry, and
+ *  clear of every other part of the road. */
+function vignettes(t: Track, out: FixedProp[]) {
+  const last = t.closed ? t.n : t.raceEnd;
+  const street = new Set(streetSamples(t));
+  const sea = t.def.land.seaLevel ?? -Infinity;
+  const ok = (p: FixedProp, i: number) => {
+    const r = p.radius ?? PROP_SIZE[p.kind].radius * (p.scale ?? 1);
+    if (wallGap(t, p.x, p.z) < r + 0.3) return false;
+    const h = t.terrainHeight(p.x, p.z, i);
+    if (Math.abs(h - t.y[i]) > 3.5) return false;
+    if (h < sea + 0.6 || waterAt(p.x, p.z) !== null) return false;
+    if (p.x > PRECINCT.x0 - 20 && p.x < PRECINCT.x1 + 20 && p.z > PRECINCT.z0 - 20 && p.z < PRECINCT.z1 + 20) return false;
+    if (plazaView(p.x, p.z)) return false;
+    if (out.some((q) => { const qr = q.radius ?? PROP_SIZE[q.kind]?.radius ?? 2; return qr > 1 && Math.hypot(q.x - p.x, q.z - p.z) < r + qr; })) return false;
+    return true;
+  };
+  // an avenue of cherry trees down both verges of the causeway across the lake
+  for (let s = 0; s < last * t.ds; s += 26) {
+    const i = Math.round(s / t.ds) % t.n;
+    if (Math.abs(t.x[i] - CAUSEWAY.x) > CAUSEWAY.half || t.z[i] > CAUSEWAY.z0 - 30 || t.z[i] < CAUSEWAY.z1 + 30 || lineGap(t, i) < 30) continue;
+    for (const side of [-1, 1]) {
+      const p = lineAt(t, i, side, 'sakura', 1.0, { variant: hash2(i, side + 7), scale: 0.8 });
+      if (ok(p, i)) out.push(p);
+    }
+  }
+  let n = 0;
+  for (let s = 120; s < last * t.ds; s += 170) {
+    const i = Math.round(s / t.ds) % t.n;
+    if (street.has(i) || lineGap(t, i) < 40 || inFlightZone(t, s) || t.bridge[i]) continue;
+    const side = hash2(i, 71) < 0.5 ? -1 : 1;
+    const kind: number = n++ % 3 === 0 ? 0 : n % 5 === 0 ? 3 : 1;
+    const group: FixedProp[] = [];
+    const at = (di: number, k: string, lining: number, v = hash2(i + di, k.length)) => lineAt(t, Math.min(last - 1, Math.max(0, i + di)), side, k, lining, { variant: v });
+    const step = Math.max(1, Math.round(5 / t.ds));
+    if (kind === 0) {
+      // a pagoda needs the most level ground: try a few spots either side, nearer and further back
+      let placed: FixedProp | null = null;
+      for (const [sd, lining, di] of [[side, 8, 0], [side, 18, 0], [-side, 8, 0], [-side, 18, 0], [side, 12, 6 * step], [-side, 12, -6 * step]] as [number, number, number][]) {
+        const p = lineAt(t, Math.min(last - 1, Math.max(0, i + di)), sd, 'red_pagoda', lining);
+        if (ok(p, i)) { placed = p; break; }
+      }
+      if (placed) {
+        out.push(placed);
+        // cherry trees round its foot
+        const r = PROP_SIZE.red_pagoda.radius + 3;
+        for (let a = 0; a < 5; a++) {
+          const ang = placed.rot + Math.PI * (0.65 + a * 0.18) * (a % 2 ? 1 : -1);
+          group.push({ kind: 'sakura', x: placed.x + Math.sin(ang) * r, z: placed.z + Math.cos(ang) * r, rot: a * 1.3, variant: hash2(i, a) });
+        }
+      }
+    } else if (kind === 1) {
+      group.push(at(-step, 'stall', 1.2), at(0, 'stall', 1.2), at(step, 'stall', 1.2), at(2 * step, 'vending', 1.6));
+      group.push(at(-2 * step, 'neon_pole', 0.4), at(3 * step, 'neon_pole', 0.4), at(Math.round(step / 2), 'lantern_stand', 6));
+      group.push(at(-4 * step, 'sakura', 5), at(5 * step, 'sakura', 6));
+    } else {
+      for (let k = -2; k <= 2; k++) group.push(at(k * 2 * step, 'sakura', 2.5 + (k & 1) * 5));
+    }
+    for (const p of group) if (ok(p, i)) out.push(p);
+  }
+}
+
 function fixed(t: Track): FixedProp[] {
   const out: FixedProp[] = [];
   if (t.def.id === 'japan-gates') {
@@ -514,6 +579,7 @@ function fixed(t: Track): FixedProp[] {
   out.push({ kind: 'red_pagoda', x: -500, z: -410, rot: faceAxis(-500, -410) });
   for (const [x, z, v] of PLAZA_BLOCKS) out.push({ kind: 'city_block', x, z, rot: faceAxis(x, z), variant: v });
   for (const [x, z, v] of PLAZA_SAKURA) out.push({ kind: 'sakura', x, z, rot: v * 6.28, variant: v });
+  vignettes(t, out);
   return out;
 }
 
@@ -522,6 +588,8 @@ export const kit: CityKit = {
     kinds: SCENERY_KINDS,
     radius: KIND_RADIUS,
     shadowless: ['shrub'],
+    // the cherry trees are the detailed tree here, and there are many: full detail only close by
+    lodAt: { blossom: 95 },
     bands: BANDS,
     pick: pickKind,
     scale(kind, v, far) {

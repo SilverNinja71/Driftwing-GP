@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../../core/rng';
 import { C, posHash, blob, trunk, assemble, type Part } from '../../world/treeShapes';
+import { sakuraTree } from './sakuraTree';
 
 const BARK_CEDAR = C('#5a4436'), BARK_PINE = C('#7e4a32'), BARK = C('#2e2420');
 
@@ -176,7 +177,7 @@ export function japanTree(kind: string, lod: number): THREE.BufferGeometry {
   switch (kind) {
     case 'cedar': return cedar(lod, rng);
     case 'pine': return pine(lod, rng);
-    case 'blossom': return blossom(lod, rng);
+    case 'blossom': return sakuraTree(lod);
     case 'bamboo': return bamboo(lod, rng);
     case 'shrub': return shrub(lod, rng);
     default: return rock(lod);
@@ -185,7 +186,8 @@ export function japanTree(kind: string, lod: number): THREE.BufferGeometry {
 
 // one season for the whole Kagami Cup (one spring day): cherry in three pinks, from near-white to
 // a deep double-flowered pink; no maple red and no young green
-const CHERRY = [new THREE.Color('#f4c6d4'), new THREE.Color('#f8e0e6'), new THREE.Color('#eba8bf')];
+// (the tree carries its own pinks, sakuraTree.ts: these lighten or deepen it a little per tree)
+const CHERRY = [new THREE.Color(1, 1, 1), new THREE.Color(1.06, 1.05, 1.05), new THREE.Color(0.96, 0.86, 0.9)];
 const AZALEA = new THREE.Color('#d47a98'), BOX = new THREE.Color('#465f30');
 
 /** Per-tree colour: cherry trees are pale pink (50 %), near-white (30 %) or deep pink (20 %);

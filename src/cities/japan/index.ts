@@ -30,8 +30,10 @@ export const japan: CityDef = {
       { h: 12.5, horizon: '#dfeaf2', zenith: '#3a78c9', away: '#c3d6ea', fog: '#c4d4e2', fogSun: '#e0e8ee', cloudLit: '#ffffff', cloudShade: '#a8b6c8', sat: 1.03 },
       { h: 17.9, horizon: '#ffb062', zenith: '#2f5fae', away: '#a9b6d2', fog: '#a3b0c8', fogSun: '#f6a66e', cloudLit: '#ffcf9a', cloudShade: '#7a76a0', glow: 1.4, sat: 1.18 },
       { h: 18.9, horizon: '#ff7048', zenith: '#26397a', away: '#c58fb2', fog: '#9c7898', fogSun: '#ff8656', cloudLit: '#ff8f70', cloudShade: '#563766' },
-      // blue hour: a deep blue sky, the clouds lit pink from below by the town, a blue haze
-      { h: 19.6, horizon: '#d8607e', zenith: '#16245e', away: '#33407e', fog: '#2c3468', fogSun: '#a9476a', cloudLit: '#d86a98', cloudShade: '#232a55', lights: 0.9 },
+      // blossom dusk (Neon Rain stays in it): a lavender sky and rose clouds over the cherry trees,
+      // like a spring evening photograph, with the town's neon already lit
+      { h: 19.6, horizon: '#dc98aa', zenith: '#3b3874', away: '#8c7ea8', fog: '#7d7098', fogSun: '#d99aac', cloudLit: '#ecb6c6', cloudShade: '#5e4f82', lights: 0.9 },
+      { h: 20.0, horizon: '#a8688e', zenith: '#222256', away: '#5a4f84', fog: '#4c4474', fogSun: '#b0708e', cloudLit: '#c08ab2', cloudShade: '#332c5c', lights: 1 },
       { h: 20.6, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#4a3a7a', cloudShade: '#0a0d1e' },
       { h: 0, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },
       { h: 24, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },

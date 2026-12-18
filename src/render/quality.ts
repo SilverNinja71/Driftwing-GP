@@ -80,6 +80,9 @@ export class DynamicResolution {
   private frames = 0;
   private cooldown = 0;
   enabled = true;
+  /** samples in a row at the lowest scale and still well short of the target: the preset itself
+   *  is too much for this machine (main.ts then steps an automatic preset down) */
+  starved = 0;
   constructor(public preset: QualityPreset, public targetMs = 1000 / 58) {
     this.scale = preset.renderScale;
   }
@@ -89,6 +92,7 @@ export class DynamicResolution {
     this.acc = 0;
     this.frames = 0;
     this.cooldown = 1;
+    this.starved = 0;
   }
   /** Returns true when the scale changed. */
   sample(frameMs: number, dt: number): boolean {
@@ -103,6 +107,7 @@ export class DynamicResolution {
     this.acc = 0;
     this.frames = 0;
     const p = this.preset;
+    this.starved = this.scale <= p.minScale + 1e-3 && avg > this.targetMs * 1.3 ? this.starved + 1 : 0;
     let next = this.scale;
     if (avg > this.targetMs * 1.12) next = Math.max(p.minScale, this.scale - 0.08);
     else if (avg < this.targetMs * 0.72) next = Math.min(p.renderScale, this.scale + 0.05);

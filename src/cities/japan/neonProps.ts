@@ -8,6 +8,7 @@
 // neon, the part's own colour, glowing from dusk (strength glow - 2).
 
 import * as THREE from 'three';
+import { sakuraTree } from './sakuraTree';
 import { type Part, box, post, VERMILION, TILE, DARK_WOOD } from './propKit';
 
 /** Neon colours: Tokyo pinks, cyans, violets, a hot orange, a lime and warm white. */
@@ -145,22 +146,35 @@ export function vending(variant: number): Part[] {
   return parts;
 }
 
-/** A cherry tree in full bloom along the pavement: a dark trunk and three to five puffs of pink,
- *  the lowest glowing faintly in the street's light. About 7 m. */
+/** A cherry tree in full bloom along the pavement: the game's cherry tree (sakuraTree.ts), each a
+ *  little lighter or deeper pink, its blossom catching the street's light faintly. About 7.5 m. */
 export function sakura(variant: number): Part[] {
-  const k = Math.floor(variant * 967);
-  const pinks = ['#f6b6cf', '#f29ab9', '#ffc9dc', '#ef8fb3'];
+  const tint = ['#ffffff', '#fff2f5', '#f6e4ea', '#ffffff'][Math.floor(variant * 3.999)];
+  return [{ geo: sakuraTree(0), colour: tint, glow: 0.05 }];
+}
+
+/** A neon sign on its own pole by the road (a market's or a shop's): a dark steel post and a
+ *  vertical blade of glyphs facing the road, edged in neon. About 9 m. */
+export function neonPole(variant: number): Part[] {
+  const parts: Part[] = [{ geo: post(0.14, 0.12, 0, 8.2, 6), colour: '#1c1b22' }];
+  for (const p of bladeSign(variant, 2.6)) {
+    // the blade stands out from the post toward the road (+z), as on a house front
+    parts.push(p);
+  }
+  return parts;
+}
+
+/** A paper-lantern stand at a market: two posts and a beam hung with a row of glowing lanterns. */
+export function lanternStand(variant: number): Part[] {
+  const k = Math.floor(variant * 991);
   const parts: Part[] = [
-    { geo: post(0.22, 0.14, 0, 3.4, 7), colour: '#3a2620' },
-    { geo: new THREE.CylinderGeometry(0.08, 0.12, 2.2, 6).rotateZ(0.6).translate(0.7, 3.8, 0), colour: '#3a2620' },
-    { geo: new THREE.CylinderGeometry(0.08, 0.12, 2.0, 6).rotateZ(-0.7).translate(-0.6, 3.7, 0.2), colour: '#3a2620' },
+    { geo: post(0.08, 0.08, -2.2, 3.4, 5), colour: DARK_WOOD },
+    { geo: post(0.08, 0.08, 2.2, 3.4, 5), colour: DARK_WOOD },
+    { geo: box(4.6, 0.12, 0.12, 0, 3.35, 0), colour: DARK_WOOD },
   ];
-  const n = 3 + Math.floor(rnd(k) * 3);
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + rnd(k + i);
-    const r = 1.2 + rnd(k * 3 + i) * 0.8;
-    const g = new THREE.IcosahedronGeometry(1.4 + rnd(k * 5 + i) * 0.7, 1).scale(1.2, 0.8, 1.2).translate(Math.cos(a) * r, 4.8 + rnd(k * 7 + i) * 1.6, Math.sin(a) * r);
-    parts.push({ geo: g, colour: pinks[(k + i) % 4], glow: 0.12 });
+  for (let i = 0; i < 5; i++) {
+    const c = ['#ff5a3c', '#ffb347', '#ff3d7f', '#ffd23f'][(k + i) % 4];
+    parts.push({ geo: new THREE.SphereGeometry(0.26, 8, 6).scale(1, 1.25, 1).translate(-1.8 + i * 0.9, 2.85, 0), colour: c, glow: 3 });
   }
   return parts;
 }
@@ -208,4 +222,6 @@ export const NEON_SIZE: Record<string, { radius: number; height: number }> = {
   vending: { radius: 0.7, height: 1.9 },
   sakura: { radius: 2.8, height: 7.5 },
   red_pagoda: { radius: 10, height: 38 },
+  neon_pole: { radius: 1.4, height: 9 },
+  lantern_stand: { radius: 2.5, height: 3.6 },
 };

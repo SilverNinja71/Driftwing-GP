@@ -66,6 +66,9 @@ export class Hud {
   private banner: HTMLDivElement;
   private bannerTimer = 0;
   private countdown: HTMLDivElement;
+  /** the controls, shown on the grid in a player's first races (setControls) */
+  private controls: HTMLDivElement;
+  private controlsOn = false;
   private toasts: HTMLDivElement;
   private radio: HTMLDivElement;
   private radioTimer = 0;
@@ -169,10 +172,11 @@ export class Hud {
     this.chain.append(cp, this.chainLabel, ct);
     this.banner = el('div', 'hud-banner');
     this.countdown = el('div', 'hud-countdown');
+    this.controls = el('div', 'hud-controls');
     this.toasts = el('div', 'hud-toasts');
     this.radio = el('div', 'hud-radio hidden');
     this.tip = el('div', 'hud-tip hidden');
-    root.append(tl, this.split, mapPanel, this.clock, speedo, this.nitro, this.nitroBtn, this.flightStrip, this.behind, this.chain, this.banner, this.countdown, this.toasts, this.radio, this.tip);
+    root.append(tl, this.split, mapPanel, this.clock, speedo, this.nitro, this.nitroBtn, this.flightStrip, this.behind, this.chain, this.banner, this.countdown, this.controls, this.toasts, this.radio, this.tip);
     parent.append(root);
     this.root = root;
     requestAnimationFrame(() => { this.revLen = this.revArc.getTotalLength() || 1; this.revArc.setAttribute('stroke-dasharray', `${this.revLen}`); });
@@ -323,6 +327,8 @@ export class Hud {
     if (this.radioTimer > 0 && (this.radioTimer -= dt) <= 0) this.radio.classList.add('hidden');
     if (this.tipTimer > 0 && (this.tipTimer -= dt) <= 0) this.tip.classList.add('hidden');
     if (this.posChipTimer > 0 && (this.posChipTimer -= dt) <= 0) this.posChip.classList.remove('show');
+    // the controls card, on the grid only
+    this.controls.classList.toggle('show', this.controlsOn && race.state === 'countdown');
     // countdown
     if (race.state === 'countdown') {
       const n = Math.ceil(race.countdown - 0.2);
@@ -507,5 +513,11 @@ export class Hud {
     g.closePath();
     g.fill();
     g.restore();
+  }
+
+  /** The controls card for the grid (markup of key hints), or null for none this race. */
+  setControls(html: string | null) {
+    this.controlsOn = !!html;
+    if (html) this.controls.innerHTML = html;
   }
 }

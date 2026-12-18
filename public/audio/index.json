@@ -1,1 +1,7 @@
-{}
+{
+  "music_title": "audio/music_title.mp3",
+  "music_race_day": "audio/music_race_day.mp3",
+  "music_race_dusk": "audio/music_race_dusk.mp3",
+  "music_race_night": "audio/music_race_night.mp3",
+  "music_results": "audio/music_results.mp3"
+}

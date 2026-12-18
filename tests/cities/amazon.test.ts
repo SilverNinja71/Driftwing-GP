@@ -1465,8 +1465,9 @@ describe('P6 nature', async () => {
   });
 
   it('E5: other cities keep the base scenery; the Amazon draws tree by tree, each kind at its own distance', () => {
+    // Japan now brings its (heavier) cherry trees to the simple mesh sooner; it still draws in batches
     const jk = cityOf('japan').kit.scenery;
-    expect([jk.lodAt, jk.shadowLodBeyond, jk.casters, jk.perTree]).toEqual([undefined, undefined, undefined, undefined]);
+    expect([jk.lodAt, jk.shadowLodBeyond, jk.casters, jk.perTree]).toEqual([{ blossom: 95 }, undefined, undefined, undefined]);
     const t = tracks['amazon-canopy'];
     const items = placeScenery(t, 0.75, placeProps(t));
     const b = buildScenery(items, createSceneryMaterial(), true, 'amazon');

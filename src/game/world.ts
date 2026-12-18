@@ -1,6 +1,7 @@
 // The 3D world for one route: sky and sun, the sea, terrain, the road and its gates,
 // fog, and the time-of-day atmosphere that drives all of them.
 
+import { boostPads, buildPadMesh } from '../world/boostPads';
 import * as THREE from 'three';
 import { Sky } from '../render/sky';
 import { Water } from '../render/water';
@@ -90,6 +91,9 @@ export class World {
     const art = cityArt(track.def.city);
     this.light = art.light;
     this.extras = art.extras(track, { shadows: preset.shadowMap > 0, preset, renderer });
+    // the boost pads on the straights (world/boostPads.ts: the race gives their bursts)
+    const pads = buildPadMesh(track, boostPads(track));
+    if (pads) this.extras.push({ object: pads.mesh, update: (t, a) => pads.update(t, a.lights), dispose: () => { pads.mesh.geometry.dispose(); (pads.mesh.material as THREE.Material).dispose(); } });
     for (const x of this.extras) scene.add(x.object);
     this.props = placeProps(track);
     this.propsBuild = art.buildProps(this.props, preset.shadowMap > 0);

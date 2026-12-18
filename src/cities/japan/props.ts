@@ -15,7 +15,7 @@ import { type Part, box, post, beam, hipRoof, shoji, place, VERMILION, BLACK, GR
 import { fence, sacredCedar, temizuya, bellTower, emaRack, eaveLantern } from './shrineProps';
 import { reeds, boathouse, jetty, minka, bollard, bridgeRail, crestLantern, inletGate } from './lakeProps';
 import { bambooClump } from './trees';
-import { bladeSign, roofBoard, cityBlock, stall, vending, sakura, redPagoda } from './neonProps';
+import { bladeSign, roofBoard, cityBlock, stall, vending, sakura, redPagoda, neonPole, lanternStand } from './neonProps';
 
 /** A myōjin torii spanning 2 x half metres between its posts (at scale 1): black-lacquered feet,
  *  a black donor's band up the front and back of each post, and (in the tunnel) a paper lantern
@@ -374,6 +374,8 @@ function shapeOf(it: PropItem): Part[] {
     case 'stall': return stall(it.variant);
     case 'vending': return vending(it.variant);
     case 'sakura': return sakura(it.variant);
+    case 'neon_pole': return neonPole(it.variant ?? 0);
+    case 'lantern_stand': return lanternStand(it.variant ?? 0);
     case 'red_pagoda': return redPagoda();
     default: return [];
   }
@@ -397,10 +399,13 @@ function bake(parts: Part[]): Baked {
     const p = g.getAttribute('position') as THREE.BufferAttribute, n = g.getAttribute('normal') as THREE.BufferAttribute;
     const part = parts[k];
     c.set(part.colour);
+    // a part may bring its own vertex colours (the cherry tree), tinted by its colour
+    const vc = g.getAttribute('color') as THREE.BufferAttribute | undefined;
     for (let i = 0; i < p.count; i++, at++) {
       out.pos.set([p.getX(i), p.getY(i), p.getZ(i)], at * 3);
       out.nor.set([n.getX(i), n.getY(i), n.getZ(i)], at * 3);
-      out.col.set([c.r, c.g, c.b], at * 3);
+      if (vc) out.col.set([c.r * vc.getX(i), c.g * vc.getY(i), c.b * vc.getZ(i)], at * 3);
+      else out.col.set([c.r, c.g, c.b], at * 3);
       if (part.glowY) {
         const [y0, y1, g0, g1] = part.glowY;
         const t = Math.min(1, Math.max(0, (p.getY(i) - y0) / (y1 - y0)));
@@ -431,7 +436,7 @@ function cacheKey(it: PropItem) {
     case 'lantern_string': return `string:${(it.arch?.half ?? 0).toFixed(2)}:${Math.floor(it.variant * 4)}`;
     case 'banner': case 'inn': case 'ema': return `${it.kind}:${Math.floor(it.variant * 4) % 4}`;
     // the street's houses each carry their own neon, so they are baked by their exact look
-    case 'townhouse': case 'townhouse_b': case 'city_block': case 'stall': case 'vending': case 'sakura': return `${it.kind}:${it.variant.toFixed(3)}`;
+    case 'townhouse': case 'townhouse_b': case 'city_block': case 'stall': case 'vending': case 'sakura': case 'neon_pole': case 'lantern_stand': return `${it.kind}:${it.variant.toFixed(3)}`;
     case 'stone_lantern': case 'bridge_rail': case 'reeds': return `${it.kind}:${it.variant >= 0.5 ? 1 : 0}`;
     case 'bamboo_row': return `${it.kind}:${Math.floor(it.variant * 3)}`;
     case 'sacred_cedar': case 'minka': return `${it.kind}:${Math.floor(it.variant * 3)}`;

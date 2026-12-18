@@ -26,7 +26,13 @@ const BAND_GAP = 150;
 /** a rival ahead of the player eases off as far as this pace: it waits for a slow player more than
  *  it chases a fast one, so the leaders stay in sight of a beginner */
 export const BAND_FLOOR = [0.56, 0.57, 0.58];
-export const DIFFICULTY = { easy: 0.97, normal: 1, hard: 1.02 } as const;
+/** The first two races' rivals on top of their beginner's pace (1.05 = a twentieth quicker): closer
+ *  fights from the very first race, while an average driver still wins race 1 and race 3 stays
+ *  below race 4's field. From race 4 the fitted tier pace already runs at a good player's speed,
+ *  and the rivals' learning (aiAdapt.ts) takes it from there; Fierce (hard) adds 12 % throughout. */
+export const RIVAL_SPEED = 1.05;
+
+export const DIFFICULTY = { easy: 0.97, normal: 1, hard: 1.12 } as const;
 
 /** Career race 4 on: the rivals' effective pace (after skill), rising by race to a ceiling. */
 export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
@@ -235,8 +241,8 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
   tune.flock = false;
   const k = race.careerIndex;
   // the difficulty, and what the rivals have learned of the player over the career (aiAdapt.ts)
-  const diff = (DIFFICULTY[race.difficulty] ?? 1) * (race.demo ? 1 : race.adapt);
   const band = k >= 0 && k < BAND_BASE.length;
+  const diff = (DIFFICULTY[race.difficulty] ?? 1) * (race.demo ? 1 : race.adapt) * (band && k < 2 ? RIVAL_SPEED : 1);
   guardPark = guardYield = false;
   if (r.finished) {
     ai.pace = COOL_PACE;

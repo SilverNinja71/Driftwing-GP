@@ -145,6 +145,9 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.95em; padding: 0.
 .banner-sub { font-weight: 600; font-size: calc(17 * var(--u)); letter-spacing: 0.12em; color: var(--paper-dim); text-transform: uppercase; }
 .hud-countdown { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-weight: 800; font-style: italic; font-size: calc(124 * var(--u)); color: var(--paper); text-shadow: 0 6px 40px rgba(0,0,0,.6); }
 .hud-countdown.go { color: var(--green); }
+.hud-controls { position: absolute; left: 50%; bottom: 16%; transform: translateX(-50%); display: flex; gap: calc(22 * var(--u)); padding: calc(12 * var(--u)) calc(22 * var(--u)); background: rgba(10, 12, 30, .72); border: 1px solid rgba(44, 196, 246, .45); border-radius: calc(10 * var(--u)); font-size: calc(19 * var(--u)); color: var(--paper); white-space: nowrap; opacity: 0; transition: opacity .35s; pointer-events: none; }
+.hud-controls.show { opacity: 1; }
+.hud-controls b { color: #2cc4f6; font-weight: 700; }
 .hud-toasts { position: absolute; right: calc(36 * var(--u)); bottom: calc(250 * var(--u)); display: flex; flex-direction: column; align-items: flex-end; gap: calc(6 * var(--u)); }
 .toast { font-weight: 700; font-style: italic; font-size: calc(20 * var(--u)); padding: calc(4 * var(--u)) calc(12 * var(--u)); background: var(--glass); border-left: 3px solid var(--amber); animation: slidein .25s ease both; }
 .toast em { font-style: normal; color: var(--amber); margin-left: .4em; }

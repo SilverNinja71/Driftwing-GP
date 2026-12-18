@@ -56,7 +56,8 @@ export const EVENTS: EventDef[] = [
     // the showcase, and the first race anyone drives: blue hour in the rain on Neon Lantern Street,
     // the mountain still pink at the end of the plaza, into a lantern-lit night at the shrine
     id: 'japan-golden-gates', name: 'Neon Rain', type: 'sprint', route: 'japan-gates', laps: 1,
-    sweep: { from: 19.2, to: 20.3, weather: NEON_RAIN, sunYaw: GOLDEN_YAW, baseCloud: 0.4 },
+    // lavender blossom dusk from start to finish (never full night: the whole route stays readable)
+    sweep: { from: 19.25, to: 19.9, weather: NEON_RAIN, sunYaw: GOLDEN_YAW, baseCloud: 0.35 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
     // timed in the rain: scripts/time-events.ts (pilot 72.8 s)
     targets: [0, 0, 0, 71500],

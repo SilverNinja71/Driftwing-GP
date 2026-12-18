@@ -92,7 +92,7 @@ const GHOST_PREFIX = 'driftwing-gp:ghost:';
 export function defaultSettings(): Settings {
   return {
     quality: 'auto', autoPreset: null, dynamicResolution: true,
-    master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9,
+    master: 0.8, music: 0.75, sfx: 0.8, voice: 0.9,
     steerSensitivity: 1, padSteerSensitivity: 1, tcs: true, stability: true,
     difficulty: 'normal', camera: 0, units: 'kmh', keys: structuredClone(DEFAULT_KEYS),
     subtitles: true, motionBlur: true, cameraShake: 1, showFps: false, unlockAll: false, updatedAt: 0,

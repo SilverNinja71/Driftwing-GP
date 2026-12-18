@@ -5,7 +5,7 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { assetUrl } from '../core/assets';
+import { assetUrl, loadModelScene } from '../core/assets';
 
 let pending: Promise<HTMLCanvasElement | null> | null = null;
 
@@ -54,8 +54,7 @@ async function meshyTrophy(): Promise<THREE.Object3D | null> {
   const url = assetUrl('models', 'trophy');
   if (!url) return null;
   try {
-    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-    return (await new GLTFLoader().loadAsync(url)).scene;
+    return await loadModelScene(url);
   } catch (err) {
     console.warn("Driftwing GP: the trophy model didn't load, so the drawn one is used.", err);
     return null;
