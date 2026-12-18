@@ -14,7 +14,7 @@ The same credits are in the game, under **Credits** on the title screen.
 - Formula car body: "2026 Formula 1 Car" by Abu Saif (Sketchfab), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: hidden insides removed, simplified for real-time, wheels replaced by the game's own, repainted in the Driftwing livery. Rebuilt by `scripts/models/f1-shell/`.
 
 - Shrine landmark: "Ukiyo Sakura" by Blender IDK STH (https://sketchfab.com/3d-models/ukiyo-sakura-751c9b74233749068e4c1ac04035cdcd), licensed under CC BY 4.0. Changes: most of its maple leaves removed and the rest enlarged, the figure's jewellery removed, simplified for real-time, textures reduced. Rebuilt by `scripts/models/sakura/ukiyo.mjs`.
-- Cherry trees: "Old Tree" (Blender model, Old Tree.blend). Changes: bark simplified, blossom rebuilt as puffs and flower cards, recoloured. Baked by `scripts/models/sakura/bake-tree.mjs`. **TODO before submission: add the model's author, source and licence.**
+- Cherry trees: "Old Tree", a model made for Driftwing GP by Arjun Pandian with Google Gemini (AI-generated, which the jam's rules allow). Changes: bark simplified, blossom rebuilt as puffs and flower cards, recoloured. Baked by `scripts/models/sakura/bake-tree.mjs`.
 
 ## Music
 

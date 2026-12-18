@@ -37,7 +37,7 @@ const SECTIONS: Section[] = [
     lines: [
       ['Formula car body', '“2026 Formula 1 Car” by Abu Saif (Sketchfab), CC BY 4.0. Simplified, repainted in the Driftwing livery and fitted with the game’s own wheels'],
       ['Shrine landmark', '“Ukiyo Sakura” by Blender IDK STH (Sketchfab), CC BY 4.0. Leaves thinned, jewellery removed and simplified for real-time'],
-      ['Cherry trees', '“Old Tree” (Blender model). Bark simplified, blossom rebuilt as puffs and flower cards, recoloured'],
+      ['Cherry trees', '“Old Tree”, made for Driftwing GP by Arjun Pandian with Google Gemini. Bark simplified, blossom rebuilt as puffs and flower cards, recoloured'],
     ],
   },
   {
