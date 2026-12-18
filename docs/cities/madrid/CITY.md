@@ -430,7 +430,7 @@ The `dressedSpans` are the samples `track.bridge` marks (Paseo s 368–394 on th
 | | Paseo Dorado | Anillo de La Caldera |
 |---|---|---|
 | road length | 4,122 m (+ run-off to 4,452) | 2,494 m a lap |
-| min radius (road) | 16.1 m at s 1,176 | 15.5 m |
+| min radius (road) | 24.5 m (16.1 m at s 1,176 before the Ronda was re-drawn, 16 Dec 2026) | 19.7 m (was 15.5 m) |
 | steepest grade (sample) | 9.5 % at s 3,408 (the Cuesta; 9.1 % over 50 m); the underpass ramps 8.4 % | 2.1 % |
 | climb / descent | 10 / 62 m | 9 / 9 m |
 | y range | 7.0–59.9 | 51.4–59.0 |
