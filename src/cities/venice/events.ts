@@ -20,7 +20,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Golden hour over the lagoon: fly La Passerella, cross the long causeway with the city lit gold ahead, and arrive over the Bacino.',
   },
   {
-    id: 'venice-acqua-alta', name: 'Acqua Alta', type: 'drift', route: 'venice-laguna', laps: 2,
+    id: 'venice-acqua-alta', hidden: true, name: 'Acqua Alta', type: 'drift', route: 'venice-laguna', laps: 2,
     sweep: H,
     classes: ALL, rivals: [],
     targets: [10000, 15000, 19000, 22000], // scores: the pilot scores 19,919
@@ -34,7 +34,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'A summer storm breaks over San Marco for two laps, then clears, and the last Volo flies under a rainbow.',
   },
   {
-    id: 'venice-ultimo-raggio', name: "L'Ultimo Raggio", type: 'sunset', route: 'venice-laguna', laps: 3,
+    id: 'venice-ultimo-raggio', hidden: true, name: "L'Ultimo Raggio", type: 'sunset', route: 'venice-laguna', laps: 3,
     sweep: A,
     classes: ALL, rivals: [],
     targets: [238500, 214500, 198000, 185000],

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RADIO, Radio, SPEAKERS } from '../src/game/radio';
-import { EVENTS } from '../src/game/events';
+import { EVENT_BY_ID } from '../src/game/events';
 import { ROUTES } from '../src/world/routes';
 import { RIVALS } from '../src/game/roster';
 import { Track } from '../src/world/track';
@@ -16,7 +16,7 @@ const PLAIN = [
   'gateAhead', 'rampAhead', 'launch', 'landPerfect', 'ring', 'careerWin', 'careerRetry', 'demoOffer', 'unlockCar', 'ttStart', 'ttBest', ...RIVALS.filter((r) => r.voiced).map((r) => `flight_${r.id}`),
   ...RIVALS.filter((r) => r.voiced).flatMap((r) => [`passed_${r.id}`, `bump_${r.id}`]),
 ];
-const SCOPES = [...EVENTS.map((e) => e.id), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset'];
+const SCOPES = [...Object.keys(EVENT_BY_ID), ...Object.keys(ROUTES), ...CITIES.map((c) => c.id), 'sunset'];
 
 /** A radio with this scope and a fake show: `ids` and `texts` list what it said, in order. */
 function radio(...scope: string[]) {

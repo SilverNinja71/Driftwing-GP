@@ -26,7 +26,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Golden hour on the Gran Paseo. Fly under the twin towers, fly the stadium, then race the low sun down to the river beach.',
   },
   {
-    id: 'madrid-calima', name: 'Calima', type: 'drift', route: 'madrid-anillo', laps: 2,
+    id: 'madrid-calima', hidden: true, name: 'Calima', type: 'drift', route: 'madrid-anillo', laps: 2,
     sweep: { from: 16.6, to: 17.4, weather: CALIMA, sunYaw: GOLDEN_YAW, baseCloud: 0.15 },
     classes: ALL, rivals: [],
     targets: [5000, 10000, 17000, 27000],
@@ -40,7 +40,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'A May storm breaks over the stadium. Neon on the wet Avenida de las Luces, then the cloud parts over the river.',
   },
   {
-    id: 'madrid-ultimo-sol', name: 'Último Sol', type: 'sunset', route: 'madrid-paseo', laps: 1,
+    id: 'madrid-ultimo-sol', hidden: true, name: 'Último Sol', type: 'sunset', route: 'madrid-paseo', laps: 1,
     sweep: { from: 18.45, to: ULTIMO_SOL_DEADLINE, weather: SUNSET_DUST, sunYaw: GOLDEN_YAW, baseCloud: 0.35 },
     classes: ALL, rivals: [],
     targets: ULTIMO_SOL_FACTORS.map((f) => Math.round((f * ULTIMO_P) / 500) * 500) as [number, number, number, number],

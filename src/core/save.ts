@@ -4,6 +4,7 @@
 
 import { DEFAULT_KEYS, type Action } from './input';
 import { EVENT_BY_ID, CHAMPIONSHIPS } from '../cities';
+import { cleanAdapt } from '../game/aiAdapt';
 
 export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -75,6 +76,8 @@ export interface Progress {
   rev: number;
   /** the route layout its best times belong to (see LAYOUT) */
   layout: number;
+  /** the rivals' pace factor, learned from how the player's races go (game/aiAdapt.ts) */
+  aiAdapt: number;
 }
 
 export interface SaveData {
@@ -138,7 +141,7 @@ export function defaultProgress(): Progress {
   return {
     playerName: 'You', ownedCars: ['albatross'], currentCar: 'albatross',
     cars: {}, events: {}, classification: {}, champions: [], firstRaceDone: false, tips: {}, rev: 0,
-    layout: LAYOUT,
+    layout: LAYOUT, aiAdapt: 1,
   };
 }
 
@@ -210,7 +213,7 @@ function normalize(raw: unknown): SaveData | null {
   return {
     version: 1,
     settings: { ...base.settings, ...r.settings, keys: foldWingKeys({ ...base.settings.keys, ...(r.settings?.keys ?? {}) }) },
-    progress: { ...base.progress, ...kept, events, classification, champions, layout: LAYOUT },
+    progress: { ...base.progress, ...kept, events, classification, champions, layout: LAYOUT, aiAdapt: cleanAdapt(kept.aiAdapt) },
   };
 }
 

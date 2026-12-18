@@ -21,7 +21,7 @@ export const N = {
     sampietrini: 'The cobbles are still wet from the night\'s rain. One run against the clock while the mist lifts off the Tiber.',
     trionfo: 'A triumph\'s route, from the old chariot track to the aqueduct\'s arches. The whole field flies in the first ten seconds.',
     carosello: 'Night in Rome, the monuments lit gold. Two laps, three drift zones, and every slide counts double.',
-    cupolone: 'Two laps before the sun sets behind the great dome. Miss it and the day is over.',
+    cupolone: 'Two laps of the arena against the whole field as the sun sets behind the great dome.',
   },
   drift: { arena: 'Giro dell\'Arena', capena: 'Porta Capena', venezia: 'Piazza Venezia' },
   credits: [['Rome', 'Terrain, roads, monuments, river and bridges generated from the route data']] as [string, string][],

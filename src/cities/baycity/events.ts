@@ -19,7 +19,7 @@ const DAY: EventDef[] = [
     blurb: 'Golden hour on the north headland. Jump the gully, slide Fogline Bend to fill your nitro, and cross the strait high above the fog. Then down Fort Hill and over the drawbridge to the waterfront.',
   },
   {
-    id: 'baycity-marine-layer', name: 'Marine Layer', type: 'drift', route: 'baycity-lantern', laps: 2,
+    id: 'baycity-marine-layer', hidden: true, name: 'Marine Layer', type: 'drift', route: 'baycity-lantern', laps: 2,
     sweep: { from: 6.0, to: 6.9, weather: MARINE_LAYER, sunYaw: -0.35, baseCloud: 0.35 },
     classes: ALL, rivals: [], targets: [8000, 11000, 14500, 15500],
     blurb: 'Dawn, and the fog is still in. No rivals and no clock: every slide through Lagoon Sweep and down the three hairpins of Hydrangea Bends counts double. The fog lifts as you go.',
@@ -32,7 +32,7 @@ const DAY: EventDef[] = [
     blurb: 'A Pacific squall is coming through the strait. It hits on the deck, eases on the bluff and clears for the waterfront.',
   },
   {
-    id: 'baycity-between-the-towers', name: 'Between the Towers', type: 'sunset', route: 'baycity-lantern', laps: 2,
+    id: 'baycity-between-the-towers', hidden: true, name: 'Between the Towers', type: 'sunset', route: 'baycity-lantern', laps: 2,
     sweep: { from: 18.0, to: SUNSET_GAP.hour, weather: clear(0.15), sunYaw: SUNSET_GAP.yaw, baseCloud: 0.15 },
     classes: ALL, rivals: [], targets: [200000, 180000, 166000, 155000],
     deadline: SUNSET_GAP.hour,

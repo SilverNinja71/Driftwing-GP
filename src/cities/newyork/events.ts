@@ -45,7 +45,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Two laps as the city wakes after the rain. Steam on Pier Street, and the sun comes up right down it on lap two.',
   },
   {
-    id: 'newyork-arch-sunset', name: 'Arch Sunset', type: 'sunset', route: 'newyork-rainlight', laps: 1,
+    id: 'newyork-arch-sunset', hidden: true, name: 'Arch Sunset', type: 'sunset', route: 'newyork-rainlight', laps: 1,
     sweep: { from: 18.3, to: 19.0, weather: CLEARING, sunYaw: 0.07, baseCloud: 0.15 },
     classes: ALL, rivals: [],
     targets: [114000, 106500, 101000, 97000],
@@ -53,7 +53,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'The sun is setting into the bridge\'s west arch. Take both gates and beat it to Lumen Square.',
   },
   {
-    id: 'newyork-iron-steam', name: 'Iron & Steam', type: 'drift', route: 'newyork-lumen', laps: 2,
+    id: 'newyork-iron-steam', hidden: true, name: 'Iron & Steam', type: 'drift', route: 'newyork-lumen', laps: 2,
     sweep: { from: 20.3, to: 21.0, weather: RAINLIGHT, sunYaw: 0, baseCloud: 0.5 },
     classes: ALL, rivals: [],
     targets: [8000, 12000, 16000, 20000],

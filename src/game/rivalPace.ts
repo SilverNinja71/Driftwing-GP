@@ -13,6 +13,7 @@ import type { AIDriver } from './ai';
 import type { Track, WingGate } from '../world/track';
 import { markRival } from './fairPlay';
 import { HOLD_DECEL } from './gameplay';
+import { liveFactor } from './aiAdapt';
 
 /** Outside the career, on Normal, how far behind the player (m) a rival must be before it may glide. */
 export const RIVAL_CATCHUP = 250;
@@ -45,6 +46,7 @@ export const RACE_PACE: Record<string, number> = {
   'amazon-firefly-night': 0.96,    // 3.0 %
   'rome-oro': 1.02,                // 1.6 %
   'rome-trionfo': 0.94,            // 5.0 %
+  'rome-cupolone': 0.94,           // 2.2 % (a race since the cups went to three races each)
   'everest-basecamp-dawn': 0.94,   // 13.2 %
   'everest-ascent': 0.96,          // 4.8 %
   'everest-starlight': 0.96,       // 4.7 %
@@ -232,7 +234,8 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
   tune.speedCap = Infinity;
   tune.flock = false;
   const k = race.careerIndex;
-  const diff = DIFFICULTY[race.difficulty] ?? 1;
+  // the difficulty, and what the rivals have learned of the player over the career (aiAdapt.ts)
+  const diff = (DIFFICULTY[race.difficulty] ?? 1) * (race.demo ? 1 : race.adapt);
   const band = k >= 0 && k < BAND_BASE.length;
   guardPark = guardYield = false;
   if (r.finished) {
@@ -246,6 +249,9 @@ export function tuneRival(race: Race, r: Racer, dt: number) {
     steady(ai);
     const eff = tierPace(k >= 0 ? k + 1 : 4) * diff * (k < 0 ? race.def.pace ?? 1 : RACE_PACE[race.def.id] ?? 1);
     ai.pace = eff / lerp(0.8, 0.975, ai.style.skill);
+    // within the race: a rival far behind the player pushes a little harder, one far ahead eases a
+    // little, so the field races the player rather than spreading out (not in the perfect run)
+    if (!race.demo) ai.pace *= liveFactor(race.player.progress - r.progress);
   }
   markRival(r.car, ai.style.aggression, ai.style.line, tune.hold || guardYield, guardPark);
 }

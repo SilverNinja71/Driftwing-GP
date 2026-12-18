@@ -43,14 +43,14 @@ export const EVENTS: EventDef[] = [
     blurb: 'Three laps of Goldspur at dawn, with the haze still in the gully. Fly it on the last lap and watch the sun come up over Lone Chimney Butte.',
   },
   {
-    id: 'wildwest-prospectors-drift', name: 'Prospector\'s Drift', type: 'drift', route: 'wildwest-sundown', laps: 1,
+    id: 'wildwest-prospectors-drift', hidden: true, name: 'Prospector\'s Drift', type: 'drift', route: 'wildwest-sundown', laps: 1,
     sweep: { from: 16.6, to: 17.4, weather: clear(0.15), sunYaw: EVENING_YAW, baseCloud: 0.15 },
     classes: ALL, rivals: [],
     targets: [5000, 10000, 16500, 26500],
     blurb: 'No rivals and no clock. Chain slides up the wash and through Prospector\'s Bends, then land the leap clean to keep the chain going.',
   },
   {
-    id: 'wildwest-beat-the-sundown', name: 'Beat the Sundown', type: 'sunset', route: 'wildwest-goldspur', laps: 3,
+    id: 'wildwest-beat-the-sundown', hidden: true, name: 'Beat the Sundown', type: 'sunset', route: 'wildwest-goldspur', laps: 3,
     sweep: { from: 18.6, to: 18.97, weather: clear(0.15), sunYaw: EVENING_YAW, baseCloud: 0.2 },
     classes: ALL, rivals: [],
     targets: [180000, 175000, 170000, 158500],

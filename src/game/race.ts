@@ -39,6 +39,9 @@ export interface EventDef {
   /** where the event's postcard puts the sun, as fractions of the card's width and height
    *  (default: across the sky by the hour) */
   cardSun?: { x: number; y: number };
+  /** kept in the code but out of the tour: no menu, cup or career step lists it (each cup runs its
+   *  three best races). EVENT_BY_ID still finds it, so ?event= and old saves keep working. */
+  hidden?: boolean;
 }
 
 export interface Racer {
@@ -226,6 +229,8 @@ export class Race {
   difficulty: 'easy' | 'normal' | 'hard' = 'normal';
   /** which career race this is (0 = the first), or -1 outside the career */
   careerIndex = -1;
+  /** the rivals' learned pace factor from the save (aiAdapt.ts): 1 = as fitted */
+  adapt = 1;
   /** the perfect run shown after three losses (simulated, never scored) */
   demo = false;
   /** a time trial: starter car, no rivals, ghost */

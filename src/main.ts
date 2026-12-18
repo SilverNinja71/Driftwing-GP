@@ -1,6 +1,8 @@
 // Driftwing GP: boot, title, race loop and the screens around it. The Game class only
 // wires systems together; physics, AI, rendering and UI live in their own modules.
 
+import { buildEventDressing, type EventDressing } from './world/eventDressing';
+import { adaptLabel, cleanAdapt, nextAdapt, raceMargin } from './game/aiAdapt';
 import './ui/style.css';
 import * as THREE from 'three';
 import { installShaderChunks } from './render/shaderChunks';
@@ -119,6 +121,8 @@ class Game {
   readonly photoPanel: PhotoPanel;
   readonly photo: PhotoDriver;
   readonly replayBar: ReplayBar;
+  /** the race's own trackside dressing (world/eventDressing.ts) */
+  private dressing: EventDressing | null = null;
   /** trackside camera spots for replays, worked out a little each frame (one per route) */
   private planner: TvPlanner | null = null;
   private tyreFx: TyreFx;
@@ -473,12 +477,19 @@ class Game {
     this.cancelDemo();
     const def = EVENT_BY_ID[eventId];
     this.eventId = eventId;
+    // each race dresses the road its own way (two races of a cup share a route)
+    this.dressing?.dispose();
+    this.dressing = null;
     this.loadRoute(def.route);
+    this.dressing = buildEventDressing(this.track, eventId, this.world.atm);
+    if (this.dressing) this.world.scene.add(this.dressing.group);
     const s = this.save.data.settings, p = this.save.data.progress;
     const race = new Race(def, this.track);
     race.difficulty = s.difficulty;
     // which career race this is (the rivals' pace follows it), and the first one starts with boost
     race.careerIndex = careerRaceIndex(eventId);
+    // what the rivals have learned of the player's pace over the career (game/aiAdapt.ts)
+    race.adapt = cleanAdapt(p.aiAdapt);
     race.meter = startingBar(race.careerIndex);
     // a time trial: the starter car as it comes, whatever is owned or on show, and the medal
     // targets ready (worked out from this track if the route has none yet)
@@ -935,6 +946,8 @@ class Game {
     if (isRace(race.def.type)) {
       const order = [...race.racers].sort((a, b) => a.position - b.position).map((r) => r.id);
       if (keepClassification(prog.classification[this.eventId], order)) prog.classification[this.eventId] = order;
+      // the rivals learn: a big win makes the next races quicker, a loss makes them easier
+      if (!race.demo) prog.aiAdapt = nextAdapt(prog.aiAdapt, raceMargin(race));
       for (const c of newTitles(prog)) {
         prog.champions.push(c.id);
         title ??= c.name;
@@ -1006,6 +1019,7 @@ class Game {
       event: `${race.def.name} · ${this.track.def.name}`,
       note: notes.join(' · ') || undefined,
       need: race.timeTrial ? undefined : v.need || undefined,
+      rivals: isRace(race.def.type) && !race.timeTrial ? adaptLabel(this.save.data.progress.aiAdapt) : undefined,
       medal: r.medal,
       newRecord: r.newRecord,
       timeMs: p.finishMs,
