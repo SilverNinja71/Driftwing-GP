@@ -1,7 +1,7 @@
 // The race HUD: position, lap, time, checkpoint splits, mini-map, clock, speed, rev arc,
 // gear, the nitro bar, the flight controls, skill chains, banners, toasts, radio subtitles and tips.
 
-import { el, setText, fmtTime, fmtDelta, fmtPoints } from './dom';
+import { el, setText, setHtml, fmtTime, fmtDelta, fmtPoints } from './dom';
 import { DRIFT_ZONE_MULT, type Race, type RaceEvent } from '../game/race';
 import { hourLabel } from '../render/tod';
 import { BOOST } from '../game/boost';
@@ -37,6 +37,9 @@ export class Hud {
   private splitTimer = 0;
   private map: HTMLCanvasElement;
   private mapCtx: CanvasRenderingContext2D;
+  /** The minimap's CSS width, kept by a ResizeObserver: reading clientWidth every frame forced the
+   *  browser to lay the page out again right after the HUD's text changed. */
+  private mapCssW = -1;
   private clock: HTMLDivElement;
   private speedo: HTMLDivElement;
   private speed: HTMLDivElement;
@@ -97,6 +100,9 @@ export class Hud {
     this.map = el('canvas');
     mapPanel.append(this.map);
     this.mapCtx = this.map.getContext('2d')!;
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver((entries) => { this.mapCssW = entries[entries.length - 1].contentRect.width; }).observe(this.map);
+    }
     this.clock = el('div', 'hud-clock');
     // speedometer
     const speedo = this.speedo = el('div', 'panel hud-speedo');
@@ -328,7 +334,7 @@ export class Hud {
     } else setText(this.countdown, '');
     // position, lap, time
     const solo = race.racers.length === 1;
-    this.pos.innerHTML = solo ? '' : `P${p.position}<small>/${race.racers.length}</small>`;
+    setHtml(this.pos, solo ? '' : `P${p.position}<small>/${race.racers.length}</small>`);
     if (race.track.closed) {
       setText(this.lapLabel, 'Lap');
       setText(this.lap, `${Math.min(race.laps, Math.max(1, p.lap + 1))}/${race.laps}`);
@@ -339,7 +345,7 @@ export class Hud {
     setText(this.time, fmtTime(p.finished ? p.finishMs : race.time * 1000));
     setText(this.best, fmtTime(race.track.closed ? Math.min(race.bestLap, this.bestMs) : this.bestMs));
     // clock
-    this.clock.innerHTML = `<span class="sun"></span>${hourLabel(race.hour)}`;
+    setHtml(this.clock, `<span class="sun"></span>${hourLabel(race.hour)}`);
     // speed
     const v = car.speed * (this.units === 'kmh' ? 3.6 : 2.23694);
     setText(this.speed, String(Math.round(v)));
@@ -407,7 +413,8 @@ export class Hud {
   private drawMap(race: Race) {
     const c = this.map, g = this.mapCtx;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = Math.round(c.clientWidth * dpr);
+    if (this.mapCssW < 0 || typeof ResizeObserver !== 'function') this.mapCssW = c.clientWidth;
+    const size = Math.round(this.mapCssW * dpr);
     if (!size) return;
     if (c.width !== size) { c.width = size; c.height = size; }
     const t = race.track, car = race.player.car;

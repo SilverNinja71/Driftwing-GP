@@ -64,9 +64,22 @@ describe('Blender GLB hero models', () => {
     const gltf = await parseGlb(resolve(modelsDir, 'f1_chassis.glb'));
     const meshes: THREE.Mesh[] = [];
     const mats = new Set<string>();
+    let proxyTris = 0, lodParts = 0;
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      if (m.name === 'F1_ShadowProxy') {
+        // the shadow-only stand-in: positions alone, and far lighter than the body it shadows for
+        proxyTris = m.geometry.index!.count / 3;
+        return;
+      }
+      if (m.name.endsWith('_LOD')) {
+        // the distant-car copies (blenderShell.ts SHELL_LOD_DISTANCE): a quarter of their part or less
+        const full = gltf.scene.getObjectByName(m.name.slice(0, -4)) as THREE.Mesh;
+        expect(m.geometry.index!.count).toBeLessThan(full.geometry.index!.count * 0.5);
+        lodParts++;
+        return;
+      }
       meshes.push(m);
       const pos = m.geometry.getAttribute('position');
       const nor = m.geometry.getAttribute('normal');
@@ -81,6 +94,9 @@ describe('Blender GLB hero models', () => {
       for (const mat of list) mats.add(mat.name);
     });
     expect(meshes.length).toBeLessThanOrEqual(8);
+    expect(lodParts).toBe(3);
+    expect(proxyTris).toBeGreaterThan(500);
+    expect(proxyTris).toBeLessThan(3000);
     // the 2026 body (scripts/models/f1-shell): the slots the game recolours, and the livery decals
     for (const req of ['F1_Paint', 'F1_Carbon', 'F1_Visor', 'F1_Chrome', 'F1_BrakeLight', 'F1_DecalWhite', 'F1_DecalAccent']) {
       expect(mats.has(req), `missing material ${req}`).toBe(true);

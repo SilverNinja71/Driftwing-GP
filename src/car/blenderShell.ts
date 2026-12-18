@@ -7,6 +7,11 @@ import { assetUrl, loadAssetIndexes } from '../core/assets';
 import type { CarVisual } from './carModel';
 import type { CarSetup } from '../core/save';
 import { refreshCarEnv } from '../render/carEnv';
+/** world/scenery.ts SCENERY_SHADOW_LAYER: only the sun's shadow camera draws it (kept local, no import cycle). */
+export const SHELL_SHADOW_LAYER = 7;
+
+/** The low-poly copy the sun's shadow camera draws in place of the full body (one per GLB, shared). */
+const shadowProxyMat = new THREE.MeshBasicMaterial({ name: 'F1_Shadow', side: THREE.DoubleSide });
 
 let chassisPromise: Promise<THREE.Group | null> | null = null;
 let turntablePromise: Promise<THREE.Group | null> | null = null;
@@ -44,6 +49,33 @@ export function loadBlenderTurntable(): Promise<THREE.Group | null> {
     return scene;
   });
   return turntablePromise;
+}
+
+/** How far (metres) a car is drawn in full before its lighter copy takes over. At this range the full
+ *  body's extra detail is under a pixel, and its lettering is a few pixels tall. */
+export const SHELL_LOD_DISTANCE = 55;
+/** The parts both levels share (small, or the accent stripes that carry the car's colour). */
+const LOD_SHARED = new Set(['F1_Visor', 'F1_BrakeLight', 'F1_DecalAccent']);
+
+/** Splits the mounted shell into a near level (the full body) and a far level (the GLB's <part>_LOD
+ *  copies plus the shared small parts), swapped by three.js's LOD as the camera moves. */
+function splitDistantLevel(clone: THREE.Object3D) {
+  const parts = clone.getObjectByName('F1_Paint')?.parent;
+  if (!parts) return;
+  const near = new THREE.Group(), far = new THREE.Group();
+  near.name = 'shell-near';
+  far.name = 'shell-far';
+  for (const c of [...parts.children]) {
+    if (c.name === 'F1_ShadowProxy') continue;
+    if (c.name.endsWith('_LOD')) { far.add(c); continue; }
+    near.add(c);
+    if (LOD_SHARED.has(c.name)) far.add(c.clone());
+  }
+  const lod = new THREE.LOD();
+  lod.name = 'shell-lod';
+  lod.addLevel(near, 0);
+  lod.addLevel(far, SHELL_LOD_DISTANCE, 0.08);
+  parts.add(lod);
 }
 
 /** Where the shell's suspension meets its wheels (car frame, before the car's own scale). */
@@ -217,18 +249,31 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
       clone.position.set(0, 0, (uMid - 0.5) * def.length);
       if (fit) fitWheels(vis, fit, sx, sy);
 
+      // A shadow-only proxy (about 2K triangles in place of 37K) stands in for the body in the sun's
+      // shadow pass: the main camera never draws it, and the full body stops casting.
+      const hasProxy = !!clone.getObjectByName('F1_ShadowProxy');
+      const hasLod = !!clone.getObjectByName('F1_Paint_LOD');
       clone.traverse((o) => {
         const mesh = o as THREE.Mesh;
         if (!mesh.isMesh) return;
+        if (mesh.name === 'F1_ShadowProxy' || (mesh.material as THREE.Material)?.name === 'F1_Shadow') {
+          mesh.material = shadowProxyMat;
+          mesh.layers.set(SHELL_SHADOW_LAYER);
+          mesh.castShadow = true;
+          mesh.receiveShadow = false;
+          return;
+        }
         const srcMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
         const key = srcMat?.name || mesh.name;
         const mapped = matMap[key];
         if (mapped) mesh.material = mapped;
         const isDecal = key === 'F1_DecalWhite' || key === 'F1_DecalAccent';
-        mesh.castShadow = !isDecal && (key === 'F1_Paint' || key === 'F1_Accent' || key === 'F1_Carbon');
+        mesh.castShadow = !hasProxy && !isDecal && (key === 'F1_Paint' || key === 'F1_Accent' || key === 'F1_Carbon');
         mesh.receiveShadow = !isDecal;
         if (isDecal) mesh.renderOrder = key === 'F1_DecalWhite' ? 2 : 1;
       });
+
+      if (hasLod) splitDistantLevel(clone);
 
       // Hide the procedural static bodywork once the sculpted Blender shell is mounted,
       // keeping the Driftwing pivots (wingL/wingR) visible.

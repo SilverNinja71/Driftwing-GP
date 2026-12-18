@@ -18,3 +18,7 @@ static server (any `python3 -m http.server` in this folder, with `three` linked 
    livery decals: F1_DecalWhite (lettering and wing mark) and F1_DecalAccent (stripes, tinted with
    each car's accent). `window.exportGLB()` gives the GLB; the wheel track and size ride in its extras.
 6. `node 6-compress.mjs raw.glb public/models/f1_chassis.glb`: quantises it (1.46 MB).
+7. `LOCK=0 node 7-shadow-proxy-and-lod.mjs public/models/f1_chassis.glb out.glb 2500 0.2 0.006`: adds
+   `F1_ShadowProxy` (about 2K triangles that only the sun's shadow camera draws, in place of the body's
+   37K) and the distant-car copies `F1_Paint_LOD`, `F1_Carbon_LOD` and `F1_Chrome_LOD` (about 9K in
+   all), which `blenderShell.ts` swaps in beyond `SHELL_LOD_DISTANCE` (55 m). 1.68 MB.
