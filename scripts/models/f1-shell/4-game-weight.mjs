@@ -1,0 +1,12 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { simplify, weld, prune, dedup } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+const [, , src, out, err] = process.argv;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(src);
+await MeshoptSimplifier.ready;
+await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: 0, error: +err, lockBorder: true }), dedup(), prune());
+let t = 0; doc.getRoot().listMeshes().forEach((m) => m.listPrimitives().forEach((p) => (t += p.getIndices().getCount() / 3)));
+await io.write(out, doc);
+console.log(err, 'tris', t);

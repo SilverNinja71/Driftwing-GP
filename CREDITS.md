@@ -9,7 +9,11 @@ The same credits are in the game, under **Credits** on the title screen.
 - **Design, direction and production:** SilverNinja71
 - **Code, technical art and game design:** Claude (Anthropic), working as the project's engineer
 
-## Made in code (no outside assets)
+## Models
+
+- Formula car body: "2026 Formula 1 Car" by Abu Saif (Sketchfab), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: hidden insides removed, simplified for real-time, wheels replaced by the game's own, repainted in the Driftwing livery. Rebuilt by `scripts/models/f1-shell/`.
+
+## Made in code (no other outside assets)
 
 - Cars: procedural models built from cross-section stations, with liveries painted on a canvas at load time.
 - World: terrain, roads, barriers, wing gates, trees, shrubs and rocks, all generated from the route data; Lake Kagami's shrine, torii gates, lanterns, pagoda, town and koi garden are built in code too.

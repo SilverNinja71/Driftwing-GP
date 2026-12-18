@@ -33,6 +33,12 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    title: 'Models',
+    lines: [
+      ['Formula car body', '“2026 Formula 1 Car” by Abu Saif (Sketchfab), CC BY 4.0. Simplified, repainted in the Driftwing livery and fitted with the game’s own wheels'],
+    ],
+  },
+  {
     title: 'Libraries and fonts',
     lines: [
       ['three.js', 'MIT License'],

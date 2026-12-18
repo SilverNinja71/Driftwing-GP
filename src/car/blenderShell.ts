@@ -46,6 +46,25 @@ export function loadBlenderTurntable(): Promise<THREE.Group | null> {
   return turntablePromise;
 }
 
+/** Where the shell's suspension meets its wheels (car frame, before the car's own scale). */
+interface ShellWheel { trackF: number; trackR: number; radius: number; widthF: number; widthR: number }
+
+/** Moves and sizes the game's wheels to sit on the shell's uprights: the wheels keep spinning,
+ *  steering and riding the suspension as before (CarView poses them from `radius`). */
+function fitWheels(vis: CarVisual, fit: ShellWheel, sx: number, sy: number) {
+  const def = vis.def;
+  const radius = fit.radius * sy;
+  const k = radius / def.wheelR;
+  for (const w of vis.wheels) {
+    const side = w.left ? 1 : -1;
+    w.pivot.position.x = side * (w.front ? fit.trackF : fit.trackR) * sx;
+    const width = (w.front ? fit.widthF : fit.widthR) * sx;
+    w.pivot.scale.set(width / def.tyreW, k, k);
+    w.radius = radius;
+    w.pivot.position.y = radius;
+  }
+}
+
 export interface BlenderShellHandle {
   syncSetup(setup: CarSetup): void;
   dispose(): void;
@@ -54,8 +73,9 @@ export interface BlenderShellHandle {
 function applyFinish(mat: THREE.MeshPhysicalMaterial, setup: CarSetup) {
   mat.color.set(setup.paint);
   const fin = setup.finish;
-  mat.metalness = fin === 'matte' ? 0.16 : fin === 'gloss' ? 0.08 : 0.62;
-  mat.roughness = fin === 'matte' ? 0.62 : fin === 'gloss' ? 0.2 : 0.26;
+  // the deep Driftwing colours read as paint, not chrome: less metal, a little more roughness
+  mat.metalness = fin === 'matte' ? 0.16 : fin === 'gloss' ? 0.08 : 0.45;
+  mat.roughness = fin === 'matte' ? 0.62 : fin === 'gloss' ? 0.2 : 0.3;
   mat.clearcoat = fin === 'matte' ? 0 : 1;
   mat.clearcoatRoughness = fin === 'gloss' ? 0.03 : 0.045;
   mat.iridescence = fin === 'pearl' ? 0.72 : 0;
@@ -75,11 +95,13 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
   const ownMaterials: THREE.Material[] = [];
   let paintMat: THREE.MeshPhysicalMaterial | null = null;
   let accentMat: THREE.MeshPhysicalMaterial | null = null;
+  let stripeMat: THREE.MeshStandardMaterial | null = null;
 
   const syncSetup = (setup: CarSetup) => {
     currentSetup = setup;
     if (paintMat) applyFinish(paintMat, setup);
     if (accentMat) accentMat.color.set(setup.accent);
+    if (stripeMat) stripeMat.color.set(setup.accent);
   };
 
   if (vis.def.f1) {
@@ -93,7 +115,7 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
         roughness: 0.26,
         clearcoat: 1,
         clearcoatRoughness: 0.04,
-        envMapIntensity: 1.45,
+        envMapIntensity: 1.0,
       });
       applyFinish(paintMat, currentSetup);
 
@@ -142,7 +164,28 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
         envMapIntensity: 1.4,
       });
 
-      ownMaterials.push(paintMat, accentMat, carbonMat, helmetMat, visorMat, chromeMat);
+      // the livery decals: lettering and logo stay white; the stripes take the car's accent colour
+      const decalSrc = (name: string) => {
+        let found: THREE.MeshStandardMaterial | null = null;
+        template.traverse((o) => {
+          const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (m && !Array.isArray(m) && m.name === name) found = m;
+        });
+        return found as THREE.MeshStandardMaterial | null;
+      };
+      const decal = (src: THREE.MeshStandardMaterial | null, offset: number) => {
+        const m = new THREE.MeshStandardMaterial({
+          map: src?.map ?? null, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0.12,
+          polygonOffset: true, polygonOffsetFactor: offset, polygonOffsetUnits: offset, envMapIntensity: 1.2,
+        });
+        return m;
+      };
+      const letterMat = decal(decalSrc('F1_DecalWhite'), -2);
+      stripeMat = decal(decalSrc('F1_DecalAccent'), -1);
+      stripeMat.color.set(currentSetup.accent);
+      stripeMat.metalness = 0.35;
+
+      ownMaterials.push(paintMat, accentMat, carbonMat, helmetMat, visorMat, chromeMat, letterMat, stripeMat);
 
       const matMap: Record<string, THREE.Material> = {
         F1_Paint: paintMat,
@@ -154,19 +197,25 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
         // Share the car's live headMat / tailMat so dusk headlights and braking rain-light animate automatically
         F1_HeadLight: vis.headMat,
         F1_BrakeLight: vis.tailMat,
+        F1_DecalWhite: letterMat,
+        F1_DecalAccent: stripeMat,
       };
 
       const clone = template.clone(true);
       clone.name = 'blender-f1-shell';
 
       const def = vis.def;
-      // Canonical GLB dimensions: length 5.0 m (axles at z=+1.50 / -1.50), width 2.04 m, wheelR 0.35 m
-      const sx = def.width / 2.04;
+      // Canonical GLB frame: axles at z = +1.50 / -1.50, ground at y = 0. The 2026 body is scaled as one
+      // piece to the car's wheelbase, so it keeps its proportions; its wheel track and wheel size ride in
+      // the GLB's extras (scripts/models/f1-shell), and the game's own wheels move in to meet them.
+      const fit = (template.children[0]?.userData?.wheel ?? template.userData?.wheel) as ShellWheel | undefined;
       const sz = def.length / 4.95;
-      const sy = THREE.MathUtils.clamp(def.wheelR / 0.35, 0.92, 1.06);
+      const sx = fit ? sz : def.width / 2.04;
+      const sy = fit ? sz : THREE.MathUtils.clamp(def.wheelR / 0.35, 0.92, 1.06);
       const uMid = (def.axleF + def.axleR) / 2;
       clone.scale.set(sx, sy, sz);
       clone.position.set(0, 0, (uMid - 0.5) * def.length);
+      if (fit) fitWheels(vis, fit, sx, sy);
 
       clone.traverse((o) => {
         const mesh = o as THREE.Mesh;
@@ -175,8 +224,10 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
         const key = srcMat?.name || mesh.name;
         const mapped = matMap[key];
         if (mapped) mesh.material = mapped;
-        mesh.castShadow = key === 'F1_Paint' || key === 'F1_Accent' || key === 'F1_Carbon';
-        mesh.receiveShadow = true;
+        const isDecal = key === 'F1_DecalWhite' || key === 'F1_DecalAccent';
+        mesh.castShadow = !isDecal && (key === 'F1_Paint' || key === 'F1_Accent' || key === 'F1_Carbon');
+        mesh.receiveShadow = !isDecal;
+        if (isDecal) mesh.renderOrder = key === 'F1_DecalWhite' ? 2 : 1;
       });
 
       // Hide the procedural static bodywork once the sculpted Blender shell is mounted,

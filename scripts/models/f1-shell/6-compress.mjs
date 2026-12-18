@@ -1,0 +1,11 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { quantize, prune, dedup } from '@gltf-transform/functions';
+import fs from 'fs';
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(process.argv[2]);
+await doc.transform(dedup(), prune(), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }));
+await io.write(process.argv[3], doc);
+console.log(fs.statSync(process.argv[3]).size);
+for (const m of doc.getRoot().listMaterials()) console.log(m.getName(), m.getAlphaMode(), !!m.getBaseColorTexture());
+console.log(JSON.stringify(doc.getRoot().listScenes()[0].listChildren()[0].getExtras()));

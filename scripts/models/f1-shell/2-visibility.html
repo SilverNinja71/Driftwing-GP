@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+const RES = 2048;
+const buf = await (await fetch('tris.bin')).arrayBuffer();
+const pos = new Float32Array(buf);
+const N = pos.length / 9;
+const col = new Uint8Array(N * 9);
+for (let t = 0; t < N; t++) {
+  const id = t + 1, r = id & 255, g = (id >> 8) & 255, b = (id >> 16) & 255;
+  for (let k = 0; k < 3; k++) { col[t * 9 + k * 3] = r; col[t * 9 + k * 3 + 1] = g; col[t * 9 + k * 3 + 2] = b; }
+}
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+geo.computeBoundingSphere();
+const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+mesh.frustumCulled = false;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0, 0, 0);
+scene.add(mesh);
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.toneMapping = THREE.NoToneMapping;
+const rt = new THREE.WebGLRenderTarget(RES, RES, { depthBuffer: true, samples: 0 });
+const bs = geo.boundingSphere;
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
+const px = new Uint8Array(RES * RES * 4);
+const count = new Uint16Array(N);
+const last = new Int32Array(N).fill(-1);
+// directions: a Fibonacci sphere; the camera is fitted to the car's silhouette in each view
+window.run = (nViews) => {
+  const t0 = performance.now();
+  for (let v = 0; v < nViews; v++) {
+    const y = 1 - (2 * (v + 0.5)) / nViews;
+    const r = Math.sqrt(1 - y * y), phi = v * Math.PI * (3 - Math.sqrt(5));
+    const dir = new THREE.Vector3(Math.cos(phi) * r, y, Math.sin(phi) * r);
+    cam.position.copy(bs.center).addScaledVector(dir, bs.radius * 3);
+    cam.up.set(Math.abs(y) > 0.95 ? 1 : 0, Math.abs(y) > 0.95 ? 0 : 1, 0);
+    cam.lookAt(bs.center);
+    cam.updateMatrixWorld();
+    // fit the ortho frustum to the projected bounding box of the car
+    const box = new THREE.Box3().setFromBufferAttribute(geo.attributes.position);
+    const inv = cam.matrixWorldInverse;
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const cx of [box.min.x, box.max.x]) for (const cy of [box.min.y, box.max.y]) for (const cz of [box.min.z, box.max.z]) {
+      const p = new THREE.Vector3(cx, cy, cz).applyMatrix4(inv);
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    const half = Math.max(x1 - x0, y1 - y0) / 2, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    Object.assign(cam, { left: mx - half, right: mx + half, top: my + half, bottom: my - half, near: bs.radius * 1.5, far: bs.radius * 4.5 });
+    cam.updateProjectionMatrix();
+    renderer.setRenderTarget(rt);
+    renderer.render(scene, cam);
+    renderer.readRenderTargetPixels(rt, 0, 0, RES, RES, px);
+    for (let i = 0; i < px.length; i += 4) {
+      const id = px[i] | (px[i + 1] << 8) | (px[i + 2] << 16);
+      if (id && last[id - 1] !== v) { last[id - 1] = v; count[id - 1]++; }
+    }
+  }
+  let seen = 0; for (let i = 0; i < N; i++) if (count[i]) seen++;
+  return { N, seen, ms: Math.round(performance.now() - t0) };
+};
+window.counts = () => {
+  const u = new Uint8Array(count.buffer); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+window.ready = true;
+</script></body></html>

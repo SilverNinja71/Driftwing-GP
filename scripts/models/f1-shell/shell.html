@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0}</style>
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { loadShellParts, mergeSlots } from './bake.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { whiteAtlas, accentAtlas, buildDecals } from './livery.js';
+await document.fonts.load('italic 900 100px "Fira Sans"');
+const XS = 1.1; // a little wider, to meet the game's wheel track
+const { parts, wheel } = await loadShellParts('lo_0.002.glb');
+const slots = mergeSlots(parts);
+for (const g of Object.values(slots)) { g.scale(XS, 1, 1); g.computeVertexNormals(); }
+const { white, accent } = buildDecals({ ...slots, F1_Accent: slots.F1_Plates }, XS);
+// the front-wing endplates draw as carbon
+slots.F1_Carbon = mergeGeometries([slots.F1_Carbon, slots.F1_Plates]); delete slots.F1_Plates;
+const wTex = new THREE.CanvasTexture(whiteAtlas()); wTex.colorSpace = THREE.SRGBColorSpace; wTex.anisotropy = 8;
+const aTex = new THREE.CanvasTexture(accentAtlas()); aTex.colorSpace = THREE.SRGBColorSpace; aTex.anisotropy = 8;
+// materials named for the game's shell slots; the preview colours stand in for a car's setup
+const paintCol = new URLSearchParams(location.search).get('paint') || '#13265e';
+const accentCol = new URLSearchParams(location.search).get('accent') || '#2cc4f6';
+const mats = {
+  F1_Paint: new THREE.MeshPhysicalMaterial({ color: paintCol, metalness: 0.62, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.04 }),
+  F1_Accent: new THREE.MeshPhysicalMaterial({ color: accentCol, metalness: 0.35, roughness: 0.24, clearcoat: 0.9 }),
+  F1_Carbon: new THREE.MeshPhysicalMaterial({ color: 0x101318, metalness: 0.24, roughness: 0.38, clearcoat: 0.6 }),
+  F1_Chrome: new THREE.MeshStandardMaterial({ color: 0xe6e9ef, metalness: 1, roughness: 0.12 }),
+  F1_Visor: new THREE.MeshPhysicalMaterial({ color: 0x0b2238, metalness: 0.96, roughness: 0.06 }),
+  F1_BrakeLight: new THREE.MeshStandardMaterial({ color: 0x400000, emissive: 0xff2020, emissiveIntensity: 2 }),
+  F1_DecalWhite: new THREE.MeshStandardMaterial({ map: wTex, transparent: true, roughness: 0.3, metalness: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }),
+  F1_DecalAccent: new THREE.MeshStandardMaterial({ map: aTex, transparent: true, roughness: 0.28, metalness: 0.3, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, color: accentCol }),
+};
+for (const [k, m] of Object.entries(mats)) m.name = k;
+const shell = new THREE.Group(); shell.name = 'f1_chassis';
+for (const [slot, g] of Object.entries(slots)) { const m = new THREE.Mesh(g, mats[slot]); m.name = slot; shell.add(m); }
+const dW = new THREE.Mesh(mergeGeometries(white), mats.F1_DecalWhite); dW.name = 'F1_DecalWhite'; dW.renderOrder = 2;
+const dA = new THREE.Mesh(mergeGeometries(accent), mats.F1_DecalAccent); dA.name = 'F1_DecalAccent'; dA.renderOrder = 1;
+shell.add(dA, dW);
+shell.userData.wheel = { trackF: wheel.x * XS, trackR: wheel.xR * XS, radius: wheel.r, widthF: wheel.w, widthR: wheel.wR };
+// preview scene with stand-in wheels
+const W = 1600, H = 900;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#14161b');
+scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.9;
+const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(3, 6, 4); sun.castShadow = true; scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.04, 96), new THREE.MeshStandardMaterial({ color: '#2a2d33', roughness: 0.5, metalness: 0.3 })); floor.position.y = -0.02; floor.receiveShadow = true; scene.add(floor);
+scene.add(shell);
+shell.traverse((o) => { if (o.isMesh && !/Decal/.test(o.name)) { o.castShadow = o.receiveShadow = true; } });
+const tyreMat = new THREE.MeshStandardMaterial({ color: '#141416', roughness: 0.85 });
+const rimMat = new THREE.MeshStandardMaterial({ color: '#1d2026', roughness: 0.3, metalness: 0.8 });
+for (const [z, x, w] of [[1.5, wheel.x * XS, wheel.w], [-1.5, wheel.xR * XS, wheel.wR]]) for (const s of [1, -1]) {
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(wheel.r, wheel.r, w, 40), tyreMat); t.rotation.z = Math.PI / 2; t.position.set(s * x, wheel.r, z); t.castShadow = true; scene.add(t);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(wheel.r * 0.68, wheel.r * 0.68, w + 0.01, 30), rimMat); rim.rotation.z = Math.PI / 2; rim.position.copy(t.position); scene.add(rim);
+}
+const cam = new THREE.PerspectiveCamera(28, W / H, 0.05, 100);
+const views = { q1: [[4.4, 1.9, 4.6], [0, 0.4, 0.1]], side: [[7.5, 0.8, 0], [0, 0.45, 0]], sideR: [[-7.5, 0.8, 0], [0, 0.45, 0]], q2: [[-4.2, 2.0, -4.4], [0, 0.45, -0.3]], top: [[0, 9, 0.01], [0, 0, 0]], front: [[0, 1.4, 7], [0, 0.4, 0]], pod: [[2.6, 0.9, 1.2], [0.5, 0.5, -0.1]], rear: [[1.2, 1.8, -4.5], [0, 0.6, -1.8]] };
+window.shot = (name) => { const [p, t] = views[name]; cam.position.set(...p); cam.lookAt(...t); r.render(scene, cam); return r.domElement.toDataURL('image/jpeg', 0.9); };
+window.exportGLB = async () => {
+  scene.remove(shell);
+  const buf = await new GLTFExporter().parseAsync(shell, { binary: true, maxTextureSize: 2048 });
+  scene.add(shell);
+  let s = ''; const u = new Uint8Array(buf);
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+let tris = 0; shell.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
+window.out = `tris ${tris} decals white ${white.reduce((a, g) => a + g.attributes.position.count / 3, 0)} accent ${accent.reduce((a, g) => a + g.attributes.position.count / 3, 0)} wheel ${JSON.stringify(shell.userData.wheel)}`;
+window.ready = true;
+</script></body></html>
