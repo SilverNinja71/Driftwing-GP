@@ -41,7 +41,7 @@ export const PRESETS: Record<QualityName, QualityPreset> = {
     envSize: 128, envInterval: 1, particles: 1, far: 4200,
   },
   ultra: {
-    name: 'ultra', maxPixelRatio: 2, renderScale: 1, minScale: 0.75, shadowMap: 4096, shadowExtent: 90,
+    name: 'ultra', maxPixelRatio: 1.5, renderScale: 1, minScale: 0.75, shadowMap: 4096, shadowExtent: 90,
     ssao: true, aa: 'smaa', bloom: true, speedFx: true, terrainDetail: 1.25, scenery: 1.25, sceneryDistance: 1100,
     envSize: 256, envInterval: 0.75, particles: 1.3, far: 5200,
   },

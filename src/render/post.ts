@@ -166,6 +166,10 @@ export class PostFX {
       this.passes.push(this.dofPass);
     }
     if (preset.ssao) {
+      // Ultra worked the occlusion out at full size; three quarters looks the same (it is upsampled
+      // along depth edges) for a little over half the cost. The normals stay full size: at part size
+      // they smeared the occlusion across thin parts such as the wheels.
+      const aoScale = preset.name === 'ultra' ? 0.75 : 0.5;
       const normalPass = new NormalPass(this.scene, this.camera);
       this.composer.addPass(normalPass);
       this.passes.push(normalPass);
@@ -174,7 +178,7 @@ export class PostFX {
         distanceScaling: true, depthAwareUpsampling: true,
         worldDistanceThreshold: 60, worldDistanceFalloff: 10, worldProximityThreshold: 0.6, worldProximityFalloff: 0.25,
         luminanceInfluence: 0.55, minRadiusScale: 0.2, radius: 0.06, intensity: 1.8, bias: 0.02, fade: 0.02,
-        resolutionScale: preset.name === 'ultra' ? 1 : 0.5,
+        resolutionScale: aoScale,
       });
       main.push(ssao);
     }

@@ -228,6 +228,34 @@ function castFirst(mesh: THREE.Mesh, count: number) {
   mesh.onAfterShadow = () => geo.setDrawRange(0, Infinity);
 }
 
+const MIRROR_X = new THREE.Matrix4().makeScale(-1, 1, 1);
+const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
+const slotInv = new THREE.Matrix4();
+const slotTmp = new THREE.Matrix4();
+/** Poses an instanced mesh (a child of `root`) from empty slot objects. It runs every time the car's
+ *  world matrices are brought up to date, which the renderer does before it uploads anything, so the
+ *  instances never trail the car by a frame. The right-hand wheels hang under a mirror; they get an
+ *  instanced mesh of their own that is itself mirrored, so they are drawn exactly as the mirrored
+ *  meshes were (an instance can't be mirrored on its own: it would draw inside out). A hidden slot
+ *  draws nothing. */
+function followSlots(root: THREE.Object3D, mesh: THREE.InstancedMesh, slots: THREE.Object3D[], def: CarDef, mirrored: boolean) {
+  if (mirrored) mesh.scale.x = -1;
+  // the instances move with the car, so cull with a sphere round the whole car (root space)
+  mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, def.wheelR, 0), Math.hypot(def.length, def.width) / 2 + def.wheelR);
+  return () => {
+    slotInv.copy(root.matrixWorld).invert();
+    slots.forEach((slot, k) => {
+      let shown = true;
+      for (let o: THREE.Object3D | null = slot; o && o !== root; o = o.parent) if (!o.visible) { shown = false; break; }
+      if (!shown) { mesh.setMatrixAt(k, ZERO); return; }
+      slotTmp.multiplyMatrices(slotInv, slot.matrixWorld);
+      if (mirrored) slotTmp.premultiply(MIRROR_X);
+      mesh.setMatrixAt(k, slotTmp);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+}
+
 interface CarPart {
   g: THREE.BufferGeometry;
   look: THREE.Material | Plain;
@@ -1137,9 +1165,17 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
   }
   mergeParts(parts, plain.material, body);
 
-  // wheels
+  // wheels: each side's two wheels are one instanced draw, and so are its two calipers (they were
+  // eight draws a car, and four shadow draws; now four and two). Each wheel keeps its pivot (steers),
+  // spin (rolls) and mirror groups as before, with an empty slot where its mesh hung; the instances
+  // copy the slots' poses whenever the car's matrices are brought up to date.
   const wg = wheelGeometries(def, setup.wheels);
   const wheels: WheelVisual[] = [];
+  const wheelSlots: THREE.Object3D[] = [];
+  const caliperSlots: THREE.Object3D[] = [];
+  const calBox = wg.caliper.boundingBox ?? (wg.caliper.computeBoundingBox(), wg.caliper.boundingBox!);
+  const calCentre = calBox.getCenter(new THREE.Vector3());
+  wg.caliper.translate(-calCentre.x, -calCentre.y, -calCentre.z); // the slot holds the offset
   for (const [front, az] of [[true, def.axleF], [false, def.axleR]] as const) {
     for (const left of [true, false]) {
       const pivot = new THREE.Group();
@@ -1147,19 +1183,38 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       const spin = new THREE.Group();
       const mirror = new THREE.Group();
       mirror.scale.x = left ? 1 : -1;
-      const wheel = new THREE.Mesh(wg.wheel, plain.material);
-      wheel.name = 'wheel';
-      castFirst(wheel, wg.wheelCasts);
-      spin.add(wheel);
+      const wheelSlot = new THREE.Object3D();
+      wheelSlot.name = 'wheel-slot';
+      spin.add(wheelSlot);
       mirror.add(spin);
-      const cal = new THREE.Mesh(wg.caliper, caliperMat);
-      cal.name = 'caliper';
-      mirror.add(cal);
+      const calSlot = new THREE.Object3D();
+      calSlot.name = 'caliper-slot';
+      calSlot.position.copy(calCentre);
+      mirror.add(calSlot);
       pivot.add(mirror);
       root.add(pivot);
       wheels.push({ pivot, spin, radius: def.wheelR, front, left });
+      wheelSlots.push(wheelSlot);
+      caliperSlots.push(calSlot);
     }
   }
+  const syncs: (() => void)[] = [];
+  for (const left of [true, false]) {
+    const pick = <T,>(list: T[]) => list.filter((_, k) => wheels[k].left === left);
+    const wheelMesh = new THREE.InstancedMesh(wg.wheel, plain.material, 2);
+    wheelMesh.name = 'wheel';
+    castFirst(wheelMesh, wg.wheelCasts);
+    const caliperMesh = new THREE.InstancedMesh(wg.caliper, caliperMat, 2);
+    caliperMesh.name = 'caliper';
+    root.add(wheelMesh, caliperMesh);
+    syncs.push(followSlots(root, wheelMesh, pick(wheelSlots), def, !left), followSlots(root, caliperMesh, pick(caliperSlots), def, !left));
+  }
+  const updateMatrixWorld = root.updateMatrixWorld.bind(root);
+  root.updateMatrixWorld = (force?: boolean) => {
+    updateMatrixWorld(force);
+    for (const sync of syncs) sync();
+  };
+  root.updateMatrixWorld(true);
 
   // the Driftwing: folds out of the sills
   const makeWing = (side: 1 | -1) => {
@@ -1249,7 +1304,7 @@ export function buildCar(def: CarDef, setup: CarSetup, number = 7): CarVisual {
       tailMat.emissiveIntensity = (0.7 + night * 2.4) * (braking ? 3.5 : 1);
     },
     dispose() {
-      root.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
+      root.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
       materials.forEach((m) => m.dispose());
       plain.textures.forEach((t) => t.dispose());
       livery.dispose();
