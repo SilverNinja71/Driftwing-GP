@@ -40,7 +40,7 @@ function withoutImages(buf: Buffer): Buffer {
 
 async function parseGlb(filePath: string) {
   const buf = withoutImages(readFileSync(filePath));
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
   const loader = new GLTFLoader();
   return await loader.parseAsync(ab, '');
 }
