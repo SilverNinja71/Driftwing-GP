@@ -6,7 +6,7 @@ The same credits are in the game, under **Credits** on the title screen.
 
 ## Made by
 
-- **Design, direction and production:** SilverNinja71
+- **Design, direction and production:** SilverNinja71 and Arjun Pandian
 - **Code, technical art and game design:** Claude (Anthropic), working as the project's engineer
 
 ## Models

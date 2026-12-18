@@ -10,7 +10,7 @@ const SECTIONS: Section[] = [
   {
     title: 'Made by',
     lines: [
-      ['Design, direction and production', 'SilverNinja71'],
+      ['Design, direction and production', 'SilverNinja71 and Arjun Pandian'],
       ['Code, technical art and game design', 'Claude (Anthropic), as the project’s engineer'],
     ],
   },
