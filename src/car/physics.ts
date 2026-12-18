@@ -147,6 +147,8 @@ export class Vehicle {
   /** banked past OVERBANK_RAD: the wing folded and the car falls, levelling, to the ground */
   private overbanked = false;
   private recoverTimer = 0;
+  /** seconds since any part of the car last touched a wall: tells a fresh hit from a car resting on it */
+  private sinceWall = 9;
   /** seconds since this car's last flight ended (landed, rescued or over-banked); Infinity before the first */
   sinceFlight = Infinity;
   /** the race's own flight lines (ramp flights): glideGateIndex FLIGHT_LINE + i is flights[i] */
@@ -274,6 +276,7 @@ export class Vehicle {
     this.glideSpeed = 0;
     this.overbanked = false;
     this.recoverTimer = 0;
+    this.sinceWall = 9;
     this.boost = 0;
     this.driftMode = false;
     this.driftBlend = 0;
@@ -422,6 +425,7 @@ export class Vehicle {
       this.wingDeploy = Math.max(0, this.wingDeploy - DT * (this.overbanked || this.recoverTimer > 0 ? 4 : 2));
     }
     if (this.recoverTimer > 0) this.recoverTimer = Math.max(0, this.recoverTimer - DT);
+    this.sinceWall = Math.min(9, this.sinceWall + DT);
     this.vy += (lift - G) * DT;
     if (this.airborne && !this.glideGate) {
       this.airTime += DT;
@@ -1091,6 +1095,11 @@ export class Vehicle {
     const offs = [L / 2 - r * 0.9, 0, -(L / 2 - r * 0.9)];
     const bottom = this.y + 0.1, top = this.y + 1.3;
     const near = t.wallsNear(this.x, this.z);
+    // Push every touching contact circle out of its wall, but answer with ONE velocity response a
+    // frame (the hardest contact). Three circles each reacting on their own used to fire two or three
+    // "hits" for one touch, which shook the camera and bounced the car off and back on.
+    let hit: { nx: number; nz: number; vn: number; o: number } | null = null;
+    let touch: { nx: number; nz: number; pen: number; o: number } | null = null;
     for (const o of offs) {
       const cx = this.x + sinH * o, cz = this.z + cosH * o;
       for (const wi of near) {
@@ -1112,54 +1121,103 @@ export class Vehicle {
         const pen = r - d;
         this.x += wl.nx * pen;
         this.z += wl.nz * pen;
-        // velocity of the contact point
+        if (!touch || pen > touch.pen) touch = { nx: wl.nx, nz: wl.nz, pen, o };
         const vn = this.vx * wl.nx + this.vz * wl.nz;
-        if (vn < 0) {
-          const speedIn = Math.hypot(this.vx, this.vz);
-          const vtIn = this.vx * -wl.nz + this.vz * wl.nx;
-          const fwdIn = this.vx * Math.sin(this.heading) + this.vz * Math.cos(this.heading);
-          const e = this.recoverTimer > 0 ? 0 : 0.08;
-          // inelastic: remove the normal part, scrape the tangent part
-          this.vx -= wl.nx * vn * (1 + e);
-          this.vz -= wl.nz * vn * (1 + e);
-          const tx = -wl.nz, tz = wl.nx;
-          const vt = this.vx * tx + this.vz * tz;
-          // light barrier grazes slide smoothly instead of scrubbing speed unfairly
-          const scrub = -vn < 6 ? 0.24 : 0.35;
-          const loss = Math.min(Math.abs(vt), -vn * scrub + 0.6 * DT * 9.81 * 0.4);
-          this.vx -= tx * Math.sign(vt) * loss;
-          this.vz -= tz * Math.sign(vt) * loss;
-          // arcade wall ride: a car that clips a barrier glances off along it instead of stopping dead.
-          // The share of its speed it keeps falls with the angle of the hit: ~97 % at 10 deg, ~85 % at 30,
-          // ~70 % at 45, ~55 % at 60, 40 % head-on. Only forwards, and never while recovering from a fall.
-          if (this.recoverTimer <= 0 && fwdIn > 2 && speedIn > 4) {
-            const angle = Math.atan2(-vn, Math.abs(vtIn));
-            const keep = speedIn * lerp(0.97, 0.4, smoothstep(0.15, 1.35, angle));
-            const vtNow = this.vx * tx + this.vz * tz;
-            if (Math.abs(vtNow) < keep) {
-              // which way along the wall: the way the car was sliding, or the road's way on a square hit
-              const i = this.index;
-              const along = Math.abs(vtIn) > 1 ? Math.sign(vtIn) : Math.sign(tx * this.track.tx[i] + tz * this.track.tz[i]) || 1;
-              const add = keep - Math.abs(vtNow) * Math.sign(vtNow * along || 1);
-              this.vx += tx * along * add;
-              this.vz += tz * along * add;
-            }
-          }
-          ev.impact = Math.max(ev.impact, -vn);
-          ev.scrape = Math.max(ev.scrape, Math.abs(vt));
-          // align the car with the wall instead of spinning it: firmer than before, so the nose follows the
-          // new direction of travel and the car doesn't keep nosing into the barrier and scrubbing
-          const vtOut = this.vx * tx + this.vz * tz;
-          const wallHeading = Math.atan2(tx * Math.sign(vtOut || vt || 1), tz * Math.sign(vtOut || vt || 1));
-          const diff = wrapAngle(wallHeading - this.heading);
-          this.heading += clamp(diff, -1, 1) * Math.min(1, -vn * 0.06 + 0.12);
-          this.yawRate *= this.recoverTimer > 0 ? 0.35 : 0.5;
-          if (o !== 0 && this.recoverTimer <= 0) this.yawRate += Math.sign(o) * vn * 0.01;
-        } else {
-          ev.scrape = Math.max(ev.scrape, Math.abs(this.vx * -wl.nz + this.vz * wl.nx) * 0.3);
-        }
+        if (vn < 0 && (!hit || vn < hit.vn)) hit = { nx: wl.nx, nz: wl.nz, vn, o };
+        else if (vn >= 0) ev.scrape = Math.max(ev.scrape, Math.abs(this.vx * -wl.nz + this.vz * wl.nx) * 0.3);
       }
     }
+    const fresh = this.sinceWall > 0.3; // nothing touched for a moment: this is a new hit
+    if (touch) this.sinceWall = 0;
+    if (!touch) return;
+    if (!hit) {
+      // resting on the wall without pushing into it (crawling along it, or the back brushing it):
+      // only help the nose round if it points into the wall
+      this.turnOffWall(touch.nx, touch.nz, false, 0, touch.o);
+      return;
+    }
+
+    const { nx, nz, vn, o } = hit;
+    const tx = -nz, tz = nx;
+    const speedIn = Math.hypot(this.vx, this.vz);
+    const vtIn = this.vx * tx + this.vz * tz;
+    const fwdIn = this.vx * sinH + this.vz * cosH;
+    // how much the nose points into the wall (1 = straight at it, <= 0 = along it or away)
+    const noseIn = -(sinH * nx + cosH * nz);
+    const recovering = this.recoverTimer > 0;
+    // a real hit, as opposed to the car leaning on the wall (the back swinging in while it turns away,
+    // or a slow push along it): only real hits scrub speed, kick the yaw and shake the camera
+    const hard = fresh ? -vn > 1.5 : -vn > 6;
+
+    // remove the speed into the wall; no bounce, so the car can't rattle off and back on
+    this.vx -= nx * vn;
+    this.vz -= nz * vn;
+    const vt = this.vx * tx + this.vz * tz;
+    if (hard) {
+      // light barrier grazes slide smoothly instead of scrubbing speed unfairly
+      const scrub = -vn < 6 ? 0.24 : 0.35;
+      const loss = Math.min(Math.abs(vt), -vn * scrub + 0.6 * DT * 9.81 * 0.4);
+      this.vx -= tx * Math.sign(vt) * loss;
+      this.vz -= tz * Math.sign(vt) * loss;
+    } else {
+      // leaning on the wall costs almost nothing
+      const loss = Math.min(Math.abs(vt), DT * 1.2);
+      this.vx -= tx * Math.sign(vt) * loss;
+      this.vz -= tz * Math.sign(vt) * loss;
+    }
+    // arcade wall ride: a car that clips a barrier glances off along it instead of stopping dead.
+    // The share of its speed it keeps falls with the angle of the hit: ~97 % at 10 deg, ~85 % at 30,
+    // ~70 % at 45, ~55 % at 60, 40 % head-on. Only forwards, and never while recovering from a fall.
+    if (!recovering && fwdIn > 2 && speedIn > 4) {
+      const angle = Math.atan2(-vn, Math.abs(vtIn));
+      const keep = speedIn * lerp(0.97, 0.4, smoothstep(0.15, 1.35, angle));
+      const vtNow = this.vx * tx + this.vz * tz;
+      if (Math.abs(vtNow) < keep) {
+        // which way along the wall: the way the car was sliding, or the road's way on a square hit
+        const i = this.index;
+        const along = Math.abs(vtIn) > 1 ? Math.sign(vtIn) : Math.sign(tx * this.track.tx[i] + tz * this.track.tz[i]) || 1;
+        const add = keep - Math.abs(vtNow) * Math.sign(vtNow * along || 1);
+        this.vx += tx * along * add;
+        this.vz += tz * along * add;
+      }
+    }
+    // ease the car off the wall: a small outward drift so it leaves the barrier instead of grinding along it
+    if (!recovering) {
+      const sep = lerp(0.35, 1.1, smoothstep(2, 12, -vn));
+      this.vx += nx * sep;
+      this.vz += nz * sep;
+    }
+    if (hard) ev.impact = Math.max(ev.impact, -vn);
+    ev.scrape = Math.max(ev.scrape, Math.abs(vt));
+
+    this.turnOffWall(nx, nz, hard, vn, o);
+  }
+
+  /** Turn the nose along the wall only while it points INTO the wall. A car already pointing along it
+   *  or away is left alone, so steering away is never fought (and the back swinging in as the car turns
+   *  away doesn't drag it back). The target aims a few degrees off the wall, so the car peels away from
+   *  it rather than hugging it. */
+  private turnOffWall(nx: number, nz: number, hard: boolean, vn: number, o: number) {
+    const sinH = Math.sin(this.heading), cosH = Math.cos(this.heading);
+    const noseIn = -(sinH * nx + cosH * nz);
+    if (noseIn <= 0.02) return;
+    const tx = -nz, tz = nx;
+    const recovering = this.recoverTimer > 0;
+    const speed = Math.hypot(this.vx, this.vz);
+    const i = this.index;
+    const vt = this.vx * tx + this.vz * tz;
+    // which way along the wall: where the car is going, or the road's way when it has (nearly) stopped
+    const along = Math.abs(vt) > 3 ? Math.sign(vt) : Math.sign(tx * this.track.tx[i] + tz * this.track.tz[i]) || 1;
+    const off = 0.09; // ~5 deg away from the wall
+    const ax = tx * along * Math.cos(off) + nx * Math.sin(off), az = tz * along * Math.cos(off) + nz * Math.sin(off);
+    const diff = wrapAngle(Math.atan2(ax, az) - this.heading);
+    // a hit swings it most of the way at once; leaning on the wall turns it steadily, fastest when slow,
+    // so a car parked nose-first on the wall comes round in about half a second
+    const rate = hard ? Math.min(0.8, -vn * 0.05 + 0.15) : Math.min(1, DT * lerp(5, 1.5, smoothstep(3, 20, speed)));
+    this.heading += clamp(diff, -1, 1) * rate;
+    if (hard) this.yawRate *= recovering ? 0.35 : 0.5;
+    else if (this.yawRate * diff < 0) this.yawRate *= 0.8; // only damp a spin that points back into the wall
+    if (hard && o !== 0 && !recovering) this.yawRate += Math.sign(o) * vn * 0.006;
   }
 
   clearEvents() {
@@ -1176,7 +1234,7 @@ export class Vehicle {
       this.boosting ? 1 : 0, this.driftBlend, this.flightPitch, this.flightRoll, this.glideAltOffset,
       this.glideSpeed, this.overbanked ? 1 : 0, this.recoverTimer, this.diveCap,
       this.flightV0, this.flightY0, this.flightVy0, this.ringMask, this.ringCount, this.sinceFlight,
-      this.diveLanding ? 1 : 0,
+      this.diveLanding ? 1 : 0, this.sinceWall,
     ];
   }
 
@@ -1198,6 +1256,7 @@ export class Vehicle {
     this.ringCount = s[32] ?? 0;
     this.sinceFlight = s[33] ?? Infinity;
     this.diveLanding = (s[34] ?? 0) > 0.5;
+    this.sinceWall = s[35] ?? 9;
     // a ramp flight's line is the race's own (FLIGHT_LINE + its place in flights)
     const gi = this.glideGateIndex;
     this.glideGate = gi >= FLIGHT_LINE ? this.flights[gi - FLIGHT_LINE] ?? null : gi >= 0 ? this.track.gates[gi] : null;
