@@ -242,6 +242,8 @@ export const CARS: CarDef[] = [
 
 export const CAR_BY_ID: Record<string, CarDef> = Object.fromEntries(CARS.map((c) => [c.id, c]));
 
-export const CLASS_LABEL: Record<CarClass, string> = { D: 'Street', C: 'Grand Touring', B: 'Sport', A: 'Hyper', X: 'Joke' };
+/** Each class is its own series: rivals race the player's class, so a car from a lower class is a
+ *  different race (its own grid), not a downgrade. The names match the cars (F4, F3, F2, F1). */
+export const CLASS_LABEL: Record<CarClass, string> = { D: 'Junior Formula', C: 'Formula 3', B: 'Formula 2', A: 'Grand Prix', X: 'Joke' };
 
 export const PAINTS = ['#d9342b', '#1d5fd1', '#e8a020', '#1f6b52', '#f2f0ea', '#15171b', '#7a3cc2', '#33a6d6', '#ff6f3c', '#9aa3ad', '#c2185b', '#2e7d32'];

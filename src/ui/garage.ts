@@ -115,7 +115,8 @@ export class GaragePage {
     const st = carStats(d);
     this.plate.innerHTML = '';
     const cls = el('div', 'plate-class');
-    cls.textContent = `${d.cls} · ${CLASS_LABEL[d.cls]}`;
+    // the class is a series with its own grid of rivals, so a lower class reads as another race, not a step down
+    cls.textContent = `${CLASS_LABEL[d.cls]} · rivals race in this class too`;
     const name = el('div', 'plate-name');
     name.textContent = d.name;
     const blurb = el('div', 'plate-blurb');
