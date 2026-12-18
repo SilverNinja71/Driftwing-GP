@@ -167,7 +167,3 @@ export function statBar(label: string, value: number, base = value) {
   return r;
 }
 
-/** Credits with the cent-sign the game uses for its currency. */
-export function money(n: number) {
-  return `¢${Math.round(n).toLocaleString('en-US')}`;
-}

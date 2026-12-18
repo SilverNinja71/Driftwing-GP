@@ -14,7 +14,6 @@ export interface CarDef {
   name: string;
   cls: CarClass;
   blurb: string;
-  price: number;
   length: number;
   width: number;
   axleF: number; // u of the front axle
@@ -59,7 +58,7 @@ export interface CarDef {
 
 export const CARS: CarDef[] = [
   {
-    id: 'puffin', name: 'Puffin F4', cls: 'D', blurb: 'A nimble junior formula racer with planted grip and quick turn-in.', price: 0,
+    id: 'puffin', name: 'Puffin F4', cls: 'D', blurb: 'A nimble junior formula racer with planted grip and quick turn-in.',
     length: 4.45, width: 1.92, axleF: 0.19, axleR: 0.79, wheelR: 0.34, tyreW: 0.29,
     stations: [
       [0.0, 0.14, 0.24, 0.33, 0.35, 0.35, 0.4, 0],
@@ -79,7 +78,7 @@ export const CARS: CarDef[] = [
     paint: '#1d5fd1', accent: '#ffb020',
   },
   {
-    id: 'kittiwake', name: 'Kittiwake F4', cls: 'D', blurb: 'A featherweight club open-wheeler built for tight apexes and fast slides.', price: 9000,
+    id: 'kittiwake', name: 'Kittiwake F4', cls: 'D', blurb: 'A featherweight club open-wheeler built for tight apexes and fast slides.',
     length: 4.38, width: 1.9, axleF: 0.185, axleR: 0.79, wheelR: 0.335, tyreW: 0.28,
     stations: [
       [0.0, 0.14, 0.24, 0.33, 0.34, 0.34, 0.39, 0],
@@ -99,7 +98,7 @@ export const CARS: CarDef[] = [
     paint: '#ff6f3c', accent: '#15171b',
   },
   {
-    id: 'shearwater', name: 'Shearwater F3', cls: 'C', blurb: 'A sleek V8 formula racer with long-legged speed and rock-steady aero.', price: 18000,
+    id: 'shearwater', name: 'Shearwater F3', cls: 'C', blurb: 'A sleek V8 formula racer with long-legged speed and rock-steady aero.',
     length: 4.78, width: 1.98, axleF: 0.195, axleR: 0.795, wheelR: 0.35, tyreW: 0.31,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.38, 0],
@@ -119,7 +118,7 @@ export const CARS: CarDef[] = [
     paint: '#1f6b52', accent: '#e8d7a8',
   },
   {
-    id: 'cormorant', name: 'Cormorant F3', cls: 'C', blurb: 'A muscular wide-track open-wheeler with thunderous V8 torque.', price: 16000,
+    id: 'cormorant', name: 'Cormorant F3', cls: 'C', blurb: 'A muscular wide-track open-wheeler with thunderous V8 torque.',
     length: 4.82, width: 2.02, axleF: 0.19, axleR: 0.795, wheelR: 0.355, tyreW: 0.32,
     stations: [
       [0.0, 0.14, 0.25, 0.35, 0.36, 0.36, 0.41, 0],
@@ -139,7 +138,7 @@ export const CARS: CarDef[] = [
     paint: '#e8a020', accent: '#15171b',
   },
   {
-    id: 'gannet', name: 'Gannet F2', cls: 'B', blurb: 'A razor-sharp turbocharged F2 car: high grip, quick rotation, lethal pace.', price: 32000,
+    id: 'gannet', name: 'Gannet F2', cls: 'B', blurb: 'A razor-sharp turbocharged F2 car: high grip, quick rotation, lethal pace.',
     length: 4.86, width: 2.02, axleF: 0.195, axleR: 0.8, wheelR: 0.355, tyreW: 0.32,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.38, 0],
@@ -159,7 +158,7 @@ export const CARS: CarDef[] = [
     paint: '#f2f0ea', accent: '#d9342b',
   },
   {
-    id: 'skua', name: 'Skua F2', cls: 'B', blurb: 'A dark-carbon V10 open-wheeler with monstrous downforce and a banshee howl.', price: 38000,
+    id: 'skua', name: 'Skua F2', cls: 'B', blurb: 'A dark-carbon V10 open-wheeler with monstrous downforce and a banshee howl.',
     length: 4.88, width: 2.04, axleF: 0.195, axleR: 0.8, wheelR: 0.355, tyreW: 0.33,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.39, 0],
@@ -179,7 +178,7 @@ export const CARS: CarDef[] = [
     paint: '#15171b', accent: '#e8a020',
   },
   {
-    id: 'albatross', name: 'Albatross GP', cls: 'A', blurb: 'Your flagship ground-effect F1 racer: razor aero, V12 scream and glued-down traction.', price: 0,
+    id: 'albatross', name: 'Albatross GP', cls: 'A', blurb: 'Your flagship ground-effect F1 racer: razor aero, V12 scream and glued-down traction.',
     length: 4.98, width: 2.04, axleF: 0.195, axleR: 0.8, wheelR: 0.36, tyreW: 0.34,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.38, 0],
@@ -199,7 +198,7 @@ export const CARS: CarDef[] = [
     paint: '#141c38', accent: '#d9342b',
   },
   {
-    id: 'petrel', name: 'Petrel FE', cls: 'A', blurb: 'An electric grand prix hyper-racer: instant launch torque and razor aero grip.', price: 65000,
+    id: 'petrel', name: 'Petrel FE', cls: 'A', blurb: 'An electric grand prix hyper-racer: instant launch torque and razor aero grip.',
     length: 4.94, width: 2.02, axleF: 0.195, axleR: 0.795, wheelR: 0.36, tyreW: 0.33,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.38, 0],
@@ -219,7 +218,7 @@ export const CARS: CarDef[] = [
     paint: '#9aa3ad', accent: '#33e1ff',
   },
   {
-    id: 'frigate', name: 'Frigate F1', cls: 'A', blurb: 'An ultra-light pure open-wheel grand prix machine with maximum ground-effect downforce.', price: 48000,
+    id: 'frigate', name: 'Frigate F1', cls: 'A', blurb: 'An ultra-light pure open-wheel grand prix machine with maximum ground-effect downforce.',
     length: 5.02, width: 2.04, axleF: 0.195, axleR: 0.8, wheelR: 0.36, tyreW: 0.34,
     stations: [
       [0.0, 0.14, 0.25, 0.34, 0.35, 0.35, 0.38, 0],

@@ -195,7 +195,7 @@ describe('P1 ground, routes and events', () => {
   });
 
   it('registers the cup, the first event and the ids under everest-', () => {
-    expect(everest.championships.map((c) => [c.id, c.bonus, c.unlock])).toEqual([['everest-cup', 15000, 0]]);
+    expect(everest.championships.map((c) => [c.id, c.unlock])).toEqual([['everest-cup', 0]]);
     expect(everest.championships[0].events).toEqual(everest.events.map((e) => e.id));
     expect(everest.firstEvent).toBe('everest-basecamp-dawn');
     for (const id of [...Object.keys(everest.routes), ...everest.events.map((e) => e.id), ...everest.championships.map((c) => c.id)]) {

@@ -1,5 +1,5 @@
 // Career rules: which championships are open, which event comes next, the championship
-// tables, upgrade prices and the numbers the garage shows. Pure, so it is unit-tested.
+// tables and the numbers the garage shows. Pure, so it is unit-tested.
 
 import { EVENTS, EVENT_BY_ID, CHAMPIONSHIPS, CHAMPIONSHIP_OF, isRace, type Championship } from './events';
 import { POINTS } from './roster';
@@ -85,18 +85,15 @@ export function showsChampion(c: Championship, p: Progress): boolean {
   return isChampion(c, p) || p.champions.includes(c.id);
 }
 
-/** Paid once, the first time the player tops a decided championship. */
-export const CHAMPION_BONUS: Record<string, number> = Object.fromEntries(CHAMPIONSHIPS.map((c) => [c.id, c.bonus]));
-
 /** A race's result replaces the stored one only when the player finished as high or higher. */
 export function keepClassification(stored: string[] | undefined, order: string[]) {
   if (!stored || !stored.includes('player')) return true;
   return order.indexOf('player') <= stored.indexOf('player');
 }
 
-/** Championships this result has just won (not paid before). */
+/** Championships this result has just won (not won before). */
 export function newTitles(p: Progress): Championship[] {
-  return CHAMPIONSHIPS.filter((c) => CHAMPION_BONUS[c.id] && !p.champions.includes(c.id) && isChampion(c, p));
+  return CHAMPIONSHIPS.filter((c) => !p.champions.includes(c.id) && isChampion(c, p));
 }
 
 // ---------- garage ----------
@@ -111,13 +108,6 @@ export const UPGRADES: { id: UpgradeKind; name: string; effect: string }[] = [
 ];
 
 export const MAX_UPGRADE = 3;
-
-const UPGRADE_BASE: Record<CarClass, number> = { D: 1500, C: 2500, B: 4000, A: 6000, X: 2000 };
-
-/** Price of buying `level` (1 to 3) of an upgrade for a car of this class. */
-export function upgradePrice(cls: CarClass, level: number) {
-  return UPGRADE_BASE[cls] * level;
-}
 
 export interface CarStats {
   /** 0..1 bars */

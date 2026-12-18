@@ -31,7 +31,6 @@ export interface EventDef {
   rivals: string[]; // rival ids (empty for solo events)
   /** medal targets: ms for timed events, points for drift, unused for races */
   targets: [number, number, number, number];
-  reward: number;
   blurb: string;
   /** sunset events: the race must end before this hour */
   deadline?: number;

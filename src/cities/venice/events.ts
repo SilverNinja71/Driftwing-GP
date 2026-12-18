@@ -16,28 +16,28 @@ export const EVENTS: EventDef[] = [
     id: 'venice-arrivo', name: 'Arrivo', type: 'sprint', route: 'venice-ponte', laps: 1,
     sweep: B,
     classes: ALL, rivals: ['mags', 'dario', 'nyx', 'rook', 'pia'],
-    targets: [0, 0, 0, 65000], reward: 4000, // the pilot flies the Volo: 66.2-66.9 s
+    targets: [0, 0, 0, 65000], // the pilot flies the Volo: 66.2-66.9 s
     blurb: 'Golden hour over the lagoon: fly La Passerella, cross the long causeway with the city lit gold ahead, and arrive over the Bacino.',
   },
   {
     id: 'venice-acqua-alta', name: 'Acqua Alta', type: 'drift', route: 'venice-laguna', laps: 2,
     sweep: H,
     classes: ALL, rivals: [],
-    targets: [10000, 15000, 19000, 22000], reward: 4500, // scores: the pilot scores 19,919
+    targets: [10000, 15000, 19000, 22000], // scores: the pilot scores 19,919
     blurb: 'A pearl-grey morning with the tide in the Piazza. Two laps alone: slide Campo dei Remi for double points.',
   },
   {
     id: 'venice-temporale', name: 'Temporale', type: 'circuit', route: 'venice-laguna', laps: 3,
     sweep: E,
     classes: ALL, rivals: ['celeste', 'pia', 'mags', 'nyx', 'dario'],
-    targets: [0, 0, 0, 205500], reward: 6000,
+    targets: [0, 0, 0, 205500],
     blurb: 'A summer storm breaks over San Marco for two laps, then clears, and the last Volo flies under a rainbow.',
   },
   {
     id: 'venice-ultimo-raggio', name: "L'Ultimo Raggio", type: 'sunset', route: 'venice-laguna', laps: 3,
     sweep: A,
     classes: ALL, rivals: [],
-    targets: [238500, 214500, 198000, 185000], reward: 8000,
+    targets: [238500, 214500, 198000, 185000],
     deadline: A.to,
     blurb: 'Three laps into the setting sun down the Piazza. Finish before the last light leaves the lagoon.',
   },
@@ -45,7 +45,7 @@ export const EVENTS: EventDef[] = [
     id: 'venice-notte-dei-fuochi', name: 'Notte dei Fuochi', type: 'circuit', route: 'venice-laguna', laps: 3,
     sweep: N,
     classes: ALL, rivals: ['mags', 'nyx', 'celeste', 'dario', 'rook'],
-    targets: [0, 0, 0, 189500], reward: 15000,
+    targets: [0, 0, 0, 189500],
     blurb: 'Night on the Bacino and fireworks over the water. Three laps under the lamps, the moon rising over the Lido.',
   },
 ];
@@ -58,7 +58,6 @@ export const CHAMPIONSHIPS: Championship[] = [
     unlock: 0, // the lead's career rule (D17)
     events: EVENTS.map((e) => e.id),
     blurb: 'A day on the lagoon, from a golden arrival over the causeway to fireworks over the Bacino.',
-    bonus: 15000,
   },
 ];
 

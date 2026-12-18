@@ -29,7 +29,6 @@ describe('time trials', () => {
       expect(def.route).toBe(route);
       expect(def.rivals).toEqual([]);
       expect(rivalsFor(def)).toEqual([]);
-      expect(def.reward).toBe(0);
       expect(def.laps).toBe(ROUTES[route]().closed ? 2 : 1);
       expect(def.classes).toContain(CAR_BY_ID[STARTER_CAR].cls);
       expect(isTimeTrial(def.id) && ttRoute(def.id) === route).toBe(true);

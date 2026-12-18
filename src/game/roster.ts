@@ -41,7 +41,7 @@ export const RIVALS: Rival[] = [
   },
   {
     id: 'rook', name: 'Hollis Rook', short: 'Rook', colour: '#9aa3ad', car: 'cormorant', voiced: false,
-    bio: 'Drives like the road owes him money.',
+    bio: 'Drives like the road owes him something.',
     style: { id: 'rook', name: 'Rook', skill: 0.78, aggression: 0.9, line: 0.72, consistency: 0.8, drift: 0.6 },
   },
   {

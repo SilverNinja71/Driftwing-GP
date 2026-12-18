@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   medalCount, championshipOpen, driveEvent, nextEvent, standings, keepClassification, newTitles, raceEvents,
-  championshipDecided, upgradePrice, carStats, clockLabel, weatherLabel, CHAMPION_BONUS,
+  championshipDecided, carStats, clockLabel, weatherLabel,
   lockNote, isChampion, showsChampion,
 } from '../src/game/career';
 import { CHAMPIONSHIPS, EVENTS, EVENT_BY_ID, isRace } from '../src/game/events';
@@ -137,8 +137,6 @@ describe('standings', () => {
     for (const id of races) p.classification[id] = ['player', ...EVENT_BY_ID[id].rivals];
     expect(championshipDecided(cup, p)).toBe(true);
     expect(newTitles(p).map((c) => c.id)).toEqual(['japan-cup']);
-    expect(CHAMPION_BONUS['japan-cup']).toBe(champ('japan-cup').bonus);
-    expect(CHAMPION_BONUS['japan-cup']).toBeGreaterThan(0);
     p.champions.push('japan-cup');
     expect(newTitles(p)).toEqual([]);
   });
@@ -163,11 +161,6 @@ describe('standings', () => {
 });
 
 describe('garage numbers', () => {
-  it('upgrades cost more for faster classes and higher levels', () => {
-    expect(upgradePrice('D', 1)).toBeLessThan(upgradePrice('A', 1));
-    expect(upgradePrice('B', 3)).toBe(upgradePrice('B', 1) * 3);
-  });
-
   it('upgrades raise the stats; nothing leaves 0..1', () => {
     const def = CAR_BY_ID.gannet;
     const base = carStats(def);
@@ -247,12 +240,12 @@ describe('save merge', () => {
     expect(m.champions).toEqual([]);
   });
 
-  it('forgets the events, results, titles and ghosts of a retired season, keeping money and cars', () => {
+  it('forgets the events, results, titles and ghosts of a retired season, keeping cars (and dropping money, which the game no longer has)', () => {
     const { mem, store } = memory();
     // a save from before the world tour (layout 2): every event and championship since retired
     const old = defaultSave();
     old.progress.layout = 2;
-    old.progress.credits = 31500;
+    (old.progress as unknown as Record<string, unknown>).credits = 31500;
     old.progress.ownedCars = ['puffin', 'albatross', 'gannet'];
     old.progress.currentCar = 'gannet';
     old.progress.cars = { gannet: defaultCarSetup('#2a6fdb') };
@@ -271,7 +264,7 @@ describe('save merge', () => {
     expect(p.events).toEqual({});
     expect(p.classification).toEqual({});
     expect(p.champions).toEqual([]);
-    expect(p.credits).toBe(31500);
+    expect('credits' in p).toBe(false);
     expect(p.ownedCars).toEqual(['puffin', 'albatross', 'gannet']);
     expect(p.currentCar).toBe('gannet');
     expect(p.cars.gannet.paint).toBe('#2a6fdb');
@@ -283,7 +276,7 @@ describe('save merge', () => {
     s.saveNow();
     const saved = JSON.parse(mem.get('driftwing-gp:save:v1')!) as SaveData;
     expect(Object.keys(saved.progress.events)).toEqual([]);
-    expect(saved.progress.credits).toBe(31500);
+    expect('credits' in saved.progress).toBe(false);
   });
 
   it('drops best times and ghosts from an older track layout, keeping medals and the rest', () => {
@@ -297,7 +290,7 @@ describe('save merge', () => {
     const s = new SaveStore(store);
     s.load();
     expect(s.data.progress.events['japan-mirror-dawn']).toEqual({ medal: 3, bestMs: Infinity, bestScore: 0, position: 1, plays: 4 });
-    expect(s.data.progress.credits).toBe(4200);
+    expect('credits' in s.data.progress).toBe(false);
     expect(s.data.progress.layout).toBe(LAYOUT);
     expect(s.loadGhost('japan-mirror-dawn')).toBe(null);
     expect(mem.has('driftwing-gp:ghost:japan-mirror-dawn')).toBe(false);

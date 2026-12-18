@@ -85,7 +85,6 @@ function makeSyntheticCity(): CityDef {
         classes: ['A', 'B', 'C', 'D'],
         rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'],
         targets: [0, 0, 0, 90000],
-        reward: 4000,
         blurb: 'Golden hour along Redstone Bay.',
       },
       {
@@ -98,12 +97,11 @@ function makeSyntheticCity(): CityDef {
         classes: ['A', 'B', 'C', 'D'],
         rivals: ['mags', 'nyx', 'dario', 'celeste', 'pia'],
         targets: [0, 0, 0, 120000],
-        reward: 5000,
         blurb: 'Wet stone quays after dark.',
       },
     ],
     championships: [
-      { id: 'solis-cup', name: 'Redstone Cup', blurb: 'Two events on the bay.', classes: ['A', 'B', 'C', 'D'], unlock: 0, events: ['solis-golden-rim', 'solis-harbour-night'], bonus: 10000 },
+      { id: 'solis-cup', name: 'Redstone Cup', blurb: 'Two events on the bay.', classes: ['A', 'B', 'C', 'D'], unlock: 0, events: ['solis-golden-rim', 'solis-harbour-night']},
     ],
     firstEvent: 'solis-golden-rim',
     radio: {

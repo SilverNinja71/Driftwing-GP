@@ -396,7 +396,7 @@ export const SPECS: Spec[] = [
         check(e.sweep.from === from && e.sweep.to === to && e.sweep.sunYaw === yaw, `${id}'s sweep`);
         check(e.classes.length === 4, `${id} allows every class`);
       });
-      check(CHAMPIONSHIPS[0].id === 'greece-cup' && CHAMPIONSHIPS[0].bonus === 15000, 'the cup id and bonus');
+      check(CHAMPIONSHIPS[0].id === 'greece-cup', 'the cup id');
       const drift: Record<string, string> = {
         'greece-helios': '290-370 Agora corner, 1100-1500 The Skala, 2680-3040 Round the cove',
         'greece-akropolis': '220-330 Agora corner, 560-700 Propylaia bends, 960-1110 Lion Arches, 1420-1760 Lykeion sweep',

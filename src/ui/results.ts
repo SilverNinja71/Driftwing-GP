@@ -29,7 +29,6 @@ export interface ResultData {
   timeMs: number;
   bestMs: number;
   score: number;
-  credits: number;
   rows: ResultRow[];
   nextLabel: string;
   /** the main button runs this event again, so there is no separate Restart */

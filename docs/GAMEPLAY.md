@@ -781,7 +781,7 @@ The argument order follows `career.ts` (`eventOpen(id, p, all)`, `driveEvent(p, 
 
 **Cut:**
 - **Upgrades:** remove the Upgrades tab, and force `setup.upgrades` to zeros in `carSetup()`. Tuning stays. `career.ts`'s upgrade functions stay, unused.
-- **Credits:** hidden. There's no buy button (cars unlock by winning), the results drop the Credits stat, and the title shows "Wins x / N" (career events won).
+- **Credits:** removed (16 Dec 2026). The game has no money: cars unlock by winning, the results show no Credits stat, the title shows "Wins x / N" (career events won), and events, championships and cars carry no reward, bonus or price. Older saves' credits are dropped on load.
 - **Ghosts outside time trial:** `prepareRace` loads no ghost or splits unless `race.timeTrial`, and `recordResult` saves ghosts only for time trials.
 
 **Rivals:** exactly 5 per race. `rivalsFor(def)` is appended to `roster.ts`:
@@ -930,7 +930,6 @@ Then:
 | `laps` | 2 on circuits, 1 on sprints |
 | `rivals` | `[]` |
 | `targets` | from `ttTargets` |
-| `reward` | 0 |
 
 A route with no event gets no time trial. `registerTimeTrials()` adds the time trials to `EVENT_BY_ID` (a plain record in `events.ts`), but not to `EVENTS` or `CHAMPIONSHIPS`, so the career never lists them. B calls it as the first statement of the `Game` constructor, before `this.save.load()`, so a save clean-up that checks `EVENT_BY_ID` keeps their records (section 12). (critic) After Japan's merge, `EVENT_BY_ID` is built in `src/cities/index.ts`, and `events.ts` re-exports that same object. So registering through `./events` reaches everyone's copy. Checked on Japan's working copy.
 

@@ -386,8 +386,8 @@ describe('P1 ground, routes and events', () => {
       ['amazon-sun-in-the-crown', 'Sun in the Crown', 'sunset', 'amazon-varzea', 2],
       ['amazon-firefly-night', 'Firefly Night', 'circuit', 'amazon-varzea', 5],
     ]);
-    expect(E.map((e) => [e.sweep.sunYaw, e.sweep.baseCloud, e.reward])).toEqual([
-      [-1.0, 0.35, 4000], [0, 0.3, 4500], [0.4, 0.6, 6000], [p1Events.CROWN.yaw, 0.2, 7000], [0, 0.25, 12000],
+    expect(E.map((e) => [e.sweep.sunYaw, e.sweep.baseCloud])).toEqual([
+      [-1.0, 0.35], [0, 0.3], [0.4, 0.6], [p1Events.CROWN.yaw, 0.2], [0, 0.25],
     ]);
     expect([row('amazon-golden-canopy').sweep.from, row('amazon-golden-canopy').sweep.to]).toEqual([17, 20]);
     expect([row('amazon-buttress-ballet').sweep.from, row('amazon-buttress-ballet').sweep.to]).toEqual([8, 9.2]);
@@ -410,7 +410,7 @@ describe('P1 ground, routes and events', () => {
     }
     const cup = p1Events.CHAMPIONSHIPS;
     expect(cup.length).toBe(1);
-    expect(cup[0]).toMatchObject({ id: 'amazon-cup', name: 'Sumaúma Cup', classes: ['A', 'B', 'C', 'D'], unlock: 0, bonus: 15000 });
+    expect(cup[0]).toMatchObject({ id: 'amazon-cup', name: 'Sumaúma Cup', classes: ['A', 'B', 'C', 'D'], unlock: 0 });
     expect(cup[0].events).toEqual(E.map((e) => e.id));
     expect(p1Amazon.firstEvent).toBe('amazon-golden-canopy');
     // the game's own first race stays the first city's

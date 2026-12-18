@@ -71,7 +71,7 @@ export const FLAT_OUT: DriveInput = { ...IDLE, throttle: 1 };
 export const SPRINT: EventDef = {
   id: 'fixture-sprint', name: 'Fixture', type: 'sprint', route: 'flight-fixture', laps: 1,
   sweep: { from: 12, to: 12.1 },
-  classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [0, 0, 0, 0], reward: 0, blurb: '',
+  classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [0, 0, 0, 0], blurb: '',
 };
 
 /** A race on `track` with only the player, already racing (no countdown). */

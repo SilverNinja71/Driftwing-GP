@@ -19,7 +19,7 @@ const gate = t.gates[0];
 function runUp(from: number, speed: number) {
   const def: EventDef = {
     id: 'gate-test', name: 'Gate test', type: 'timeattack', route: t.def.id, laps: 1, sweep: { from: 12, to: 12.5 },
-    classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [1e9, 1e9, 1e9, 1e9], reward: 0, blurb: '',
+    classes: ['A', 'B', 'C', 'D'], rivals: [], targets: [1e9, 1e9, 1e9, 1e9], blurb: '',
   };
   const race = new Race(def, t);
   const player = race.addRacer('player', 'You', CAR_BY_ID.albatross, defaultCarSetup(), '#fff', null, 0);

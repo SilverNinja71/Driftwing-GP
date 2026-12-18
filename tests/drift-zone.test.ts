@@ -22,7 +22,7 @@ type AddSkill = { addSkill(kind: SkillKind, points: number, label: string): void
 const DRIFT: EventDef = {
   id: 'bamboo-drift', name: 'Bamboo Drift', type: 'drift', route: 'japan-gates', laps: 1, classes: ['A', 'B', 'C', 'D'],
   sweep: { from: 16.0, to: 16.8, weather: [{ t: 0, wet: 0, rain: 0, cloud: 0.35, fog: 0 }], sunYaw: 0.4, baseCloud: 0.35 },
-  rivals: [], targets: [4000, 8000, 13000, 21000], reward: 0, blurb: '',
+  rivals: [], targets: [4000, 8000, 13000, 21000], blurb: '',
 };
 const IDLE = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
 const gates = new Track(ROUTES['japan-gates']());

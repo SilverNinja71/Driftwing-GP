@@ -97,7 +97,7 @@ describe('SaveStore reliability and JSON backup', () => {
     const store = memoryStorage();
     const save = new SaveStore(store);
     save.load();
-    save.data.progress.credits = 42000;
+    save.data.progress.firstRaceDone = true;
     save.saveNow();
     save.saveGhost('japan-golden-gates', 'GHOST_PAYLOAD_1');
     store.setItem('driftwing-gp:ghost:legacy-event@2', 'GHOST_OLD');
@@ -110,14 +110,14 @@ describe('SaveStore reliability and JSON backup', () => {
     expect(save.loadGhost('japan-golden-gates')).toBeNull();
     expect(store.getItem('driftwing-gp:ghost:legacy-event@2')).toBeNull();
     expect(store.length).toBe(0);
-    expect(save.data.progress.credits).toBe(0);
+    expect(save.data.progress.firstRaceDone).toBe(false);
   });
 
   it('exports and imports JSON save backups cleanly and rejects invalid data', () => {
     const srcStore = memoryStorage();
     const src = new SaveStore(srcStore);
     src.load();
-    src.data.progress.credits = 77500;
+    src.data.progress.firstRaceDone = true;
     src.data.progress.ownedCars.push('albatross');
     src.data.progress.events['japan-golden-gates'] = { medal: 3, bestMs: 84250, bestScore: 12000, position: 1, plays: 4 };
     src.data.settings.units = 'mph';
@@ -130,10 +130,10 @@ describe('SaveStore reliability and JSON backup', () => {
     dst.load();
     expect(dst.importJson('{not valid json')).toBe(false);
     expect(dst.importJson('{"wrong":true}')).toBe(false);
-    expect(dst.data.progress.credits).toBe(0);
+    expect(dst.data.progress.firstRaceDone).toBe(false);
 
     expect(dst.importJson(backup)).toBe(true);
-    expect(dst.data.progress.credits).toBe(77500);
+    expect(dst.data.progress.firstRaceDone).toBe(true);
     expect(dst.data.progress.ownedCars).toContain('albatross');
     expect(dst.data.progress.events['japan-golden-gates']?.bestMs).toBe(84250);
     expect(dst.data.settings.units).toBe('mph');
