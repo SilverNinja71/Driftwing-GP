@@ -689,7 +689,8 @@ class Game {
   private showTitle() {
     const p = this.save.data.progress;
     const stats: [string, string][] = p.firstRaceDone ? [['Wins', `${careerWins(p)} / ${careerEvents().length}`], ['Medals', `${medalCount(p)} / ${EVENTS.length}`]] : [];
-    this.title.show(EVENT_BY_ID[this.eventId].name, stats);
+    const ev = EVENT_BY_ID[this.eventId];
+    this.title.show(ev.name, stats, cityOf(ev.route).tagline);
   }
 
   // ---------- menu pages ----------
@@ -879,9 +880,10 @@ class Game {
       const d = race.rampAhead();
       if (d <= 150) {
         this.flightCue.ramp = true;
-        this.radio.say('rampAhead', now, { cooldown: 30 });
+        // Tess says it on the radio with a subtitle: the same words again as a tip would be a duplicate
+        const told = this.radio.say('rampAhead', now, { cooldown: 30 }) && this.save.data.settings.subtitles;
         const lip = p.progress + d;
-        this.tip('ramp1', 'Ramp ahead: stay flat out, the wing opens itself', 3, { first: true, expired: () => this.race.player.progress >= lip });
+        if (!told) this.tip('ramp1', 'Ramp ahead: stay flat out, the wing opens itself', 3, { first: true, expired: () => this.race.player.progress >= lip });
       }
     }
     const g = race.gateDistance();
@@ -889,8 +891,8 @@ class Game {
       const lip = Math.round(p.progress + g);
       if (Math.abs(lip - this.flightCue.gateAt) > 20) {
         this.flightCue.gateAt = lip;
-        this.radio.say('gateAhead', now, { cooldown: 30 });
-        this.tip('gate2', 'Wing gate ahead: fast and straight to fly the shortcut', 3, { first: true, expired: () => this.race.player.progress >= lip });
+        const told = this.radio.say('gateAhead', now, { cooldown: 30 }) && this.save.data.settings.subtitles;
+        if (!told) this.tip('gate2', 'Wing gate ahead: fast and straight to fly the shortcut', 3, { first: true, expired: () => this.race.player.progress >= lip });
       }
     }
     if (this.flightCue.empty) {

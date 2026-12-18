@@ -23,7 +23,7 @@ export const REPLAY_CAMS: { id: ReplayCam; name: string }[] = [
 type Kind = 'establish' | 'trackside' | 'chase' | 'lead' | 'heli' | 'orbit' | 'hood' | 'bumper' | 'door' | 'tail' | 'glideSide' | 'glideFront';
 
 const LABEL: Record<Kind, string> = {
-  establish: 'The grid', trackside: 'Trackside', chase: 'Chase', lead: 'Lead car', heli: 'Helicopter', orbit: 'Fly-around',
+  establish: 'The grid', trackside: 'Trackside', chase: 'Chase', lead: 'Front', heli: 'Helicopter', orbit: 'Fly-around',
   hood: 'Hood', bumper: 'Bumper', door: 'Door cam', tail: 'Tail cam', glideSide: 'Glide', glideFront: 'Glide',
 };
 /** depth of field per shot: 0 none, 1 a long lens's shallow focus */

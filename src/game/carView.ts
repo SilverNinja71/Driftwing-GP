@@ -73,7 +73,7 @@ export class CarView {
     this.shadow(r.position.y - gy / car.wheels.length);
     const braking = car.brake > 0.1 || car.handbrake || car.lamp;
     v.setLights(lights, braking);
-    if (this.beam) this.beam.intensity = lights * 60;
+    if (this.beam) this.beam.intensity = beamIntensity(lights);
   }
 
   /** Replays: pose the model from a recorded sample instead of the physics car. */
@@ -93,7 +93,7 @@ export class CarView {
     v.setDeploy(s.wing);
     this.shadow(s.y - s.ground);
     v.setLights(lights, (s.flags & FLAG.BRAKE) !== 0);
-    if (this.beam) this.beam.intensity = lights * 60;
+    if (this.beam) this.beam.intensity = beamIntensity(lights);
   }
 
   /** contact shadow: stays on the ground under the car and fades as it leaves it */
@@ -114,4 +114,12 @@ export class CarView {
     this.vis.dispose();
     this.beam?.dispose();
   }
+}
+
+/** The headlight beam's strength from the scene's lights level (0 day .. 1 night). The level is
+ *  already above 0 in golden hour (for lit windows), which put a bright pool of headlight on the
+ *  road in daylight; the beam now comes on only as it really gets dark. */
+export function beamIntensity(lights: number) {
+  const t = Math.min(1, Math.max(0, (lights - 0.3) / 0.5));
+  return 60 * t * t * (3 - 2 * t);
 }

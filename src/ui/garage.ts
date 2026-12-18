@@ -177,7 +177,9 @@ export class GaragePage {
       const name = el('span', 'car-name');
       name.textContent = d.name;
       const state = el('span', `car-state${own ? '' : ' locked'}`);
-      state.textContent = d.id === p.currentCar && own ? 'Current' : own ? 'Owned' : 'Locked';
+      // a locked car says which win brings it, not just "Locked"
+      const win = own ? null : unlockEventFor(d.id);
+      state.textContent = d.id === p.currentCar && own ? 'Current' : own ? 'Owned' : win ? `Win ${win.name}` : 'Locked';
       row.append(badge, name, state);
       row.addEventListener('click', () => this.pick(d.id));
       list.append(row);

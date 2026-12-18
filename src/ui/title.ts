@@ -22,6 +22,8 @@ export class TitleScreen {
   private keys: HTMLDivElement;
   private padKeys: HTMLDivElement;
   private pad = false;
+  /** the tagline: the city of the event on show (it read the first city's on every title) */
+  private tag!: HTMLDivElement;
 
   constructor(parent: HTMLElement, actions: TitleActions) {
     const root = el('div', 'title-screen hidden');
@@ -29,6 +31,7 @@ export class TitleScreen {
     const logo = el('div', 'title-logo', LOGO_SVG);
     const tag = el('div', 'title-tag');
     tag.textContent = CITIES[0].tagline;
+    this.tag = tag;
     top.append(logo, tag);
     const main = el('div', 'title-main');
     this.eventLine = el('div', 'title-event');
@@ -69,7 +72,8 @@ export class TitleScreen {
   }
 
   /** stats: label and value pairs under the menu (credits, medals), empty on a first visit */
-  show(eventName: string, stats: [string, string][]) {
+  show(eventName: string, stats: [string, string][], tagline?: string) {
+    if (tagline) this.tag.textContent = tagline;
     this.eventLine.textContent = 'Next: ';
     const b = el('b');
     b.textContent = eventName;
