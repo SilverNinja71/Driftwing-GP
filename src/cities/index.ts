@@ -22,9 +22,15 @@ export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map
 
 export const ROUTES: Record<string, () => RouteDef> = Object.assign({}, ...CITIES.map((c) => c.routes));
 export const ROUTE_ORDER: string[] = CITIES.flatMap((c) => c.routeOrder);
-export const EVENTS: EventDef[] = CITIES.flatMap((c) => c.events);
-export const EVENT_BY_ID: Record<string, EventDef> = Object.fromEntries(EVENTS.map((e) => [e.id, e]));
-export const CHAMPIONSHIPS: Championship[] = CITIES.flatMap((c) => c.championships);
+/** Every event the code has, hidden ones too (EventDef.hidden): for lookups by id. */
+export const ALL_EVENTS: EventDef[] = CITIES.flatMap((c) => c.events);
+/** The tour: every event that is not hidden, in order. */
+export const EVENTS: EventDef[] = ALL_EVENTS.filter((e) => !e.hidden);
+export const EVENT_BY_ID: Record<string, EventDef> = Object.fromEntries(ALL_EVENTS.map((e) => [e.id, e]));
+const HIDDEN = new Set(ALL_EVENTS.filter((e) => e.hidden).map((e) => e.id));
+/** The cups, each with its hidden events left out. */
+export const CHAMPIONSHIPS: Championship[] = CITIES.flatMap((c) => c.championships)
+  .map((c) => ({ ...c, events: c.events.filter((id) => !HIDDEN.has(id)) }));
 export const CITY_RADIO: Record<string, RadioLine[]> = Object.assign({}, ...CITIES.map((c) => c.radio));
 
 /** The event the Drive button starts on a first visit: the first city's. */

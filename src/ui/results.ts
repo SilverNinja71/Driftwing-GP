@@ -24,6 +24,8 @@ export interface ResultData {
   note?: string;
   /** after a loss: what a win needs and how far off it was ("Gold 1:44.00 · you +10.45 s") */
   need?: string;
+  /** how far the rivals have moved to meet the player (game/aiAdapt.ts), or '' */
+  rivals?: string;
   medal: number;
   newRecord: boolean;
   timeMs: number;
@@ -83,6 +85,9 @@ export class ResultsScreen {
     const need = el('div', 'need');
     need.textContent = d.need ?? '';
     need.classList.toggle('hidden', !d.need);
+    const rivals = el('div', 'need rivals-adapt');
+    rivals.textContent = d.rivals ?? '';
+    rivals.classList.toggle('hidden', !d.rivals);
     const medals = el('div', 'medals');
     for (let m = 1; m <= 4; m++) {
       const md = el('div', `medal ${MEDAL_CLASS[m]}${d.medal >= m ? ' on' : ''}`);
@@ -134,7 +139,7 @@ export class ResultsScreen {
       offer.append(line, button('Open the next event', 'btn btn-small btn-demo', this.actions.skip));
       offer.classList.remove('hidden');
     }
-    s.append(h1, h2, note, need, medals, stats, table, offer, acts);
+    s.append(h1, h2, note, need, rivals, medals, stats, table, offer, acts);
     this.root.classList.remove('hidden');
     next.focus({ preventScroll: true });
     // gold or better: the winner's trophy stands in the top corner of the sheet

@@ -33,6 +33,13 @@ const LANTERN_SHOWER: WeatherKey[] = [
   { t: 1, wet: 0.3, rain: 0, cloud: 0.15, fog: 0 },
 ];
 
+/** Neon Rain: a soft rain from the start that keeps the street wet and shining all the way. */
+const NEON_RAIN: WeatherKey[] = [
+  { t: 0, wet: 0.75, rain: 0.35, cloud: 0.4, fog: 0.02 },
+  { t: 0.5, wet: 0.72, rain: 0.4, cloud: 0.5, fog: 0.04 },
+  { t: 1, wet: 0.6, rain: 0.2, cloud: 0.45, fog: 0.04 },
+];
+
 const ALL = ['A', 'B', 'C', 'D'];
 
 /** Golden events: the sun sinks in the west-south-west, behind the car in the torii tunnel and on
@@ -46,12 +53,15 @@ export const DIAMOND = { hour: 18.3644, yaw: 1.7881 };
 
 export const EVENTS: EventDef[] = [
   {
-    id: 'japan-golden-gates', name: 'Golden Gates', type: 'sprint', route: 'japan-gates', laps: 1,
-    // the sun reaches the horizon as the leader crosses the line, so the finish is still lit
-    sweep: { from: 17.6, to: 19.1, weather: clear(0.25), sunYaw: GOLDEN_YAW, baseCloud: 0.25 },
+    // the showcase, and the first race anyone drives: blue hour in the rain on Neon Lantern Street,
+    // the mountain still pink at the end of the plaza, into a lantern-lit night at the shrine
+    id: 'japan-golden-gates', name: 'Neon Rain', type: 'sprint', route: 'japan-gates', laps: 1,
+    // lavender blossom dusk from start to finish (never full night: the whole route stays readable)
+    sweep: { from: 19.25, to: 19.9, weather: NEON_RAIN, sunYaw: GOLDEN_YAW, baseCloud: 0.35 },
     classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
-    targets: [0, 0, 0, 71000],
-    blurb: 'Golden hour at Lake Kagami. Slide through the Bamboo Esses, climb through the Thousand Gates and fly the Koi Garden toward Mount Takane as the sun goes down.',
+    // timed in the rain: scripts/time-events.ts (pilot 72.8 s)
+    targets: [0, 0, 0, 71500],
+    blurb: 'Blue hour in the rain. Launch down Neon Lantern Street, slide the Bamboo Esses, climb the Thousand Gates by lantern light and fly the Koi Garden toward Mount Takane.',
   },
   {
     id: 'japan-mirror-dawn', name: 'Mirror at Dawn', type: 'circuit', route: 'japan-lake', laps: 2,
@@ -61,14 +71,14 @@ export const EVENTS: EventDef[] = [
     blurb: 'Two laps of the lake as the mist lifts and the mountain turns pink. The water is so still it doubles everything.',
   },
   {
-    id: 'japan-plum-rain', name: 'Plum Rain', type: 'sprint', route: 'japan-gates', laps: 1,
+    id: 'japan-plum-rain', hidden: true, name: 'Plum Rain', type: 'sprint', route: 'japan-gates', laps: 1,
     sweep: { from: 12.6, to: 13.8, weather: PLUM_RAIN, sunYaw: 0, baseCloud: 0.4 },
     classes: ALL, rivals: ['dario', 'celeste', 'rook', 'pia', 'mags'], pace: 0.96,
     targets: [0, 0, 0, 78000],
     blurb: 'Rain on the shrine hill and cloud on the mountain. It\'s clearing from the north: hang on, and Takane will be waiting at the lake.',
   },
   {
-    id: 'japan-diamond', name: 'Diamond Takane', type: 'sunset', route: 'japan-lake', laps: 2,
+    id: 'japan-diamond', hidden: true, name: 'Diamond Takane', type: 'sunset', route: 'japan-lake', laps: 2,
     sweep: { from: 17.75, to: DIAMOND.hour, weather: clear(0.15), sunYaw: DIAMOND.yaw, baseCloud: 0.15 },
     classes: ALL, rivals: [],
     targets: [187500, 169000, 156000, 145500],

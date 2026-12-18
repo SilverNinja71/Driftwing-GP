@@ -1,7 +1,7 @@
 // The race HUD: position, lap, time, checkpoint splits, mini-map, clock, speed, rev arc,
 // gear, the nitro bar, the flight controls, skill chains, banners, toasts, radio subtitles and tips.
 
-import { el, setText, fmtTime, fmtDelta, fmtPoints } from './dom';
+import { el, setText, setHtml, fmtTime, fmtDelta, fmtPoints } from './dom';
 import { DRIFT_ZONE_MULT, type Race, type RaceEvent } from '../game/race';
 import { hourLabel } from '../render/tod';
 import { BOOST } from '../game/boost';
@@ -37,6 +37,9 @@ export class Hud {
   private splitTimer = 0;
   private map: HTMLCanvasElement;
   private mapCtx: CanvasRenderingContext2D;
+  /** The minimap's CSS width, kept by a ResizeObserver: reading clientWidth every frame forced the
+   *  browser to lay the page out again right after the HUD's text changed. */
+  private mapCssW = -1;
   private clock: HTMLDivElement;
   private speedo: HTMLDivElement;
   private speed: HTMLDivElement;
@@ -63,6 +66,9 @@ export class Hud {
   private banner: HTMLDivElement;
   private bannerTimer = 0;
   private countdown: HTMLDivElement;
+  /** the controls, shown on the grid in a player's first races (setControls) */
+  private controls: HTMLDivElement;
+  private controlsOn = false;
   private toasts: HTMLDivElement;
   private radio: HTMLDivElement;
   private radioTimer = 0;
@@ -97,6 +103,9 @@ export class Hud {
     this.map = el('canvas');
     mapPanel.append(this.map);
     this.mapCtx = this.map.getContext('2d')!;
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver((entries) => { this.mapCssW = entries[entries.length - 1].contentRect.width; }).observe(this.map);
+    }
     this.clock = el('div', 'hud-clock');
     // speedometer
     const speedo = this.speedo = el('div', 'panel hud-speedo');
@@ -163,10 +172,11 @@ export class Hud {
     this.chain.append(cp, this.chainLabel, ct);
     this.banner = el('div', 'hud-banner');
     this.countdown = el('div', 'hud-countdown');
+    this.controls = el('div', 'hud-controls');
     this.toasts = el('div', 'hud-toasts');
     this.radio = el('div', 'hud-radio hidden');
     this.tip = el('div', 'hud-tip hidden');
-    root.append(tl, this.split, mapPanel, this.clock, speedo, this.nitro, this.nitroBtn, this.flightStrip, this.behind, this.chain, this.banner, this.countdown, this.toasts, this.radio, this.tip);
+    root.append(tl, this.split, mapPanel, this.clock, speedo, this.nitro, this.nitroBtn, this.flightStrip, this.behind, this.chain, this.banner, this.countdown, this.controls, this.toasts, this.radio, this.tip);
     parent.append(root);
     this.root = root;
     requestAnimationFrame(() => { this.revLen = this.revArc.getTotalLength() || 1; this.revArc.setAttribute('stroke-dasharray', `${this.revLen}`); });
@@ -317,6 +327,8 @@ export class Hud {
     if (this.radioTimer > 0 && (this.radioTimer -= dt) <= 0) this.radio.classList.add('hidden');
     if (this.tipTimer > 0 && (this.tipTimer -= dt) <= 0) this.tip.classList.add('hidden');
     if (this.posChipTimer > 0 && (this.posChipTimer -= dt) <= 0) this.posChip.classList.remove('show');
+    // the controls card, on the grid only
+    this.controls.classList.toggle('show', this.controlsOn && race.state === 'countdown');
     // countdown
     if (race.state === 'countdown') {
       const n = Math.ceil(race.countdown - 0.2);
@@ -328,7 +340,7 @@ export class Hud {
     } else setText(this.countdown, '');
     // position, lap, time
     const solo = race.racers.length === 1;
-    this.pos.innerHTML = solo ? '' : `P${p.position}<small>/${race.racers.length}</small>`;
+    setHtml(this.pos, solo ? '' : `P${p.position}<small>/${race.racers.length}</small>`);
     if (race.track.closed) {
       setText(this.lapLabel, 'Lap');
       setText(this.lap, `${Math.min(race.laps, Math.max(1, p.lap + 1))}/${race.laps}`);
@@ -339,7 +351,7 @@ export class Hud {
     setText(this.time, fmtTime(p.finished ? p.finishMs : race.time * 1000));
     setText(this.best, fmtTime(race.track.closed ? Math.min(race.bestLap, this.bestMs) : this.bestMs));
     // clock
-    this.clock.innerHTML = `<span class="sun"></span>${hourLabel(race.hour)}`;
+    setHtml(this.clock, `<span class="sun"></span>${hourLabel(race.hour)}`);
     // speed
     const v = car.speed * (this.units === 'kmh' ? 3.6 : 2.23694);
     setText(this.speed, String(Math.round(v)));
@@ -407,7 +419,8 @@ export class Hud {
   private drawMap(race: Race) {
     const c = this.map, g = this.mapCtx;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const size = Math.round(c.clientWidth * dpr);
+    if (this.mapCssW < 0 || typeof ResizeObserver !== 'function') this.mapCssW = c.clientWidth;
+    const size = Math.round(this.mapCssW * dpr);
     if (!size) return;
     if (c.width !== size) { c.width = size; c.height = size; }
     const t = race.track, car = race.player.car;
@@ -500,5 +513,11 @@ export class Hud {
     g.closePath();
     g.fill();
     g.restore();
+  }
+
+  /** The controls card for the grid (markup of key hints), or null for none this race. */
+  setControls(html: string | null) {
+    this.controlsOn = !!html;
+    if (html) this.controls.innerHTML = html;
   }
 }

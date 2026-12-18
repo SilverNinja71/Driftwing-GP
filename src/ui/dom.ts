@@ -17,6 +17,15 @@ export function button(label: string, cls = 'btn', onClick?: () => void): HTMLBu
   return b;
 }
 
+/** Sets an element's markup only when it changes: writing innerHTML rebuilds the nodes and restyles
+ *  them, even with the same string, so per-frame HUD writes go through this. */
+const lastHtml = new WeakMap<HTMLElement, string>();
+export function setHtml(e: HTMLElement, html: string) {
+  if (lastHtml.get(e) === html) return;
+  lastHtml.set(e, html);
+  e.innerHTML = html;
+}
+
 /** Set text only when it changed (the HUD updates every frame). */
 export function setText(e: HTMLElement, text: string) {
   if (e.textContent !== text) e.textContent = text;

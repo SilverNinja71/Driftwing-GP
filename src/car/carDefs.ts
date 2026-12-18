@@ -155,7 +155,7 @@ export const CARS: CarDef[] = [
     wing: 'swan', lights: 'y', exhausts: 1, flares: false, intakes: true, aero: true, f1: true,
     physics: { mass: 890, powerKW: 420, redline: 10500, idle: 1800, gears: [3.3, 2.35, 1.8, 1.44, 1.18, 0.99, 0.85], final: 4.15, drive: 'RWD', grip: 1.3, frontWeight: 0.45, cgHeight: 0.33, drag: 0.78, downforce: 0.00046, steerLock: 0.55, brake: 14.2, driftiness: 0.52 },
     sound: { cylinders: 6, character: 0.62, turbo: true },
-    paint: '#f2f0ea', accent: '#d9342b',
+    paint: '#c2185b', accent: '#ff5c9a',
   },
   {
     id: 'skua', name: 'Skua F2', cls: 'B', blurb: 'A dark-carbon V10 open-wheeler with monstrous downforce and a banshee howl.',
@@ -195,7 +195,7 @@ export const CARS: CarDef[] = [
     wing: 'big', lights: 'y', exhausts: 1, flares: false, intakes: true, aero: true, f1: true,
     physics: { mass: 1320, powerKW: 540, redline: 11200, idle: 2000, gears: [3.2, 2.35, 1.82, 1.46, 1.2, 1.02, 0.88], final: 4.1, drive: 'AWD', grip: 1.24, frontWeight: 0.45, cgHeight: 0.36, drag: 0.8, downforce: 0.00042, steerLock: 0.54, brake: 13.8, driftiness: 0.66 },
     sound: { cylinders: 12, character: 0.72, turbo: false },
-    paint: '#141c38', accent: '#d9342b',
+    paint: '#13265e', accent: '#2cc4f6',
   },
   {
     id: 'petrel', name: 'Petrel FE', cls: 'A', blurb: 'An electric grand prix hyper-racer: instant launch torque and razor aero grip.',
@@ -215,7 +215,7 @@ export const CARS: CarDef[] = [
     wing: 'swan', lights: 'y', exhausts: 0, flares: false, intakes: true, aero: true, f1: true, electric: true,
     physics: { mass: 1380, powerKW: 560, redline: 15000, idle: 0, gears: [1.0], final: 6.0, drive: 'AWD', grip: 1.36, frontWeight: 0.47, cgHeight: 0.32, drag: 0.66, downforce: 0.0005, steerLock: 0.54, brake: 14.8, driftiness: 0.48 },
     sound: { cylinders: 0, character: 0.2, turbo: false },
-    paint: '#9aa3ad', accent: '#33e1ff',
+    paint: '#7fc43c', accent: '#b6f25a',
   },
   {
     id: 'frigate', name: 'Frigate F1', cls: 'A', blurb: 'An ultra-light pure open-wheel grand prix machine with maximum ground-effect downforce.',

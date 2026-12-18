@@ -28,14 +28,14 @@ export const EVENTS: EventDef[] = [
     blurb: 'Two laps round the Akropolis in the morning sun: through the old gateway, past the Parthenon, and off the Lion Leap over the town.',
   },
   {
-    id: 'greece-noon-drift', name: 'White Noon Drift', type: 'drift', route: 'greece-akropolis', laps: 2,
+    id: 'greece-noon-drift', hidden: true, name: 'White Noon Drift', type: 'drift', route: 'greece-akropolis', laps: 2,
     sweep: { from: 12.0, to: 12.4, weather: AEGEAN_HAZE, sunYaw: 0, baseCloud: 0.1 },
     classes: ALL, rivals: [],
     targets: [6500, 13000, 21000, 34000],
     blurb: 'No rivals, no clock: noon on the Akropolis, four drift zones a lap and nothing to hide behind.',
   },
   {
-    id: 'greece-parthenon-sunset', name: 'Parthenon Sunset', type: 'sunset', route: 'greece-akropolis', laps: 2,
+    id: 'greece-parthenon-sunset', hidden: true, name: 'Parthenon Sunset', type: 'sunset', route: 'greece-akropolis', laps: 2,
     sweep: { from: 17.7, to: PARTHENON_SUNSET.hour, weather: clear(0.15), sunYaw: PARTHENON_SUNSET.yaw, baseCloud: 0.15 },
     classes: ALL, rivals: [],
     targets: [146500, 131500, 122000, 113500],

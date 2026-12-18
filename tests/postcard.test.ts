@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { drawPostcard } from '../src/ui/postcard';
-import { EVENTS } from '../src/game/events';
+import { EVENTS, EVENT_BY_ID } from '../src/game/events';
 import { weatherLabel } from '../src/game/career';
 import { ROUTES } from '../src/world/routes';
 import { postcard as japan } from '../src/cities/japan/postcard';
@@ -45,7 +45,7 @@ describe('postcards', () => {
 
   it("put Diamond Takane's sun on the volcano's crater, and other suns across the sky by the hour", () => {
     const disc = (log: unknown[][]) => log.find((c) => c[0] === 'arc' && c[3] === H * 0.075) as number[] | undefined;
-    const diamond = EVENTS.find((e) => e.id === 'japan-diamond')!;
+    const diamond = EVENT_BY_ID['japan-diamond']; // hidden from the tour, kept in the code
     expect(diamond.cardSun).toBeDefined();
     const sun = disc(record('lake', diamond.sweep.from, weatherLabel(diamond), diamond.cardSun))!;
     // the lake card's summit: 0.62 of the width, 0.42 of the height above the horizon at 0.62

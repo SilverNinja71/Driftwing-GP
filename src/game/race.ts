@@ -15,6 +15,7 @@ import { ReplayTape } from './replay';
 import { tuneRival } from './rivalPace';
 import { DEFAULT_TUNE, HOLD_DECEL, HOLD_GAP, traitsFor, type RivalTune } from './gameplay';
 import { BOOST, FLIGHT_LINE, roll } from './boost';
+import { boostPads, padAt, PAD, type BoostPad } from '../world/boostPads';
 import { onRamp, rampLine, rampWindows, ringsOf } from './flight';
 import { FLY, RAMP } from '../world/placements';
 
@@ -39,6 +40,9 @@ export interface EventDef {
   /** where the event's postcard puts the sun, as fractions of the card's width and height
    *  (default: across the sky by the hour) */
   cardSun?: { x: number; y: number };
+  /** kept in the code but out of the tour: no menu, cup or career step lists it (each cup runs its
+   *  three best races). EVENT_BY_ID still finds it, so ?event= and old saves keep working. */
+  hidden?: boolean;
 }
 
 export interface Racer {
@@ -71,6 +75,8 @@ export interface Racer {
   /** the boost key is held with a boost under way (Race.burn): it may be paused (in the air,
    *  in reverse, during a landing's burst) and goes on afterwards while the bar lasts */
   boostHeld: boolean;
+  /** the boost pad the car is on (world/boostPads.ts), or -1: a pad pays once per pass */
+  padOn?: number;
 }
 
 export type RaceEvent =
@@ -101,7 +107,9 @@ export type RaceEvent =
   /** the player's boost: starts, stops, and the bar fills up */
   | { type: 'boostOn' }
   | { type: 'boostOff' }
-  | { type: 'boostFull' };
+  | { type: 'boostFull' }
+  /** any car drives over a boost pad (a burst of nitro) */
+  | { type: 'boostPad'; racer: string };
 
 export type SkillKind = 'drift' | 'nearMiss' | 'slipstream' | 'clean' | 'air' | 'landing' | 'overtake' | 'ring';
 
@@ -226,6 +234,8 @@ export class Race {
   difficulty: 'easy' | 'normal' | 'hard' = 'normal';
   /** which career race this is (0 = the first), or -1 outside the career */
   careerIndex = -1;
+  /** the rivals' learned pace factor from the save (aiAdapt.ts): 1 = as fitted */
+  adapt = 1;
   /** the perfect run shown after three losses (simulated, never scored) */
   demo = false;
   /** a time trial: starter car, no rivals, ghost */
@@ -239,6 +249,28 @@ export class Race {
     this.rivalGateAt = track.gates.map(() => -Infinity);
     track.kickRaise.fill(0);
     this.updateSweep();
+  }
+
+  /** the route's boost pads (world/boostPads.ts): the game turns them on (enableBoostPads); the
+   *  physics tests and the pace fits race without them */
+  pads: BoostPad[] = [];
+  enableBoostPads() { this.pads = boostPads(this.track); }
+
+  /** A car on the ground that rolls onto a boost pad gets its burst of nitro, once per pass. */
+  private boostPadsStep() {
+    const t = this.track;
+    for (const r of this.racers) {
+      const c = r.car;
+      if (r.finished || c.airborne || c.glideGate) { r.padOn = -1; continue; }
+      const i = c.index;
+      const lat = (c.x - t.x[i]) * t.rx[i] + (c.z - t.z[i]) * t.rz[i];
+      const k = padAt(t, this.pads, i, lat);
+      if (k >= 0 && k !== r.padOn) {
+        c.boost = Math.max(c.boost, PAD.burst);
+        this.events.push({ type: 'boostPad', racer: r.id });
+      }
+      r.padOn = k;
+    }
   }
 
   get laps() {
@@ -400,6 +432,7 @@ export class Race {
     }
     this.collideCars();
     for (const r of this.racers) this.track_(r);
+    if (this.pads.length) this.boostPadsStep();
     this.updatePositions();
     this.skills(dt);
     this.rivalWings(dt);

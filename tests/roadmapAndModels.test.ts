@@ -18,9 +18,29 @@ function memoryStorage(): Storage {
   };
 }
 
+/** The GLB with its textures left out: node has no image decoder, and these checks are about
+ *  geometry and material slots (the decal atlases are checked by eye in scripts/models/f1-shell). */
+function withoutImages(buf: Buffer): Buffer {
+  const jsonLen = buf.readUInt32LE(12);
+  const json = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+  if (!json.images) return buf;
+  delete json.images; delete json.textures; delete json.samplers;
+  for (const m of json.materials ?? []) {
+    if (m.pbrMetallicRoughness) { delete m.pbrMetallicRoughness.baseColorTexture; delete m.pbrMetallicRoughness.metallicRoughnessTexture; }
+    delete m.normalTexture; delete m.emissiveTexture; delete m.occlusionTexture;
+  }
+  let text = Buffer.from(JSON.stringify(json), 'utf8');
+  text = Buffer.concat([text, Buffer.alloc((4 - (text.length % 4)) % 4, 0x20)]);
+  const rest = buf.subarray(20 + jsonLen);
+  const head = Buffer.alloc(20);
+  head.write('glTF', 0, 'ascii'); head.writeUInt32LE(2, 4); head.writeUInt32LE(20 + text.length + rest.length, 8);
+  head.writeUInt32LE(text.length, 12); head.write('JSON', 16, 'ascii');
+  return Buffer.concat([head, text, rest]);
+}
+
 async function parseGlb(filePath: string) {
-  const buf = readFileSync(filePath);
-  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  const buf = withoutImages(readFileSync(filePath));
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
   const loader = new GLTFLoader();
   return await loader.parseAsync(ab, '');
 }
@@ -36,16 +56,30 @@ describe('Blender GLB hero models', () => {
     expect(buf.subarray(0, 4).toString('ascii')).toBe('glTF');
     expect(buf.readUInt32LE(4)).toBe(2);
     expect(buf.byteLength).toBeGreaterThan(10_000);
-    expect(buf.byteLength).toBeLessThan(1_000_000);
+    // the formula body carries its livery decals' two atlases
+    expect(buf.byteLength).toBeLessThan(id === 'f1_chassis' ? 2_000_000 : 1_000_000);
   });
 
   it('f1_chassis.glb parses cleanly with expected PBR material slots, bounds and low draw calls', async () => {
     const gltf = await parseGlb(resolve(modelsDir, 'f1_chassis.glb'));
     const meshes: THREE.Mesh[] = [];
     const mats = new Set<string>();
+    let proxyTris = 0, lodParts = 0;
     gltf.scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      if (m.name === 'F1_ShadowProxy') {
+        // the shadow-only stand-in: positions alone, and far lighter than the body it shadows for
+        proxyTris = m.geometry.index!.count / 3;
+        return;
+      }
+      if (m.name.endsWith('_LOD')) {
+        // the distant-car copies (blenderShell.ts SHELL_LOD_DISTANCE): a quarter of their part or less
+        const full = gltf.scene.getObjectByName(m.name.slice(0, -4)) as THREE.Mesh;
+        expect(m.geometry.index!.count).toBeLessThan(full.geometry.index!.count * 0.5);
+        lodParts++;
+        return;
+      }
       meshes.push(m);
       const pos = m.geometry.getAttribute('position');
       const nor = m.geometry.getAttribute('normal');
@@ -60,9 +94,19 @@ describe('Blender GLB hero models', () => {
       for (const mat of list) mats.add(mat.name);
     });
     expect(meshes.length).toBeLessThanOrEqual(8);
-    for (const req of ['F1_Paint', 'F1_Accent', 'F1_Carbon', 'F1_Helmet', 'F1_Visor', 'F1_Chrome', 'F1_HeadLight', 'F1_BrakeLight']) {
+    expect(lodParts).toBe(3);
+    expect(proxyTris).toBeGreaterThan(500);
+    expect(proxyTris).toBeLessThan(3000);
+    // the 2026 body (scripts/models/f1-shell): the slots the game recolours, and the livery decals
+    for (const req of ['F1_Paint', 'F1_Carbon', 'F1_Visor', 'F1_Chrome', 'F1_BrakeLight', 'F1_DecalWhite', 'F1_DecalAccent']) {
       expect(mats.has(req), `missing material ${req}`).toBe(true);
     }
+    // where its suspension meets the wheels, for the game's own wheels to move in to
+    const fit = gltf.scene.children[0]?.userData?.wheel;
+    expect(fit.trackF).toBeGreaterThan(0.6);
+    expect(fit.trackF).toBeLessThan(0.9);
+    expect(fit.radius).toBeGreaterThan(0.25);
+    expect(fit.radius).toBeLessThan(0.4);
     const box = new THREE.Box3().setFromObject(gltf.scene);
     const size = box.getSize(new THREE.Vector3());
     expect(size.x).toBeGreaterThan(1.8);

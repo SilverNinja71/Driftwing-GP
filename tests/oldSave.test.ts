@@ -29,7 +29,7 @@ function oldSave() {
   (old.progress as unknown as Record<string, unknown>).credits = 48250;
   old.progress.ownedCars = ['albatross', 'puffin', 'skua'];
   old.progress.currentCar = 'skua';
-  old.progress.cars = { skua: { ...defaultCarSetup('#2a6fdb'), upgrades: { engine: 3, tyres: 2, suspension: 1, weight: 3 } } };
+  old.progress.cars = { skua: { ...defaultCarSetup(), paint: '#2a6fdb', upgrades: { engine: 3, tyres: 2, suspension: 1, weight: 3 } } };
   old.progress.events = {
     'retired-sprint': { medal: 3, bestMs: 99000, bestScore: 0, position: 1, plays: 6, losses: 2 },
     'retired-race': { medal: 0, bestMs: Infinity, bestScore: 0, position: 4, plays: 3, losses: 3 },

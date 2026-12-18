@@ -10,7 +10,7 @@ const SECTIONS: Section[] = [
   {
     title: 'Made by',
     lines: [
-      ['Design, direction and production', 'SilverNinja71'],
+      ['Design, direction and production', 'SilverNinja71 and Arjun Pandian'],
       ['Code, technical art and game design', 'Claude (Anthropic), as the project’s engineer'],
     ],
   },
@@ -30,6 +30,20 @@ const SECTIONS: Section[] = [
       ['fal.ai', 'Loading art, route postcards and portraits'],
       ['Meshy', 'Trackside landmarks and the trophy'],
       ['', 'Nothing calls an AI service while you play: every file ships with the game.'],
+    ],
+  },
+  {
+    title: 'Models',
+    lines: [
+      ['Formula car body', '“2026 Formula 1 Car” by Abu Saif (Sketchfab), CC BY 4.0. Simplified, repainted in the Driftwing livery and fitted with the game’s own wheels'],
+      ['Shrine landmark', '“Ukiyo Sakura” by Blender IDK STH (Sketchfab), CC BY 4.0. Leaves thinned, jewellery removed and simplified for real-time'],
+      ['Cherry trees', '“Old Tree” (Blender model). Bark simplified, blossom rebuilt as puffs and flower cards, recoloured'],
+    ],
+  },
+  {
+    title: 'Music',
+    lines: [
+      ['Soundtrack', 'Original synthwave, synthesised in code for Driftwing GP (scripts/music)'],
     ],
   },
   {

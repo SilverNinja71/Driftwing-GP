@@ -26,7 +26,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Golden hour at Sumaúma Falls. Slide through the buttress roots to fill your nitro, climb the Canopy Stair, and leap the gorge beside the falls. Finish on the beach as the torches light.',
   },
   {
-    id: 'amazon-buttress-ballet', name: 'Buttress Ballet', type: 'drift', route: 'amazon-canopy', laps: 1,
+    id: 'amazon-buttress-ballet', hidden: true, name: 'Buttress Ballet', type: 'drift', route: 'amazon-canopy', laps: 1,
     sweep: { from: 8.0, to: 9.2, weather: MORNING_STEAM, sunYaw: 0, baseCloud: 0.3 },
     classes: ALL, rivals: [],
     targets: [2000, 4000, 6000, 10000],
@@ -40,7 +40,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'An afternoon storm is coming over the escarpment. It breaks on the Canopy Stair, so mind the open edges, then clears as you leap the falls.',
   },
   {
-    id: 'amazon-sun-in-the-crown', name: 'Sun in the Crown', type: 'sunset', route: 'amazon-varzea', laps: 2,
+    id: 'amazon-sun-in-the-crown', hidden: true, name: 'Sun in the Crown', type: 'sunset', route: 'amazon-varzea', laps: 2,
     sweep: { from: CROWN.hour - 0.75, to: CROWN.hour, weather: clear(0.2), sunYaw: CROWN.yaw, baseCloud: 0.2 },
     classes: ALL, rivals: [],
     targets: [140000, 130000, 119500, 112000],

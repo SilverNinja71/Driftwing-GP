@@ -96,7 +96,8 @@ describe('scenery drawing', () => {
       const gap = cam.position.distanceTo(s.center) - s.radius;
       if (p.simple.visible) {
         simple++;
-        expect(gap).toBeGreaterThan(MAX * 0.6);
+        // the cherry trees (Japan's kit lodAt: 95 m on Medium) turn simple sooner than the rest
+        expect(gap).toBeGreaterThan(p.detailed.name.startsWith('blossom') ? 95 : MAX * 0.6);
       } else if (p.detailed.visible) {
         detailed++;
         expect(gap).toBeLessThanOrEqual(MAX * 0.6 + 8);

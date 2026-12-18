@@ -1,5 +1,6 @@
 {
   "f1_chassis": "models/f1_chassis.glb",
   "trophy": "models/trophy.glb",
-  "turntable": "models/turntable.glb"
+  "turntable": "models/turntable.glb",
+  "ukiyo_sakura": "models/ukiyo_sakura.glb"
 }

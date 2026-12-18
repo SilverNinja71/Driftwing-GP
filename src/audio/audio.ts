@@ -360,7 +360,7 @@ export class AudioEngine {
   private pines!: NoiseBed;
   private glideWind!: NoiseBed;
   private nitroBed!: NoiseBed;
-  private volumes: Volumes = { master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9 };
+  private volumes: Volumes = { master: 0.8, music: 0.75, sfx: 0.8, voice: 0.9 };
   private voiceIndex: Set<string> | null = null;
   private voiceIndexReady: Promise<void> | null = null;
   private voiceBufs = new Map<string, AudioBuffer | null>();
@@ -504,7 +504,8 @@ export class AudioEngine {
     // player engine
     const fx = this.flight.update(ctx, this.sfxGain, car, dt, paused);
     if (this.player) {
-      this.engineLevel = paused ? 0 : 0.42 * (opts.engine ?? 1);
+      // the engine sits under the music (it was 0.42)
+      this.engineLevel = paused ? 0 : 0.26 * (opts.engine ?? 1);
       const lifted = this.player.set(car.rpm * fx.enginePitch, rpmFrac, car.frozen ? 0.15 : car.throttle, this.engineLevel * fx.engineGain, 1, dt);
       if (lifted > 0.55 && this.player.turbo) this.blowOff(lifted);
       if (car.events.shift) this.player.shiftCut(this.engineLevel);
@@ -521,7 +522,7 @@ export class AudioEngine {
     this.wind.set(w * 0.22, 380 + speed * 14);
     this.glideWind.set((paused || !car.glideGate ? 0 : this.streams.has('amb_glide') ? 0.07 : 0.18) * fx.windGain, (700 + speed * 10) * fx.windFreq);
     // the nitro's roar: while the bar burns, and under a landing's burst
-    this.nitroBed.set(paused || !(car.boosting || (car.boost ?? 0) > 0) ? 0 : 0.26 * (opts.engine ?? 1), 650 + speed * 18, 0.04);
+    this.nitroBed.set(paused || !(car.boosting || (car.boost ?? 0) > 0) ? 0 : 0.18 * (opts.engine ?? 1), 650 + speed * 18, 0.04);
     // surfaces
     const off = car.surface === 'gravel' || car.surface === 'grass';
     this.gravel.set(paused ? 0 : (off ? 1 : 0) * smoothstep(2, 20, speed) * 0.2);
@@ -555,7 +556,7 @@ export class AudioEngine {
       // Doppler: closing speed along the line between car and listener
       const closing = -((o.vx - car.vx) * dx + (o.vy - car.vy) * dy + (o.vz - car.vz) * dz) / d;
       const pitch = clamp(SOUND_SPEED / (SOUND_SPEED - clamp(closing, -60, 60)), 0.8, 1.25);
-      const level = paused ? 0 : 0.3 / (1 + d * 0.12);
+      const level = paused ? 0 : 0.19 / (1 + d * 0.12);
       r.voice.set(o.rpm, o.rpm / o.def.physics.redline, o.throttle, level, pitch, dt);
     }
     // music ducks under the radio
@@ -645,6 +646,14 @@ export class AudioEngine {
   }
 
   /** Race events that make a sound. */
+  /** the player rolls over a boost pad: a rising whoosh and a bright chirp */
+  boostPad() {
+    if (!this.ready) return;
+    this.noiseShot('bandpass', 500, 1.1, 0.4, 0.01, 0.5, 0, 3200);
+    this.tone('sawtooth', 220, 0.05, 0.01, 0.35, 0, 880);
+    this.tone('sine', 1320, 0.06, 0.005, 0.18, 0.05);
+  }
+
   onEvent(e: RaceEvent) {
     if (!this.ready) return;
     this.flight.onEvent(e, 'player');

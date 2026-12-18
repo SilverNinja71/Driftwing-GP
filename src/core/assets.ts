@@ -27,3 +27,18 @@ export function assetUrl(kind: AssetKind, id: string): string | null {
   // only plain relative paths inside the build
   return typeof file === 'string' && /^[\w-]+\/[\w.-]+$/.test(file) ? `./${file}` : null;
 }
+
+/** A baked model's scene. A model file is a GLB; where a host can only serve text, the build may
+ *  carry it as `<name>.glb.json` holding `{ "glb": "<base64>" }` (scripts/preview-pack.py), which
+ *  this decodes and parses the same way. */
+export async function loadModelScene(url: string): Promise<import('three').Group> {
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+  const loader = new GLTFLoader();
+  if (!url.endsWith('.glb.json')) return (await loader.loadAsync(url)).scene;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  const b64 = ((await res.json()) as { glb: string }).glb;
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return (await loader.parseAsync(buf.buffer, './')).scene;
+}

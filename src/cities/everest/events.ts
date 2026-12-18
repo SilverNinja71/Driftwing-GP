@@ -43,7 +43,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Two laps of base camp before the sun clears the wall. Drift the Snout Hairpin, fly the kicker, then glide the tarn while the summit turns pink.',
   },
   {
-    id: 'everest-yak-drift', name: 'Yak Bends Drift', type: 'drift', route: 'everest-basecamp', laps: 2,
+    id: 'everest-yak-drift', hidden: true, name: 'Yak Bends Drift', type: 'drift', route: 'everest-basecamp', laps: 2,
     sweep: { from: 14.8, to: 15.6, weather: YAK_SNOW, sunYaw: 0, baseCloud: 0.6 },
     classes: ALL, rivals: [],
     targets: [14000, 24500, 34500, 46500],
@@ -57,7 +57,7 @@ export const EVENTS: EventDef[] = [
     blurb: 'Four kilometres up the mountain under a cobalt sky: the Double Kicker, the Crevasse, the Stairs and the ice cave, then out through the Sky Gate into open air.',
   },
   {
-    id: 'everest-last-light', name: 'Last Light on the Roof', type: 'sunset', route: 'everest-windhorse', laps: 1,
+    id: 'everest-last-light', hidden: true, name: 'Last Light on the Roof', type: 'sunset', route: 'everest-windhorse', laps: 1,
     sweep: { from: 18.4, to: 19.1, weather: LAST_LIGHT, sunYaw: 0, baseCloud: 0.2 },
     classes: ALL, rivals: [],
     targets: [123500, 111000, 103000, 96000],

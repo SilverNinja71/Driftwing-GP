@@ -70,21 +70,21 @@ describe('unlocks and the next event', () => {
     expect(championshipOpen(locked, p)).toBe(false);
     expect(championshipOpen(locked, p, true)).toBe(true);
     expect(lockNote(locked, p)).toBe('3 medals to enter (you have 2)');
-    p.events['japan-diamond'] = { medal: 2, bestMs: 150000, bestScore: 0, position: 0, plays: 1 };
+    p.events['japan-lanterns'] = { medal: 2, bestMs: 150000, bestScore: 0, position: 1, plays: 1 };
     expect(championshipOpen(locked, p)).toBe(true);
   });
 
   it('Drive starts the first open event without a medal', () => {
     expect(driveEvent(defaultProgress())).toBe('japan-golden-gates');
     expect(driveEvent(withMedals(['japan-golden-gates']))).toBe('japan-mirror-dawn');
-    expect(driveEvent(withMedals(['japan-golden-gates', 'japan-mirror-dawn', 'japan-plum-rain']))).toBe('japan-diamond');
+    expect(driveEvent(withMedals(['japan-golden-gates', 'japan-mirror-dawn']))).toBe('japan-lanterns');
     expect(driveEvent(withMedals(EVENTS.map((e) => e.id)))).toBe('japan-golden-gates'); // all done: back to the first
   });
 
   it('Next event walks the season and ends at the last event', () => {
     const p = withMedals(['japan-golden-gates']);
     expect(nextEvent('japan-golden-gates', p)).toBe('japan-mirror-dawn');
-    expect(nextEvent('japan-diamond', p)).toBe('japan-lanterns');
+    expect(nextEvent('japan-mirror-dawn', p)).toBe('japan-lanterns');
     expect(nextEvent('japan-lanterns', p, true)).toBe(after('japan-lanterns')); // the next city's first event, if any
     const last = EVENTS[EVENTS.length - 1].id;
     expect(nextEvent(last, p)).toBeNull();
@@ -192,7 +192,7 @@ describe('labels', () => {
 
   it('names the weather of each event', () => {
     expect(Object.fromEntries(LEAD_EVENTS.map((e) => [e.id, weatherLabel(e)]))).toEqual({
-      'japan-golden-gates': 'Clear', 'japan-mirror-dawn': 'Mist', 'japan-plum-rain': 'Showers', 'japan-diamond': 'Clear',
+      'japan-golden-gates': 'Showers', 'japan-mirror-dawn': 'Mist', 'japan-plum-rain': 'Showers', 'japan-diamond': 'Clear',
       'japan-lanterns': 'Showers',
     });
   });
@@ -248,7 +248,7 @@ describe('save merge', () => {
     (old.progress as unknown as Record<string, unknown>).credits = 31500;
     old.progress.ownedCars = ['puffin', 'albatross', 'gannet'];
     old.progress.currentCar = 'gannet';
-    old.progress.cars = { gannet: defaultCarSetup('#2a6fdb') };
+    old.progress.cars = { gannet: { ...defaultCarSetup(), paint: '#2a6fdb' } };
     old.progress.firstRaceDone = true;
     old.progress.events['retired-sprint'] = { medal: 3, bestMs: 99000, bestScore: 0, position: 1, plays: 4 };
     old.progress.events['retired-drift'] = { medal: 2, bestMs: Infinity, bestScore: 18000, position: 0, plays: 2 };

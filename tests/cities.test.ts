@@ -15,7 +15,9 @@ describe('the city framework', () => {
     expect(Object.keys(ROUTES).sort()).toEqual([...routes].sort());
     const events = CITIES.flatMap((c) => c.events.map((e) => e.id));
     expect(new Set(events).size).toBe(events.length);
-    expect(EVENTS.map((e) => e.id)).toEqual(events);
+    // the tour leaves hidden events out (EventDef.hidden); lookups by id still find them
+    expect(EVENTS.map((e) => e.id)).toEqual(CITIES.flatMap((c) => c.events.filter((e) => !e.hidden).map((e) => e.id)));
+    expect(EVENTS.length).toBe(30);
     expect(Object.keys(EVENT_BY_ID).length).toBe(events.length);
   });
 
@@ -74,7 +76,7 @@ describe('the city framework', () => {
   });
 
   it('files every city radio line under an event, route or city, spoken by a known voice', () => {
-    const scopes = new Set([...CITIES.map((c) => c.id), ...Object.keys(ROUTES), ...EVENTS.map((e) => e.id)]);
+    const scopes = new Set([...CITIES.map((c) => c.id), ...Object.keys(ROUTES), ...Object.keys(EVENT_BY_ID)]);
     for (const [group, lines] of Object.entries(CITY_RADIO)) {
       const scope = group.slice(group.lastIndexOf('_') + 1);
       expect(scopes.has(scope), group).toBe(true);

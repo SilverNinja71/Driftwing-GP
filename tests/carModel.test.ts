@@ -135,7 +135,7 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
   it('gives every plain part its old colour, roughness and metalness, exactly', () => {
     const v = buildCar(def, defaultCarSetup());
     const plain = meshes(v).filter((m) => (m.material as THREE.MeshStandardMaterial).roughnessMap);
-    expect(plain.length).toBe(5); // the fixed parts and the four wheels
+    expect(plain.length).toBe(3); // the fixed parts and the wheels (an instanced mesh for each side)
     const mat = plain[0].material as THREE.MeshStandardMaterial;
     for (const m of plain) expect(m.material).toBe(mat);
     expect(mat.color.toArray()).toEqual([1, 1, 1]);
@@ -148,6 +148,53 @@ describe.each(CARS.map((d) => d.id))('car %s', (id) => {
       const n = m.geometry.getAttribute('position').count;
       for (let k = 0; k < n; k++) expect(lookOf(m, k)).toBeDefined();
     }
+    v.dispose();
+  });
+
+  it('draws each side\'s wheels and calipers as instanced meshes that follow the wheel poses', () => {
+    const v = buildCar(def, defaultCarSetup());
+    const wheelMeshes = meshes(v).filter((m) => m.name === 'wheel') as THREE.InstancedMesh[];
+    const caliperMeshes = meshes(v).filter((m) => m.name === 'caliper') as THREE.InstancedMesh[];
+    expect(wheelMeshes.map((m) => [m.isInstancedMesh, m.count])).toEqual([[true, 2], [true, 2]]);
+    expect(caliperMeshes.map((m) => [m.isInstancedMesh, m.count])).toEqual([[true, 2], [true, 2]]);
+    // steer, roll and compress every wheel: after the car's matrices update (the renderer does this
+    // before it uploads anything), every wheel is drawn exactly where its old mesh was
+    const scene = new THREE.Scene();
+    scene.add(v.root);
+    v.root.position.set(5, 1, -3);
+    v.root.rotation.set(0.1, 1.2, -0.05);
+    v.wheels.forEach((w, k) => {
+      if (w.front) w.pivot.rotation.y = 0.3;
+      w.spin.rotation.x = 1.1 + k;
+      w.pivot.position.y += 0.02 * k;
+    });
+    scene.updateMatrixWorld();
+    const drawn = (mesh: THREE.InstancedMesh, k: number) => {
+      const m = new THREE.Matrix4();
+      mesh.getMatrixAt(k, m);
+      return new THREE.Matrix4().multiplyMatrices(mesh.matrixWorld, m);
+    };
+    for (const [list, slotName] of [[wheelMeshes, 'wheel-slot'], [caliperMeshes, 'caliper-slot']] as const) {
+      const slots: THREE.Object3D[] = [];
+      v.root.traverse((o) => { if (o.name === slotName) slots.push(o); });
+      v.wheels.forEach((w, k) => {
+        const mesh = list[w.left ? 0 : 1];
+        const i = v.wheels.filter((x, j) => x.left === w.left && j < k).length;
+        const got = drawn(mesh, i), want = slots[k].matrixWorld;
+        for (let e = 0; e < 16; e++) expect(got.elements[e]).toBeCloseTo(want.elements[e], 6);
+        // the right-hand side is mirrored as a whole mesh, the way the old meshes were, never per instance
+        const m = new THREE.Matrix4();
+        mesh.getMatrixAt(i, m);
+        expect(m.determinant()).toBeGreaterThan(0);
+        expect(Math.sign(mesh.matrixWorld.determinant())).toBe(w.left ? 1 : -1);
+      });
+    }
+    // a hidden wheel draws nothing
+    v.wheels[2].pivot.visible = false;
+    scene.updateMatrixWorld();
+    const m = new THREE.Matrix4();
+    wheelMeshes[v.wheels[2].left ? 0 : 1].getMatrixAt(v.wheels.filter((x, j) => x.left === v.wheels[2].left && j < 2).length, m);
+    expect(m.determinant()).toBe(0);
     v.dispose();
   });
 

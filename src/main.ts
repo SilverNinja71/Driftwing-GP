@@ -1,6 +1,8 @@
 // Driftwing GP: boot, title, race loop and the screens around it. The Game class only
 // wires systems together; physics, AI, rendering and UI live in their own modules.
 
+import { buildEventDressing, type EventDressing } from './world/eventDressing';
+import { adaptLabel, cleanAdapt, nextAdapt, raceMargin } from './game/aiAdapt';
 import './ui/style.css';
 import * as THREE from 'three';
 import { installShaderChunks } from './render/shaderChunks';
@@ -119,6 +121,8 @@ class Game {
   readonly photoPanel: PhotoPanel;
   readonly photo: PhotoDriver;
   readonly replayBar: ReplayBar;
+  /** the race's own trackside dressing (world/eventDressing.ts) */
+  private dressing: EventDressing | null = null;
   /** trackside camera spots for replays, worked out a little each frame (one per route) */
   private planner: TvPlanner | null = null;
   private tyreFx: TyreFx;
@@ -203,6 +207,8 @@ class Game {
   private autopilot = params.get('autopilot') === '1';
   private lastCount = 4;
   private halfTipShown = false;
+  /** the first corner's drift-and-nitro tip has been looked for this race */
+  private cornerTipShown = false;
   /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
   private tips: TipQueue;
   /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
@@ -473,12 +479,24 @@ class Game {
     this.cancelDemo();
     const def = EVENT_BY_ID[eventId];
     this.eventId = eventId;
+    // each race dresses the road its own way (two races of a cup share a route)
+    this.dressing?.dispose();
+    this.dressing = null;
     this.loadRoute(def.route);
+    this.dressing = buildEventDressing(this.track, eventId, this.world.atm);
+    if (this.dressing) this.world.scene.add(this.dressing.group);
     const s = this.save.data.settings, p = this.save.data.progress;
     const race = new Race(def, this.track);
     race.difficulty = s.difficulty;
     // which career race this is (the rivals' pace follows it), and the first one starts with boost
     race.careerIndex = careerRaceIndex(eventId);
+    race.enableBoostPads();
+    // a player's first three races: the controls on the grid, through the countdown
+    this.hud.setControls(race.careerIndex >= 0 && race.careerIndex < 3
+      ? `<span>${this.hint('throttle')} <b>drive</b></span><span>${this.steerHint()} <b>steer</b></span><span>${this.hint('handbrake')} <b>drift</b></span><span>${this.hint('nitro')} <b>nitro</b></span><span>${this.hint('respawn')} <b>reset</b></span>`
+      : null);
+    // what the rivals have learned of the player's pace over the career (game/aiAdapt.ts)
+    race.adapt = cleanAdapt(p.aiAdapt);
     race.meter = startingBar(race.careerIndex);
     // a time trial: the starter car as it comes, whatever is owned or on show, and the medal
     // targets ready (worked out from this track if the route has none yet)
@@ -530,6 +548,7 @@ class Game {
     this.lastResult = null;
     this.careerResult = null;
     this.halfTipShown = false;
+    this.cornerTipShown = false;
     this.radio.reset();
     this.radio.scope = [eventId, def.route, cityOf(def.route).id];
     this.hud.reset();
@@ -875,6 +894,17 @@ class Game {
       this.halfTipShown = true;
       if (race.meter >= BOOST.minStart) this.tip('boost1', `Hold ${this.hint('nitro')} for <b>nitro</b>`, 3.5, { expired: () => this.race.time > 10.5 });
     }
+    // a player's first race, first lap: as the first real corner comes up, how to drift and boost
+    if (!this.cornerTipShown && p.lap === 0 && race.time > 1.5 && !this.save.data.progress.tips.corner1) {
+      const t = race.track, i = car.index;
+      const dir = (k: number) => { const j = t.idx(i + Math.round(k / t.ds)); return Math.atan2(t.tx[j], t.tz[j]); };
+      let turn = Math.abs(dir(110) - dir(40));
+      if (turn > Math.PI) turn = Math.PI * 2 - turn;
+      if (turn > 0.45) {
+        this.cornerTipShown = true;
+        this.tip('corner1', `Corner! Hold ${this.hint('handbrake')} while turning to <b>drift</b> · Press ${this.hint('nitro')} for <b>nitro</b>`, 5.5, { first: true });
+      }
+    }
     if (!this.flightCue.ramp) {
       const d = race.rampAhead();
       if (d <= 150) {
@@ -935,6 +965,8 @@ class Game {
     if (isRace(race.def.type)) {
       const order = [...race.racers].sort((a, b) => a.position - b.position).map((r) => r.id);
       if (keepClassification(prog.classification[this.eventId], order)) prog.classification[this.eventId] = order;
+      // the rivals learn: a big win makes the next races quicker, a loss makes them easier
+      if (!race.demo) prog.aiAdapt = nextAdapt(prog.aiAdapt, raceMargin(race));
       for (const c of newTitles(prog)) {
         prog.champions.push(c.id);
         title ??= c.name;
@@ -1006,6 +1038,7 @@ class Game {
       event: `${race.def.name} · ${this.track.def.name}`,
       note: notes.join(' · ') || undefined,
       need: race.timeTrial ? undefined : v.need || undefined,
+      rivals: isRace(race.def.type) && !race.timeTrial ? adaptLabel(this.save.data.progress.aiAdapt) : undefined,
       medal: r.medal,
       newRecord: r.newRecord,
       timeMs: p.finishMs,
@@ -1030,6 +1063,9 @@ class Game {
     this.crowd.onEvent(e, race);
     const now = this.clock;
     switch (e.type) {
+      case 'boostPad':
+        if (e.racer === race.player.id) { this.audio.boostPad(); this.rig.bump(0.25); }
+        break;
       case 'gate':
         if (!e.open && e.reason) this.radio.say('gateRefused', now, { cooldown: 25 });
         break;
@@ -1936,6 +1972,8 @@ class Game {
       this.fpsAcc = 0; this.fpsFrames = 0; this.fpsWorst = 0;
     }
     if ((this.mode === 'race' || this.mode === 'replay') && this.dyn.sample(frameMs, dt)) this.resize();
+    // still too slow at the lowest resolution: an automatic preset steps down one (and remembers)
+    if (this.dyn.starved >= 3) this.stepPresetDown();
   };
 
   /** Skid marks and smoke follow every physics step, so they look the same at any frame rate. */
@@ -2116,6 +2154,21 @@ class Game {
     this.rig.camera.far = p.far;
     this.rig.camera.updateProjectionMatrix();
     this.resize();
+  }
+
+  /** On 'auto' quality, the next lighter preset, kept for next time (the frame rate stays up on a
+   *  slow laptop instead of stuttering through a race). */
+  private stepPresetDown() {
+    this.dyn.starved = 0;
+    const s = this.save.data.settings;
+    if (s.quality !== 'auto' || params.get('quality')) return;
+    const order: QualityName[] = ['low', 'medium', 'high', 'ultra'];
+    const k = order.indexOf(this.preset.name as QualityName);
+    if (k <= 0) return;
+    const pick = order[k - 1];
+    s.autoPreset = pick;
+    this.save.touchSettings();
+    this.applyPreset(PRESETS[pick]);
   }
 
   /** Time a few synchronised frames and pick a preset (first visit only). */

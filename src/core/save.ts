@@ -4,6 +4,7 @@
 
 import { DEFAULT_KEYS, type Action } from './input';
 import { EVENT_BY_ID, CHAMPIONSHIPS } from '../cities';
+import { cleanAdapt } from '../game/aiAdapt';
 
 export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
 
@@ -75,6 +76,8 @@ export interface Progress {
   rev: number;
   /** the route layout its best times belong to (see LAYOUT) */
   layout: number;
+  /** the rivals' pace factor, learned from how the player's races go (game/aiAdapt.ts) */
+  aiAdapt: number;
 }
 
 export interface SaveData {
@@ -89,18 +92,48 @@ const GHOST_PREFIX = 'driftwing-gp:ghost:';
 export function defaultSettings(): Settings {
   return {
     quality: 'auto', autoPreset: null, dynamicResolution: true,
-    master: 0.8, music: 0.55, sfx: 0.8, voice: 0.9,
+    master: 0.8, music: 0.75, sfx: 0.8, voice: 0.9,
     steerSensitivity: 1, padSteerSensitivity: 1, tcs: true, stability: true,
     difficulty: 'normal', camera: 0, units: 'kmh', keys: structuredClone(DEFAULT_KEYS),
     subtitles: true, motionBlur: true, cameraShake: 1, showFps: false, unlockAll: false, updatedAt: 0,
   };
 }
 
-export function defaultCarSetup(paint = '#d9342b'): CarSetup {
+/** The Driftwing look, the flagship's own colours: deep metallic navy with cyan. */
+export const DRIFTWING_NAVY = '#13265e';
+export const DRIFTWING_CYAN = '#2cc4f6';
+
+/** Every car wears the same livery (the body carries the white lettering and the wing mark): a deep
+ *  metallic base with a bright accent of the same colour family, both from one identifying colour.
+ *  Greys become graphite with silver. The flagship's navy gives exactly navy and cyan. */
+export function liveryColours(colour: string): { paint: string; accent: string } {
+  if (colour.toLowerCase() === DRIFTWING_NAVY) return { paint: DRIFTWING_NAVY, accent: DRIFTWING_CYAN };
+  const n = parseInt(colour.replace('#', ''), 16);
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+  let h = 0;
+  if (d > 0) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  if (sat < 0.12 || l < 0.12 || l > 0.88) return { paint: '#1e2229', accent: '#c9d3de' };
+  return { paint: hsl(h, Math.min(0.75, Math.max(0.45, sat)), 0.2), accent: hsl(h, 0.88, 0.57) };
+}
+
+function hsl(h: number, s: number, l: number) {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  const x = (v: number) => Math.round(v * 255).toString(16).padStart(2, '0');
+  return `#${x(f(0))}${x(f(8))}${x(f(4))}`;
+}
+
+/** A fresh setup in the Driftwing livery, from the car's or rival's identifying colour. */
+export function defaultCarSetup(colour = DRIFTWING_NAVY): CarSetup {
+  const { paint, accent } = liveryColours(colour);
   return {
     upgrades: { engine: 0, tyres: 0, suspension: 0, weight: 0 },
     tune: { pressure: 0, bias: 0.6, diff: 0.5 },
-    paint, accent: '#f4f1ea', finish: 'metallic', wheels: 0, decal: 0,
+    paint, accent, finish: 'metallic', wheels: 0, decal: 0,
   };
 }
 
@@ -108,7 +141,7 @@ export function defaultProgress(): Progress {
   return {
     playerName: 'You', ownedCars: ['albatross'], currentCar: 'albatross',
     cars: {}, events: {}, classification: {}, champions: [], firstRaceDone: false, tips: {}, rev: 0,
-    layout: LAYOUT,
+    layout: LAYOUT, aiAdapt: 1,
   };
 }
 
@@ -180,7 +213,7 @@ function normalize(raw: unknown): SaveData | null {
   return {
     version: 1,
     settings: { ...base.settings, ...r.settings, keys: foldWingKeys({ ...base.settings.keys, ...(r.settings?.keys ?? {}) }) },
-    progress: { ...base.progress, ...kept, events, classification, champions, layout: LAYOUT },
+    progress: { ...base.progress, ...kept, events, classification, champions, layout: LAYOUT, aiAdapt: cleanAdapt(kept.aiAdapt) },
   };
 }
 

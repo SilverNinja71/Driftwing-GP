@@ -46,6 +46,8 @@ export interface RunOptions {
   maxS?: number;
   /** the player proxy takes the wing gates (as the game's test pilot does) */
   gates?: boolean;
+  /** the rivals' learned pace factor (game/aiAdapt.ts; default 1) */
+  adapt?: number;
   /** called after every step */
   onStep?: (race: Race, events: readonly RaceEvent[]) => void;
 }
@@ -67,6 +69,7 @@ export function careerRun(def: EventDef, driver: AIStyle, o: RunOptions): RunRes
     const race = new Race(def, track);
     race.careerIndex = o.careerIndex;
     race.difficulty = o.difficulty ?? 'normal';
+    race.adapt = o.adapt ?? 1;
     race.meter = startingBar(o.careerIndex);
     const car = playerCar(CARS.map((c) => c.id), 'albatross', def.classes).id;
     const player = addGrid(race, rivalsFor(def), car, defaultCarSetup());
