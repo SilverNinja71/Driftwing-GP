@@ -2,6 +2,7 @@
 // granite), and where the shrine, the gates, the lanterns and the village stand. Pure TS (no
 // three.js): the placer, scripts/check-world.ts and the tests read it; art.ts draws it.
 
+import { NEON_SIZE } from './neonProps';
 import type { Track } from '../../world/track';
 import type { CityKit, FixedProp } from '../types';
 import { regionNoise, treeDensity, pondD, naturalHeight, AXIS_X, PRECINCT, POND, BOWL, LAKE, INLET, CHANNEL } from './land';
@@ -41,7 +42,7 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
   let cedar = 0, pine = 0, blossom = 0, bamboo = 0, shrub = 0, rock = 0, none = 1;
   switch (biome) {
     case 'village':
-      blossom = 0.4; pine = 0.3; shrub = 0.3; none = 2.2;
+      blossom = 0.9; pine = 0.25; shrub = 0.3; none = 1.8;
       break;
     case 'garden': {
       // a stroll garden: raked gravel at the water with granite set in groups, then open moss with
@@ -72,7 +73,7 @@ function pickKind(biome: string, x: number, z: number, h: number, slope: number,
       bamboo = 0.7; cedar = 0.3; none = 0.2;
       break;
     case 'shore':
-      pine = 0.5; blossom = 0.3 * smoothstep(0.3, 0.6, grove); rock = 0.05 + rocky * 0.15; none = 1.4;
+      pine = 0.5; blossom = 0.6 * smoothstep(0.25, 0.6, grove); rock = 0.05 + rocky * 0.15; none = 1.3;
       break;
     case 'fields':
       blossom = 0.3 * smoothstep(0.5, 0.75, grove); shrub = 0.4; none = 4;
@@ -124,6 +125,7 @@ export const PROP_SIZE: Record<string, { radius: number; height: number }> = {
   bridge_rail: { radius: 2.1, height: 1.8 },
   crest_lantern: { radius: 0.4, height: 3.7 },
   inlet_gate: { radius: 3.9, height: 6.2 },
+  ...NEON_SIZE,
 };
 
 /** The torii's shape at scale 1, in metres from its base (the road under its middle): posts
@@ -252,6 +254,33 @@ function street(t: Track, out: FixedProp[]) {
       const kind = hash2(i * 3, side) < 0.62 ? 'townhouse' : 'townhouse_b';
       // the fronts are the street's wall: their eaves 0.8 m beyond the wall line
       out.push(lineAt(t, i, side, kind, STREET_FRONT, { variant: (n * 0.37) % 1 }));
+    }
+  }
+  // Neon Lantern Street: taller city blocks behind the houses, their lit windows and neon above the
+  // roofs; market stalls and vending machines in the lanes between the houses
+  for (const side of [-1, 1]) {
+    let along = 7 * (side + 2), n = 0;
+    for (let a = 1; a < ids.length; a++) {
+      const i = ids[a];
+      if (ids[a] !== ids[a - 1] + 1) continue;
+      along += t.ds;
+      if (along < 16) continue;
+      along = 0;
+      n++;
+      if (t.z[i] < -290 || t.z[i] > 40) continue;
+      out.push(lineAt(t, i, side, 'city_block', STREET_FRONT + 13.5, { variant: (n * 0.29 + (side > 0 ? 0.5 : 0)) % 1 }));
+    }
+    along = 0;
+    for (let a = 1; a < ids.length; a++) {
+      const i = ids[a];
+      if (ids[a] !== ids[a - 1] + 1) continue;
+      along += t.ds;
+      if (along < 9.6) continue;
+      along = 0;
+      // the lanes: where the house rows leave a gap (the same test as above)
+      if (t.z[i] < -300 || t.z[i] > 30 || hash2(i, side * 13) >= 0.12) continue;
+      out.push(lineAt(t, i, side, 'stall', STREET_FRONT + 0.4, { variant: hash2(i, 5) }));
+      out.push(lineAt(t, i + 2, side, 'vending', STREET_FRONT + 2.6, { variant: hash2(i, 9) }));
     }
   }
   // wooden bollards along both edges, every 6 m, where the street has no rail
@@ -461,6 +490,10 @@ function lakeside(t: Track, out: FixedProp[]) {
 const INNS: [number, number][] = [[-396, -937], [-357, -945], [-318, -950], [-279, -953], [-238, -954], [-198, -952], [-158, -948]];
 
 /** Banners on the lakeside plaza at the end of Lantern Street. */
+/** City blocks either side of the view north from the plaza (x, z, look). */
+const PLAZA_BLOCKS: [number, number, number][] = [[-590, -340, 0.12], [-600, -375, 0.47], [-585, -405, 0.81], [-470, -345, 0.33], [-455, -380, 0.66]];
+/** Cherry trees round the plaza's edges, clear of the view and the roads (x, z, look). */
+const PLAZA_SAKURA: [number, number, number][] = [[-566, -338, 0.1], [-572, -356, 0.4], [-569, -378, 0.7], [-494, -338, 0.25], [-489, -356, 0.55], [-506, -400, 0.85], [-575, -395, 0.95], [-480, -410, 0.15]];
 const PLAZA_BANNERS: [number, number][] = [[-556, -352], [-551, -366], [-506, -352], [-511, -366]];
 
 function fixed(t: Track): FixedProp[] {
@@ -475,6 +508,12 @@ function fixed(t: Track): FixedProp[] {
   lakeside(t, out);
   for (const [x, z] of INNS) out.push({ kind: 'inn', x, z, rot: 0 });
   for (const [x, z] of PLAZA_BANNERS) out.push({ kind: 'banner', x, z, rot: Math.atan2(-530 - x, -340 - z) });
+  // the plaza's skyline, seen past the grid toward Mount Takane: city blocks either side and the
+  // vermilion pagoda lit storey by storey, with cherry trees in front
+  const faceAxis = (x: number, z: number) => Math.atan2(-530 - x, -320 - z);
+  out.push({ kind: 'red_pagoda', x: -500, z: -410, rot: faceAxis(-500, -410) });
+  for (const [x, z, v] of PLAZA_BLOCKS) out.push({ kind: 'city_block', x, z, rot: faceAxis(x, z), variant: v });
+  for (const [x, z, v] of PLAZA_SAKURA) out.push({ kind: 'sakura', x, z, rot: v * 6.28, variant: v });
   return out;
 }
 

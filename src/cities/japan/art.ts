@@ -11,6 +11,7 @@ import { WATERS } from './land';
 import { postcard } from './postcard';
 import { koi, groveHaze, lakeMirror, humpArches } from './lakeArt';
 import { Rain } from '../../render/rain';
+import { neonReflections } from './neonReflections';
 
 /** The koi pond: the lake's water on an ellipse round its lobes, wide enough for their coves (the
  *  banks hide the rest). */
@@ -40,6 +41,9 @@ export const art: CityArt = {
     const out: CityExtra[] = [{ object: water.mesh, dispose: () => water.dispose() }, koi(), groveHaze(), lakeMirror()];
     const arches = humpArches(track);
     if (arches) out.push(arches);
+    // Lantern Street's neon, mirrored in the wet road
+    const neon = neonReflections(track);
+    if (neon) out.push(neon);
     // the plum rain and the lanterns' shower, seen falling (not on Low)
     if (ctx.preset.name !== 'low') {
       const rain = new Rain();

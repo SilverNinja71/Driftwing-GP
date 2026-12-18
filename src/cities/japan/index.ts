@@ -30,8 +30,9 @@ export const japan: CityDef = {
       { h: 12.5, horizon: '#dfeaf2', zenith: '#3a78c9', away: '#c3d6ea', fog: '#c4d4e2', fogSun: '#e0e8ee', cloudLit: '#ffffff', cloudShade: '#a8b6c8', sat: 1.03 },
       { h: 17.9, horizon: '#ffb062', zenith: '#2f5fae', away: '#a9b6d2', fog: '#a3b0c8', fogSun: '#f6a66e', cloudLit: '#ffcf9a', cloudShade: '#7a76a0', glow: 1.4, sat: 1.18 },
       { h: 18.9, horizon: '#ff7048', zenith: '#26397a', away: '#c58fb2', fog: '#9c7898', fogSun: '#ff8656', cloudLit: '#ff8f70', cloudShade: '#563766' },
-      { h: 19.6, horizon: '#c94f78', zenith: '#1b1f50', away: '#4d3c78', fog: '#3d3667', fogSun: '#a9476a', cloudLit: '#d06090', cloudShade: '#2e2148', lights: 0.9 },
-      { h: 20.6, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },
+      // blue hour: a deep blue sky, the clouds lit pink from below by the town, a blue haze
+      { h: 19.6, horizon: '#d8607e', zenith: '#16245e', away: '#33407e', fog: '#2c3468', fogSun: '#a9476a', cloudLit: '#d86a98', cloudShade: '#232a55', lights: 0.9 },
+      { h: 20.6, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#4a3a7a', cloudShade: '#0a0d1e' },
       { h: 0, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },
       { h: 24, horizon: '#1e2350', zenith: '#05081c', away: '#141a3a', fog: '#121738', fogSun: '#1c2148', cloudLit: '#30386e', cloudShade: '#0a0d1e' },
     ],

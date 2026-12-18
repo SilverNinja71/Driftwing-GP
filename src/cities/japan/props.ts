@@ -15,6 +15,7 @@ import { type Part, box, post, beam, hipRoof, shoji, place, VERMILION, BLACK, GR
 import { fence, sacredCedar, temizuya, bellTower, emaRack, eaveLantern } from './shrineProps';
 import { reeds, boathouse, jetty, minka, bollard, bridgeRail, crestLantern, inletGate } from './lakeProps';
 import { bambooClump } from './trees';
+import { bladeSign, roofBoard, cityBlock, stall, vending, sakura, redPagoda } from './neonProps';
 
 /** A myōjin torii spanning 2 x half metres between its posts (at scale 1): black-lacquered feet,
  *  a black donor's band up the front and back of each post, and (in the tunnel) a paper lantern
@@ -185,6 +186,8 @@ function townhouse(variant: number): Part[] {
   for (let i = 0; i < 9; i++) parts.push({ geo: box(0.09, 2.3, 0.12, -W / 2 + 0.9 + i * 0.62, 1.6, f + 0.12), colour: DARK_WOOD });
   for (let i = 0; i < 6; i++) parts.push({ geo: box(0.08, 0.8, 0.12, -2.4 + i * 0.96, 3.3 + up * 0.55, f - 1.48), colour: PLASTERS[(k + 1) % 4] });
   parts.push(...clutter(k, -W / 2 + 0.9, f + 0.9));
+  // Neon Lantern Street: a blade sign off the upper floor's corner, out over the pavement
+  if (variant % 0.25 < 0.19) parts.push(...bladeSign(variant, 3.6).map((p) => ({ ...p, geo: p.geo.translate(W / 2 - 0.5, 0, f - 1.6) })));
   return parts;
 }
 
@@ -206,6 +209,9 @@ function shop(variant: number): Part[] {
   ];
   for (let i = 0; i < 7; i++) parts.push({ geo: box(0.08, 2.7, 0.12, -W / 2 + 1.0 + i * 0.93, 1.6, f + 0.12), colour: DARK_WOOD });
   parts.push(...clutter((k + 1) % 4, -W / 2 + 0.8, f + 0.9));
+  // Neon Lantern Street: a neon board on the ridge, and a blade sign by the door
+  parts.push(...roofBoard(variant, W * 0.72, 1.8, 6.6 + band).map((p) => ({ ...p, geo: p.geo.translate(0, 0, -0.5) })));
+  if (k % 2 === 0) parts.push(...bladeSign(variant + 0.5, 3.0).map((p) => ({ ...p, geo: p.geo.translate(-W / 2 + 0.5, 0, f) })));
   return parts;
 }
 
@@ -364,6 +370,11 @@ function shapeOf(it: PropItem): Part[] {
     case 'bridge_rail': return bridgeRail(4, it.variant >= 0.5);
     case 'crest_lantern': return crestLantern();
     case 'inlet_gate': return inletGate();
+    case 'city_block': return cityBlock(it.variant);
+    case 'stall': return stall(it.variant);
+    case 'vending': return vending(it.variant);
+    case 'sakura': return sakura(it.variant);
+    case 'red_pagoda': return redPagoda();
     default: return [];
   }
 }
@@ -418,7 +429,9 @@ function cacheKey(it: PropItem) {
   switch (it.kind) {
     case 'torii': return `torii:${((it.arch?.half ?? 0) / (it.scale ?? 1)).toFixed(2)}:${it.variant === 1 || it.variant === 2 ? it.variant : 0}`;
     case 'lantern_string': return `string:${(it.arch?.half ?? 0).toFixed(2)}:${Math.floor(it.variant * 4)}`;
-    case 'banner': case 'townhouse': case 'townhouse_b': case 'inn': case 'ema': return `${it.kind}:${Math.floor(it.variant * 4) % 4}`;
+    case 'banner': case 'inn': case 'ema': return `${it.kind}:${Math.floor(it.variant * 4) % 4}`;
+    // the street's houses each carry their own neon, so they are baked by their exact look
+    case 'townhouse': case 'townhouse_b': case 'city_block': case 'stall': case 'vending': case 'sakura': return `${it.kind}:${it.variant.toFixed(3)}`;
     case 'stone_lantern': case 'bridge_rail': case 'reeds': return `${it.kind}:${it.variant >= 0.5 ? 1 : 0}`;
     case 'bamboo_row': return `${it.kind}:${Math.floor(it.variant * 3)}`;
     case 'sacred_cedar': case 'minka': return `${it.kind}:${Math.floor(it.variant * 3)}`;
@@ -440,8 +453,12 @@ export function buildProps(items: PropItem[], shadows: boolean): PropsBuild {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uLights;\nvarying float vGlow;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-  // paper and lit windows: warm light from inside, after dark
-  totalEmissiveRadiance += mix(diffuseColor.rgb, vec3(1.0, 0.62, 0.3), 0.45) * vGlow * uLights * 2.6;`);
+  // paper and lit windows: warm light from inside, after dark. A glow of 2.5 and above is neon
+  // (neonProps.ts): the tube's own colour, lit from dusk, at strength glow - 2.
+  float neon = step(2.5, vGlow);
+  vec3 warm = mix(diffuseColor.rgb, vec3(1.0, 0.62, 0.3), 0.45) * vGlow * uLights * 2.6;
+  vec3 tube = diffuseColor.rgb * (vGlow - 2.0) * (0.3 + 0.7 * uLights) * 2.4;
+  totalEmissiveRadiance += mix(warm, tube, neon);`);
   };
   const baked = new Map<string, Baked>();
   const cells = new Map<string, { item: PropItem; b: Baked }[]>();

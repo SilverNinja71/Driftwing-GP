@@ -192,7 +192,7 @@ describe('labels', () => {
 
   it('names the weather of each event', () => {
     expect(Object.fromEntries(LEAD_EVENTS.map((e) => [e.id, weatherLabel(e)]))).toEqual({
-      'japan-golden-gates': 'Clear', 'japan-mirror-dawn': 'Mist', 'japan-plum-rain': 'Showers', 'japan-diamond': 'Clear',
+      'japan-golden-gates': 'Showers', 'japan-mirror-dawn': 'Mist', 'japan-plum-rain': 'Showers', 'japan-diamond': 'Clear',
       'japan-lanterns': 'Showers',
     });
   });
