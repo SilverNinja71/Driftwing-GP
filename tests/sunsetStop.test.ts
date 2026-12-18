@@ -25,8 +25,9 @@ const base = EVENT_BY_ID['japan-diamond'];
 const track = new Track(ROUTES[base.route]());
 const idle = { throttle: 0, brake: 0, steer: 0, handbrake: false, wing: false, analogSteer: false };
 /** No sunset event runs on a sprint yet: Diamond Takane's sky over Thousand Gates, the sun setting
- *  at a bronze pace's finish (1.25 times the pilot's time there). */
-const sprintDef = { ...base, id: 'test-sunset-sprint', route: 'japan-gates', laps: 1, targets: [92000, 82500, 76500, 71000] as typeof base.targets };
+ *  at a bronze pace's finish (1.25 times the pilot's time there: 66.5 s since the Koi Garden's loop
+ *  got its fillets on 16 Dec 2026, 69.7 s before). */
+const sprintDef = { ...base, id: 'test-sunset-sprint', route: 'japan-gates', laps: 1, targets: [83000, 74500, 69000, 64000] as typeof base.targets };
 const sprint = new Track(ROUTES[sprintDef.route]());
 
 /** The pilot through a sunset event with the sun set at `frac` of the target time: until 30 s

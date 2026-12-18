@@ -1017,9 +1017,10 @@ describe('P4 spans, deck and arches', () => {
       const s = T[SPRINT].nearestGlobal(x, z) * T[SPRINT].ds;
       for (const [a, b] of free) expect(s < a - 2 || s > b + 2).toBe(true);
     }
-    // Japan dresses its own hump bridge in stone arches (14 Dec): undressed, the road stands it on 2 and 4
-    // pillars, and the dressed spans take away exactly the pillars inside them
-    for (const [id, n] of [['japan-gates', 2], ['japan-lake', 4]] as const) {
+    // Japan dresses its own hump bridge in stone arches (14 Dec): undressed, the road stands it on 2 and 2
+    // pillars (4 on the lake's lap until its inlet loop got fillets on 16 Dec and the same 36 m bridge
+    // moved along it), and the dressed spans take away exactly the pillars inside them
+    for (const [id, n] of [['japan-gates', 2], ['japan-lake', 2]] as const) {
       const t = T[id] ?? new M.Track(M.ROUTES[id]());
       const spans = (t.def.dressedSpans ?? []).map((d) => [d.from, d.to]);
       const inside = ([x, , , z]: [number, number, number, number]) => {
