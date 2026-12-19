@@ -17,7 +17,7 @@ describe('the city framework', () => {
     expect(new Set(events).size).toBe(events.length);
     // the tour leaves hidden events out (EventDef.hidden); lookups by id still find them
     expect(EVENTS.map((e) => e.id)).toEqual(CITIES.flatMap((c) => c.events.filter((e) => !e.hidden).map((e) => e.id)));
-    expect(EVENTS.length).toBe(30);
+    expect(EVENTS.length).toBe(33);
     expect(Object.keys(EVENT_BY_ID).length).toBe(events.length);
   });
 

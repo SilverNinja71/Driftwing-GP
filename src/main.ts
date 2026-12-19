@@ -20,6 +20,7 @@ import { GhostCar, packGhost, unpackGhost, type GhostData } from './game/ghost';
 import { Radio, RADIO } from './game/radio';
 import { AudioEngine } from './audio/audio';
 import { Crowd } from './audio/crowd';
+import { japanAmbientSfx } from './cities/japan/ambientSfx';
 import { assetUrl, loadAssetIndexes } from './core/assets';
 import { buildCar } from './car/carModel';
 import { loadBlenderTurntable } from './car/blenderShell';
@@ -644,7 +645,10 @@ class Game {
   private startAudio() {
     const first = !this.audio.ctx;
     this.audio.unlock();
-    if (first && this.audio.ctx) void this.audio.preloadVoice(Object.values(RADIO).flat().map((l) => l.id));
+    if (first && this.audio.ctx) {
+      void this.audio.preloadVoice(Object.values(RADIO).flat().map((l) => l.id));
+      void japanAmbientSfx.init(this.audio.ctx);
+    }
   }
 
   /** Results → Next event after a win, else the same event again. */
@@ -1932,6 +1936,8 @@ class Game {
     if (this.mode === 'replay') this.replaySound(dt);
     else if (live || still) this.audio.update(dt, race.player.car, this.others, this.rig.camera, { paused: !live || race.rewinding, rain: this.world.atm.rain, racing: live, ...this.placeSound() });
     else this.audio.idle();
+    if ((this.track.def.city === 'japan' || this.track.def.city === 'tokyo') && (live || this.mode === 'replay')) japanAmbientSfx.update(this.focus, dt);
+    else japanAmbientSfx.silence();
     this.audio.setScene({
       music: this.mode === 'title' ? 'title' : this.mode === 'results' || (this.mode === 'photo' && this.photoFrom === 'results') ? 'results' : 'race',
       sun: this.world.atm.sunDir.y,

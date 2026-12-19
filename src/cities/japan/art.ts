@@ -14,6 +14,8 @@ import { Rain } from '../../render/rain';
 import { neonReflections } from './neonReflections';
 import { petals } from './petals';
 import { ukiyoLandmarks } from './ukiyo';
+import { JumpingFishSystem } from './jumpingFish';
+import { japanAmbientSfx } from './ambientSfx';
 
 /** The koi pond: the lake's water on an ellipse round its lobes, wide enough for their coves (the
  *  banks hide the rest). */
@@ -48,6 +50,21 @@ export const art: CityArt = {
     if (neon) out.push(neon);
     // cherry petals falling round the camera, lying on the road and floating on the water
     out.push(...petals(track, ctx.preset));
+    // 3 proximity-triggered leaping koi fish in Lake Kagami, synced to fish splash SFX
+    const jumpingFish = new JumpingFishSystem({
+      waterY: 0,
+      onSplash: (dist) => japanAmbientSfx.playFishSplash(dist),
+    });
+    let lastFishT = 0;
+    out.push({
+      object: jumpingFish.group,
+      update: (t, _a, c, focus) => {
+        const dt = lastFishT > 0 ? Math.min(0.1, Math.max(0, t - lastFishT)) : 1 / 60;
+        lastFishT = t;
+        jumpingFish.update(focus ?? c.position, dt);
+      },
+      dispose: () => jumpingFish.dispose(),
+    });
     // the Ukiyo Sakura diorama, twice beside the road
     const ukiyo = ukiyoLandmarks(track, ctx.shadows);
     if (ukiyo) out.push(ukiyo);

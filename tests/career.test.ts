@@ -75,10 +75,10 @@ describe('unlocks and the next event', () => {
   });
 
   it('Drive starts the first open event without a medal', () => {
-    expect(driveEvent(defaultProgress())).toBe('japan-golden-gates');
-    expect(driveEvent(withMedals(['japan-golden-gates']))).toBe('japan-mirror-dawn');
-    expect(driveEvent(withMedals(['japan-golden-gates', 'japan-mirror-dawn']))).toBe('japan-lanterns');
-    expect(driveEvent(withMedals(EVENTS.map((e) => e.id)))).toBe('japan-golden-gates'); // all done: back to the first
+    expect(driveEvent(defaultProgress())).toBe('tokyo-sunset');
+    expect(driveEvent(withMedals(['tokyo-sunset']))).toBe('tokyo-night');
+    expect(driveEvent(withMedals(['tokyo-sunset', 'tokyo-night']))).toBe('tokyo-daytime');
+    expect(driveEvent(withMedals(EVENTS.map((e) => e.id)))).toBe('tokyo-sunset'); // all done: back to the first
   });
 
   it('Next event walks the season and ends at the last event', () => {

@@ -5,6 +5,7 @@
 import type { CityDef, Championship, RadioLine } from './types';
 import type { RouteDef } from '../world/track';
 import type { EventDef } from '../game/race';
+import { tokyo } from './tokyo';
 import { japan } from './japan';
 import { amazon } from './amazon';
 import { rome } from './rome';
@@ -16,7 +17,7 @@ import { madrid } from './madrid';
 import { greece } from './greece';
 import { venice } from './venice';
 
-export const CITIES: CityDef[] = [japan, amazon, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
+export const CITIES: CityDef[] = [tokyo, amazon, japan, rome, everest, newyork, baycity, wildwest, madrid, greece, venice];
 
 export const CITY_BY_ID: Record<string, CityDef> = Object.fromEntries(CITIES.map((c) => [c.id, c]));
 

@@ -288,7 +288,7 @@ export class AIDriver {
     const ff = Math.atan(wb * kappa) * 1.12;
     const eLat = car.lat - offHere; // positive = right of where we want to be
     const eHead = wrapAngle(car.heading - pathHd); // positive = pointing left of the path
-    const delta = ff + eHead * 0.9 - Math.atan((1.4 * eLat) / (speed + 3)) - car.yawRate * 0.02;
+    const delta = ff + eHead * 0.96 - Math.atan((1.4 * eLat) / (speed + 3)) - car.yawRate * 0.02;
     inp.steer = clamp(delta / car.maxSteerAt(speed), -1, 1);
     // target speed: the profile a little ahead, scaled by skill, grip and pace
     const k = t.raceIdx(i + Math.round((6 + speed * 0.25) / t.ds));
@@ -301,7 +301,7 @@ export class AIDriver {
       this.vPath = this.pathSpeed(i, lipStop);
     }
     vt = Math.min(vt, this.vPath);
-    const skill = lerp(0.8, 0.975, this.style.skill) * this.pace;
+    const skill = lerp(0.84, 0.99, this.style.skill) * this.pace;
     vt = vt * skill * Math.sqrt(gripScale) * (car.def.physics.grip / 1.05) ** 0.5;
     if (this.committed >= 0) {
       // carry launch speed on the final run-up, but only once lined up
@@ -337,7 +337,7 @@ export class AIDriver {
       this.laneTarget = adv.lane;
       vt = adv.vt;
     }
-    this.laneOffset += (this.laneTarget - this.laneOffset) * Math.min(1, dt * 0.9);
+    this.laneOffset += (this.laneTarget - this.laneOffset) * Math.min(1, dt * 1.15);
     // drifters flick the handbrake into tight corners: the slide fills their boost (every rival
     // that boosts drifts at least this keenly)
     const drift = this.boostWill > 0 ? Math.max(this.style.drift, 0.5) : this.style.drift;
