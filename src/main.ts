@@ -207,6 +207,8 @@ class Game {
   private halfTipShown = false;
   /** the first corner's drift-and-nitro tip has been looked for this race */
   private cornerTipShown = false;
+  /** this race's calls about the rivals adapting (aiAdapt.ts): learned pace, pushing, easing */
+  private rivalCalls = { learned: false, pushing: false, easing: false };
   /** the race's tips, one on screen at a time (src/ui/tipQueue.ts) */
   private tips: TipQueue;
   /** whether the HUD's key labels show the controller's buttons (refreshKeys) */
@@ -542,6 +544,7 @@ class Game {
     this.careerResult = null;
     this.halfTipShown = false;
     this.cornerTipShown = false;
+    this.rivalCalls = { learned: false, pushing: false, easing: false };
     this.radio.reset();
     this.radio.scope = [eventId, def.route, cityOf(def.route).id];
     this.hud.reset();
@@ -867,6 +870,28 @@ class Game {
     this.pumpTips();
   }
 
+  /** The rivals adapting, said on screen so a player sees it happen (game/aiAdapt.ts): just after
+   *  the start, how far the field has moved from the player's past races; in the race (from
+   *  career race 4, where the live band runs), once when the player pulls far clear and the rivals
+   *  dig in, and once when the player drops far back and they ease off. */
+  private rivalCallouts() {
+    const race = this.race, p = race.player, calls = this.rivalCalls;
+    const rivals = race.racers.filter((r) => r.ai);
+    if (!rivals.length || race.demo || race.timeTrial) return;
+    if (!calls.learned && race.time > 1.2) {
+      calls.learned = true;
+      const d = Math.round((race.adapt - 1) * 100);
+      if (d >= 2) this.hud.toast(`Rivals learned your pace · +${d}%`, undefined, 'cyan');
+      else if (d <= -2) this.hud.toast(`Rivals giving you room · ${d}%`, undefined, 'cyan');
+    }
+    if (race.careerIndex < 3) return;
+    const others = rivals.filter((r) => !r.finished).map((r) => r.progress);
+    if (!others.length) return;
+    const lead = p.progress - Math.max(...others), behind = Math.max(...others) - p.progress;
+    if (!calls.pushing && lead > 160) { calls.pushing = true; this.hud.toast('Rivals are pushing harder!', undefined, 'cyan'); }
+    if (!calls.easing && behind > 160) { calls.easing = true; this.hud.toast('Rivals easing off · catch them!', undefined, 'cyan'); }
+  }
+
   /** Every frame while racing: the queue's next tip once the line is free, and none of the long
    *  ones just before a ramp or a wing gate (seconds of travel to the nearest lip). */
   private pumpTips() {
@@ -884,6 +909,7 @@ class Game {
       this.halfTipShown = true;
       if (race.meter >= BOOST.minStart) this.tip('boost1', `Hold ${this.hint('nitro')} for <b>nitro</b>`, 3.5, { expired: () => this.race.time > 10.5 });
     }
+    this.rivalCallouts();
     // a player's first race, first lap: as the first real corner comes up, how to drift and boost
     if (!this.cornerTipShown && p.lap === 0 && race.time > 1.5 && !this.save.data.progress.tips.corner1) {
       const t = race.track, i = car.index;
