@@ -19,23 +19,22 @@ import { liveFactor } from './aiAdapt';
 export const RIVAL_CATCHUP = 250;
 
 /** Career races 1–3: the band's centre pace and its width. */
-export const BAND_BASE = [0.86, 0.89, 0.92];
+export const BAND_BASE = [0.92, 0.95, 0.98];
 export const BAND_WIDTH = [0.1, 0.08, 0.07];
 /** the gap (m) at which the band is at full stretch */
 const BAND_GAP = 150;
 /** a rival ahead of the player eases off as far as this pace: it waits for a slow player more than
  *  it chases a fast one, so the leaders stay in sight of a beginner */
-export const BAND_FLOOR = [0.56, 0.57, 0.58];
-/** The first two races' rivals on top of their beginner's pace (1.05 = a twentieth quicker): closer
- *  fights from the very first race, while an average driver still wins race 1 and race 3 stays
- *  below race 4's field. From race 4 the fitted tier pace already runs at a good player's speed,
- *  and the rivals' learning (aiAdapt.ts) takes it from there; Fierce (hard) adds 12 % throughout. */
-export const RIVAL_SPEED = 1.05;
+export const BAND_FLOOR = [0.68, 0.7, 0.72];
+/** The first two races' rivals on top of their beginner's pace (1.08 = 8 % quicker): closer
+ *  fights from the very first race. From race 4 the fitted tier pace runs harder and the rivals'
+ *  learning (aiAdapt.ts) takes it from there; Fierce (hard) adds 12 % throughout. */
+export const RIVAL_SPEED = 1.08;
 
 export const DIFFICULTY = { easy: 0.97, normal: 1, hard: 1.12 } as const;
 
 /** Career race 4 on: the rivals' effective pace (after skill), rising by race to a ceiling. */
-export const TIER_START = 0.91, TIER_STEP = 0.005, TIER_MAX = 0.935;
+export const TIER_START = 0.95, TIER_STEP = 0.006, TIER_MAX = 0.99;
 /** Career race 4 on, by event: a factor on the tier's pace for that route. One tier suits one road
  *  and not the next (gates, ramps and corners favour the player or the rivals), so each race is
  *  fitted on its own route with scripts/career-sim.ts --fit: the quickest pace at which the test

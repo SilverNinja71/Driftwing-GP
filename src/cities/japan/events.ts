@@ -58,7 +58,7 @@ export const EVENTS: EventDef[] = [
     id: 'japan-golden-gates', name: 'Neon Rain', type: 'sprint', route: 'japan-gates', laps: 1,
     // lavender blossom dusk from start to finish (never full night: the whole route stays readable)
     sweep: { from: 19.25, to: 19.9, weather: NEON_RAIN, sunYaw: GOLDEN_YAW, baseCloud: 0.35 },
-    classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.9,
+    classes: ALL, rivals: ['mags', 'nyx', 'dario', 'celeste', 'rook'], pace: 0.96,
     // timed in the rain: scripts/time-events.ts (pilot 72.8 s)
     targets: [0, 0, 0, 71500],
     blurb: 'Blue hour in the rain. Launch down Neon Lantern Street, slide the Bamboo Esses, climb the Thousand Gates by lantern light and fly the Koi Garden toward Mount Takane.',
