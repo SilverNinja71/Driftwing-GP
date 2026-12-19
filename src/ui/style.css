@@ -347,17 +347,6 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.95em; padding: 0.
 .pad-help { margin-top: calc(18 * var(--u)); font-size: calc(14 * var(--u)); color: var(--paper-dim); line-height: 1.55; max-width: 72ch; }
 .pad-help b { color: var(--paper); margin-right: 0.5em; }
 
-/* credits */
-.credits-wrap { max-width: calc(820 * var(--u)); margin: 0 auto; padding-bottom: calc(40 * var(--u)); }
-.credits-art { position: relative; margin-bottom: calc(10 * var(--u)); }
-.credits-art svg { display: block; width: calc(420 * var(--u)); height: auto; margin: calc(4 * var(--u)) auto calc(6 * var(--u)); }
-.credits-art img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
-.credits-art.with-art svg { position: absolute; left: 4%; bottom: 6%; width: 44%; margin: 0; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, .55)); }
-.credits-intro { text-align: center; color: var(--paper-dim); font-size: calc(16 * var(--u)); line-height: 1.45; max-width: 62ch; margin: calc(10 * var(--u)) auto; }
-.credits-wrap h2 { font-family: var(--cond); font-weight: 700; font-style: italic; font-size: calc(21 * var(--u)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--amber); margin: calc(24 * var(--u)) 0 calc(8 * var(--u)); text-align: center; }
-.credits-wrap dl { display: grid; grid-template-columns: 1fr 1fr; gap: calc(6 * var(--u)) calc(24 * var(--u)); margin: 0; }
-.credits-wrap dt { text-align: right; color: var(--paper-dim); font-size: calc(15 * var(--u)); }
-.credits-wrap dd { margin: 0; font-size: calc(15 * var(--u)); }
 @keyframes blink { 50% { opacity: .5; } }
 
 /* ---------- photo mode ---------- */

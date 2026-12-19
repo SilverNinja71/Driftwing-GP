@@ -259,8 +259,8 @@ function pagoda(): Part[] {
     parts.push({ geo: box(w * 0.28, h * 0.62, w + 0.06, 0, y + h * 0.4, 0), colour: '#a83a24' });
     parts.push({ geo: box(w + 0.06, h * 0.62, w * 0.28, 0, y + h * 0.4, 0), colour: '#a83a24' });
     y += h;
-    // the bracket course under the eave
-    parts.push({ geo: box(w + 1.3, 0.45, w + 1.3, 0, y + 0.22, 0), colour: '#2c211a' });
+    // the bracket course under the eave, lit warm vermilion at night
+    parts.push({ geo: box(w + 1.3, 0.45, w + 1.3, 0, y + 0.22, 0), colour: '#ff4818', glow: 1.0 });
     y += 0.45;
     const eave = w / 2 + 3.0, lift = 1.45;
     const topHalf = k === 4 ? 0.5 : (7.2 - 0.5 * (k + 1)) / 2 + 0.35;

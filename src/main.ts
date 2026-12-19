@@ -41,7 +41,6 @@ import { CareerPage } from './ui/career';
 import { GaragePage } from './ui/garage';
 import { SettingsPage, keyName } from './ui/settings';
 import { PhotoPanel, defaultPhotoSettings, composePhoto, canvasBlob, downloadBlob, type PhotoSettings } from './ui/photo';
-import { CreditsPage } from './ui/credits';
 import { Trailer, trailerSeen } from './ui/trailer';
 import { playerAssists } from './core/input';
 import {
@@ -82,7 +81,7 @@ type Mode = 'title' | 'race' | 'paused' | 'results' | 'photo' | 'replay';
 const RESULTS_SHIFT = 0.24;
 const RESULTS_BESIDE = matchMedia('(min-aspect-ratio: 3/2)');
 const resultsBeside = () => RESULTS_BESIDE.matches;
-type PageName = 'career' | 'timeTrial' | 'garage' | 'settings' | 'credits';
+type PageName = 'career' | 'timeTrial' | 'garage' | 'settings';
 
 /** Relative GPU cost of each preset against High, to read a benchmark taken at any preset. */
 const PRESET_COST: Record<QualityName, number> = { low: 0.42, medium: 0.7, high: 1, ultra: 1.6 };
@@ -117,7 +116,6 @@ class Game {
   readonly careerPage: CareerPage;
   readonly garagePage: GaragePage;
   readonly settingsPage: SettingsPage;
-  readonly creditsPage: CreditsPage;
   readonly photoPanel: PhotoPanel;
   readonly photo: PhotoDriver;
   readonly replayBar: ReplayBar;
@@ -286,7 +284,6 @@ class Game {
       timeTrial: () => this.openPage('timeTrial'),
       garage: () => this.openPage('garage'),
       settings: () => this.openPage('settings'),
-      credits: () => this.openPage('credits'),
     });
     this.careerPage = new CareerPage(this.ui, {
       progress: () => this.save.data.progress,
@@ -334,10 +331,6 @@ class Game {
       },
       resetProgress: () => this.resetProgress(),
       back: () => this.closePage(),
-    });
-    this.creditsPage = new CreditsPage(this.ui, () => this.closePage(), () => {
-      this.closePage();
-      this.playTrailer();
     });
     this.results = new ResultsScreen(this.ui, {
       next: () => this.nextEvent(),
@@ -732,7 +725,6 @@ class Game {
       }
       this.garagePage.show();
     } else if (name === 'settings') this.settingsPage.show();
-    else this.creditsPage.show(assetUrl('art', 'boot'));
   }
 
   private closePage() {
@@ -743,7 +735,6 @@ class Game {
     this.timeTrialPage.hide();
     this.garagePage.hide();
     this.settingsPage.hide();
-    this.creditsPage.hide();
     if (name === 'garage') {
       this.showroom = false;
       this.showroomCar = null;
@@ -852,7 +843,6 @@ class Game {
       case 'timeTrial': return this.timeTrialPage.page.root;
       case 'garage': return this.garagePage.page.root;
       case 'settings': return this.settingsPage.page.root;
-      case 'credits': return this.creditsPage.page.root;
       default: break;
     }
     if (this.mode === 'paused') return this.pauseMenu.root;

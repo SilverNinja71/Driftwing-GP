@@ -10,7 +10,6 @@ export interface TitleActions {
   timeTrial?: () => void;
   garage?: () => void;
   settings?: () => void;
-  credits?: () => void;
 }
 
 export class TitleScreen {
@@ -43,7 +42,6 @@ export class TitleScreen {
     add('Time Trial', actions.timeTrial);
     add('Garage', actions.garage);
     add('Settings', actions.settings);
-    add('Credits', actions.credits);
     main.append(this.eventLine, this.driveBtn, this.menu, this.stats);
     const foot = el('div', 'title-foot');
     const keys = this.keys = el('div', 'keys', [
