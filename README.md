@@ -1,5 +1,7 @@
 # Driftwing GP
 
+> **AI Disclosure:** Some parts of this project (including portions of code, 3D scene scripting/assets, and optional generated media) were created with the assistance of AI tools.
+
 An original 3D racing game for the browser, made from scratch for **OpenGame Game Jam #1**.
 
 **Every race chases the sun.** The light, sky and weather sweep through the day while you race, and the drift you build up charges a fold-out wing that glides you across shortcuts.
