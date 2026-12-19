@@ -204,6 +204,9 @@ export function attachBlenderF1Shell(vis: CarVisual, initialSetup: CarSetup): Bl
         return found as THREE.MeshStandardMaterial | null;
       };
       const decal = (src: THREE.MeshStandardMaterial | null, offset: number) => {
+        // the lettering and stripes are seen at a slant from the chase camera: filter them
+        // anisotropically, or they blur into the paint (three.js clamps this to the GPU's limit)
+        if (src?.map && src.map.anisotropy < 8) { src.map.anisotropy = 8; src.map.needsUpdate = true; }
         const m = new THREE.MeshStandardMaterial({
           map: src?.map ?? null, transparent: true, depthWrite: false, roughness: 0.3, metalness: 0.12,
           polygonOffset: true, polygonOffsetFactor: offset, polygonOffsetUnits: offset, envMapIntensity: 1.2,

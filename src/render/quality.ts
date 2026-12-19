@@ -31,17 +31,17 @@ export const PRESETS: Record<QualityName, QualityPreset> = {
     envSize: 64, envInterval: 3, particles: 0.4, far: 2600,
   },
   medium: {
-    name: 'medium', maxPixelRatio: 1.25, renderScale: 1, minScale: 0.65, shadowMap: 2048, shadowExtent: 60,
+    name: 'medium', maxPixelRatio: 1.5, renderScale: 1, minScale: 0.65, shadowMap: 2048, shadowExtent: 60,
     ssao: false, aa: 'smaa', bloom: true, speedFx: true, terrainDetail: 0.75, scenery: 0.75, sceneryDistance: 650,
     envSize: 128, envInterval: 1.5, particles: 0.7, far: 3600,
   },
   high: {
-    name: 'high', maxPixelRatio: 1.5, renderScale: 1, minScale: 0.7, shadowMap: 2048, shadowExtent: 75,
+    name: 'high', maxPixelRatio: 2, renderScale: 1, minScale: 0.7, shadowMap: 2048, shadowExtent: 75,
     ssao: true, aa: 'smaa', bloom: true, speedFx: true, terrainDetail: 1, scenery: 1, sceneryDistance: 850,
     envSize: 128, envInterval: 1, particles: 1, far: 4200,
   },
   ultra: {
-    name: 'ultra', maxPixelRatio: 1.5, renderScale: 1, minScale: 0.75, shadowMap: 4096, shadowExtent: 90,
+    name: 'ultra', maxPixelRatio: 2, renderScale: 1, minScale: 0.75, shadowMap: 4096, shadowExtent: 90,
     ssao: true, aa: 'smaa', bloom: true, speedFx: true, terrainDetail: 1.25, scenery: 1.25, sceneryDistance: 1100,
     envSize: 256, envInterval: 0.75, particles: 1.3, far: 5200,
   },

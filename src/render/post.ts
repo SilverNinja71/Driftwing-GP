@@ -81,7 +81,8 @@ uniform vec2 uCentre;
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec2 d = uv - uCentre;
   float r = length(d * vec2(aspect, 1.0));
-  float k = uBlur * smoothstep(0.22, 0.85, r);
+  // (kept off the middle of the screen, where the player's car sits, so the car stays crisp)
+  float k = uBlur * smoothstep(0.34, 0.9, r);
   vec3 acc = inputColor.rgb;
   float n = 1.0;
   if (k > 0.001) {
@@ -113,6 +114,35 @@ class SpeedEffect extends Effect {
         ['uCA', new THREE.Uniform(0)],
         ['uCentre', new THREE.Uniform(new THREE.Vector2(0.5, 0.54))],
       ]),
+    });
+  }
+}
+
+/** Contrast-adaptive sharpening (after AMD's CAS): brings back the edges anti-aliasing and the
+ *  dynamic resolution's upscale soften (the cars' panel lines and lettering most of all), and
+ *  sharpens less where contrast is already high, so it adds no halos or shimmer. */
+const sharpenFrag = /* glsl */ `
+uniform float uAmount;
+void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+  vec3 c = inputColor.rgb;
+  vec3 n = texture2D(inputBuffer, uv + vec2(0.0, texelSize.y)).rgb;
+  vec3 s = texture2D(inputBuffer, uv - vec2(0.0, texelSize.y)).rgb;
+  vec3 e = texture2D(inputBuffer, uv + vec2(texelSize.x, 0.0)).rgb;
+  vec3 w = texture2D(inputBuffer, uv - vec2(texelSize.x, 0.0)).rgb;
+  vec3 mn = min(c, min(min(n, s), min(e, w)));
+  vec3 mx = max(c, max(max(n, s), max(e, w)));
+  vec3 amp = sqrt(clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-4)), 0.0, 1.0));
+  vec3 k = amp * (-1.0 / mix(8.0, 5.0, uAmount));
+  vec3 res = (c + (n + s + e + w) * k) / (1.0 + 4.0 * k);
+  outputColor = vec4(clamp(res, 0.0, 1.0), inputColor.a);
+}`;
+
+class SharpenEffect extends Effect {
+  constructor(amount: number) {
+    super('SharpenEffect', sharpenFrag, {
+      blendFunction: BlendFunction.SRC,
+      attributes: EffectAttribute.CONVOLUTION,
+      uniforms: new Map<string, THREE.Uniform>([['uAmount', new THREE.Uniform(amount)]]),
     });
   }
 }
@@ -200,6 +230,12 @@ export class PostFX {
     const aaPass = new EffectPass(this.camera, aa);
     this.composer.addPass(aaPass);
     this.passes.push(aaPass);
+    // crisp edges back after the anti-aliasing (not on Low, whose upscale it would only grain)
+    if (preset.name !== 'low') {
+      const sharpPass = new EffectPass(this.camera, new SharpenEffect(preset.name === 'medium' ? 0.55 : 0.45));
+      this.composer.addPass(sharpPass);
+      this.passes.push(sharpPass);
+    }
     if (preset.speedFx) {
       this.speedPass = new EffectPass(this.camera, this.speed);
       this.composer.addPass(this.speedPass);
