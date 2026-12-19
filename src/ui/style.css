@@ -161,6 +161,9 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.95em; padding: 0.
 /* narrow enough to sit between the position panel and the mini-map on any screen shape */
 .hud-tip { position: absolute; left: 50%; top: 13%; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100vw - 800 * var(--u)); font-family: var(--body); font-size: calc(18 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); background: rgba(10,12,18,.72); border: 1px solid var(--glass-edge); border-radius: 4px; text-align: center; }
 .hud-tip kbd { font-size: 0.9em; }
+/* A narrow window (a small embed or a phone) leaves no room between the top panels: drop the tip below them, across most of the width. */
+.hud-tip { min-width: min(80vw, calc(260 * var(--u))); }
+@media (max-width: 900px) { .hud-tip { top: 27%; max-width: 82vw; } .hud-radio { bottom: 24%; max-width: 70vw; min-width: 40vw; } }
 .hud.off > :not(.hud-countdown):not(.hud-radio) { display: none; }
 
 /* ---------- results & menus ---------- */
