@@ -346,6 +346,9 @@ kbd { font-family: var(--cond); font-weight: 700; font-size: 0.95em; padding: 0.
 .key-btn.listening { border-color: var(--cyan); color: var(--cyan); animation: blink 1s steps(2) infinite; }
 .pad-help { margin-top: calc(18 * var(--u)); font-size: calc(14 * var(--u)); color: var(--paper-dim); line-height: 1.55; max-width: 72ch; }
 .pad-help b { color: var(--paper); margin-right: 0.5em; }
+.about-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: calc(8 * var(--u)) calc(20 * var(--u)); margin: calc(14 * var(--u)) 0 0; font-size: calc(15 * var(--u)); }
+.about-list dt { color: var(--paper-dim); text-align: right; }
+.about-list dd { margin: 0; }
 
 @keyframes blink { 50% { opacity: .5; } }
 

@@ -49,7 +49,7 @@ export class SettingsPage {
 
   constructor(parent: HTMLElement, private ctx: SettingsContext) {
     this.page = new Page(parent, 'settings', 'Settings', () => { this.cancelCapture(); ctx.back(); });
-    this.tabs = tabs(['Graphics', 'Audio', 'Driving', 'Controls', 'Save'], (i) => { this.tab = i; this.render(); });
+    this.tabs = tabs(['Graphics', 'Audio', 'Driving', 'Controls', 'Save', 'About'], (i) => { this.tab = i; this.render(); });
     this.panel = el('div', 'settings-panel');
     this.page.body.append(this.tabs.root, this.panel);
   }
@@ -78,7 +78,7 @@ export class SettingsPage {
     this.cancelCapture();
     this.tabs.set(this.tab);
     this.panel.innerHTML = '';
-    [this.graphics, this.audio, this.driving, this.controls, this.data][this.tab].call(this);
+    [this.graphics, this.audio, this.driving, this.controls, this.data, this.about][this.tab].call(this);
   }
 
   private set<K extends keyof Settings>(key: K, value: Settings[K]) {
@@ -156,6 +156,29 @@ export class SettingsPage {
       this.render();
     });
     this.panel.append(help, table, reset, pad);
+  }
+
+  /** Attributions the outside assets' licences ask for (CC BY 4.0), and the libraries and fonts. */
+  private about() {
+    const rows: [string, string][] = [
+      ['Formula car body', '“2026 Formula 1 Car” by Abu Saif (Sketchfab), CC BY 4.0. Simplified, repainted and fitted with the game’s own wheels.'],
+      ['Shrine landmark', '“Ukiyo Sakura” by Blender IDK STH (Sketchfab), CC BY 4.0. Simplified for real-time.'],
+      ['Cherry trees', 'Made for the game with Google Gemini.'],
+      ['Music', 'Original, synthesised in code for the game.'],
+      ['Libraries', 'three.js (MIT) · postprocessing (Zlib)'],
+      ['Fonts', 'Barlow and Barlow Condensed (SIL Open Font License 1.1)'],
+      ['Licences', 'CC BY 4.0: creativecommons.org/licenses/by/4.0'],
+    ];
+    const help = el('p', 'pad-help');
+    help.textContent = 'Driftwing GP was made for OpenGame Game Jam #1. Parts of it were made with the help of AI tools.';
+    const dl = el('dl', 'about-list');
+    for (const [k, v] of rows) {
+      const dt = el('dt'), dd = el('dd');
+      dt.textContent = k;
+      dd.textContent = v;
+      dl.append(dt, dd);
+    }
+    this.panel.append(help, dl);
   }
 
   private capture(action: Action, slot: number, b: HTMLButtonElement) {
